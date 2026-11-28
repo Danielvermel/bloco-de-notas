@@ -1,0 +1,59 @@
+# Teialoom CMS (a fork of Pages CMS): what the client can edit, and how.
+# Trial of 28 November 2026: the blog only. Each field mirrors the schema in
+# src/content.config.js, so a save from the editor builds; change both together.
+settings:
+  language: pt
+
+media:
+  input: public/img
+  output: /img
+  extensions: [webp, jpg, jpeg, png]
+
+content:
+  - name: blog
+    label: Blog
+    type: collection
+    path: src/content/blog
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    view:
+      fields: [title, date]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - { name: title, label: Título, type: string, required: true }
+      - name: description
+        label: Descrição (para o Google, até 170 caracteres)
+        type: text
+        required: true
+        options: { maxlength: 170 }
+      - { name: date, label: Data de publicação, type: date, required: true }
+      - { name: updated, label: Revisto em (opcional), type: date }
+      - { name: keyword, label: Palavra-chave, type: string, required: true }
+      - name: image
+        label: Fotografia
+        type: image
+        required: true
+        options: { path: public/img/blog }
+      - { name: imageAlt, label: Descrição da fotografia, type: string, required: true }
+      - name: imageCredit
+        label: Crédito da fotografia
+        type: object
+        required: true
+        fields:
+          - { name: author, label: Autor, type: string, required: true }
+          - { name: license, label: Licença, type: string, required: true }
+          - { name: licenseUrl, label: Link da licença, type: string, required: true }
+          - { name: sourceUrl, label: Link da fonte, type: string, required: true }
+      - name: sources
+        label: Fontes (pelo menos duas)
+        type: object
+        list: { min: 2 }
+        required: true
+        fields:
+          - { name: title, label: Título, type: string, required: true }
+          - { name: url, label: Link, type: string, required: true }
+      - { name: body, label: Texto, type: rich-text, options: { format: markdown } }
