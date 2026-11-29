@@ -1,4 +1,6 @@
 ---
+import { cms, cmsOn } from "../data/cms.js";
+const SITE = "src/content/site.json";
 import { footerNav, site } from "../data/site.js";
 
 const { prefix = "", homeHref = "#topo", rating = false } = Astro.props;
@@ -15,7 +17,7 @@ const buildYear = new Date().getFullYear();
             ><strong>{site.shortName}</strong><span>{site.tagline}</span></span
           >
         </a>
-        <p>{site.footerText}</p>
+        <p {...cms(SITE, "footerText")}>{site.footerText}</p>
         {
           rating && (
             <span class="footer-rating">
@@ -44,10 +46,10 @@ const buildYear = new Date().getFullYear();
       <div class="footer-contact">
         <h3>Contactos</h3>
         <address>
-          {site.street}<br />
-          {site.locality}<br />
-          <a href={site.phoneHref}>{site.phone}</a><br />
-          <a href={`mailto:${site.email}`}>{site.email}</a>
+          {cmsOn ? <span {...cms(SITE, "street")}>{site.street}</span> : site.street}<br />
+          {cmsOn ? <span {...cms(SITE, "locality")}>{site.locality}</span> : site.locality}<br />
+          <a href={site.phoneHref} {...cms(SITE, "phone")}>{site.phone}</a><br />
+          <a href={`mailto:${site.email}`} {...cms(SITE, "email")}>{site.email}</a>
         </address>
       </div>
       <div>
