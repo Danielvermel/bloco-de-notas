@@ -1,0 +1,60 @@
+{
+  "title": "Explicações Individuais",
+  "order": 2,
+  "text": "Apoio específico do 1.º ao 9.º ano, por professores qualificados e ajustado às dificuldades de cada aluno.",
+  "yellow": true,
+  "seoTitle": "Explicações em Vila Nova de Gaia · 1.º ao 9.º ano · Bloco de Notas",
+  "description": "Explicações individuais e em pequeno grupo em Vila Nova de Gaia, do 1.º ao 9.º ano: Matemática, Português e outras disciplinas, com um plano ajustado a cada aluno.",
+  "h1": "Explicações individuais do 1.º ao 9.º ano, em Vila Nova de Gaia",
+  "lede": "Quando há uma dificuldade concreta, uma matéria que não ficou percebida, um teste ou uma prova final à porta, as explicações dão ao aluno o tempo e a atenção que a sala de aula não consegue dar.",
+  "image": {
+    "src": "/img/sala-de-estudo.webp",
+    "alt": "Sala de estudo do Bloco de Notas com mesas de trabalho e quadro"
+  },
+  "pointsTitle": "Como funcionam",
+  "points": [
+    {
+      "title": "Individuais ou em pequeno grupo",
+      "text": "Escolhemos o formato que melhor se ajusta ao aluno e ao objetivo."
+    },
+    {
+      "title": "Um plano para cada aluno",
+      "text": "Começamos por perceber onde está a dificuldade e definimos objetivos claros e alcançáveis."
+    },
+    {
+      "title": "Professores qualificados",
+      "text": "Uma equipa que domina as matérias e conhece as dificuldades mais comuns em cada ano."
+    },
+    {
+      "title": "Matemática, Português e mais",
+      "text": "Todas as disciplinas do Ensino Básico, do 1.º ao 9.º ano."
+    },
+    {
+      "title": "Preparação para testes e provas",
+      "text": "Revisões orientadas antes dos testes e das provas finais do 9.º ano."
+    },
+    {
+      "title": "Pais a par do progresso",
+      "text": "Feedback regular sobre a evolução e os resultados."
+    }
+  ],
+  "testimonial": 2,
+  "faq": [
+    {
+      "q": "Fazem explicações individuais?",
+      "a": "Sim. Além do apoio ao estudo em grupo, damos explicações individuais e em pequeno grupo, com professores especializados e um plano ajustado às dificuldades de cada aluno."
+    },
+    {
+      "q": "De que disciplinas e anos?",
+      "a": "De todas as disciplinas do Ensino Básico, do 1.º ao 9.º ano."
+    },
+    {
+      "q": "Preciso de estar inscrito no centro de estudos para ter explicações?",
+      "a": "Fale connosco: ajustamos os serviços ao que o seu filho precisa, e as explicações podem ser combinadas com o apoio ao estudo ou não."
+    },
+    {
+      "q": "Quanto custam as explicações?",
+      "a": "Os valores dependem do formato (individual ou em pequeno grupo) e do número de sessões. Contacte-nos para uma proposta ajustada."
+    }
+  ]
+}

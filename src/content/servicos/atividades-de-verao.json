@@ -1,0 +1,55 @@
+{
+  "title": "Atividades de Verão",
+  "order": 4,
+  "text": "Praia, passeios, piqueniques e muito mais: lazer e convívio que criam memórias inesquecíveis.",
+  "yellow": true,
+  "seoTitle": "Atividades de Verão para Crianças em Vila Nova de Gaia · Bloco de Notas",
+  "description": "Atividades de verão em Vila Nova de Gaia para alunos do 1.º ao 9.º ano: praia, passeios, piqueniques e convívio, com momentos de estudo quando necessário.",
+  "h1": "Atividades de verão em Vila Nova de Gaia",
+  "lede": "Nas férias, o Bloco de Notas troca os livros pela praia, pelos passeios e pelos piqueniques, sem perder o acompanhamento e a segurança de todo o ano.",
+  "image": {
+    "src": "/img/sala-de-convivio.webp",
+    "alt": "Sala de convívio do Bloco de Notas, com matraquilhos, sofás e paredes coloridas"
+  },
+  "pointsTitle": "O que fazemos",
+  "points": [
+    {
+      "title": "Praia",
+      "text": "Dias de praia com a supervisão da equipa."
+    },
+    {
+      "title": "Passeios",
+      "text": "Saídas para conhecer a cidade e a região."
+    },
+    {
+      "title": "Piqueniques",
+      "text": "Ao ar livre, em grupo."
+    },
+    {
+      "title": "Convívio",
+      "text": "Jogos e tempo com os amigos, no centro e fora dele."
+    },
+    {
+      "title": "Estudo quando faz falta",
+      "text": "Para quem tem matéria a recuperar ou quer começar o ano seguinte com vantagem."
+    },
+    {
+      "title": "A equipa de todo o ano",
+      "text": "As mesmas caras e o mesmo cuidado dos meses de aulas."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Têm atividades de verão?",
+      "a": "Sim. Durante o verão organizamos atividades como praia, passeios e piqueniques, combinando lazer, convívio e momentos de estudo quando necessário."
+    },
+    {
+      "q": "Para que idades são?",
+      "a": "Para alunos do 1.º ao 9.º ano. Fale connosco para saber se há lugar para o seu filho."
+    },
+    {
+      "q": "Quando abrem as inscrições?",
+      "a": "Contacte-nos para saber as datas e reservar lugar para o próximo verão."
+    }
+  ]
+}

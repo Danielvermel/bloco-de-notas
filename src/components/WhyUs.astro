@@ -1,23 +1,16 @@
 ---
-import { whyUs } from "../data/site.js";
+import { home, whyUs } from "../data/site.js";
 ---
 
 <section class="section bg-mint" id="porque-nos">
   <div class="container why-grid">
     <div class="why-sticky">
-      <span class="eyebrow">Porquê Nós</span>
-      <h2>Sem promessas exageradas. Apenas progresso consistente.</h2>
-      <p class="lede">
-        Cada criança aprende de forma diferente. Por isso dedicamo-nos a
-        entender as necessidades de cada aluno, com apoio personalizado e
-        adaptado ao ritmo de cada um.
-      </p>
+      <span class="eyebrow">{home.whyUs.eyebrow}</span>
+      <h2>{home.whyUs.heading}</h2>
+      <p class="lede">{home.whyUs.lede}</p>
       <div class="pledge">
-        <span class="pledge-label">Compromisso Bloco de Notas</span>
-        <p>
-          Comprometemo-nos com um acompanhamento próximo, honesto e consistente,
-          e com resultados construídos passo a passo.
-        </p>
+        <span class="pledge-label">{home.whyUs.pledgeLabel}</span>
+        <p>{home.whyUs.pledge}</p>
       </div>
     </div>
     <ol class="why-list">

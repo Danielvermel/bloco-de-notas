@@ -4,15 +4,11 @@ import Header from "../../components/Header.astro";
 import Contact from "../../components/Contact.astro";
 import Footer from "../../components/Footer.astro";
 import { services, site, testimonials } from "../../data/site.js";
-import { servicePages } from "../../data/servicos.js";
 import { breadcrumbList, business, graph, serviceNode, serviceUrl, webPage, website } from "../../data/schema.js";
 
 export function getStaticPaths() {
-  return services.map((service) => {
-    const page = servicePages[service.slug];
-    if (!page) throw new Error(`servicos.js has no page for "${service.slug}"`);
-    return { params: { slug: service.slug }, props: { service, page } };
-  });
+  // One page per file in src/content/servicos/ (see site.js).
+  return services.map((service) => ({ params: { slug: service.slug }, props: { service, page: service.page } }));
 }
 
 const { service, page } = Astro.props;

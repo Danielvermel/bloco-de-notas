@@ -1,12 +1,12 @@
 ---
-import { faq } from "../data/site.js";
+import { faq, home } from "../data/site.js";
 ---
 
 <section class="section bg-mint" id="faq">
   <div class="container">
     <div class="section-head is-centered">
-      <span class="eyebrow no-bar">Perguntas frequentes</span>
-      <h2>Ainda com dúvidas? Respondemos.</h2>
+      <span class="eyebrow no-bar">{home.faq.eyebrow}</span>
+      <h2>{home.faq.heading}</h2>
     </div>
     <div class="faq" id="faqList">
       {

@@ -11,7 +11,7 @@ import LatestPosts from "../components/LatestPosts.astro";
 import Faq from "../components/Faq.astro";
 import Contact from "../components/Contact.astro";
 import Footer from "../components/Footer.astro";
-import { faq, site } from "../data/site.js";
+import { faq, hero, site } from "../data/site.js";
 import { business, graph, ids, serviceNodes, webPage, website } from "../data/schema.js";
 
 const url = `${site.url}/`;
@@ -85,7 +85,7 @@ const jsonLd = graph(
 
     <link
       rel="preload"
-      href="/img/hero-alunos-a-estudar.webp"
+      href={hero.image.src}
       as="image"
       fetchpriority="high"
     />

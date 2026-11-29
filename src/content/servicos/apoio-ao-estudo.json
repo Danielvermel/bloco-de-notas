@@ -1,0 +1,60 @@
+{
+  "title": "Apoio ao Estudo",
+  "order": 1,
+  "text": "Acompanhamento pedagógico para alunos do 1.º ao 9.º ano, nas mais diversas disciplinas do Ensino Básico.",
+  "yellow": false,
+  "seoTitle": "Apoio ao Estudo em Vila Nova de Gaia · 1.º ao 9.º ano · Bloco de Notas",
+  "description": "Apoio ao estudo diário em Vila Nova de Gaia, do 1.º ao 9.º ano: trabalhos de casa, testes e métodos de estudo em grupos pequenos. Uma alternativa ao ATL.",
+  "h1": "Apoio ao estudo do 1.º ao 9.º ano, em Vila Nova de Gaia",
+  "lede": "Todos os dias, depois das aulas, o seu filho faz os trabalhos de casa, revê a matéria e prepara os testes com professores que o acompanham de perto, em grupos pequenos. Procura um ATL em Gaia? Aqui o tempo depois da escola é tempo de estudo.",
+  "image": {
+    "src": "/img/sala-de-estudo-biblioteca.webp",
+    "alt": "Sala de estudo do Bloco de Notas com mesas de trabalho e biblioteca de apoio"
+  },
+  "pointsTitle": "O que inclui",
+  "points": [
+    {
+      "title": "Trabalhos de casa acompanhados",
+      "text": "Os TPC ficam feitos no centro, com um professor por perto para tirar dúvidas no momento."
+    },
+    {
+      "title": "Preparação de testes e fichas",
+      "text": "Revemos a matéria com antecedência e treinamos com exercícios, para chegar ao teste sem stress."
+    },
+    {
+      "title": "Todas as disciplinas do Ensino Básico",
+      "text": "Do Português e da Matemática às Ciências e às línguas, do 1.º ao 9.º ano."
+    },
+    {
+      "title": "Métodos de estudo",
+      "text": "Ensinamos a organizar o tempo, a resumir e a estudar de forma eficiente, para o aluno ganhar autonomia."
+    },
+    {
+      "title": "Grupos pequenos",
+      "text": "Cada aluno recebe atenção e sente-se à vontade para perguntar."
+    },
+    {
+      "title": "Feedback regular aos pais",
+      "text": "Sabe como correu a semana, o comportamento e os resultados, sem ter de perguntar."
+    }
+  ],
+  "testimonial": 1,
+  "faq": [
+    {
+      "q": "Para que anos é o apoio ao estudo?",
+      "a": "Para alunos do 1.º ao 9.º ano, ou seja, todo o Ensino Básico (1.º, 2.º e 3.º ciclos). O apoio é ajustado ao ano e às disciplinas de cada aluno."
+    },
+    {
+      "q": "Qual é a diferença entre apoio ao estudo e explicações?",
+      "a": "O apoio ao estudo é o acompanhamento diário, em grupo pequeno: trabalhos de casa, revisão da matéria e preparação de testes. As explicações são sessões dirigidas a uma dificuldade concreta, individuais ou em pequeno grupo. Muitos alunos combinam os dois."
+    },
+    {
+      "q": "Qual é a dimensão dos grupos?",
+      "a": "Trabalhamos em grupos pequenos para garantir atenção personalizada. Assim cada aluno é acompanhado de perto e sente-se à vontade para colocar dúvidas."
+    },
+    {
+      "q": "Como sei como está a correr?",
+      "a": "Damos feedback regular sobre o progresso, o comportamento e os resultados de cada aluno, por contacto direto e sempre que necessário."
+    }
+  ]
+}

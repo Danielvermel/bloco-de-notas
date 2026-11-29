@@ -1,16 +1,13 @@
 ---
-import { services } from "../data/site.js";
+import { home, services } from "../data/site.js";
 ---
 
 <section class="section" id="servicos">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow">Serviços</span>
-      <h2>Tudo o que o seu filho precisa, num só lugar</h2>
-      <p class="lede">
-        Do acompanhamento diário às explicações individuais, com a logística do
-        dia a dia resolvida.
-      </p>
+      <span class="eyebrow">{home.services.eyebrow}</span>
+      <h2>{home.services.heading}</h2>
+      <p class="lede">{home.services.lede}</p>
     </div>
     <div class="card-grid">
       {

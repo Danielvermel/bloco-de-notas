@@ -1,16 +1,13 @@
 ---
-import { gallery } from "../data/site.js";
+import { gallery, home } from "../data/site.js";
 ---
 
 <section class="section" id="espaco">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow">O Espaço</span>
-      <h2>Um lugar para estudar e para conviver</h2>
-      <p class="lede">
-        Salas de estudo, zona de informática e espaço de convívio com
-        matraquilhos e ténis de mesa.
-      </p>
+      <span class="eyebrow">{home.gallery.eyebrow}</span>
+      <h2>{home.gallery.heading}</h2>
+      <p class="lede">{home.gallery.lede}</p>
     </div>
     <div class="gallery is-collapsed" id="gallery">
       {

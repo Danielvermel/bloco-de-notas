@@ -1,6 +1,12 @@
 # Teialoom CMS (a fork of Pages CMS): what the client can edit, and how.
-# Trial of 28 November 2026: the blog only. Each field mirrors the schema in
-# src/content.config.js, so a save from the editor builds; change both together.
+# The blog mirrors the schema in src/content.config.js; the other three
+# entries are the JSON that src/data/site.js reads. Change both together.
+#
+# A save writes only the fields listed here: any key in the JSON that is not
+# in this file is dropped (lib/schema.ts deepMap). Every key the site reads
+# must therefore be a field below, even one the client should not see.
+# Derived values (phone links, opening-hours line, initials, image sizes) are
+# computed in site.js and are deliberately not fields.
 settings:
   language: pt
 
@@ -10,6 +16,236 @@ media:
   extensions: [webp, jpg, jpeg, png]
 
 content:
+  - name: inicio
+    label: Início
+    type: file
+    path: src/content/pages/home.json
+    format: json
+    fields:
+      - name: hero
+        label: Topo da página
+        type: object
+        fields:
+          - { name: eyebrow, label: Texto acima do título, type: string, required: true }
+          - { name: headingBefore, label: Título (antes da palavra destacada), type: string, required: true }
+          - { name: headingHighlight, label: Palavra destacada a amarelo, type: string, required: true }
+          - { name: headingAfter, label: Título (depois da palavra destacada), type: string }
+          - { name: lede, label: Texto, type: text, required: true }
+          - name: chips
+            label: Etiquetas
+            type: string
+            list: true
+          - name: image
+            label: Fotografia
+            type: object
+            fields:
+              - { name: src, label: Fotografia, type: image, required: true }
+              - { name: alt, label: Descrição da fotografia, type: string, required: true }
+      - name: stats
+        label: Números
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{value} · {label}" }
+        fields:
+          - { name: value, label: Valor, type: string, required: true }
+          - { name: suffix, label: Símbolo depois do valor (opcional), type: string }
+          - { name: label, label: Legenda, type: string, required: true }
+      - name: services
+        label: Secção Serviços
+        description: Os serviços em si editam-se em Serviços.
+        type: object
+        fields:
+          - { name: eyebrow, label: Texto acima do título, type: string, required: true }
+          - { name: heading, label: Título, type: string, required: true }
+          - { name: lede, label: Texto, type: text }
+      - name: whyUs
+        label: Secção Porquê Nós
+        type: object
+        fields:
+          - { name: eyebrow, label: Texto acima do título, type: string, required: true }
+          - { name: heading, label: Título, type: string, required: true }
+          - { name: lede, label: Texto, type: text }
+          - { name: pledgeLabel, label: Título do compromisso, type: string }
+          - { name: pledge, label: Texto do compromisso, type: text }
+          - name: items
+            label: Razões
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{title}" }
+            fields:
+              - { name: title, label: Título, type: string, required: true }
+              - { name: text, label: Texto, type: text, required: true }
+      - name: gallery
+        label: Secção O Espaço
+        type: object
+        fields:
+          - { name: eyebrow, label: Texto acima do título, type: string, required: true }
+          - { name: heading, label: Título, type: string, required: true }
+          - { name: lede, label: Texto, type: text }
+          - name: photos
+            label: Fotografias
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{short}" }
+            fields:
+              - { name: src, label: Fotografia, type: image, required: true }
+              - { name: alt, label: Descrição da fotografia, type: string, required: true }
+              - { name: short, label: Legenda (ao ampliar), type: string, required: true }
+              - { name: feature, label: Fotografia larga (ocupa duas colunas), type: boolean }
+      - name: testimonials
+        label: Testemunhos
+        type: object
+        fields:
+          - { name: heading, label: Título, type: string, required: true }
+          - name: items
+            label: Testemunhos
+            description: As iniciais do círculo são feitas a partir do nome.
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{name}" }
+            fields:
+              - { name: quote, label: Testemunho, type: text, required: true }
+              - { name: name, label: Nome, type: string, required: true }
+              - { name: yellow, label: Círculo amarelo, type: boolean }
+      - name: blog
+        label: Secção Blog
+        description: Os artigos editam-se em Blog.
+        type: object
+        fields:
+          - { name: eyebrow, label: Texto acima do título, type: string, required: true }
+          - { name: heading, label: Título, type: string, required: true }
+          - { name: lede, label: Texto, type: text }
+      - name: faq
+        label: Perguntas frequentes
+        type: object
+        fields:
+          - { name: eyebrow, label: Texto acima do título, type: string, required: true }
+          - { name: heading, label: Título, type: string, required: true }
+          - name: items
+            label: Perguntas
+            description: A primeira aparece aberta.
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{q}" }
+            fields:
+              - { name: q, label: Pergunta, type: string, required: true }
+              - { name: a, label: Resposta, type: text, required: true }
+      - name: contact
+        label: Secção Contactos
+        description: Telefone, email, morada e horário editam-se em Contactos e dados.
+        type: object
+        fields:
+          - { name: eyebrow, label: Texto acima do título, type: string, required: true }
+          - { name: heading, label: Título, type: string, required: true }
+          - { name: lede, label: Texto, type: text }
+
+  - name: servicos
+    label: Serviços
+    description: Cada serviço tem um cartão no Início e uma página própria. O nome do ficheiro é o endereço da página (/servicos/nome-do-ficheiro).
+    type: collection
+    path: src/content/servicos
+    format: json
+    filename: "{primary}.json"
+    operations: { rename: false }
+    view:
+      fields: [title, order]
+      primary: title
+      sort: [order, title]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - { name: title, label: Nome do serviço, type: string, required: true }
+      - name: order
+        label: Posição na lista (1 é o primeiro)
+        type: number
+        required: true
+        options: { min: 1 }
+      - { name: text, label: Texto do cartão no Início, type: text, required: true }
+      - { name: yellow, label: Ícone amarelo no cartão, type: boolean }
+      - name: seoTitle
+        label: Título da página (para o Google)
+        type: string
+        required: true
+      - name: description
+        label: Descrição (para o Google, até 170 caracteres)
+        type: text
+        required: true
+        options: { maxlength: 170 }
+      - { name: h1, label: Título principal da página, type: string, required: true }
+      - { name: lede, label: Texto de abertura, type: text, required: true }
+      - name: image
+        label: Fotografia
+        type: object
+        fields:
+          - { name: src, label: Fotografia, type: image, required: true }
+          - { name: alt, label: Descrição da fotografia, type: string, required: true }
+      - { name: pointsTitle, label: Título da lista de pontos, type: string, required: true }
+      - name: points
+        label: Pontos
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{title}" }
+        fields:
+          - { name: title, label: Título, type: string, required: true }
+          - { name: text, label: Texto, type: text, required: true }
+      - name: testimonial
+        label: Testemunho a mostrar (1, 2 ou 3, pela ordem do Início; vazio para nenhum)
+        type: number
+        options: { min: 1 }
+      - name: escolas
+        label: Escolas de onde se faz o transporte (vazio para não mostrar)
+        type: string
+        list: true
+      - name: faq
+        label: Perguntas frequentes
+        description: A primeira aparece aberta.
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{q}" }
+        fields:
+          - { name: q, label: Pergunta, type: string, required: true }
+          - { name: a, label: Resposta, type: text, required: true }
+
+  - name: contactos
+    label: Contactos e dados
+    type: file
+    path: src/content/site.json
+    format: json
+    fields:
+      - { name: name, label: Nome completo, type: string, required: true }
+      - { name: shortName, label: Nome curto, type: string, required: true }
+      - { name: tagline, label: Texto por baixo do logótipo, type: string, required: true }
+      - name: phone
+        label: Telemóvel
+        description: Com o indicativo, por exemplo +351 910 533 646. Os botões de ligar e de WhatsApp usam este número.
+        type: string
+        required: true
+        pattern:
+          regex: '^\+351 ?\d{3} ?\d{3} ?\d{3}$'
+          message: Escreva o número com +351, por exemplo +351 910 533 646.
+      - { name: email, label: Email, type: string, required: true }
+      - { name: street, label: Morada, type: string, required: true }
+      - { name: locality, label: Localidade, type: string, required: true }
+      - { name: postalCode, label: Código postal, type: string, required: true }
+      - name: opens
+        label: Abre às (de segunda a sexta)
+        type: string
+        required: true
+        pattern: { regex: '^([01]\d|2[0-3]):[0-5]\d$', message: "Use o formato 07:30." }
+      - name: closes
+        label: Fecha às (de segunda a sexta)
+        type: string
+        required: true
+        pattern: { regex: '^([01]\d|2[0-3]):[0-5]\d$', message: "Use o formato 19:00." }
+      - { name: mapsLink, label: Link do Google Maps, type: string, required: true }
+      - { name: reviewsLink, label: Link das avaliações no Google, type: string, required: true }
+      - { name: rating, label: "Avaliação no Google (por exemplo 4,9)", type: string, required: true }
+      - { name: reviewCount, label: Número de avaliações no Google, type: number, required: true }
+      - { name: instagram, label: Link do Instagram, type: string, required: true }
+      - { name: facebook, label: Link do Facebook, type: string, required: true }
+      - { name: footerText, label: Texto do rodapé, type: text, required: true }
+
   - name: blog
     label: Blog
     type: collection
@@ -51,7 +287,7 @@ content:
       - name: sources
         label: Fontes (pelo menos duas)
         type: object
-        list: { min: 2 }
+        list: { min: 2, collapsible: true }
         required: true
         fields:
           - { name: title, label: Título, type: string, required: true }
