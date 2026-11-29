@@ -9,6 +9,7 @@
 # computed in site.js and are deliberately not fields.
 settings:
   language: pt
+  name: Bloco de Notas
 
 media:
   input: public/img
