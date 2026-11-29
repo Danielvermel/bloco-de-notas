@@ -1,6 +1,7 @@
 ---
 import { nav, site, textos } from "../data/site.js";
 import { cms, SITE, TEXTOS } from "../data/cms.js";
+import Buttons from "./Buttons.astro";
 
 /**
  * `prefix` is "" on the homepage (plain #anchors) and "/" on sub-pages, where
@@ -32,9 +33,7 @@ const { prefix = "", homeHref = "#topo", mobileCta = false } = Astro.props;
       </ul>
     </nav>
     <div class="header-actions">
-      <a class="btn btn-primary header-cta" href={`${prefix}#contactos`} {...cms(TEXTOS, "botoes.contacte")}
-        >{textos.botoes.contacte}</a
-      >
+      <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} extraClass="header-cta" />
       <button
         class="hamburger"
         id="navToggle"
@@ -59,9 +58,7 @@ const { prefix = "", homeHref = "#topo", mobileCta = false } = Astro.props;
   </ul>
   {
     mobileCta && (
-      <a class="btn btn-primary btn-block" href={`${prefix}#contactos`} {...cms(TEXTOS, "botoes.contacte")}>
-        {textos.botoes.contacte}
-      </a>
+      <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} extraClass="btn-block" />
     )
   }
 </div>

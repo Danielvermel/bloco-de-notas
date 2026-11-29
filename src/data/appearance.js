@@ -188,6 +188,20 @@ export function resolveAppearance(aparencia = {}) {
   return { colors: colorVars(aparencia.cores), titulos, corpo, fsBody, fsHead };
 }
 
+// Text that sits on a DERIVED shade, which the colour fields' own contrast rules cannot
+// see: the CMS recomputes the shades from a new principal or fundo and refuses the change
+// if any of these pairs drops below its minimum. Today all pass (5.5:1 to 11.8:1).
+export const CONTRAST_CHECKS = [
+  { fg: "--footer-text", bg: "--teal-900", min: 4.5, fgLabel: "O texto do rodapé", bgLabel: "o fundo do rodapé" },
+  { fg: "--footer-soft", bg: "--teal-900", min: 4.5, fgLabel: "Os links do rodapé", bgLabel: "o fundo do rodapé" },
+  { fg: "--footer-muted", bg: "--teal-900", min: 4.5, fgLabel: "As linhas pequenas do rodapé", bgLabel: "o fundo do rodapé" },
+  { fg: "#FFFFFF", bg: "--teal-dark", min: 4.5, fgLabel: "O texto branco dos botões", bgLabel: "a cor do botão ao passar o rato" },
+  { fg: "--teal", bg: "--mint", min: 4.5, fgLabel: "A cor principal", bgLabel: "o fundo das secções verdes" },
+  { fg: "--body", bg: "--mint", min: 4.5, fgLabel: "O texto", bgLabel: "o fundo das secções verdes" },
+  { fg: "--ink", bg: "--mint", min: 4.5, fgLabel: "Os títulos", bgLabel: "o fundo das secções verdes" },
+  { fg: "--ink", bg: "--yellow-soft", min: 4.5, fgLabel: "Os títulos", bgLabel: "o amarelo claro dos ícones" },
+];
+
 // ---------------------------------------------------------------------------
 // Per-element styles. Keys are the elements' CMS keys ("<file>#<path>").
 
@@ -257,6 +271,7 @@ export function previewManifest(aparencia = {}, file = "src/content/aparencia.js
       ...Object.fromEntries(["titulos", "corpo", "tamanhoCorpo", "tamanhoTitulos"].map((k) => [`texto.${k}`, aparencia.texto?.[k] ?? ""])),
     },
     colors: Object.fromEntries(Object.entries(COLOR_VARS).map(([k, v]) => [`cores.${k}`, v])),
+    checks: CONTRAST_CHECKS,
     derived: DERIVED.map(({ name, from, format, dL, cRatio, c, dH }) => ({ name, from: `cores.${from}`, format, dL, cRatio, c, dH })),
     fonts: {
       "texto.titulos": "--font-head",

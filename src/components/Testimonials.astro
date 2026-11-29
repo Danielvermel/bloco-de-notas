@@ -1,5 +1,5 @@
 ---
-import { cms, cmsImg, cmsOn, HOME, serviceFile, SITE, TEXTOS } from "../data/cms.js";
+import { cmsList, cmsItem, cms, cmsImg, cmsOn, HOME, serviceFile, SITE, TEXTOS } from "../data/cms.js";
 import { home, site, testimonials, textos } from "../data/site.js";
 ---
 
@@ -24,10 +24,10 @@ import { home, site, testimonials, textos } from "../data/site.js";
         <span class="count">{site.reviewCount} {cmsOn ? <span {...cms(TEXTOS, "testemunhos.avaliacoesNoGoogle")}>{textos.testemunhos.avaliacoesNoGoogle}</span> : textos.testemunhos.avaliacoesNoGoogle}</span>
       </a>
     </div>
-    <div class="testi-grid">
+    <div class="testi-grid" {...cmsList(HOME, "testimonials.items")}>
       {
         testimonials.map((t, i) => (
-          <figure class="testi-card">
+          <figure class="testi-card" {...cmsItem(i)}>
             <blockquote class="testi-quote">
               <p {...cms(HOME, `testimonials.items.${i}.quote`)}>{t.quote}</p>
             </blockquote>

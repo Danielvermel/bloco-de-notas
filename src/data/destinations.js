@@ -1,0 +1,88 @@
+/**
+ * Button destinations, stored as data the CMS can offer pickers for, resolved to an
+ * href at build:
+ *
+ *   { tipo: "seccao", seccao: "contactos" }                     a section of this page
+ *   { tipo: "pagina", pagina: "/blog" }                          another page
+ *   { tipo: "pagina-seccao", pagina: "/", seccao: "contactos" }  a section of a page
+ *   { tipo: "artigo", artigo: "como-aprender-a-tabuada" }        a blog article
+ *   { tipo: "externo", url: "https://..." }                      opens in a new tab
+ *   { tipo: "telefone" } | { tipo: "whatsapp" } | { tipo: "email" }  from site.json
+ *
+ * A page or section that no longer exists is not a build failure: it logs a warning
+ * and the button falls back to the page itself (the CMS flags it in its panel).
+ */
+import { services, site } from "./site.js";
+
+const posts = Object.keys(import.meta.glob("../content/blog/*.md")).map((f) => f.split("/").pop().replace(/\.md$/, ""));
+
+// The sections (ids) each kind of page has, as the components render them.
+const HOME_SECTIONS = ["topo", "servicos", "porque-nos", "espaco", "testemunhos", "blog", "faq", "contactos"];
+const SERVICE_SECTIONS = ["faq", "contactos", "escolas"];
+
+export const PAGES = new Map([
+  ["/", HOME_SECTIONS],
+  ["/blog", ["topo"]],
+  ["/privacidade", []],
+  ...services.map((s) => [`/servicos/${s.slug}`, SERVICE_SECTIONS]),
+  ...posts.map((slug) => [`/blog/${slug}`, []]),
+]);
+
+const clean = (path) => (String(path || "/").replace(/\.html$/, "").replace(/\/index$/, "").replace(/\/+$/, "") || "/");
+const warn = (where, message) => console.warn(`[destinos] ${where}: ${message}`);
+
+/** -> { href, external } */
+export function resolveDestination(destino, currentPath, where = "button") {
+  const here = clean(currentPath);
+  const d = destino && typeof destino === "object" ? destino : {};
+  switch (d.tipo) {
+    case "seccao": {
+      const known = PAGES.get(here);
+      if (known && !known.includes(d.seccao)) warn(where, `no section "${d.seccao}" on ${here}`);
+      return { href: `#${d.seccao}`, external: false };
+    }
+    case "pagina": {
+      const page = clean(d.pagina);
+      if (!PAGES.has(page)) {
+        warn(where, `no page ${page}; falling back to ${here}`);
+        return { href: here, external: false };
+      }
+      return { href: page, external: false };
+    }
+    case "pagina-seccao": {
+      const page = clean(d.pagina);
+      if (!PAGES.has(page)) {
+        warn(where, `no page ${page}; falling back to ${here}`);
+        return { href: here, external: false };
+      }
+      if (!PAGES.get(page).includes(d.seccao)) {
+        warn(where, `no section "${d.seccao}" on ${page}; linking to the page`);
+        return { href: page, external: false };
+      }
+      return { href: page === here ? `#${d.seccao}` : `${page === "/" ? "/" : page}#${d.seccao}`, external: false };
+    }
+    case "artigo": {
+      if (!posts.includes(d.artigo)) {
+        warn(where, `no article "${d.artigo}"; linking to the blog`);
+        return { href: "/blog", external: false };
+      }
+      return { href: `/blog/${d.artigo}`, external: false };
+    }
+    case "externo": {
+      if (!/^(https:\/\/|mailto:|tel:)/.test(String(d.url || ""))) {
+        warn(where, `invalid link "${d.url}"`);
+        return { href: here, external: false };
+      }
+      return { href: d.url, external: d.url.startsWith("https://") };
+    }
+    case "telefone":
+      return { href: site.phoneHref, external: false };
+    case "whatsapp":
+      return { href: site.whatsapp, external: true };
+    case "email":
+      return { href: `mailto:${site.email}`, external: false };
+    default:
+      warn(where, `unknown destination ${JSON.stringify(destino)}`);
+      return { href: here, external: false };
+  }
+}

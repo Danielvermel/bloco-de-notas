@@ -1,0 +1,60 @@
+---
+/**
+ * A group of buttons from the JSON (texto, estilo, destino, mostrarNumero), drawn with
+ * the site's two button styles. The CMS's visual editor manages a group as a whole
+ * (preview builds tag each button with its group and index).
+ *
+ * `extraClass` adds a class to every button (header-cta, btn-block); `icons` draws the
+ * phone / WhatsApp / email icon before the label, as the contact section does.
+ */
+import { cms, cmsOn } from "../data/cms.js";
+import { resolveDestination } from "../data/destinations.js";
+import { site } from "../data/site.js";
+
+const { file, path, items = [], extraClass = "", icons = false } = Astro.props;
+const current = Astro.url.pathname;
+const buttons = items.map((b, i) => {
+  const { href, external } = resolveDestination(b.destino, current, `${file}#${path}.${i}`);
+  return {
+    b,
+    i,
+    href,
+    external,
+    cls: ["btn", b.estilo === "contorno" ? "btn-outline" : "btn-primary", extraClass].filter(Boolean).join(" "),
+    icon: icons ? b.destino?.tipo : null,
+    group: cmsOn ? { "data-cms-buttons": `${file}#${path}`, "data-cms-button": String(i) } : {},
+  };
+});
+---
+
+{
+  buttons.map(({ b, i, href, external, cls, icon, group }) =>
+    icon === "telefone" ? (
+      <a class={cls} href={href} rel={external ? "noopener" : undefined} target={external ? "_blank" : undefined} {...group}>
+        <svg viewBox="0 0 24 24" fill="none"
+          ><path
+            d="M6.5 4h3l1.3 3.2-1.9 1.2a11 11 0 0 0 4.5 4.5l1.2-1.9L18 12.5v3a1.5 1.5 0 0 1-1.6 1.5A12.5 12.5 0 0 1 5 5.6 1.5 1.5 0 0 1 6.5 4Z"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"></path></svg
+        >
+        {cmsOn ? <span {...cms(file, `${path}.${i}.texto`)}>{b.texto}</span> : b.texto}
+      </a>
+    ) : icon === "whatsapp" ? (
+      <a class={cls} href={href} rel={external ? "noopener" : undefined} target={external ? "_blank" : undefined} {...group}>
+        <svg viewBox="0 0 24 24" fill="currentColor"
+          ><path
+            d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Zm0 1.8a7.2 7.2 0 1 1-3.7 13.4l-.3-.2-2.4.6.6-2.3-.2-.3A7.2 7.2 0 0 1 12 4.8Zm-2.3 3c-.2 0-.5 0-.7.4-.2.4-.9.9-.9 2.1s.9 2.5 1 2.6c.1.2 1.7 2.8 4.3 3.8 2.1.8 2.5.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.6-.3c-.3-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1-.7-.3-1.4-.6-2.1-1.5-.5-.6-.8-1.3-.9-1.5-.1-.2 0-.4.1-.5l.4-.5.3-.5v-.4c0-.1-.5-1.3-.7-1.8-.2-.4-.4-.4-.5-.4h-.4Z"
+          ></path></svg
+        >
+        {cmsOn ? <span {...cms(file, `${path}.${i}.texto`)}>{b.texto}</span> : b.texto}
+      </a>
+    ) : b.mostrarNumero ? (
+      <a class={cls} href={href} rel={external ? "noopener" : undefined} target={external ? "_blank" : undefined} {...group}>
+        {cmsOn ? <span {...cms(file, `${path}.${i}.texto`)}>{b.texto}</span> : b.texto} {site.phoneSpoken}
+      </a>
+    ) : (
+      <a class={cls} href={href} rel={external ? "noopener" : undefined} target={external ? "_blank" : undefined} {...group} {...cms(file, `${path}.${i}.texto`)}>{b.texto}</a>
+    ),
+  )
+}

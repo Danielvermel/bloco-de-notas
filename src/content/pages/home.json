@@ -10,6 +10,24 @@
       "Transporte e refeições",
       "Comunicação com os pais"
     ],
+    "botoes": [
+      {
+        "texto": "Contacte-nos",
+        "estilo": "principal",
+        "destino": {
+          "tipo": "seccao",
+          "seccao": "contactos"
+        }
+      },
+      {
+        "texto": "Conhecer o espaço",
+        "estilo": "contorno",
+        "destino": {
+          "tipo": "seccao",
+          "seccao": "espaco"
+        }
+      }
+    ],
     "image": {
       "src": "/img/hero-alunos-a-estudar.webp",
       "alt": "Aluno a resolver exercícios num caderno, com apoio ao estudo no Bloco de Notas"

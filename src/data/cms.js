@@ -17,6 +17,10 @@ export const cms = (file, path) => ({
   ...(cmsOn ? { "data-cms": `${file}#${path}` } : {}),
   ...elementHook(`${file}#${path}`),
 });
+// Lists the visual editor can add to, reorder and trim (preview builds only):
+// the container carries the list's key, each item its index.
+export const cmsList = (file, path) => (cmsOn ? { "data-cms-list": `${file}#${path}` } : {});
+export const cmsItem = (index) => (cmsOn ? { "data-cms-item": String(index) } : {});
 export const TEXTOS = "src/content/textos.json";
 export const SITE = "src/content/site.json";
 export const cmsImg = (file, src, alt) =>

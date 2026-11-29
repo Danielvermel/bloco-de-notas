@@ -1,9 +1,10 @@
 ---
-import { cms, cmsImg, cmsOn, HOME, serviceFile, SITE, TEXTOS } from "../../data/cms.js";
+import { cmsList, cmsItem, cms, cmsImg, cmsOn, HOME, serviceFile, SITE, TEXTOS } from "../../data/cms.js";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/Header.astro";
 import Contact from "../../components/Contact.astro";
 import Footer from "../../components/Footer.astro";
+import Buttons from "../../components/Buttons.astro";
 import { services, site, testimonials, textos } from "../../data/site.js";
 import { breadcrumbList, business, graph, serviceNode, serviceUrl, webPage, website } from "../../data/schema.js";
 
@@ -82,10 +83,7 @@ const jsonLd = graph(
         <h1 {...cms(serviceFile(service.slug), "h1")}>{page.h1}</h1>
         <p class="lede" {...cms(serviceFile(service.slug), "lede")}>{page.lede}</p>
         <div class="svc-hero-actions">
-          <a class="btn btn-primary" href="#contactos" {...cms(TEXTOS, "botoes.marcarVisita")}>{textos.botoes.marcarVisita}</a>
-          <a class="btn btn-outline" href={site.whatsapp} rel="noopener" target="_blank">
-            {cmsOn ? <span {...cms(TEXTOS, "botoes.whatsapp")}>{textos.botoes.whatsapp}</span> : textos.botoes.whatsapp} {site.phoneSpoken}
-          </a>
+          <Buttons file={TEXTOS} path="servico.botoes" items={textos.servico.botoes} />
         </div>
         <p class="svc-hero-meta">
           <span class="star" aria-hidden="true">★</span>
@@ -110,10 +108,10 @@ const jsonLd = graph(
           <span class="eyebrow" {...cms(serviceFile(service.slug), "title")}>{service.title}</span>
           <h2 {...cms(serviceFile(service.slug), "pointsTitle")}>{page.pointsTitle}</h2>
         </div>
-        <ul class="svc-points">
+        <ul class="svc-points" {...cmsList(serviceFile(service.slug), "points")}>
           {
             page.points.map((p, i) => (
-              <li>
+              <li {...cmsItem(i)}>
                 <h3 {...cms(serviceFile(service.slug), `points.${i}.title`)}>{p.title}</h3>
                 <p {...cms(serviceFile(service.slug), `points.${i}.text`)}>{p.text}</p>
               </li>
@@ -127,8 +125,8 @@ const jsonLd = graph(
       page.escolas && (
         <section class="container svc-schools" aria-labelledby="escolas">
           <h2 id="escolas" {...cms(TEXTOS, "servico.escolasTitulo")}>{textos.servico.escolasTitulo}</h2>
-          <ul>
-            {page.escolas.map((e, i) => <li {...cms(serviceFile(service.slug), `escolas.${i}`)}>{e}</li>)}
+          <ul {...cmsList(serviceFile(service.slug), "escolas")}>
+            {page.escolas.map((e, i) => <li {...cmsItem(i)} {...cms(serviceFile(service.slug), `escolas.${i}`)}>{e}</li>)}
           </ul>
           <p>{cmsOn ? <span {...cms(TEXTOS, "servico.outraEscola")}>{textos.servico.outraEscola}</span> : textos.servico.outraEscola} <a href="#contactos" {...cms(TEXTOS, "servico.faleConnosco")}>{textos.servico.faleConnosco}</a>.</p>
         </section>
@@ -154,10 +152,10 @@ const jsonLd = graph(
           <span class="eyebrow no-bar" {...cms(TEXTOS, "servico.perguntas")}>{textos.servico.perguntas}</span>
           <h2>Sobre {service.title.toLowerCase()}</h2>
         </div>
-        <div class="svc-faq">
+        <div class="svc-faq" {...cmsList(serviceFile(service.slug), "faq")}>
           {
             page.faq.map((item, i) => (
-              <details open={i === 0}>
+              <details open={i === 0} {...cmsItem(i)}>
                 <summary>{cmsOn ? <span {...cms(serviceFile(service.slug), `faq.${i}.q`)}>{item.q}</span> : item.q}</summary>
                 <p {...cms(serviceFile(service.slug), `faq.${i}.a`)}>{item.a}</p>
               </details>

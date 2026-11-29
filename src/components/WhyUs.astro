@@ -1,5 +1,5 @@
 ---
-import { cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
+import { cmsList, cmsItem, cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
 import { home, whyUs } from "../data/site.js";
 ---
 
@@ -14,10 +14,10 @@ import { home, whyUs } from "../data/site.js";
         <p {...cms(HOME, "whyUs.pledge")}>{home.whyUs.pledge}</p>
       </div>
     </div>
-    <ol class="why-list">
+    <ol class="why-list" {...cmsList(HOME, "whyUs.items")}>
       {
         whyUs.map((item, i) => (
-          <li>
+          <li {...cmsItem(i)}>
             <span class="why-num">{String(i + 1).padStart(2, "0")}</span>
             <div class="why-item">
               <h3 {...cms(HOME, `whyUs.items.${i}.title`)}>{item.title}</h3>

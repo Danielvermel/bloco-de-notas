@@ -1,4 +1,17 @@
 {
+  "cabecalho": {
+    "botoes": [
+      {
+        "texto": "Contacte-nos",
+        "estilo": "principal",
+        "destino": {
+          "tipo": "pagina-seccao",
+          "pagina": "/",
+          "seccao": "contactos"
+        }
+      }
+    ]
+  },
   "menu": {
     "servicos": "Serviços",
     "porqueNos": "Porquê Nós",
@@ -7,15 +20,10 @@
     "faq": "FAQ"
   },
   "botoes": {
-    "contacte": "Contacte-nos",
-    "conhecerEspaco": "Conhecer o espaço",
     "saberMais": "Saber mais →",
     "verMaisFotos": "Ver mais fotos",
     "verTodosArtigos": "Ver todos os artigos →",
-    "ligar": "Ligar agora",
-    "whatsapp": "WhatsApp",
-    "abrirMapa": "Abrir no Google Maps →",
-    "marcarVisita": "Marcar uma visita"
+    "abrirMapa": "Abrir no Google Maps →"
   },
   "rodape": {
     "navegacao": "Navegação",
@@ -45,7 +53,23 @@
     "consentimentoLink": "Política de Privacidade",
     "consentimentoDepois": "e autorizo o Bloco de Notas a contactar-me sobre este pedido.",
     "enviar": "Enviar mensagem",
-    "nota": "Não partilhamos os seus dados com terceiros."
+    "nota": "Não partilhamos os seus dados com terceiros.",
+    "botoes": [
+      {
+        "texto": "Ligar agora",
+        "estilo": "principal",
+        "destino": {
+          "tipo": "telefone"
+        }
+      },
+      {
+        "texto": "WhatsApp",
+        "estilo": "contorno",
+        "destino": {
+          "tipo": "whatsapp"
+        }
+      }
+    ]
   },
   "servico": {
     "inicio": "Início",
@@ -55,7 +79,25 @@
     "faleConnosco": "Fale connosco",
     "perguntas": "Perguntas frequentes",
     "outrosServicos": "Outros serviços",
-    "tudoNumSoLugar": "Tudo num só lugar"
+    "tudoNumSoLugar": "Tudo num só lugar",
+    "botoes": [
+      {
+        "texto": "Marcar uma visita",
+        "estilo": "principal",
+        "destino": {
+          "tipo": "seccao",
+          "seccao": "contactos"
+        }
+      },
+      {
+        "texto": "WhatsApp",
+        "estilo": "contorno",
+        "destino": {
+          "tipo": "whatsapp"
+        },
+        "mostrarNumero": true
+      }
+    ]
   },
   "blog": {
     "eyebrow": "Blog",

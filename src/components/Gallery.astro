@@ -1,5 +1,5 @@
 ---
-import { cms, cmsImg, cmsOn, HOME, serviceFile, TEXTOS } from "../data/cms.js";
+import { cmsList, cmsItem, cms, cmsImg, cmsOn, HOME, serviceFile, TEXTOS } from "../data/cms.js";
 import { gallery, home, textos } from "../data/site.js";
 ---
 
@@ -10,12 +10,13 @@ import { gallery, home, textos } from "../data/site.js";
       <h2 {...cms(HOME, "gallery.heading")}>{home.gallery.heading}</h2>
       <p class="lede" {...cms(HOME, "gallery.lede")}>{home.gallery.lede}</p>
     </div>
-    <div class="gallery is-collapsed" id="gallery">
+    <div class="gallery is-collapsed" id="gallery" {...cmsList(HOME, "gallery.photos")}>
       {
         gallery.map((photo, i) => (
           <button
             type="button"
             class:list={[{ feature: photo.feature }]}
+            {...cmsItem(i)}
             data-src={photo.src}
             data-alt={photo.short}
           >
