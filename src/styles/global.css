@@ -1,28 +1,20 @@
-/* ---------- Fonts (self-hosted, variable, latin subset) ---------- */
-@font-face{font-family:"Bricolage Grotesque";src:url("/fonts/BricolageGrotesque-var.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
-@font-face{font-family:"Hanken Grotesk";src:url("/fonts/HankenGrotesk-var.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+/* ---------- Fonts and brand colours ----------
+   The @font-face rules, the brand colours, their derived shades, --font-head,
+   --font-body, --fs-body and --fs-head come from src/content/aparencia.json, which
+   the client edits in the CMS (Aparência). BaseLayout renders them into <head> with
+   src/data/appearance.js. Font sizes below multiply today's sizes by --fs-body or
+   --fs-head (1 by default). */
 
 /* ---------- Design tokens ---------- */
 :root{
-  --teal:#0E5F55;
-  --teal-dark:#0A3F39;
-  --teal-900:#062B27;
-  --paper:#FAF6EC;
-  --mint:#E7F0EC;
-  --yellow:#F6C544;
-  --ink:#15322D;
-  --body:#3E4A46;
-  --hairline:rgba(10,60,55,.12);
+  --hairline:rgba(var(--shade-rgb),.12);
   --card:#fff;
-
-  --font-head:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --font-body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
 
   --radius-card:20px;
   --radius-img:16px;
   --radius-input:12px;
-  --shadow-card:0 12px 30px -18px rgba(10,60,55,.22);
-  --shadow-float:0 18px 40px -20px rgba(10,60,55,.34);
+  --shadow-card:0 12px 30px -18px rgba(var(--shade-rgb),.22);
+  --shadow-float:0 18px 40px -20px rgba(var(--shade-rgb),.34);
 
   --header-h:72px;
   --maxw:1180px;
@@ -38,7 +30,7 @@ body{
   background:var(--paper);
   color:var(--body);
   font-family:var(--font-body);
-  font-size:clamp(15.5px,1.3vw,17.5px);
+  font-size:calc(clamp(15.5px,1.3vw,17.5px) * var(--fs-body,1));
   font-weight:400;
   line-height:1.6;
   -webkit-font-smoothing:antialiased;
@@ -49,9 +41,9 @@ svg{display:block}
 a{color:var(--teal)}
 p{margin:0 0 1em}
 h1,h2,h3{font-family:var(--font-head);color:var(--ink);margin:0 0 .5em;letter-spacing:-.02em}
-h1{font-weight:800;font-size:clamp(38px,5.4vw,66px);line-height:1.04}
-h2{font-weight:800;font-size:clamp(28px,3.6vw,44px);line-height:1.08}
-h3{font-weight:700;font-size:clamp(17px,1.6vw,20px);line-height:1.2;letter-spacing:-.01em}
+h1{font-weight:800;font-size:calc(clamp(38px,5.4vw,66px) * var(--fs-head,1));line-height:1.04}
+h2{font-weight:800;font-size:calc(clamp(28px,3.6vw,44px) * var(--fs-head,1));line-height:1.08}
+h3{font-weight:700;font-size:calc(clamp(17px,1.6vw,20px) * var(--fs-head,1));line-height:1.2;letter-spacing:-.01em}
 ul{margin:0;padding:0;list-style:none}
 main{overflow-x:hidden}
 
@@ -62,7 +54,7 @@ main{overflow-x:hidden}
 
 .eyebrow{
   display:inline-flex;align-items:center;gap:10px;
-  font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  font-size:calc(12.5px * var(--fs-body,1));font-weight:700;letter-spacing:.14em;text-transform:uppercase;
   color:var(--teal);margin-bottom:18px;
 }
 .eyebrow::before{content:"";width:22px;height:2px;border-radius:2px;background:var(--yellow);flex:none}
@@ -70,7 +62,7 @@ main{overflow-x:hidden}
 
 .section-head{max-width:640px;margin:0 0 clamp(36px,5vw,56px)}
 .section-head.is-centered{margin-inline:auto;text-align:center}
-.lede{font-size:clamp(16px,1.4vw,18.5px);color:var(--body);max-width:52ch}
+.lede{font-size:calc(clamp(16px,1.4vw,18.5px) * var(--fs-body,1));color:var(--body);max-width:52ch}
 
 mark.hl{
   background:none;color:inherit;padding:0 .06em;
@@ -81,7 +73,7 @@ mark.hl{
 /* ---------- Buttons ---------- */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:9px;
-  font-family:var(--font-body);font-weight:700;font-size:15px;line-height:1;
+  font-family:var(--font-body);font-weight:700;font-size:calc(15px * var(--fs-body,1));line-height:1;
   padding:14px 24px;border-radius:999px;text-decoration:none;white-space:nowrap;
   border:1.5px solid transparent;cursor:pointer;min-height:48px;
   transition:background-color .16s ease,color .16s ease,border-color .16s ease,transform .16s ease;

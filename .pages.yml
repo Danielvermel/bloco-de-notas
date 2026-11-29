@@ -246,6 +246,99 @@ content:
       - { name: facebook, label: Link do Facebook, type: string, required: true }
       - { name: footerText, label: Texto do rodapé, type: text, required: true }
 
+  - name: aparencia
+    label: Aparência
+    type: file
+    path: src/content/aparencia.json
+    format: json
+    description: As cores e as letras do site inteiro. Os tons mais claros e mais escuros acompanham estas cores sozinhos.
+    fields:
+      - name: cores
+        label: Cores
+        type: object
+        fields:
+          - name: principal
+            label: Principal
+            description: Botões, links, ícones e o fundo do rodapé (num tom mais escuro).
+            type: color
+            required: true
+            options:
+              contrast:
+                - { against: "#FFFFFF", label: o texto branco dos botões, min: 4.5 }
+                - { against: fundo, min: 4.5 }
+          - name: titulos
+            label: Títulos
+            description: A cor dos títulos.
+            type: color
+            required: true
+            options:
+              contrast:
+                - { against: fundo, min: 4.5 }
+          - name: destaque
+            label: Destaque
+            description: O amarelo das marcas por baixo das palavras em destaque e dos pequenos traços.
+            type: color
+            required: true
+            options:
+              contrast:
+                - { against: titulos, min: 4.5 }
+          - name: fundo
+            label: Fundo
+            description: A cor de fundo das páginas.
+            type: color
+            required: true
+          - name: texto
+            label: Texto
+            description: A cor do texto corrido.
+            type: color
+            required: true
+            options:
+              contrast:
+                - { against: fundo, min: 4.5 }
+      - name: texto
+        label: Texto
+        type: object
+        fields:
+          - name: titulos
+            label: Letra dos títulos
+            type: select
+            required: true
+            options:
+              values:
+                - { value: bricolage, label: Bricolage Grotesque (a atual) }
+                - { value: hanken, label: Hanken Grotesk }
+                - { value: inter, label: Inter (neutra) }
+                - { value: nunito, label: Nunito (arredondada) }
+                - { value: lora, label: Lora (com serifa) }
+          - name: corpo
+            label: Letra do texto
+            type: select
+            required: true
+            options:
+              values:
+                - { value: hanken, label: Hanken Grotesk (a atual) }
+                - { value: bricolage, label: Bricolage Grotesque }
+                - { value: inter, label: Inter (neutra) }
+                - { value: nunito, label: Nunito (arredondada) }
+                - { value: lora, label: Lora (com serifa) }
+          - name: tamanhoCorpo
+            label: Tamanho do texto
+            type: select
+            required: true
+            options:
+              values:
+                - { value: pequeno, label: Pequeno }
+                - { value: normal, label: Normal }
+                - { value: grande, label: Grande }
+          - name: tamanhoTitulos
+            label: Tamanho dos títulos
+            type: select
+            required: true
+            options:
+              values:
+                - { value: pequeno, label: Pequeno }
+                - { value: normal, label: Normal }
+                - { value: grande, label: Grande }
   - name: blog
     label: Blog
     type: collection

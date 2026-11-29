@@ -45,7 +45,7 @@ import { stats } from "../data/site.js";
     font-family: var(--font-head);
     font-weight: 800;
     letter-spacing: -0.02em;
-    font-size: clamp(30px, 3.6vw, 42px);
+    font-size: calc(clamp(30px, 3.6vw, 42px) * var(--fs-head,1));
     line-height: 1;
     color: var(--yellow);
     display: inline-flex;
@@ -56,7 +56,7 @@ import { stats } from "../data/site.js";
     font-size: 0.7em;
   }
   .stat-label {
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-body,1));
     color: rgba(255, 255, 255, 0.82);
     font-weight: 500;
   }

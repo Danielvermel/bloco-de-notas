@@ -91,7 +91,7 @@ const buildYear = new Date().getFullYear();
 <style is:global>
   .site-footer {
     background: var(--teal-900);
-    color: #bfd6d0;
+    color: var(--footer-text);
     padding: clamp(48px, 7vw, 72px) 0 28px;
   }
   .footer-grid {
@@ -108,10 +108,10 @@ const buildYear = new Date().getFullYear();
     color: var(--yellow);
   }
   .footer-brand p {
-    color: #9fbcb5;
+    color: var(--footer-soft);
     margin: 16px 0;
     max-width: 34ch;
-    font-size: 14.5px;
+    font-size: calc(14.5px * var(--fs-body,1));
   }
   .footer-rating {
     display: inline-flex;
@@ -127,7 +127,7 @@ const buildYear = new Date().getFullYear();
   }
   .site-footer h3 {
     color: #fff;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-body,1));
     letter-spacing: 0.04em;
     text-transform: uppercase;
     margin-bottom: 16px;
@@ -136,23 +136,23 @@ const buildYear = new Date().getFullYear();
     margin-bottom: 11px;
   }
   .site-footer a {
-    color: #bfd6d0;
+    color: var(--footer-text);
     text-decoration: none;
-    font-size: 14.5px;
+    font-size: calc(14.5px * var(--fs-body,1));
   }
   .site-footer a:hover {
     color: var(--yellow);
   }
   .footer-contact address {
     font-style: normal;
-    color: #9fbcb5;
-    font-size: 14.5px;
+    color: var(--footer-soft);
+    font-size: calc(14.5px * var(--fs-body,1));
     line-height: 1.7;
   }
   .footer-bottom {
     padding-top: 24px;
-    font-size: 13.5px;
-    color: #7fa39c;
+    font-size: calc(13.5px * var(--fs-body,1));
+    color: var(--footer-muted);
     display: flex;
     flex-wrap: wrap;
     gap: 6px 18px;
@@ -163,7 +163,7 @@ const buildYear = new Date().getFullYear();
     margin: 0;
   }
   .footer-bottom a {
-    color: #7fa39c;
+    color: var(--footer-muted);
     text-decoration: none;
   }
   .footer-bottom a:hover {
@@ -173,7 +173,7 @@ const buildYear = new Date().getFullYear();
     text-decoration: underline;
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
-    text-decoration-color: rgba(127, 163, 156, 0.6);
+    text-decoration-color: rgba(var(--footer-muted-rgb), 0.6);
   }
   .footer-bottom a.footer-dev-link:hover {
     text-decoration-color: currentColor;

@@ -166,7 +166,7 @@ const jsonLd = graph(
 
 <style is:global>
   .page-article {
-    font-size: 17px;
+    font-size: calc(17px * var(--fs-body,1));
   }
   .article {
     padding: clamp(32px, 5vw, 60px) 0 clamp(56px, 8vw, 96px);
@@ -179,7 +179,7 @@ const jsonLd = graph(
     margin-block: clamp(20px, 3vw, 32px) clamp(28px, 4vw, 44px);
   }
   .crumbs {
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-body,1));
     margin-bottom: 18px;
     color: var(--body);
   }
@@ -189,16 +189,16 @@ const jsonLd = graph(
     text-decoration: none;
   }
   .article-head h1 {
-    font-size: clamp(32px, 4.6vw, 50px);
+    font-size: calc(clamp(32px, 4.6vw, 50px) * var(--fs-head,1));
     line-height: 1.08;
     margin-bottom: 16px;
   }
   .article-lede {
-    font-size: clamp(17px, 1.6vw, 20px);
+    font-size: calc(clamp(17px, 1.6vw, 20px) * var(--fs-head,1));
     margin-bottom: 14px;
   }
   .post-meta {
-    font-size: 13.5px;
+    font-size: calc(13.5px * var(--fs-body,1));
     font-weight: 600;
     color: var(--teal);
     margin: 0;
@@ -210,7 +210,7 @@ const jsonLd = graph(
     border-radius: var(--radius-img);
   }
   .article-figure figcaption {
-    font-size: 12.5px;
+    font-size: calc(12.5px * var(--fs-body,1));
     color: var(--body);
     margin-top: 8px;
   }
@@ -218,7 +218,7 @@ const jsonLd = graph(
     color: inherit;
   }
   .prose h2 {
-    font-size: clamp(23px, 2.6vw, 30px);
+    font-size: calc(clamp(23px, 2.6vw, 30px) * var(--fs-head,1));
     margin: 1.8em 0 0.5em;
   }
   .prose h3 {
@@ -256,7 +256,7 @@ const jsonLd = graph(
     width: 100%;
     border-collapse: collapse;
     margin: 0 0 1.3em;
-    font-size: 15px;
+    font-size: calc(15px * var(--fs-body,1));
     display: block;
     overflow-x: auto;
   }
@@ -296,23 +296,23 @@ const jsonLd = graph(
   .sources {
     border-top: 1px solid var(--hairline);
     padding-top: 8px;
-    font-size: 15px;
+    font-size: calc(15px * var(--fs-body,1));
   }
   .sources h2 {
-    font-size: 20px;
+    font-size: calc(20px * var(--fs-head,1));
   }
   .sources a {
     word-break: break-word;
   }
   .sources-note {
-    font-size: 13.5px;
+    font-size: calc(13.5px * var(--fs-body,1));
     margin-top: 1em;
   }
   .related {
     margin-top: clamp(40px, 6vw, 64px);
   }
   .related h2 {
-    font-size: 24px;
+    font-size: calc(24px * var(--fs-head,1));
   }
   .related ul {
     display: grid;

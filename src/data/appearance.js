@@ -1,0 +1,226 @@
+/**
+ * Aparência: the site-wide design settings a client can change in the CMS
+ * (src/content/aparencia.json): five brand colours, the heading and body fonts,
+ * and a three-step size for body text and for headings. Nothing per element.
+ *
+ * Every other shade the design uses is DERIVED from those five colours, keeping
+ * today's relationship in OKLCH: each derived shade stores how far it sits from its
+ * base in lightness, chroma (as a ratio) and hue. With today's colours the
+ * derivation returns today's literals exactly; with a new colour the darker
+ * buttons, the footer's text tints and the soft highlight move with it.
+ *
+ * Pure, no imports: BaseLayout and 404 render it, and the CMS's visual editor
+ * reads the same spec from the preview manifest so a change applies live.
+ */
+
+// Today's brand, which the derivation is anchored to. Do not edit these to restyle
+// the site: edit src/content/aparencia.json. They only define the relationships.
+const ANCHOR = {
+  principal: "#0E5F55",
+  titulos: "#15322D",
+  destaque: "#F6C544",
+  fundo: "#FAF6EC",
+  texto: "#3E4A46",
+};
+
+// The CSS variable each client colour sets. global.css and the components read
+// these names; they predate the CMS and are kept so no rule had to change.
+export const COLOR_VARS = {
+  principal: "--teal",
+  titulos: "--ink",
+  destaque: "--yellow",
+  fundo: "--paper",
+  texto: "--body",
+};
+
+// Derived shades: variable, base colour, today's value, output format.
+// "hex" -> #rrggbb, "rgb" -> "r,g,b" for use inside rgba(var(--x),alpha).
+const DERIVED_TARGETS = [
+  { name: "--teal-dark", from: "principal", anchor: "#0A3F39", format: "hex" },
+  { name: "--teal-900", from: "principal", anchor: "#062B27", format: "hex" },
+  { name: "--mint", from: "principal", anchor: "#E7F0EC", format: "hex" },
+  { name: "--footer-text", from: "principal", anchor: "#BFD6D0", format: "hex" },
+  { name: "--footer-soft", from: "principal", anchor: "#9FBCB5", format: "hex" },
+  { name: "--footer-muted", from: "principal", anchor: "#7FA39C", format: "hex" },
+  { name: "--yellow-soft", from: "destaque", anchor: "#FBE7A0", format: "hex" },
+  // Translucent hairlines and shadows: rgba(var(--shade-rgb), .12) and so on.
+  { name: "--shade-rgb", from: "principal", anchor: "#0A3C37", format: "rgb" },
+  { name: "--footer-muted-rgb", from: "principal", anchor: "#7FA39C", format: "rgb" },
+  { name: "--teal-900-rgb", from: "principal", anchor: "#062B27", format: "rgb" },
+  // Plain copies of a base, as r,g,b, for translucent fills.
+  { name: "--teal-rgb", from: "principal", anchor: "#0E5F55", format: "rgb" },
+  { name: "--paper-rgb", from: "fundo", anchor: "#FAF6EC", format: "rgb" },
+];
+
+// ---------------------------------------------------------------------------
+// Colour maths: sRGB <-> OKLab <-> OKLCH (Björn Ottosson's matrices).
+
+const HEX = /^#([0-9a-f]{6})$/i;
+
+export const parseHex = (hex) => {
+  const m = HEX.exec(String(hex).trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+
+const toHex = (rgb) =>
+  "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+
+const lin = (c) => {
+  const v = c / 255;
+  return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+};
+const gam = (v) => {
+  const c = v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
+  return Math.max(0, Math.min(255, Math.round(c * 255)));
+};
+
+export const rgbToOklch = ([r, g, b]) => {
+  const R = lin(r), G = lin(g), B = lin(b);
+  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [L, Math.hypot(a, bb), (Math.atan2(bb, a) * 180) / Math.PI];
+};
+
+export const oklchToRgb = ([L, C, H]) => {
+  const a = C * Math.cos((H * Math.PI) / 180);
+  const b = C * Math.sin((H * Math.PI) / 180);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    gam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+    gam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+    gam(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
+  ];
+};
+
+// How a derived shade relates to its base, in OKLCH.
+const relation = (base, target) => {
+  const [L1, C1, H1] = rgbToOklch(parseHex(base));
+  const [L2, C2, H2] = rgbToOklch(parseHex(target));
+  return { dL: L2 - L1, cRatio: C1 > 1e-6 ? C2 / C1 : 0, c: C2, dH: H2 - H1 };
+};
+
+// The spec the CMS also receives: everything needed to recompute a shade.
+export const DERIVED = DERIVED_TARGETS.map((t) => ({
+  name: t.name,
+  from: t.from,
+  format: t.format,
+  ...relation(ANCHOR[t.from], t.anchor),
+}));
+
+export const applyRelation = (baseHex, rel) => {
+  const rgb = parseHex(baseHex);
+  if (!rgb) return null;
+  const [L, C, H] = rgbToOklch(rgb);
+  // A grey base has no hue to keep a ratio of; fall back to today's chroma.
+  const nextC = C > 1e-6 ? C * rel.cRatio : rel.c;
+  const nextL = Math.max(0, Math.min(1, L + rel.dL));
+  return oklchToRgb([nextL, Math.max(0, nextC), H + rel.dH]);
+};
+
+/** Every colour variable, from the five client colours. */
+export function colorVars(cores = {}) {
+  const base = {};
+  for (const key of Object.keys(COLOR_VARS)) {
+    base[key] = parseHex(cores[key]) ? String(cores[key]).toUpperCase() : ANCHOR[key];
+  }
+  const vars = {};
+  for (const [key, name] of Object.entries(COLOR_VARS)) vars[name] = base[key];
+  for (const d of DERIVED) {
+    const rgb = applyRelation(base[d.from], d);
+    vars[d.name] = d.format === "rgb" ? rgb.join(",") : toHex(rgb);
+  }
+  return vars;
+}
+
+// ---------------------------------------------------------------------------
+// Fonts: a short list, all self-hosted variable woff2 (latin subset), all SIL Open
+// Font License 1.1 (licences in docs/fonts/). Only the chosen ones are declared
+// and preloaded, so the others cost nothing.
+
+export const FONTS = {
+  bricolage: { family: "Bricolage Grotesque", file: "/fonts/BricolageGrotesque-var.woff2", weight: "200 800", fallback: 'system-ui,-apple-system,"Segoe UI",sans-serif' },
+  hanken: { family: "Hanken Grotesk", file: "/fonts/HankenGrotesk-var.woff2", weight: "100 900", fallback: 'system-ui,-apple-system,"Segoe UI",sans-serif' },
+  inter: { family: "Inter", file: "/fonts/Inter-var.woff2", weight: "100 900", fallback: 'system-ui,-apple-system,"Segoe UI",sans-serif' },
+  nunito: { family: "Nunito", file: "/fonts/Nunito-var.woff2", weight: "200 1000", fallback: 'system-ui,-apple-system,"Segoe UI",sans-serif' },
+  lora: { family: "Lora", file: "/fonts/Lora-var.woff2", weight: "400 700", fallback: 'Georgia,"Times New Roman",serif' },
+};
+
+const DEFAULT_FONTS = { titulos: "bricolage", corpo: "hanken" };
+
+// Three steps, multiplying today's clamp() sizes so the responsive behaviour stays.
+// The smallest body step keeps the smallest body text at 15px or more on a phone
+// (the base is clamp(15.5px, ...): 15.5 x 0.97 = 15.04).
+export const SIZES = {
+  corpo: { pequeno: 0.97, normal: 1, grande: 1.08 },
+  titulos: { pequeno: 0.92, normal: 1, grande: 1.08 },
+};
+export const MIN_BODY_PX = 15;
+const BODY_BASE_MIN_PX = 15.5;
+
+const fontStack = (id) => `"${FONTS[id].family}",${FONTS[id].fallback}`;
+const fontFace = (id) =>
+  `@font-face{font-family:"${FONTS[id].family}";src:url("${FONTS[id].file}") format("woff2");font-weight:${FONTS[id].weight};font-style:normal;font-display:swap}`;
+
+export function resolveAppearance(aparencia = {}) {
+  const texto = aparencia.texto || {};
+  const titulos = FONTS[texto.titulos] ? texto.titulos : DEFAULT_FONTS.titulos;
+  const corpo = FONTS[texto.corpo] ? texto.corpo : DEFAULT_FONTS.corpo;
+  const fsBody = SIZES.corpo[texto.tamanhoCorpo] ?? 1;
+  const fsHead = SIZES.titulos[texto.tamanhoTitulos] ?? 1;
+  if (BODY_BASE_MIN_PX * fsBody < MIN_BODY_PX) {
+    throw new Error(`Aparência: body text would be ${BODY_BASE_MIN_PX * fsBody}px on a phone, under ${MIN_BODY_PX}px.`);
+  }
+  return { colors: colorVars(aparencia.cores), titulos, corpo, fsBody, fsHead };
+}
+
+/** The <style> the layout puts in <head>: the chosen fonts and every :root variable. */
+export function appearanceCss(aparencia) {
+  const a = resolveAppearance(aparencia);
+  const faces = [...new Set([a.titulos, a.corpo])].map(fontFace).join("");
+  const vars = Object.entries(a.colors).map(([k, v]) => `${k}:${v}`);
+  vars.push(`--font-head:${fontStack(a.titulos)}`, `--font-body:${fontStack(a.corpo)}`);
+  vars.push(`--fs-body:${a.fsBody}`, `--fs-head:${a.fsHead}`);
+  return `${faces}:root{${vars.join(";")}}`;
+}
+
+/** Font files to preload: only the chosen ones, heading first. */
+export function fontPreloads(aparencia) {
+  const a = resolveAppearance(aparencia);
+  return [...new Set([a.titulos, a.corpo])].map((id) => FONTS[id].file);
+}
+
+/**
+ * Preview builds only (CMS_PREVIEW=1): what the CMS needs to change the appearance
+ * live in its editor. The file and key paths it edits, the variable each one sets,
+ * the derivation spec, the fonts and the size steps.
+ */
+export function previewManifest(aparencia = {}, file = "src/content/aparencia.json") {
+  return {
+    file,
+    // The values this build was made with, by key path.
+    values: {
+      ...Object.fromEntries(Object.keys(COLOR_VARS).map((k) => [`cores.${k}`, aparencia.cores?.[k] ?? ANCHOR[k]])),
+      ...Object.fromEntries(["titulos", "corpo", "tamanhoCorpo", "tamanhoTitulos"].map((k) => [`texto.${k}`, aparencia.texto?.[k] ?? ""])),
+    },
+    colors: Object.fromEntries(Object.entries(COLOR_VARS).map(([k, v]) => [`cores.${k}`, v])),
+    derived: DERIVED.map(({ name, from, format, dL, cRatio, c, dH }) => ({ name, from: `cores.${from}`, format, dL, cRatio, c, dH })),
+    fonts: {
+      "texto.titulos": "--font-head",
+      "texto.corpo": "--font-body",
+      options: Object.fromEntries(Object.entries(FONTS).map(([id, f]) => [id, { family: f.family, file: f.file, weight: f.weight, stack: fontStack(id) }])),
+    },
+    sizes: {
+      // The CMS refuses a step that puts the smallest body text under minPx on a phone.
+      "texto.tamanhoCorpo": { var: "--fs-body", steps: SIZES.corpo, baseMinPx: BODY_BASE_MIN_PX, minPx: MIN_BODY_PX },
+      "texto.tamanhoTitulos": { var: "--fs-head", steps: SIZES.titulos },
+    },
+  };
+}

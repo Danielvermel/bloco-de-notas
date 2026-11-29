@@ -198,7 +198,7 @@ const jsonLd = graph(
 
 <style is:global>
   .crumbs {
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-body,1));
     margin-bottom: 18px;
     color: var(--body);
   }
@@ -216,7 +216,7 @@ const jsonLd = graph(
     padding-block: clamp(32px, 5vw, 64px) clamp(16px, 3vw, 32px);
   }
   .svc-hero h1 {
-    font-size: clamp(32px, 4.6vw, 54px);
+    font-size: calc(clamp(32px, 4.6vw, 54px) * var(--fs-head,1));
     line-height: 1.06;
     margin-bottom: 18px;
   }
@@ -230,7 +230,7 @@ const jsonLd = graph(
   }
   .svc-hero-meta {
     margin: 20px 0 0;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-body,1));
     font-weight: 600;
     color: var(--ink);
   }
@@ -266,7 +266,7 @@ const jsonLd = graph(
   }
   .svc-points p {
     margin: 0;
-    font-size: 15px;
+    font-size: calc(15px * var(--fs-body,1));
   }
 
   .svc-schools {
@@ -274,7 +274,7 @@ const jsonLd = graph(
     padding-bottom: var(--pad-y);
   }
   .svc-schools h2 {
-    font-size: clamp(23px, 2.6vw, 30px);
+    font-size: calc(clamp(23px, 2.6vw, 30px) * var(--fs-head,1));
   }
   .svc-schools ul {
     display: grid;
@@ -305,13 +305,13 @@ const jsonLd = graph(
   .svc-quote p {
     font-family: var(--font-head);
     color: var(--ink);
-    font-size: clamp(19px, 2.2vw, 25px);
+    font-size: calc(clamp(19px, 2.2vw, 25px) * var(--fs-head,1));
     line-height: 1.35;
     letter-spacing: -0.01em;
     margin-bottom: 12px;
   }
   .svc-quote footer {
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-body,1));
     font-weight: 600;
   }
 
@@ -335,7 +335,7 @@ const jsonLd = graph(
     font-family: var(--font-head);
     font-weight: 700;
     color: var(--ink);
-    font-size: 17px;
+    font-size: calc(17px * var(--fs-body,1));
   }
   .svc-faq summary::-webkit-details-marker {
     display: none;
@@ -346,7 +346,7 @@ const jsonLd = graph(
     right: 0;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 22px;
+    font-size: calc(22px * var(--fs-head,1));
     color: var(--teal);
     transition: transform 0.2s ease;
   }
@@ -378,7 +378,7 @@ const jsonLd = graph(
   }
   .svc-others a:hover {
     transform: translateY(-6px);
-    box-shadow: 0 22px 44px -22px rgba(10, 60, 55, 0.32);
+    box-shadow: 0 22px 44px -22px rgba(var(--shade-rgb), 0.32);
   }
   /* Same chip as the homepage cards (Services.astro isn't on this page). */
   .svc-others .icon-chip {
@@ -393,7 +393,7 @@ const jsonLd = graph(
     margin-bottom: 16px;
   }
   .svc-others .icon-chip.chip-yellow {
-    background: #fbe7a0;
+    background: var(--yellow-soft);
   }
   .svc-others .icon-chip svg {
     width: 29px;
@@ -403,7 +403,7 @@ const jsonLd = graph(
     display: block;
     font-family: var(--font-head);
     font-weight: 700;
-    font-size: 19px;
+    font-size: calc(19px * var(--fs-head,1));
     color: var(--ink);
     margin-bottom: 6px;
   }
@@ -413,7 +413,7 @@ const jsonLd = graph(
   }
   .svc-other-text {
     display: block;
-    font-size: 14.5px;
+    font-size: calc(14.5px * var(--fs-body,1));
   }
 
   @media (max-width: 960px) {

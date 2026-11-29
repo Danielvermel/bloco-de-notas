@@ -64,7 +64,7 @@ import { home, site, testimonials } from "../data/site.js";
     color: var(--ink);
     text-decoration: none;
     font-weight: 700;
-    font-size: 14.5px;
+    font-size: calc(14.5px * var(--fs-body,1));
     line-height: 1;
     transition:
       border-color 0.16s ease,
@@ -111,13 +111,13 @@ import { home, site, testimonials } from "../data/site.js";
   }
   .testi-card:hover {
     transform: translateY(-6px);
-    box-shadow: 0 22px 44px -22px rgba(10, 60, 55, 0.32);
+    box-shadow: 0 22px 44px -22px rgba(var(--shade-rgb), 0.32);
   }
   .testi-card::before {
     content: "\201C";
     font-family: var(--font-head);
     font-weight: 800;
-    font-size: 52px;
+    font-size: calc(52px * var(--fs-head,1));
     line-height: 0.72;
     color: var(--yellow);
     display: block;
@@ -130,7 +130,7 @@ import { home, site, testimonials } from "../data/site.js";
   .testi-quote p {
     margin: 0;
     color: var(--body);
-    font-size: 15px;
+    font-size: calc(15px * var(--fs-body,1));
     line-height: 1.65;
   }
   .testi-author {
@@ -153,22 +153,22 @@ import { home, site, testimonials } from "../data/site.js";
     justify-content: center;
     font-family: var(--font-head);
     font-weight: 800;
-    font-size: 15px;
+    font-size: calc(15px * var(--fs-body,1));
   }
   .testi-avatar.av-yellow {
-    background: #fbe7a0;
+    background: var(--yellow-soft);
   }
   .testi-name {
     display: block;
     font-style: normal;
     font-weight: 700;
     color: var(--ink);
-    font-size: 15px;
+    font-size: calc(15px * var(--fs-body,1));
     line-height: 1.25;
   }
   .testi-source {
     display: block;
-    font-size: 12.5px;
+    font-size: calc(12.5px * var(--fs-body,1));
     color: var(--body);
     opacity: 0.75;
     margin-top: 2px;

@@ -1,6 +1,15 @@
 ---
 // Deliberately standalone: no layout, no shared stylesheet. An error page
 // should render from a single tiny document even when the rest is broken.
+// Its colours and heading font still follow Aparência (src/content/aparencia.json).
+import aparencia from "../content/aparencia.json";
+import { FONTS, colorVars, resolveAppearance } from "../data/appearance.js";
+
+const c = colorVars(aparencia.cores);
+const head = FONTS[resolveAppearance(aparencia).titulos];
+const page404 =
+  `@font-face{font-family:"${head.family}";src:url("${head.file}") format("woff2");font-weight:${head.weight};font-style:normal;font-display:swap}` +
+  `:root{--bg:${c["--paper"]};--ink:${c["--ink"]};--ink-soft:${c["--body"]};--teal:${c["--teal"]};--teal-dark:${c["--teal-dark"]};--yellow:${c["--yellow"]};--head:"${head.family}",${head.fallback}}`;
 ---
 
 <!doctype html>
@@ -11,6 +20,7 @@
     <title>Página não encontrada · Bloco de Notas</title>
     <meta name="robots" content="noindex" />
     <link rel="icon" href="/img/favicon.ico" sizes="any" />
+    <style is:inline set:html={page404}></style>
   </head>
   <body>
     <div class="wrap">
@@ -25,20 +35,6 @@
 </html>
 
 <style is:global>
-  @font-face {
-    font-family: "Bricolage Grotesque";
-    src: url("/fonts/BricolageGrotesque-var.woff2") format("woff2");
-    font-weight: 200 800;
-    font-style: normal;
-    font-display: swap;
-  }
-  :root {
-    --bg: #faf6ec;
-    --ink: #15322d;
-    --ink-soft: #3e4a46;
-    --teal: #0e5f55;
-    --teal-dark: #0a3f39;
-  }
   * {
     box-sizing: border-box;
   }
@@ -58,7 +54,7 @@
     max-width: 440px;
   }
   h1 {
-    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    font-family: var(--head);
     font-weight: 800;
     letter-spacing: -0.02em;
     font-size: clamp(28px, 6vw, 40px);
@@ -86,7 +82,7 @@
     background: var(--teal-dark);
   }
   a:focus-visible {
-    outline: 3px solid #f6c544;
+    outline: 3px solid var(--yellow);
     outline-offset: 2px;
   }
 </style>

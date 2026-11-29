@@ -1,0 +1,15 @@
+{
+  "cores": {
+    "principal": "#0E5F55",
+    "titulos": "#15322D",
+    "destaque": "#F6C544",
+    "fundo": "#FAF6EC",
+    "texto": "#3E4A46"
+  },
+  "texto": {
+    "titulos": "bricolage",
+    "corpo": "hanken",
+    "tamanhoCorpo": "normal",
+    "tamanhoTitulos": "normal"
+  }
+}

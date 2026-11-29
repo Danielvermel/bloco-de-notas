@@ -127,7 +127,7 @@ const jsonLd = graph(
 
 <style is:global>
   .page-blog {
-    font-size: 16px;
+    font-size: calc(16px * var(--fs-body,1));
   }
   .blog {
     padding: clamp(40px, 6vw, 72px) 0 clamp(56px, 8vw, 96px);
@@ -137,11 +137,11 @@ const jsonLd = graph(
     margin-bottom: clamp(32px, 5vw, 52px);
   }
   .blog-head h1 {
-    font-size: clamp(34px, 5vw, 56px);
+    font-size: calc(clamp(34px, 5vw, 56px) * var(--fs-head,1));
     margin-bottom: 14px;
   }
   .post-meta {
-    font-size: 13.5px;
+    font-size: calc(13.5px * var(--fs-body,1));
     font-weight: 600;
     color: var(--teal);
     margin: 0 0 10px;
@@ -179,7 +179,7 @@ const jsonLd = graph(
     align-self: center;
   }
   .post-feature h2 {
-    font-size: clamp(24px, 2.8vw, 34px);
+    font-size: calc(clamp(24px, 2.8vw, 34px) * var(--fs-head,1));
     margin-bottom: 12px;
   }
   .post-more {
@@ -202,7 +202,7 @@ const jsonLd = graph(
     margin-bottom: 8px;
   }
   .post-card-body p:last-child {
-    font-size: 14.5px;
+    font-size: calc(14.5px * var(--fs-body,1));
     margin: 0;
   }
   @media (max-width: 960px) {

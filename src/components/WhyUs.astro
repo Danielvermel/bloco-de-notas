@@ -52,7 +52,7 @@ import { home, whyUs } from "../data/site.js";
   }
   .pledge-label {
     display: block;
-    font-size: 12px;
+    font-size: calc(12px * var(--fs-body,1));
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -61,7 +61,7 @@ import { home, whyUs } from "../data/site.js";
   }
   .pledge p {
     margin: 0;
-    font-size: 15px;
+    font-size: calc(15px * var(--fs-body,1));
     color: var(--body);
   }
 
@@ -81,7 +81,7 @@ import { home, whyUs } from "../data/site.js";
   .why-num {
     font-family: var(--font-head);
     font-weight: 800;
-    font-size: 22px;
+    font-size: calc(22px * var(--fs-head,1));
     color: var(--teal);
     line-height: 1.1;
   }
@@ -91,7 +91,7 @@ import { home, whyUs } from "../data/site.js";
   .why-item p {
     color: var(--body);
     margin: 0;
-    font-size: 15px;
+    font-size: calc(15px * var(--fs-body,1));
   }
 
   @media (max-width: 960px) {

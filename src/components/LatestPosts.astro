@@ -76,13 +76,13 @@ const posts = (await getPublishedPosts()).slice(0, 3);
   }
   .home-post time {
     display: block;
-    font-size: 13.5px;
+    font-size: calc(13.5px * var(--fs-body,1));
     font-weight: 600;
     color: var(--teal);
     margin-bottom: 8px;
   }
   .home-post h3 {
-    font-size: 18px;
+    font-size: calc(18px * var(--fs-body,1));
     line-height: 1.25;
     margin: 0;
   }

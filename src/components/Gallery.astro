@@ -153,7 +153,7 @@ import { gallery, home } from "../data/site.js";
     overflow: hidden;
   }
   .lightbox::backdrop {
-    background: rgba(6, 43, 39, 0.74);
+    background: rgba(var(--teal-900-rgb), 0.74);
   }
   .lightbox img {
     display: block;
@@ -173,7 +173,7 @@ import { gallery, home } from "../data/site.js";
     border: none;
     background: #fff;
     color: var(--ink);
-    font-size: 22px;
+    font-size: calc(22px * var(--fs-head,1));
     line-height: 1;
     cursor: pointer;
   }

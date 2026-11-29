@@ -55,7 +55,7 @@ import { home, services } from "../data/site.js";
   }
   .svc-card:hover {
     transform: translateY(-6px);
-    box-shadow: 0 22px 44px -22px rgba(10, 60, 55, 0.32);
+    box-shadow: 0 22px 44px -22px rgba(var(--shade-rgb), 0.32);
   }
   .icon-chip {
     width: 56px;
@@ -69,7 +69,7 @@ import { home, services } from "../data/site.js";
     margin-bottom: 20px;
   }
   .icon-chip.chip-yellow {
-    background: #fbe7a0;
+    background: var(--yellow-soft);
   }
   .icon-chip svg {
     width: 31px;
@@ -100,13 +100,13 @@ import { home, services } from "../data/site.js";
     display: inline-block;
     margin-top: auto;
     padding-top: 14px;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-body,1));
     font-weight: 700;
     color: var(--teal);
   }
   .svc-card p {
     color: var(--body);
-    font-size: 14.5px;
+    font-size: calc(14.5px * var(--fs-body,1));
     margin: 0;
   }
 
