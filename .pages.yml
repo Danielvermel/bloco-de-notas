@@ -23,6 +23,18 @@ content:
     path: src/content/pages/home.json
     format: json
     fields:
+      # Teialoom CMS 1.10.0: the SEO panel (index.astro reads it; an empty image
+      # falls back to the site's og-image.jpg).
+      - name: seo
+        label: Google e redes sociais
+        description: Como esta página aparece numa pesquisa no Google e quando é partilhada no WhatsApp, Facebook ou LinkedIn.
+        type: seo
+        required: true
+        options:
+          url: https://blocodenotas.com.pt/
+          siteName: Bloco de Notas
+          defaultImage: /img/og-image.jpg
+          social: true
       - name: hero
         label: Topo da página
         type: object
@@ -54,7 +66,7 @@ content:
             type: object
             fields:
               - { name: src, label: Fotografia, type: image, required: true }
-              - { name: alt, label: Descrição da fotografia, type: string, required: true }
+              - { name: alt, label: Descrição da fotografia, type: alt, required: true }
       - name: stats
         label: Números
         type: object
@@ -103,7 +115,7 @@ content:
               collapsible: { collapsed: true, summary: "{short}" }
             fields:
               - { name: src, label: Fotografia, type: image, required: true }
-              - { name: alt, label: Descrição da fotografia, type: string, required: true }
+              - { name: alt, label: Descrição da fotografia, type: alt, required: true }
               - { name: short, label: Legenda (ao ampliar), type: string, required: true }
               - { name: feature, label: Fotografia larga (ocupa duas colunas), type: boolean }
       - name: testimonials
@@ -180,15 +192,29 @@ content:
         options: { min: 1 }
       - { name: text, label: Texto do cartão no Início, type: text, required: true }
       - { name: yellow, label: Ícone amarelo no cartão, type: boolean }
+      # Teialoom CMS 1.10.0: seoTitle and description are edited in the SEO panel
+      # below (shareImage, type seo), so they are hidden here but still fields, or a
+      # save would drop them. An empty shareImage falls back to og-image.jpg.
       - name: seoTitle
         label: Título da página (para o Google)
         type: string
         required: true
+        hidden: true
       - name: description
         label: Descrição (para o Google, até 170 caracteres)
         type: text
         required: true
+        hidden: true
         options: { maxlength: 170 }
+      - name: shareImage
+        label: Google e redes sociais
+        description: Como a página deste serviço aparece numa pesquisa no Google e quando é partilhada. Nas redes sociais, o título é o Título principal da página.
+        type: seo
+        options:
+          url: https://blocodenotas.com.pt/servicos/{slug}
+          siteName: Bloco de Notas
+          defaultImage: /img/og-image.jpg
+          fields: { title: seoTitle, description: description, shareTitle: h1 }
       - { name: h1, label: Título principal da página, type: string, required: true }
       - { name: lede, label: Texto de abertura, type: text, required: true }
       - name: image
@@ -196,7 +222,7 @@ content:
         type: object
         fields:
           - { name: src, label: Fotografia, type: image, required: true }
-          - { name: alt, label: Descrição da fotografia, type: string, required: true }
+          - { name: alt, label: Descrição da fotografia, type: alt, required: true }
       - { name: pointsTitle, label: Título da lista de pontos, type: string, required: true }
       - name: points
         label: Pontos
@@ -522,7 +548,7 @@ content:
         type: image
         required: true
         options: { path: public/img/blog }
-      - { name: imageAlt, label: Descrição da fotografia, type: string, required: true }
+      - { name: imageAlt, label: Descrição da fotografia, type: alt, required: true }
       - name: imageCredit
         label: Crédito da fotografia
         type: object

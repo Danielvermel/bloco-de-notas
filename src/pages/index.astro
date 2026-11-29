@@ -11,13 +11,27 @@ import LatestPosts from "../components/LatestPosts.astro";
 import Faq from "../components/Faq.astro";
 import Contact from "../components/Contact.astro";
 import Footer from "../components/Footer.astro";
-import { faq, hero, site } from "../data/site.js";
+import { faq, hero, homeSeo, site } from "../data/site.js";
 import { business, graph, ids, serviceNodes, webPage, website } from "../data/schema.js";
 
 const url = `${site.url}/`;
-const title = "Centro de Estudos em Vila Nova de Gaia · Bloco de Notas";
-const description =
-  "Centro de estudos em Vila Nova de Gaia, do 1.º ao 9.º ano: apoio ao estudo, explicações, transporte e refeições. Uma alternativa ao ATL, com professores.";
+// Teialoom CMS 1.10.0: the SEO panel (home.json `seo`). Google's title and
+// description, then what a share shows: the share title and description, falling
+// back to Google's, and the share image, falling back to site.ogImage.
+const title = homeSeo.title;
+const description = homeSeo.description;
+const shareTitle = homeSeo.shareTitle || title;
+const shareDescription = homeSeo.shareDescription || description;
+// twitter:description has always been a shorter variant of the share description.
+// It stays while the share description is the original; once a client changes the
+// share description, twitter follows it, so the two never disagree.
+const ORIGINAL_SHARE_DESCRIPTION =
+  "Apoio ao estudo e explicações do 1.º ao 9.º ano em Vila Nova de Gaia. Grupos pequenos, transporte, refeições e acompanhamento personalizado.";
+const twitterDescription =
+  shareDescription === ORIGINAL_SHARE_DESCRIPTION
+    ? "Apoio ao estudo e explicações do 1.º ao 9.º ano em Vila Nova de Gaia. Grupos pequenos, transporte e refeições."
+    : shareDescription;
+const share = homeSeo.share;
 
 // Generated from the same arrays the page renders (services, FAQ), so the
 // markup and the page can't drift. See src/data/schema.js.
@@ -57,31 +71,19 @@ const jsonLd = graph(
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
-    <meta
-      property="og:title"
-      content="Centro de Estudos em Vila Nova de Gaia · Explicações e Apoio ao Estudo"
-    />
-    <meta
-      property="og:description"
-      content="Apoio ao estudo e explicações do 1.º ao 9.º ano em Vila Nova de Gaia. Grupos pequenos, transporte, refeições e acompanhamento personalizado."
-    />
-    <meta property="og:image" content={site.url + site.ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:title" content={shareTitle} />
+    <meta property="og:description" content={shareDescription} />
+    <meta property="og:image" content={site.url + share.src} />
+    <meta property="og:image:width" content={String(share.w)} />
+    <meta property="og:image:height" content={String(share.h)} />
     <meta property="og:locale" content="pt_PT" />
     <meta property="og:url" content={`${site.url}/`} />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
-      content="Centro de Estudos em Vila Nova de Gaia · Bloco de Notas"
-    />
-    <meta
-      name="twitter:description"
-      content="Apoio ao estudo e explicações do 1.º ao 9.º ano em Vila Nova de Gaia. Grupos pequenos, transporte e refeições."
-    />
-    <meta name="twitter:image" content={site.url + site.ogImage} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={twitterDescription} />
+    <meta name="twitter:image" content={site.url + share.src} />
 
     <link
       rel="preload"

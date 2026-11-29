@@ -1,4 +1,11 @@
 {
+  "seo": {
+    "title": "Centro de Estudos em Vila Nova de Gaia · Bloco de Notas",
+    "description": "Centro de estudos em Vila Nova de Gaia, do 1.º ao 9.º ano: apoio ao estudo, explicações, transporte e refeições. Uma alternativa ao ATL, com professores.",
+    "image": "",
+    "shareTitle": "Centro de Estudos em Vila Nova de Gaia · Explicações e Apoio ao Estudo",
+    "shareDescription": "Apoio ao estudo e explicações do 1.º ao 9.º ano em Vila Nova de Gaia. Grupos pequenos, transporte, refeições e acompanhamento personalizado."
+  },
   "hero": {
     "eyebrow": "Vila Nova de Gaia · Do 1.º ao 9.º ano",
     "headingBefore": "Aprender nunca foi tão",

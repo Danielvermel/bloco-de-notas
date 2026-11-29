@@ -68,6 +68,21 @@ export const site = {
   developer: { name: "teialoom.com", url: "https://teialoom.com" },
 };
 
+/**
+ * The image a share on WhatsApp, Facebook or LinkedIn shows (og:image and
+ * twitter:image): the page's own share image, chosen in the CMS's SEO panel
+ * (Teialoom CMS 1.10.0), or the site's default when none is set. The size of a
+ * chosen image is read from the file, so og:image:width/height stay true; the
+ * default keeps the 1200 x 630 the pages have always declared for it.
+ */
+export async function shareImageOf(src) {
+  if (!src) return { src: site.ogImage, w: 1200, h: 630 };
+  return { src, ...(await sizeOf(src)) };
+}
+
+/** The homepage's Google title and description and its share card (home.json `seo`). */
+export const homeSeo = { ...home.seo, share: await shareImageOf(home.seo.image) };
+
 // `key` is the label's path in textos.json, for the CMS's visual editor.
 export const nav = [
   { href: "#servicos", label: textos.menu.servicos, key: "menu.servicos" },
@@ -124,6 +139,7 @@ export const services = await Promise.all(
       page: {
         title: s.seoTitle,
         description: s.description,
+        share: await shareImageOf(s.shareImage),
         h1: s.h1,
         lede: s.lede,
         image: { ...s.image, ...(await sizeOf(s.image.src)) },
