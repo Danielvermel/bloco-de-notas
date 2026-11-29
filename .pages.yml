@@ -496,6 +496,9 @@ content:
     view:
       fields: [title, date]
       primary: title
+      # Teialoom CMS 1.6.2: listed by year and month, numbered by date (oldest = 1).
+      group: month
+      number: true
       sort: [date, title]
       default:
         sort: date
