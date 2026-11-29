@@ -290,6 +290,15 @@ export function fontPreloads(aparencia) {
 export function previewManifest(aparencia = {}, file = "src/content/aparencia.json") {
   return {
     file,
+    // The original design, for the CMS's "Repor original".
+    defaults: {
+      ...Object.fromEntries(Object.entries(ANCHOR).map(([k, v]) => [`cores.${k}`, v])),
+      ...Object.fromEntries(Object.keys(OPTIONAL_COLOR_VARS).map((k) => [`cores.${k}`, ""])),
+      "texto.titulos": DEFAULT_FONTS.titulos,
+      "texto.corpo": DEFAULT_FONTS.corpo,
+      "texto.tamanhoCorpo": "normal",
+      "texto.tamanhoTitulos": "normal",
+    },
     // The values this build was made with, by key path.
     values: {
       ...Object.fromEntries(Object.keys(COLOR_VARS).map((k) => [`cores.${k}`, aparencia.cores?.[k] ?? ANCHOR[k]])),
