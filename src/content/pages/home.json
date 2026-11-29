@@ -12,6 +12,7 @@
     "headingHighlight": "simples",
     "headingAfter": ".",
     "lede": "O Bloco de Notas é um centro de estudos em Vila Nova de Gaia para alunos do 1.º ao 9.º ano, com apoio ao estudo, explicações, transporte e refeições. Atenção personalizada, estratégias de estudo ajustadas e apoio contínuo, para que aprender seja uma jornada cheia de conquistas.",
+    "lede2": "",
     "chips": [
       "Grupos pequenos",
       "Transporte e refeições",
@@ -62,7 +63,8 @@
   "services": {
     "eyebrow": "Serviços",
     "heading": "Tudo o que o seu filho precisa, num só lugar",
-    "lede": "Do acompanhamento diário às explicações individuais, com a logística do dia a dia resolvida."
+    "lede": "Do acompanhamento diário às explicações individuais, com a logística do dia a dia resolvida.",
+    "intro": ""
   },
   "whyUs": {
     "eyebrow": "Porquê Nós",
@@ -70,6 +72,8 @@
     "lede": "Cada criança aprende de forma diferente. Por isso dedicamo-nos a entender as necessidades de cada aluno, com apoio personalizado e adaptado ao ritmo de cada um.",
     "pledgeLabel": "Compromisso Bloco de Notas",
     "pledge": "Comprometemo-nos com um acompanhamento próximo, honesto e consistente, e com resultados construídos passo a passo.",
+    "imagem": "",
+    "imagemAlt": "",
     "items": [
       {
         "title": "Professores experientes",
@@ -231,5 +235,6 @@
     "eyebrow": "Contactos",
     "heading": "Venha conhecer-nos",
     "lede": "Estamos a um telefonema de distância. Marque uma visita sem compromisso e conheça o espaço."
-  }
+  },
+  "seccoesExtra": []
 }

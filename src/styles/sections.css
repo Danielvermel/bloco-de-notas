@@ -1,0 +1,26 @@
+/* The section library's styles (CMS 1.10.0). Inlined only on a page that shows a library
+   section (ExtraSections.astro) and in preview builds (SectionLibrary.astro), so a page
+   without any is byte-for-byte what it was. */
+  .xs-media-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .xs-media-grid.is-left .xs-media-img { order: -1; }
+  .xs-media-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-img); box-shadow: var(--shadow-card); }
+  .xs-text-body { margin-inline: auto; white-space: pre-line; }
+  .xs-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .xs-gallery-grid figure { margin: 0; }
+  .xs-gallery-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-img); }
+  .xs-faq-list { max-width: 820px; margin-inline: auto; }
+  .xs-faq-item { background: #fff; border: 1px solid var(--hairline); border-radius: 16px; margin-bottom: 14px; box-shadow: var(--shadow-card); padding: 0 22px; }
+  .xs-faq-item summary { cursor: pointer; padding: 20px 0; font-family: var(--font-head); font-weight: 700; color: var(--ink); }
+  .xs-faq-item p { margin: 0 0 20px; color: var(--body); }
+  .xs-cta-box { background: var(--teal); color: #fff; border-radius: var(--radius-card); padding: clamp(32px, 5vw, 56px); text-align: center; }
+  .xs-cta-box h2, .xs-cta-box p { color: #fff; }
+  .xs-cta-buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 20px; }
+  .xs-quote-box { margin: 0 auto; max-width: 760px; text-align: center; }
+  .xs-quote-box blockquote { margin: 0; font-family: var(--font-head); font-size: calc(clamp(22px, 2.6vw, 30px) * var(--fs-body, 1)); color: var(--ink); line-height: 1.35; }
+  .xs-quote-box blockquote p::before { content: "“"; color: var(--yellow); }
+  .xs-quote-box blockquote p::after { content: "”"; color: var(--yellow); }
+  .xs-quote-box figcaption { margin-top: 14px; color: var(--teal); font-weight: 700; }
+  .xs-points-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px 28px; }
+  .xs-points-list li { position: relative; padding-left: 30px; color: var(--body); }
+  .xs-points-list li::before { content: ""; position: absolute; left: 0; top: 0.3em; width: 18px; height: 18px; border-radius: 50%; background: var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%232b8a7a' stroke-width='3'/%3E%3C/svg%3E") center / 12px no-repeat; }
+  @media (max-width: 760px) { .xs-media-grid { grid-template-columns: 1fr; } .xs-media-grid.is-left .xs-media-img { order: 0; } }

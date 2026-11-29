@@ -30,3 +30,9 @@ export const TEXTOS = "src/content/textos.json";
 export const SITE = "src/content/site.json";
 export const cmsImg = (file, src, alt) =>
   cmsOn ? { "data-cms-img": `${file}#${src}`, ...(alt ? { "data-cms-alt": `${file}#${alt}` } : {}) } : {};
+
+// Optional slots (Teialoom CMS 1.10.0): a text or photo a designed section may have. An
+// empty one renders nothing on the live site; a preview build renders an empty, tagged
+// placeholder the editor shows as "click to add".
+export const cmsOptional = (placeholder) => (cmsOn ? { "data-cms-optional": "", "data-cms-placeholder": placeholder } : {});
+export const EMPTY_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'/%3E";

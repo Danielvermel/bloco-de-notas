@@ -1,5 +1,5 @@
 ---
-import { cmsList, cmsItem, cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
+import { cmsList, cmsItem, cms, cmsImg, cmsOn, cmsOptional, EMPTY_IMAGE, HOME, serviceFile } from "../data/cms.js";
 import { home, whyUs } from "../data/site.js";
 ---
 
@@ -13,6 +13,18 @@ import { home, whyUs } from "../data/site.js";
         <span class="pledge-label" {...cms(HOME, "whyUs.pledgeLabel")}>{home.whyUs.pledgeLabel}</span>
         <p {...cms(HOME, "whyUs.pledge")}>{home.whyUs.pledge}</p>
       </div>
+      {(home.whyUs.imagem || cmsOn) && (
+        <img
+          class="why-img"
+          style="display:block;width:100%;margin-top:24px;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius-img);box-shadow:var(--shadow-card)"
+          src={home.whyUs.imagem || EMPTY_IMAGE}
+          alt={home.whyUs.imagemAlt || ""}
+          loading="lazy"
+          decoding="async"
+          {...cmsImg(HOME, "whyUs.imagem", "whyUs.imagemAlt")}
+          {...(home.whyUs.imagem ? {} : cmsOptional("Adicionar uma fotografia"))}
+        />
+      )}
     </div>
     <ol class="why-list" {...cmsList(HOME, "whyUs.items")}>
       {

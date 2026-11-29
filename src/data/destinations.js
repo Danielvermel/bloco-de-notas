@@ -13,11 +13,13 @@
  * and the button falls back to the page itself (the CMS flags it in its panel).
  */
 import { services, site } from "./site.js";
+import { extraSections, sectionId } from "./sections.js";
 
 const posts = Object.keys(import.meta.glob("../content/blog/*.md")).map((f) => f.split("/").pop().replace(/\.md$/, ""));
 
 // The sections (ids) each kind of page has, as the components render them.
-const HOME_SECTIONS = ["topo", "servicos", "porque-nos", "espaco", "testemunhos", "blog", "faq", "contactos"];
+// Library sections (home.json `seccoesExtra`) add their own ids (CMS 1.10.0).
+const HOME_SECTIONS = ["topo", "servicos", "porque-nos", "espaco", "testemunhos", "blog", "faq", "contactos", ...extraSections.map(sectionId)];
 const SERVICE_SECTIONS = ["faq", "contactos", "escolas"];
 
 export const PAGES = new Map([

@@ -1,0 +1,116 @@
+---
+/**
+ * One section from the section library (src/data/sections.js), rendered from its data.
+ * `index` is its place in home.json `seccoesExtra` ("__i__" in the CMS's templates, which
+ * the visual editor fills in when it adds one). Every text, photo and list is tagged for
+ * the visual editor in preview builds only.
+ */
+import Buttons from "./Buttons.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../data/cms.js";
+import { SECTIONS_FILE as FILE, SECTIONS_PATH, sectionId } from "../data/sections.js";
+
+const { item = {}, index } = Astro.props;
+const at = (rest) => `${SECTIONS_PATH}.${index}.${rest}`;
+const id = typeof index === "number" ? sectionId(item, index) : `seccao-${index}`;
+const tipo = item.tipo;
+const extra = cmsOn ? { "data-cms-extra": String(index), "data-cms-extra-type": tipo } : {};
+---
+
+{tipo === "texto-imagem" && (
+  <section class="section xs xs-media" id={id} {...extra}>
+    <div class:list={["container xs-media-grid", { "is-left": item.lado === "esquerda" }]}>
+      <div class="xs-media-text">
+        <h2 {...cms(FILE, at("titulo"))}>{item.titulo}</h2>
+        <p class="lede" {...cms(FILE, at("texto"))}>{item.texto}</p>
+      </div>
+      <img class="xs-media-img" src={item.imagem} alt={item.alt || ""} loading="lazy" decoding="async" {...cmsImg(FILE, at("imagem"), at("alt"))} />
+    </div>
+  </section>
+)}
+
+{tipo === "texto" && (
+  <section class="section xs xs-text" id={id} {...extra}>
+    <div class="container">
+      <div class="section-head is-centered">
+        <h2 {...cms(FILE, at("titulo"))}>{item.titulo}</h2>
+        <p class="lede xs-text-body" {...cms(FILE, at("texto"))}>{item.texto}</p>
+      </div>
+    </div>
+  </section>
+)}
+
+{tipo === "galeria" && (
+  <section class="section xs xs-gallery" id={id} {...extra}>
+    <div class="container">
+      <div class="section-head">
+        <h2 {...cms(FILE, at("titulo"))}>{item.titulo}</h2>
+      </div>
+      <div class="xs-gallery-grid" {...cmsList(FILE, at("fotos"))}>
+        {(item.fotos || []).map((f, i) => (
+          <figure {...cmsItem(i)}>
+            <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(FILE, at(`fotos.${i}.src`), at(`fotos.${i}.alt`))} />
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+{tipo === "perguntas" && (
+  <section class="section xs xs-faq" id={id} {...extra}>
+    <div class="container">
+      <div class="section-head is-centered">
+        <h2 {...cms(FILE, at("titulo"))}>{item.titulo}</h2>
+      </div>
+      <div class="xs-faq-list" {...cmsList(FILE, at("itens"))}>
+        {(item.itens || []).map((q, i) => (
+          <details class="xs-faq-item" {...cmsItem(i)}>
+            <summary><span {...cms(FILE, at(`itens.${i}.q`))}>{q.q}</span></summary>
+            <p {...cms(FILE, at(`itens.${i}.a`))}>{q.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+{tipo === "cta" && (
+  <section class="section xs xs-cta" id={id} {...extra}>
+    <div class="container">
+      <div class="xs-cta-box">
+        <h2 {...cms(FILE, at("titulo"))}>{item.titulo}</h2>
+        {(item.texto || cmsOn) && <p {...cms(FILE, at("texto"))}>{item.texto}</p>}
+        <div class="xs-cta-buttons">
+          <Buttons file={FILE} path={at("botoes")} items={item.botoes || []} />
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+{tipo === "citacao" && (
+  <section class="section xs xs-quote" id={id} {...extra}>
+    <div class="container">
+      <figure class="xs-quote-box">
+        <blockquote><p {...cms(FILE, at("texto"))}>{item.texto}</p></blockquote>
+        <figcaption {...cms(FILE, at("autor"))}>{item.autor}</figcaption>
+      </figure>
+    </div>
+  </section>
+)}
+
+{tipo === "pontos" && (
+  <section class="section xs xs-points" id={id} {...extra}>
+    <div class="container">
+      <div class="section-head">
+        <h2 {...cms(FILE, at("titulo"))}>{item.titulo}</h2>
+      </div>
+      <ul class="xs-points-list" {...cmsList(FILE, at("itens"))}>
+        {(item.itens || []).map((p, i) => (
+          <li {...cmsItem(i)}><span {...cms(FILE, at(`itens.${i}.texto`))}>{p.texto}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+

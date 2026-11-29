@@ -1,0 +1,31 @@
+---
+/**
+ * Preview builds only: what the CMS's visual editor needs to add library sections without
+ * a rebuild. A manifest (where the list lives, the designed sections in order, each kind
+ * with its label, description, picture and starting values) and one template per kind,
+ * rendered by the same component with "__i__" for the index.
+ */
+import ExtraSection from "./ExtraSection.astro";
+import { cmsOn } from "../data/cms.js";
+import { ANCHORS, SECTION_TYPES, SECTIONS_FILE, SECTIONS_PATH } from "../data/sections.js";
+import sectionsCss from "../styles/sections.css?raw";
+
+const manifest = {
+  file: SECTIONS_FILE,
+  path: SECTIONS_PATH,
+  anchors: ANCHORS,
+  types: SECTION_TYPES.map(({ tipo, label, description, thumb, defaults }) => ({ tipo, label, description, thumb, defaults })),
+};
+---
+
+{cmsOn && (
+  <Fragment>
+    <style is:inline set:html={sectionsCss} />
+    <script type="application/json" id="cms-sections" set:html={JSON.stringify(manifest).replace(/</g, "\\u003c")} />
+    {SECTION_TYPES.map((t) => (
+      <template data-cms-section-template={t.tipo}>
+        <ExtraSection item={{ tipo: t.tipo, depois: "", ...t.defaults }} index="__i__" />
+      </template>
+    ))}
+  </Fragment>
+)}

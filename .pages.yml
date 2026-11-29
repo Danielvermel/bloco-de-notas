@@ -44,6 +44,7 @@ content:
           - { name: headingHighlight, label: Palavra destacada a amarelo, type: string, required: true }
           - { name: headingAfter, label: Título (depois da palavra destacada), type: string }
           - { name: lede, label: Texto, type: text, required: true }
+          - { name: lede2, label: Segundo parágrafo (opcional), type: text }
           - name: chips
             label: Etiquetas
             type: string
@@ -84,6 +85,7 @@ content:
           - { name: eyebrow, label: Texto acima do título, type: string, required: true }
           - { name: heading, label: Título, type: string, required: true }
           - { name: lede, label: Texto, type: text }
+          - { name: intro, label: "Introdução (opcional, por baixo do texto)", type: text }
       - name: whyUs
         label: Secção Porquê Nós
         type: object
@@ -93,6 +95,8 @@ content:
           - { name: lede, label: Texto, type: text }
           - { name: pledgeLabel, label: Título do compromisso, type: string }
           - { name: pledge, label: Texto do compromisso, type: text }
+          - { name: imagem, label: Fotografia (opcional), type: image }
+          - { name: imagemAlt, label: Descrição da fotografia, type: alt }
           - name: items
             label: Razões
             type: object
@@ -156,6 +160,127 @@ content:
             fields:
               - { name: q, label: Pergunta, type: string, required: true }
               - { name: a, label: Resposta, type: text, required: true }
+      # Teialoom CMS 1.10.0: the section library. Sections of these kinds, placed after
+      # a designed section (src/data/sections.js, ExtraSection.astro). Empty by default.
+      - name: seccoesExtra
+        label: Secções adicionais
+        description: Secções que acrescenta à página, entre as que já existem. Também se adicionam no editor visual.
+        type: block
+        blockKey: tipo
+        list: { max: 12, collapsible: { collapsed: true, summary: "{titulo}" } }
+        blocks:
+          - name: texto-imagem
+            label: Texto e imagem
+            fields:
+              - name: depois
+                label: Aparece depois de
+                type: select
+                required: true
+                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
+              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: texto, label: Texto, type: text, required: true }
+              - { name: imagem, label: Fotografia, type: image, required: true }
+              - { name: alt, label: Descrição da fotografia, type: alt }
+              - name: lado
+                label: Fotografia do lado
+                type: select
+                options: { values: [{ value: direita, label: Direito }, { value: esquerda, label: Esquerdo }] }
+          - name: texto
+            label: Só texto
+            fields:
+              - name: depois
+                label: Aparece depois de
+                type: select
+                required: true
+                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
+              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: texto, label: Texto, type: text, required: true }
+          - name: galeria
+            label: Galeria
+            fields:
+              - name: depois
+                label: Aparece depois de
+                type: select
+                required: true
+                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
+              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
+              - { name: titulo, label: Título, type: string, required: true }
+              - name: fotos
+                label: Fotografias
+                type: object
+                list: { min: 1, max: 12, collapsible: { collapsed: true, summary: "{alt}" } }
+                fields:
+                  - { name: src, label: Fotografia, type: image, required: true }
+                  - { name: alt, label: Descrição da fotografia, type: alt }
+          - name: perguntas
+            label: Perguntas
+            fields:
+              - name: depois
+                label: Aparece depois de
+                type: select
+                required: true
+                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
+              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
+              - { name: titulo, label: Título, type: string, required: true }
+              - name: itens
+                label: Perguntas
+                type: object
+                list: { min: 1, max: 20, collapsible: { collapsed: true, summary: "{q}" } }
+                fields:
+                  - { name: q, label: Pergunta, type: string, required: true }
+                  - { name: a, label: Resposta, type: text, required: true }
+          - name: cta
+            label: Chamada para ação
+            fields:
+              - name: depois
+                label: Aparece depois de
+                type: select
+                required: true
+                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
+              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: texto, label: Texto, type: text }
+              - name: botoes
+                label: Botões
+                type: object
+                list: { min: 1, max: 3, collapsible: { collapsed: true, summary: "{texto}" } }
+                fields:
+                  - { name: texto, label: Texto do botão, type: string, required: true }
+                  - name: estilo
+                    label: Estilo
+                    type: select
+                    required: true
+                    options: { values: [{ value: principal, label: Principal (cheio) }, { value: contorno, label: Contorno }] }
+                  - { name: destino, label: Para onde vai, type: destination, required: true }
+          - name: citacao
+            label: Citação
+            fields:
+              - name: depois
+                label: Aparece depois de
+                type: select
+                required: true
+                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
+              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
+              - { name: texto, label: Frase, type: text, required: true }
+              - { name: autor, label: Quem disse, type: string }
+          - name: pontos
+            label: Lista de pontos
+            fields:
+              - name: depois
+                label: Aparece depois de
+                type: select
+                required: true
+                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
+              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
+              - { name: titulo, label: Título, type: string, required: true }
+              - name: itens
+                label: Pontos
+                type: object
+                list: { min: 1, max: 12, collapsible: false }
+                fields:
+                  - { name: texto, label: Ponto, type: string, required: true }
       - name: contact
         label: Secção Contactos
         description: Telefone, email, morada e horário editam-se em Contactos e dados.

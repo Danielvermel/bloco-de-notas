@@ -11,6 +11,8 @@ import LatestPosts from "../components/LatestPosts.astro";
 import Faq from "../components/Faq.astro";
 import Contact from "../components/Contact.astro";
 import Footer from "../components/Footer.astro";
+import ExtraSections from "../components/ExtraSections.astro";
+import SectionLibrary from "../components/SectionLibrary.astro";
 import { faq, hero, homeSeo, site } from "../data/site.js";
 import { business, graph, ids, serviceNodes, webPage, website } from "../data/schema.js";
 
@@ -96,14 +98,24 @@ const jsonLd = graph(
   <Header mobileCta />
   <main id="conteudo">
     <Hero />
+    <ExtraSections after="topo" />
     <Stats />
+    <ExtraSections after="numeros" />
     <Services />
+    <ExtraSections after="servicos" />
     <WhyUs />
+    <ExtraSections after="porque-nos" />
     <Gallery />
+    <ExtraSections after="espaco" />
     <Testimonials />
+    <ExtraSections after="testemunhos" />
     <LatestPosts />
+    <ExtraSections after="blog" />
     <Faq />
+    <ExtraSections after="faq" />
     <Contact />
+    <ExtraSections after="contactos" />
   </main>
+  <SectionLibrary />
   <Footer rating />
 </BaseLayout>

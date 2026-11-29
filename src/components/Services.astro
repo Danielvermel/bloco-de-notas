@@ -1,5 +1,5 @@
 ---
-import { cmsCollection, cmsEntry, cms, cmsImg, cmsOn, HOME, serviceFile, TEXTOS } from "../data/cms.js";
+import { cmsCollection, cmsEntry, cms, cmsImg, cmsOn, cmsOptional, HOME, serviceFile, TEXTOS } from "../data/cms.js";
 import { home, services, textos } from "../data/site.js";
 ---
 
@@ -9,6 +9,7 @@ import { home, services, textos } from "../data/site.js";
       <span class="eyebrow" {...cms(HOME, "services.eyebrow")}>{home.services.eyebrow}</span>
       <h2 {...cms(HOME, "services.heading")}>{home.services.heading}</h2>
       <p class="lede" {...cms(HOME, "services.lede")}>{home.services.lede}</p>
+      {(home.services.intro || cmsOn) && <p class="services-intro" style="margin-top:12px;max-width:60ch;white-space:pre-line" {...cms(HOME, "services.intro")} {...(home.services.intro ? {} : cmsOptional("Adicionar uma introdução aos serviços"))}>{home.services.intro}</p>}
     </div>
     <div class="card-grid" {...cmsCollection("src/content/servicos")}>
       {

@@ -1,5 +1,5 @@
 ---
-import { cmsList, cmsItem, cms, cmsImg, cmsOn, HOME, serviceFile, TEXTOS } from "../data/cms.js";
+import { cmsList, cmsItem, cms, cmsImg, cmsOn, cmsOptional, HOME, serviceFile, TEXTOS } from "../data/cms.js";
 import { hero, textos } from "../data/site.js";
 import Buttons from "./Buttons.astro";
 ---
@@ -10,6 +10,7 @@ import Buttons from "./Buttons.astro";
       <span class="eyebrow" {...cms(HOME, "hero.eyebrow")}>{hero.eyebrow}</span>
       <h1>{cmsOn ? <span {...cms(HOME, "hero.headingBefore")}>{hero.headingBefore}</span> : hero.headingBefore} <mark class="hl" {...cms(HOME, "hero.headingHighlight")}>{hero.headingHighlight}</mark>{cmsOn && hero.headingAfter ? <span {...cms(HOME, "hero.headingAfter")}>{hero.headingAfter}</span> : hero.headingAfter}</h1>
       <p class="lede" {...cms(HOME, "hero.lede")}>{hero.lede}</p>
+      {(hero.lede2 || cmsOn) && <p class="lede hero-lede2" style="margin-top:-.4em" {...cms(HOME, "hero.lede2")} {...(hero.lede2 ? {} : cmsOptional("Adicionar um segundo parágrafo"))}>{hero.lede2}</p>}
       <div class="hero-cta">
         <Buttons file={HOME} path="hero.botoes" items={hero.botoes} />
       </div>
