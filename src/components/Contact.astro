@@ -1,7 +1,7 @@
 ---
-import { cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
+import { cms, cmsImg, cmsOn, HOME, serviceFile, SITE, TEXTOS } from "../data/cms.js";
 import StreetMap from "./StreetMap.astro";
-import { formEndpoint, home, interesses, site } from "../data/site.js";
+import { formEndpoint, home, interesses, site, textos } from "../data/site.js";
 
 /** `interesse` preselects the form's "Interesse" option (service pages). */
 const { interesse } = Astro.props;
@@ -33,9 +33,9 @@ const { interesse } = Astro.props;
               >
             </span>
             <div class="contact-text">
-              <span class="contact-label">Morada</span><span class="contact-value"
+              <span class="contact-label" {...cms(TEXTOS, "contacto.morada")}>{textos.contacto.morada}</span><span class="contact-value"
                 ><a href={site.mapsLink} rel="noopener" target="_blank"
-                  >{site.street}, {site.locality}</a
+                  >{cmsOn ? <span {...cms(SITE, "street")}>{site.street}</span> : site.street}, {cmsOn ? <span {...cms(SITE, "locality")}>{site.locality}</span> : site.locality}</a
                 ></span
               >
             </div>
@@ -51,8 +51,8 @@ const { interesse } = Astro.props;
               >
             </span>
             <div class="contact-text">
-              <span class="contact-label">Telemóvel</span><span
-                class="contact-value"><a href={site.phoneHref}>{site.phone}</a></span
+              <span class="contact-label" {...cms(TEXTOS, "contacto.telemovel")}>{textos.contacto.telemovel}</span><span
+                class="contact-value"><a href={site.phoneHref} {...cms(SITE, "phone")}>{site.phone}</a></span
               >
             </div>
           </li>
@@ -74,8 +74,8 @@ const { interesse } = Astro.props;
               >
             </span>
             <div class="contact-text">
-              <span class="contact-label">Email</span><span class="contact-value"
-                ><a href={`mailto:${site.email}`}>{site.email}</a></span
+              <span class="contact-label" {...cms(TEXTOS, "contacto.email")}>{textos.contacto.email}</span><span class="contact-value"
+                ><a href={`mailto:${site.email}`} {...cms(SITE, "email")}>{site.email}</a></span
               >
             </div>
           </li>
@@ -92,7 +92,7 @@ const { interesse } = Astro.props;
               >
             </span>
             <div class="contact-text">
-              <span class="contact-label">Horário</span><span class="contact-value"
+              <span class="contact-label" {...cms(TEXTOS, "contacto.horario")}>{textos.contacto.horario}</span><span class="contact-value"
                 >{site.hours}</span
               >
             </div>
@@ -107,7 +107,7 @@ const { interesse } = Astro.props;
                 stroke-width="1.8"
                 stroke-linejoin="round"></path></svg
             >
-            Ligar agora
+            {cmsOn ? <span {...cms(TEXTOS, "botoes.ligar")}>{textos.botoes.ligar}</span> : textos.botoes.ligar}
           </a>
           <a class="btn btn-outline" href={site.whatsapp} rel="noopener" target="_blank">
             <svg viewBox="0 0 24 24" fill="currentColor"
@@ -115,7 +115,7 @@ const { interesse } = Astro.props;
                 d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Zm0 1.8a7.2 7.2 0 1 1-3.7 13.4l-.3-.2-2.4.6.6-2.3-.2-.3A7.2 7.2 0 0 1 12 4.8Zm-2.3 3c-.2 0-.5 0-.7.4-.2.4-.9.9-.9 2.1s.9 2.5 1 2.6c.1.2 1.7 2.8 4.3 3.8 2.1.8 2.5.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.6-.3c-.3-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1-.7-.3-1.4-.6-2.1-1.5-.5-.6-.8-1.3-.9-1.5-.1-.2 0-.4.1-.5l.4-.5.3-.5v-.4c0-.1-.5-1.3-.7-1.8-.2-.4-.4-.4-.5-.4h-.4Z"
               ></path></svg
             >
-            WhatsApp
+            {cmsOn ? <span {...cms(TEXTOS, "botoes.whatsapp")}>{textos.botoes.whatsapp}</span> : textos.botoes.whatsapp}
           </a>
         </div>
         <div class="social-row">
@@ -174,12 +174,12 @@ const { interesse } = Astro.props;
         novalidate
       >
         <div class="field">
-          <label for="cf-nome">Nome</label>
+          <label for="cf-nome" {...cms(TEXTOS, "contacto.nome")}>{textos.contacto.nome}</label>
           <input id="cf-nome" name="nome" type="text" autocomplete="name" required />
         </div>
         <div class="field-row">
           <div class="field">
-            <label for="cf-email">Email</label>
+            <label for="cf-email" {...cms(TEXTOS, "contacto.email")}>{textos.contacto.email}</label>
             <input
               id="cf-email"
               name="email"
@@ -189,7 +189,7 @@ const { interesse } = Astro.props;
             />
           </div>
           <div class="field">
-            <label for="cf-tel">Telemóvel</label>
+            <label for="cf-tel" {...cms(TEXTOS, "contacto.telemovel")}>{textos.contacto.telemovel}</label>
             <input
               id="cf-tel"
               name="telemovel"
@@ -200,14 +200,14 @@ const { interesse } = Astro.props;
           </div>
         </div>
         <div class="field">
-          <label for="cf-interesse">Interesse</label>
+          <label for="cf-interesse" {...cms(TEXTOS, "contacto.interesse")}>{textos.contacto.interesse}</label>
           <select id="cf-interesse" name="interesse" required>
             <option value="" disabled selected={!interesse}>Selecione uma opção</option>
             {interesses.map((o) => <option selected={o === interesse}>{o}</option>)}
           </select>
         </div>
         <div class="field">
-          <label for="cf-msg">Mensagem</label>
+          <label for="cf-msg" {...cms(TEXTOS, "contacto.mensagem")}>{textos.contacto.mensagem}</label>
           <textarea
             id="cf-msg"
             name="mensagem"
@@ -228,14 +228,13 @@ const { interesse } = Astro.props;
         <div class="form-consent">
           <input id="cf-consent" name="consentimento" type="checkbox" required />
           <label for="cf-consent"
-            >Li e aceito a <a href="/privacidade">Política de Privacidade</a
-            > e autorizo o Bloco de Notas a contactar-me sobre este pedido.</label
+            >{cmsOn ? <span {...cms(TEXTOS, "contacto.consentimentoAntes")}>{textos.contacto.consentimentoAntes}</span> : textos.contacto.consentimentoAntes} <a href="/privacidade" {...cms(TEXTOS, "contacto.consentimentoLink")}>{textos.contacto.consentimentoLink}</a
+            > {cmsOn ? <span {...cms(TEXTOS, "contacto.consentimentoDepois")}>{textos.contacto.consentimentoDepois}</span> : textos.contacto.consentimentoDepois}</label
           >
         </div>
-        <button class="btn btn-primary btn-block" type="submit" id="cf-submit"
-          >Enviar mensagem</button
+        <button class="btn btn-primary btn-block" type="submit" id="cf-submit" {...cms(TEXTOS, "contacto.enviar")}>{textos.contacto.enviar}</button
         >
-        <p class="form-note">Não partilhamos os seus dados com terceiros.</p>
+        <p class="form-note" {...cms(TEXTOS, "contacto.nota")}>{textos.contacto.nota}</p>
         <div class="form-status" id="formStatus" role="status" aria-live="polite">
         </div>
       </form>
@@ -244,7 +243,7 @@ const { interesse } = Astro.props;
     <div class="map-embed">
       <a class="map-link" href={site.mapsLink} rel="noopener" target="_blank">
         <StreetMap />
-        <span class="map-cta">Abrir no Google Maps →</span>
+        <span class="map-cta" {...cms(TEXTOS, "botoes.abrirMapa")}>{textos.botoes.abrirMapa}</span>
       </a>
       <a
         class="map-credit"

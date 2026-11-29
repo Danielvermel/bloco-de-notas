@@ -1,7 +1,7 @@
 ---
-import { cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
+import { cms, cmsImg, cmsOn, HOME, serviceFile, TEXTOS } from "../data/cms.js";
 import { formatDate, getPublishedPosts } from "../data/blog.js";
-import { home } from "../data/site.js";
+import { home, textos } from "../data/site.js";
 
 const posts = (await getPublishedPosts()).slice(0, 3);
 ---
@@ -37,7 +37,7 @@ const posts = (await getPublishedPosts()).slice(0, 3);
             </li>
           ))}
         </ul>
-        <a class="home-posts-all" href="/blog">Ver todos os artigos →</a>
+        <a class="home-posts-all" href="/blog" {...cms(TEXTOS, "botoes.verTodosArtigos")}>{textos.botoes.verTodosArtigos}</a>
       </div>
     </section>
   )

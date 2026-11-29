@@ -1,5 +1,6 @@
 ---
-import { nav, site } from "../data/site.js";
+import { nav, site, textos } from "../data/site.js";
+import { cms, SITE, TEXTOS } from "../data/cms.js";
 
 /**
  * `prefix` is "" on the homepage (plain #anchors) and "/" on sub-pages, where
@@ -16,7 +17,7 @@ const { prefix = "", homeHref = "#topo", mobileCta = false } = Astro.props;
     <a class="brand" href={homeHref} aria-label="Bloco de Notas, página inicial">
       <img src="/img/logo.png" width="42" height="42" alt="" loading="eager" />
       <span class="brand-word"
-        ><strong>{site.shortName}</strong><span>{site.tagline}</span></span
+        ><strong {...cms(SITE, "shortName")}>{site.shortName}</strong><span {...cms(SITE, "tagline")}>{site.tagline}</span></span
       >
     </a>
     <nav class="main-nav" aria-label="Navegação principal">
@@ -24,15 +25,15 @@ const { prefix = "", homeHref = "#topo", mobileCta = false } = Astro.props;
         {
           nav.map((item) => (
             <li>
-              <a href={item.href.startsWith("/") ? item.href : prefix + item.href}>{item.label}</a>
+              <a href={item.href.startsWith("/") ? item.href : prefix + item.href} {...cms(TEXTOS, item.key)}>{item.label}</a>
             </li>
           ))
         }
       </ul>
     </nav>
     <div class="header-actions">
-      <a class="btn btn-primary header-cta" href={`${prefix}#contactos`}
-        >Contacte-nos</a
+      <a class="btn btn-primary header-cta" href={`${prefix}#contactos`} {...cms(TEXTOS, "botoes.contacte")}
+        >{textos.botoes.contacte}</a
       >
       <button
         class="hamburger"
@@ -51,15 +52,15 @@ const { prefix = "", homeHref = "#topo", mobileCta = false } = Astro.props;
     {
       nav.map((item) => (
         <li>
-          <a href={item.href.startsWith("/") ? item.href : prefix + item.href}>{item.label}</a>
+          <a href={item.href.startsWith("/") ? item.href : prefix + item.href} {...cms(TEXTOS, item.key)}>{item.label}</a>
         </li>
       ))
     }
   </ul>
   {
     mobileCta && (
-      <a class="btn btn-primary btn-block" href={`${prefix}#contactos`}>
-        Contacte-nos
+      <a class="btn btn-primary btn-block" href={`${prefix}#contactos`} {...cms(TEXTOS, "botoes.contacte")}>
+        {textos.botoes.contacte}
       </a>
     )
   }

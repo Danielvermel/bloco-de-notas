@@ -2,7 +2,8 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import { site } from "../data/site.js";
+import { site, textos } from "../data/site.js";
+import { cms, TEXTOS } from "../data/cms.js";
 import { breadcrumbList, business, graph, ids, webPage, website } from "../data/schema.js";
 import { formatDate, getPublishedPosts, readingTime } from "../data/blog.js";
 
@@ -63,12 +64,9 @@ const jsonLd = graph(
   <main id="conteudo" class="blog">
     <div class="container">
       <header class="blog-head">
-        <span class="eyebrow">Blog</span>
-        <h1>Ideias para estudar melhor</h1>
-        <p class="lede">
-          Conselhos práticos para pais e alunos do Ensino Básico, escritos pela
-          equipa do Bloco de Notas. Cada artigo indica as fontes em que se apoia.
-        </p>
+        <span class="eyebrow" {...cms(TEXTOS, "blog.eyebrow")}>{textos.blog.eyebrow}</span>
+        <h1 {...cms(TEXTOS, "blog.titulo")}>{textos.blog.titulo}</h1>
+        <p class="lede" {...cms(TEXTOS, "blog.intro")}>{textos.blog.intro}</p>
       </header>
 
       {
@@ -89,7 +87,7 @@ const jsonLd = graph(
               </p>
               <h2>{latest.data.title}</h2>
               <p>{latest.data.description}</p>
-              <span class="post-more">Ler artigo →</span>
+              <span class="post-more" {...cms(TEXTOS, "blog.lerArtigo")}>{textos.blog.lerArtigo}</span>
             </div>
           </a>
         )

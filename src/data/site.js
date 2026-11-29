@@ -16,6 +16,10 @@ import { join } from "node:path";
 import { imageMetadata } from "astro/assets/utils";
 import details from "../content/site.json";
 import home from "../content/pages/home.json";
+import textos from "../content/textos.json";
+
+/** Site-wide interface texts (menu, buttons, footer, form labels...), src/content/textos.json. */
+export { textos };
 
 /** Intrinsic size of a file in public/, read at build time so nobody types it. */
 async function sizeOf(src) {
@@ -64,17 +68,18 @@ export const site = {
   developer: { name: "teialoom.com", url: "https://teialoom.com" },
 };
 
+// `key` is the label's path in textos.json, for the CMS's visual editor.
 export const nav = [
-  { href: "#servicos", label: "Serviços" },
-  { href: "#porque-nos", label: "Porquê Nós" },
-  { href: "#espaco", label: "O Espaço" },
-  { href: "/blog", label: "Blog" },
+  { href: "#servicos", label: textos.menu.servicos, key: "menu.servicos" },
+  { href: "#porque-nos", label: textos.menu.porqueNos, key: "menu.porqueNos" },
+  { href: "#espaco", label: textos.menu.espaco, key: "menu.espaco" },
+  { href: "/blog", label: textos.menu.blog, key: "menu.blog" },
 ];
 
 /** No "Contactos" link: the header's "Contacte-nos" button already goes there,
  * and the footer has its own Contactos column. The FAQ stays reachable from
  * the footer only, to keep the top menu short. */
-export const footerNav = [...nav.slice(0, 3), { href: "#faq", label: "FAQ" }, ...nav.slice(3)];
+export const footerNav = [...nav.slice(0, 3), { href: "#faq", label: textos.menu.faq, key: "menu.faq" }, ...nav.slice(3)];
 
 /** The homepage's section texts (eyebrow, heading, lede), by section. */
 export { home };

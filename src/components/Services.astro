@@ -1,6 +1,6 @@
 ---
-import { cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
-import { home, services } from "../data/site.js";
+import { cms, cmsImg, cmsOn, HOME, serviceFile, TEXTOS } from "../data/cms.js";
+import { home, services, textos } from "../data/site.js";
 ---
 
 <section class="section" id="servicos">
@@ -26,7 +26,7 @@ import { home, services } from "../data/site.js";
               <a class="svc-link" href={`/servicos/${s.slug}`} {...cms(serviceFile(s.slug), "title")}>{s.title}</a>
             </h3>
             <p {...cms(serviceFile(s.slug), "text")}>{s.text}</p>
-            <span class="svc-more" aria-hidden="true">Saber mais →</span>
+            <span class="svc-more" aria-hidden="true" {...cms(TEXTOS, "botoes.saberMais")}>{textos.botoes.saberMais}</span>
           </article>
         ))
       }

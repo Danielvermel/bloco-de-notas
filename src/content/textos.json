@@ -1,0 +1,71 @@
+{
+  "menu": {
+    "servicos": "Serviços",
+    "porqueNos": "Porquê Nós",
+    "espaco": "O Espaço",
+    "blog": "Blog",
+    "faq": "FAQ"
+  },
+  "botoes": {
+    "contacte": "Contacte-nos",
+    "conhecerEspaco": "Conhecer o espaço",
+    "saberMais": "Saber mais →",
+    "verMaisFotos": "Ver mais fotos",
+    "verTodosArtigos": "Ver todos os artigos →",
+    "ligar": "Ligar agora",
+    "whatsapp": "WhatsApp",
+    "abrirMapa": "Abrir no Google Maps →",
+    "marcarVisita": "Marcar uma visita"
+  },
+  "rodape": {
+    "navegacao": "Navegação",
+    "contactos": "Contactos",
+    "redes": "Redes Sociais",
+    "noGoogle": "no Google",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "direitos": "Bloco de Notas · Centro de Estudos · Vila Nova de Gaia",
+    "desenvolvidoPor": "Site desenvolvido por",
+    "privacidade": "Política de Privacidade"
+  },
+  "testemunhos": {
+    "avaliacoesNoGoogle": "avaliações no Google",
+    "fonte": "Avaliação no Google",
+    "avaliacaoNoGoogle": "avaliação no Google"
+  },
+  "contacto": {
+    "morada": "Morada",
+    "telemovel": "Telemóvel",
+    "email": "Email",
+    "horario": "Horário",
+    "nome": "Nome",
+    "interesse": "Interesse",
+    "mensagem": "Mensagem",
+    "consentimentoAntes": "Li e aceito a",
+    "consentimentoLink": "Política de Privacidade",
+    "consentimentoDepois": "e autorizo o Bloco de Notas a contactar-me sobre este pedido.",
+    "enviar": "Enviar mensagem",
+    "nota": "Não partilhamos os seus dados com terceiros."
+  },
+  "servico": {
+    "inicio": "Início",
+    "servicos": "Serviços",
+    "escolasTitulo": "Escolas de onde fazemos o transporte",
+    "outraEscola": "Outra escola?",
+    "faleConnosco": "Fale connosco",
+    "perguntas": "Perguntas frequentes",
+    "outrosServicos": "Outros serviços",
+    "tudoNumSoLugar": "Tudo num só lugar"
+  },
+  "blog": {
+    "eyebrow": "Blog",
+    "titulo": "Ideias para estudar melhor",
+    "intro": "Conselhos práticos para pais e alunos do Ensino Básico, escritos pela equipa do Bloco de Notas. Cada artigo indica as fontes em que se apoia.",
+    "lerArtigo": "Ler artigo →"
+  },
+  "erro404": {
+    "titulo": "Página não encontrada",
+    "texto": "A página que procura não existe ou foi movida. Volte à página inicial do Bloco de Notas.",
+    "botao": "Voltar ao início"
+  }
+}

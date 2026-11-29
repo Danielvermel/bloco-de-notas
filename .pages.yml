@@ -246,6 +246,98 @@ content:
       - { name: facebook, label: Link do Facebook, type: string, required: true }
       - { name: footerText, label: Texto do rodapé, type: text, required: true }
 
+  - name: textos
+    label: Textos gerais
+    type: file
+    path: src/content/textos.json
+    format: json
+    description: Os textos pequenos que se repetem pelo site (menu, botões, rodapé, formulário, páginas dos serviços, blog e página não encontrada). Os links não mudam.
+    fields:
+      - name: menu
+        label: Menu
+        type: object
+        fields:
+          - { name: servicos, label: "Serviços", type: string, required: true }
+          - { name: porqueNos, label: "Porquê Nós", type: string, required: true }
+          - { name: espaco, label: "O Espaço", type: string, required: true }
+          - { name: blog, label: "Blog", type: string, required: true }
+          - { name: faq, label: "Perguntas frequentes (só no rodapé)", type: string, required: true }
+      - name: botoes
+        label: Botões
+        type: object
+        fields:
+          - { name: contacte, label: "Contacte-nos (topo e início)", type: string, required: true }
+          - { name: conhecerEspaco, label: "Conhecer o espaço", type: string, required: true }
+          - { name: saberMais, label: "Saber mais (cartões dos serviços)", type: string, required: true }
+          - { name: verMaisFotos, label: "Ver mais fotos", type: string, required: true }
+          - { name: verTodosArtigos, label: "Ver todos os artigos", type: string, required: true }
+          - { name: ligar, label: "Ligar agora", type: string, required: true }
+          - { name: whatsapp, label: "WhatsApp", type: string, required: true }
+          - { name: abrirMapa, label: "Abrir no Google Maps", type: string, required: true }
+          - { name: marcarVisita, label: "Marcar uma visita (páginas dos serviços)", type: string, required: true }
+      - name: rodape
+        label: Rodapé
+        type: object
+        fields:
+          - { name: navegacao, label: "Título da coluna de navegação", type: string, required: true }
+          - { name: contactos, label: "Título da coluna de contactos", type: string, required: true }
+          - { name: redes, label: "Título da coluna das redes sociais", type: string, required: true }
+          - { name: noGoogle, label: "Texto depois da avaliação (no Google)", type: string, required: true }
+          - { name: instagram, label: "Instagram", type: string, required: true }
+          - { name: facebook, label: "Facebook", type: string, required: true }
+          - { name: direitos, label: "Linha de direitos (depois do ano)", type: string, required: true }
+          - { name: desenvolvidoPor, label: "Crédito do site", type: string, required: true }
+          - { name: privacidade, label: "Link da política de privacidade", type: string, required: true }
+      - name: testemunhos
+        label: Testemunhos
+        type: object
+        fields:
+          - { name: avaliacoesNoGoogle, label: "Depois do número de avaliações", type: string, required: true }
+          - { name: fonte, label: "Por baixo de cada nome", type: string, required: true }
+          - { name: avaliacaoNoGoogle, label: "Link nas páginas dos serviços", type: string, required: true }
+      - name: contacto
+        label: Contactos e formulário
+        type: object
+        fields:
+          - { name: morada, label: "Morada", type: string, required: true }
+          - { name: telemovel, label: "Telemóvel", type: string, required: true }
+          - { name: email, label: "Email", type: string, required: true }
+          - { name: horario, label: "Horário", type: string, required: true }
+          - { name: nome, label: "Campo Nome", type: string, required: true }
+          - { name: interesse, label: "Campo Interesse", type: string, required: true }
+          - { name: mensagem, label: "Campo Mensagem", type: string, required: true }
+          - { name: consentimentoAntes, label: "Consentimento (antes do link)", type: string, required: true }
+          - { name: consentimentoLink, label: "Consentimento (link)", type: string, required: true }
+          - { name: consentimentoDepois, label: "Consentimento (depois do link)", type: string, required: true }
+          - { name: enviar, label: "Botão de enviar", type: string, required: true }
+          - { name: nota, label: "Nota por baixo do botão", type: string, required: true }
+      - name: servico
+        label: Páginas dos serviços
+        type: object
+        fields:
+          - { name: inicio, label: "Início (caminho no topo)", type: string, required: true }
+          - { name: servicos, label: "Serviços (caminho no topo)", type: string, required: true }
+          - { name: escolasTitulo, label: "Título da lista de escolas", type: string, required: true }
+          - { name: outraEscola, label: "Outra escola?", type: string, required: true }
+          - { name: faleConnosco, label: "Fale connosco", type: string, required: true }
+          - { name: perguntas, label: "Perguntas frequentes", type: string, required: true }
+          - { name: outrosServicos, label: "Outros serviços", type: string, required: true }
+          - { name: tudoNumSoLugar, label: "Título dos outros serviços", type: string, required: true }
+      - name: blog
+        label: Página do blog
+        type: object
+        fields:
+          - { name: eyebrow, label: "Texto acima do título", type: string, required: true }
+          - { name: titulo, label: "Título", type: string, required: true }
+          - { name: intro, label: "Texto", type: text, required: true }
+          - { name: lerArtigo, label: "Ler artigo", type: string, required: true }
+      - name: erro404
+        label: Página não encontrada
+        type: object
+        fields:
+          - { name: titulo, label: "Título", type: string, required: true }
+          - { name: texto, label: "Texto", type: text, required: true }
+          - { name: botao, label: "Botão", type: string, required: true }
   - name: aparencia
     label: Aparência
     type: file

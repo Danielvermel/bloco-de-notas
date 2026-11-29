@@ -1,6 +1,6 @@
 ---
-import { cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
-import { gallery, home } from "../data/site.js";
+import { cms, cmsImg, cmsOn, HOME, serviceFile, TEXTOS } from "../data/cms.js";
+import { gallery, home, textos } from "../data/site.js";
 ---
 
 <section class="section" id="espaco">
@@ -37,7 +37,7 @@ import { gallery, home } from "../data/site.js";
       class="btn btn-outline gallery-more"
       id="galleryMoreBtn"
       aria-expanded="false"
-      aria-controls="gallery">Ver mais fotos</button
+      aria-controls="gallery" {...cms(TEXTOS, "botoes.verMaisFotos")}>{textos.botoes.verMaisFotos}</button
     >
   </div>
 </section>

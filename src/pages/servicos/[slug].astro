@@ -1,10 +1,10 @@
 ---
-import { cms, cmsImg, cmsOn, HOME, serviceFile } from "../../data/cms.js";
+import { cms, cmsImg, cmsOn, HOME, serviceFile, SITE, TEXTOS } from "../../data/cms.js";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/Header.astro";
 import Contact from "../../components/Contact.astro";
 import Footer from "../../components/Footer.astro";
-import { services, site, testimonials } from "../../data/site.js";
+import { services, site, testimonials, textos } from "../../data/site.js";
 import { breadcrumbList, business, graph, serviceNode, serviceUrl, webPage, website } from "../../data/schema.js";
 
 export function getStaticPaths() {
@@ -75,21 +75,21 @@ const jsonLd = graph(
     <section class="container svc-hero">
       <div class="svc-hero-copy">
         <nav class="crumbs" aria-label="Localização">
-          <a href="/">Início</a> <span aria-hidden="true">/</span>
-          <a href="/#servicos">Serviços</a>
+          <a href="/" {...cms(TEXTOS, "servico.inicio")}>{textos.servico.inicio}</a> <span aria-hidden="true">/</span>
+          <a href="/#servicos" {...cms(TEXTOS, "servico.servicos")}>{textos.servico.servicos}</a>
         </nav>
-        <span class="eyebrow">{service.title}</span>
+        <span class="eyebrow" {...cms(serviceFile(service.slug), "title")}>{service.title}</span>
         <h1 {...cms(serviceFile(service.slug), "h1")}>{page.h1}</h1>
         <p class="lede" {...cms(serviceFile(service.slug), "lede")}>{page.lede}</p>
         <div class="svc-hero-actions">
-          <a class="btn btn-primary" href="#contactos">Marcar uma visita</a>
+          <a class="btn btn-primary" href="#contactos" {...cms(TEXTOS, "botoes.marcarVisita")}>{textos.botoes.marcarVisita}</a>
           <a class="btn btn-outline" href={site.whatsapp} rel="noopener" target="_blank">
-            WhatsApp {site.phoneSpoken}
+            {cmsOn ? <span {...cms(TEXTOS, "botoes.whatsapp")}>{textos.botoes.whatsapp}</span> : textos.botoes.whatsapp} {site.phoneSpoken}
           </a>
         </div>
         <p class="svc-hero-meta">
           <span class="star" aria-hidden="true">★</span>
-          {site.rating} no Google · {site.hours}
+          {cmsOn ? <span {...cms(SITE, "rating")}>{site.rating}</span> : site.rating} {cmsOn ? <span {...cms(TEXTOS, "rodape.noGoogle")}>{textos.rodape.noGoogle}</span> : textos.rodape.noGoogle} · {site.hours}
         </p>
       </div>
       <figure class="svc-hero-photo">
@@ -107,7 +107,7 @@ const jsonLd = graph(
     <section class="section svc-section">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">{service.title}</span>
+          <span class="eyebrow" {...cms(serviceFile(service.slug), "title")}>{service.title}</span>
           <h2 {...cms(serviceFile(service.slug), "pointsTitle")}>{page.pointsTitle}</h2>
         </div>
         <ul class="svc-points">
@@ -126,11 +126,11 @@ const jsonLd = graph(
     {
       page.escolas && (
         <section class="container svc-schools" aria-labelledby="escolas">
-          <h2 id="escolas">Escolas de onde fazemos o transporte</h2>
+          <h2 id="escolas" {...cms(TEXTOS, "servico.escolasTitulo")}>{textos.servico.escolasTitulo}</h2>
           <ul>
-            {page.escolas.map((e) => <li>{e}</li>)}
+            {page.escolas.map((e, i) => <li {...cms(serviceFile(service.slug), `escolas.${i}`)}>{e}</li>)}
           </ul>
-          <p>Outra escola? <a href="#contactos">Fale connosco</a>.</p>
+          <p>{cmsOn ? <span {...cms(TEXTOS, "servico.outraEscola")}>{textos.servico.outraEscola}</span> : textos.servico.outraEscola} <a href="#contactos" {...cms(TEXTOS, "servico.faleConnosco")}>{textos.servico.faleConnosco}</a>.</p>
         </section>
       )
     }
@@ -139,9 +139,9 @@ const jsonLd = graph(
       quote && (
         <section class="container svc-quote">
           <blockquote>
-            <p>«{quote.quote}»</p>
+            <p>«{cmsOn ? <span {...cms(HOME, `testimonials.items.${page.testimonial}.quote`)}>{quote.quote}</span> : quote.quote}»</p>
             <footer>
-              {quote.name} · <a href={site.reviewsLink} rel="noopener" target="_blank">avaliação no Google</a>
+              {cmsOn ? <span {...cms(HOME, `testimonials.items.${page.testimonial}.name`)}>{quote.name}</span> : quote.name} · <a href={site.reviewsLink} rel="noopener" target="_blank" {...cms(TEXTOS, "testemunhos.avaliacaoNoGoogle")}>{textos.testemunhos.avaliacaoNoGoogle}</a>
             </footer>
           </blockquote>
         </section>
@@ -151,14 +151,14 @@ const jsonLd = graph(
     <section class="section bg-mint" id="faq">
       <div class="container">
         <div class="section-head is-centered">
-          <span class="eyebrow no-bar">Perguntas frequentes</span>
+          <span class="eyebrow no-bar" {...cms(TEXTOS, "servico.perguntas")}>{textos.servico.perguntas}</span>
           <h2>Sobre {service.title.toLowerCase()}</h2>
         </div>
         <div class="svc-faq">
           {
             page.faq.map((item, i) => (
               <details open={i === 0}>
-                <summary>{item.q}</summary>
+                <summary>{cmsOn ? <span {...cms(serviceFile(service.slug), `faq.${i}.q`)}>{item.q}</span> : item.q}</summary>
                 <p {...cms(serviceFile(service.slug), `faq.${i}.a`)}>{item.a}</p>
               </details>
             ))
@@ -170,8 +170,8 @@ const jsonLd = graph(
     <section class="section svc-section">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Outros serviços</span>
-          <h2>Tudo num só lugar</h2>
+          <span class="eyebrow" {...cms(TEXTOS, "servico.outrosServicos")}>{textos.servico.outrosServicos}</span>
+          <h2 {...cms(TEXTOS, "servico.tudoNumSoLugar")}>{textos.servico.tudoNumSoLugar}</h2>
         </div>
         <ul class="svc-others">
           {
@@ -181,8 +181,8 @@ const jsonLd = graph(
                   <span class:list={["icon-chip", { "chip-yellow": s.yellow }]}>
                     <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" set:html={s.icon} />
                   </span>
-                  <span class="svc-other-title">{s.title}</span>
-                  <span class="svc-other-text">{s.text}</span>
+                  <span class="svc-other-title" {...cms(serviceFile(s.slug), "title")}>{s.title}</span>
+                  <span class="svc-other-text" {...cms(serviceFile(s.slug), "text")}>{s.text}</span>
                 </a>
               </li>
             ))

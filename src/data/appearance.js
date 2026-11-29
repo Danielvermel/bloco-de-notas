@@ -9,9 +9,16 @@
  * derivation returns today's literals exactly; with a new colour the darker
  * buttons, the footer's text tints and the soft highlight move with it.
  *
- * Pure, no imports: BaseLayout and 404 render it, and the CMS's visual editor
- * reads the same spec from the preview manifest so a change applies live.
+ * Also: per-element styles a client sets in the visual editor's floating toolbar
+ * (src/content/aparencia-elementos.json), limited to this design system: four size
+ * steps that multiply the element's own responsive size, the two Aparência fonts, the
+ * five Aparência colours, bold, italic, alignment.
+ *
+ * BaseLayout and 404 render it, and the CMS's visual editor reads the same spec from
+ * the preview manifest so a change applies live.
  */
+import { createHash } from "node:crypto";
+import elementos from "../content/aparencia-elementos.json";
 
 // Today's brand, which the derivation is anchored to. Do not edit these to restyle
 // the site: edit src/content/aparencia.json. They only define the relationships.
@@ -181,14 +188,53 @@ export function resolveAppearance(aparencia = {}) {
   return { colors: colorVars(aparencia.cores), titulos, corpo, fsBody, fsHead };
 }
 
-/** The <style> the layout puts in <head>: the chosen fonts and every :root variable. */
+// ---------------------------------------------------------------------------
+// Per-element styles. Keys are the elements' CMS keys ("<file>#<path>").
+
+export const ELEMENT_FILE = "src/content/aparencia-elementos.json";
+export const ELEMENT_SIZES = { "mais-pequeno": 0.85, normal: 1, maior: 1.2, "muito-maior": 1.45 };
+export const ELEMENT_FONTS = { titulos: "--font-head", texto: "--font-body" };
+export const ELEMENT_ALIGN = { esquerda: "left", centro: "center", direita: "right" };
+
+const hookOf = (key) => createHash("sha1").update(key).digest("hex").slice(0, 8);
+const styled = (key) => {
+  const s = elementos && typeof elementos === "object" ? elementos[key] : null;
+  return s && typeof s === "object" && Object.keys(s).length ? s : null;
+};
+
+/** `{ "data-s": "1a2b3c4d" }` for an element with a style, `{}` otherwise. */
+export const elementHook = (key) => (styled(key) ? { "data-s": hookOf(key) } : {});
+
+// One rule per styled element. Size multiplies the element's own size: its font-size
+// rules read --fs-body / --fs-head, so the element gets those scaled; an element that
+// inherits its size (a span inside a heading) gets 1em x the step instead.
+export function elementCss(map, a) {
+  const rules = [];
+  for (const [key, s] of Object.entries(map || {})) {
+    if (!s || typeof s !== "object" || !Object.keys(s).length) continue;
+    const d = [];
+    const step = ELEMENT_SIZES[s.tamanho];
+    if (step && step !== 1) d.push(`--fs-body:${+(a.fsBody * step).toFixed(4)}`, `--fs-head:${+(a.fsHead * step).toFixed(4)}`, `--fs-el:${step}`);
+    if (ELEMENT_FONTS[s.letra]) d.push(`font-family:var(${ELEMENT_FONTS[s.letra]})!important`);
+    if (COLOR_VARS[s.cor]) d.push(`color:var(${COLOR_VARS[s.cor]})!important`);
+    if (s.negrito === true) d.push("font-weight:700!important");
+    if (s.negrito === false) d.push("font-weight:400!important");
+    if (s.italico === true) d.push("font-style:italic!important");
+    if (s.italico === false) d.push("font-style:normal!important");
+    if (ELEMENT_ALIGN[s.alinhamento]) d.push(`text-align:${ELEMENT_ALIGN[s.alinhamento]}!important`);
+    if (d.length) rules.push(`[data-s="${hookOf(key)}"]{${d.join(";")}}`);
+  }
+  return rules.length ? `:where([data-s]){font-size:calc(1em * var(--fs-el,1))}${rules.join("")}` : "";
+}
+
+/** The <style> the layout puts in <head>: the chosen fonts, every :root variable, element styles. */
 export function appearanceCss(aparencia) {
   const a = resolveAppearance(aparencia);
   const faces = [...new Set([a.titulos, a.corpo])].map(fontFace).join("");
   const vars = Object.entries(a.colors).map(([k, v]) => `${k}:${v}`);
   vars.push(`--font-head:${fontStack(a.titulos)}`, `--font-body:${fontStack(a.corpo)}`);
   vars.push(`--fs-body:${a.fsBody}`, `--fs-head:${a.fsHead}`);
-  return `${faces}:root{${vars.join(";")}}`;
+  return `${faces}:root{${vars.join(";")}}${elementCss(elementos, a)}`;
 }
 
 /** Font files to preload: only the chosen ones, heading first. */
@@ -216,6 +262,16 @@ export function previewManifest(aparencia = {}, file = "src/content/aparencia.js
       "texto.titulos": "--font-head",
       "texto.corpo": "--font-body",
       options: Object.fromEntries(Object.entries(FONTS).map(([id, f]) => [id, { family: f.family, file: f.file, weight: f.weight, stack: fontStack(id) }])),
+    },
+    // The floating toolbar's options, and the styles this build was made with.
+    elements: {
+      file: ELEMENT_FILE,
+      values: elementos && typeof elementos === "object" ? elementos : {},
+      sizes: ELEMENT_SIZES,
+      fonts: ELEMENT_FONTS,
+      colors: Object.fromEntries(Object.entries(COLOR_VARS).map(([k, v]) => [k, v])),
+      align: ELEMENT_ALIGN,
+      background: "cores.fundo",
     },
     sizes: {
       // The CMS refuses a step that puts the smallest body text under minPx on a phone.

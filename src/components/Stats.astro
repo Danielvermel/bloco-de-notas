@@ -9,8 +9,8 @@ import { stats } from "../data/site.js";
       stats.map((s, i) => (
         <div class="stat">
           <span class="stat-num">
-            {s.value}
-            {s.suffix && <span class="st">{s.suffix}</span>}
+            {cmsOn ? <span {...cms(HOME, `stats.${i}.value`)}>{s.value}</span> : s.value}
+            {s.suffix && <span class="st" {...cms(HOME, `stats.${i}.suffix`)}>{s.suffix}</span>}
           </span>
           <span class="stat-label" {...cms(HOME, `stats.${i}.label`)}>{s.label}</span>
         </div>

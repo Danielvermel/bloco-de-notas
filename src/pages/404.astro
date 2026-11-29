@@ -4,6 +4,8 @@
 // Its colours and heading font still follow Aparência (src/content/aparencia.json).
 import aparencia from "../content/aparencia.json";
 import { FONTS, colorVars, resolveAppearance } from "../data/appearance.js";
+import textos from "../content/textos.json";
+import { cms, TEXTOS } from "../data/cms.js";
 
 const c = colorVars(aparencia.cores);
 const head = FONTS[resolveAppearance(aparencia).titulos];
@@ -24,12 +26,9 @@ const page404 =
   </head>
   <body>
     <div class="wrap">
-      <h1>Página não encontrada</h1>
-      <p>
-        A página que procura não existe ou foi movida. Volte à página inicial do
-        Bloco de Notas.
-      </p>
-      <a href="/">Voltar ao início</a>
+      <h1 {...cms(TEXTOS, "erro404.titulo")}>{textos.erro404.titulo}</h1>
+      <p {...cms(TEXTOS, "erro404.texto")}>{textos.erro404.texto}</p>
+      <a href="/" {...cms(TEXTOS, "erro404.botao")}>{textos.erro404.botao}</a>
     </div>
   </body>
 </html>

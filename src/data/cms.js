@@ -5,9 +5,19 @@
  * `data-cms="<file>#<path>"` marks an element whose text is exactly that JSON value;
  * `data-cms-img` / `data-cms-alt` mark an image's src and alt.
  */
+import { elementHook } from "./appearance.js";
+
 export const cmsOn = process.env.CMS_PREVIEW === "1";
 export const HOME = "src/content/pages/home.json";
 export const serviceFile = (slug) => `src/content/servicos/${slug}.json`;
-export const cms = (file, path) => (cmsOn ? { "data-cms": `${file}#${path}` } : {});
+// A text element a client styled in the visual editor (src/content/aparencia-elementos.json)
+// also gets a short `data-s` hook, in every build, for the generated CSS to target. An
+// element nobody styled gets nothing, so the live HTML only changes where styled.
+export const cms = (file, path) => ({
+  ...(cmsOn ? { "data-cms": `${file}#${path}` } : {}),
+  ...elementHook(`${file}#${path}`),
+});
+export const TEXTOS = "src/content/textos.json";
+export const SITE = "src/content/site.json";
 export const cmsImg = (file, src, alt) =>
   cmsOn ? { "data-cms-img": `${file}#${src}`, ...(alt ? { "data-cms-alt": `${file}#${alt}` } : {}) } : {};

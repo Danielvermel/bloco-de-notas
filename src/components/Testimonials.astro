@@ -1,6 +1,6 @@
 ---
-import { cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
-import { home, site, testimonials } from "../data/site.js";
+import { cms, cmsImg, cmsOn, HOME, serviceFile, SITE, TEXTOS } from "../data/cms.js";
+import { home, site, testimonials, textos } from "../data/site.js";
 ---
 
 <section class="section" id="testemunhos">
@@ -21,7 +21,7 @@ import { home, site, testimonials } from "../data/site.js";
           ></path></svg
         >
         <span class="sep" aria-hidden="true">·</span>
-        <span class="count">{site.reviewCount} avaliações no Google</span>
+        <span class="count">{site.reviewCount} {cmsOn ? <span {...cms(TEXTOS, "testemunhos.avaliacoesNoGoogle")}>{textos.testemunhos.avaliacoesNoGoogle}</span> : textos.testemunhos.avaliacoesNoGoogle}</span>
       </a>
     </div>
     <div class="testi-grid">
@@ -40,7 +40,7 @@ import { home, site, testimonials } from "../data/site.js";
               </span>
               <span>
                 <cite class="testi-name" {...cms(HOME, `testimonials.items.${i}.name`)}>{t.name}</cite>
-                <span class="testi-source">Avaliação no Google</span>
+                <span class="testi-source" {...cms(TEXTOS, "testemunhos.fonte")}>{textos.testemunhos.fonte}</span>
               </span>
             </figcaption>
           </figure>

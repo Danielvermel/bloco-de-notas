@@ -1,6 +1,6 @@
 ---
-import { cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
-import { hero } from "../data/site.js";
+import { cms, cmsImg, cmsOn, HOME, serviceFile, TEXTOS } from "../data/cms.js";
+import { hero, textos } from "../data/site.js";
 ---
 
 <section class="hero" id="topo">
@@ -10,8 +10,8 @@ import { hero } from "../data/site.js";
       <h1>{cmsOn ? <span {...cms(HOME, "hero.headingBefore")}>{hero.headingBefore}</span> : hero.headingBefore} <mark class="hl" {...cms(HOME, "hero.headingHighlight")}>{hero.headingHighlight}</mark>{cmsOn && hero.headingAfter ? <span {...cms(HOME, "hero.headingAfter")}>{hero.headingAfter}</span> : hero.headingAfter}</h1>
       <p class="lede" {...cms(HOME, "hero.lede")}>{hero.lede}</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="#contactos">Contacte-nos</a>
-        <a class="btn btn-outline" href="#espaco">Conhecer o espaço</a>
+        <a class="btn btn-primary" href="#contactos" {...cms(TEXTOS, "botoes.contacte")}>{textos.botoes.contacte}</a>
+        <a class="btn btn-outline" href="#espaco" {...cms(TEXTOS, "botoes.conhecerEspaco")}>{textos.botoes.conhecerEspaco}</a>
       </div>
       <div class="chip-row">
         {hero.chips.map((chip, i) => <span class="chip" {...cms(HOME, `hero.chips.${i}`)}>{chip}</span>)}
