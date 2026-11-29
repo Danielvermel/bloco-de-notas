@@ -419,8 +419,8 @@ content:
               contrast:
                 - { against: fundo, min: 4.5 }
           - name: destaque
-            label: Destaque
-            description: O amarelo das marcas por baixo das palavras em destaque e dos pequenos traços.
+            label: Secundária
+            description: A cor de destaque (hoje o amarelo) das marcas por baixo das palavras em destaque e dos pequenos traços.
             type: color
             required: true
             options:
@@ -431,6 +431,10 @@ content:
             description: A cor de fundo das páginas.
             type: color
             required: true
+          - name: fundoAlternativo
+            label: Fundo alternativo
+            description: O fundo suave das secções verdes. Vazio, acompanha a cor principal sozinho.
+            type: color
           - name: texto
             label: Texto
             description: A cor do texto corrido.

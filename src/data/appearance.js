@@ -40,6 +40,11 @@ export const COLOR_VARS = {
   texto: "--body",
 };
 
+// Optional client colours that, when set, replace a derived shade (and when absent leave
+// the derivation alone): "Fundo alternativo" is the soft background of the green
+// sections, derived from principal unless the client picks one.
+export const OPTIONAL_COLOR_VARS = { fundoAlternativo: "--mint" };
+
 // Derived shades: variable, base colour, today's value, output format.
 // "hex" -> #rrggbb, "rgb" -> "r,g,b" for use inside rgba(var(--x),alpha).
 const DERIVED_TARGETS = [
@@ -144,6 +149,9 @@ export function colorVars(cores = {}) {
     const rgb = applyRelation(base[d.from], d);
     vars[d.name] = d.format === "rgb" ? rgb.join(",") : toHex(rgb);
   }
+  for (const [key, name] of Object.entries(OPTIONAL_COLOR_VARS)) {
+    if (parseHex(cores[key])) vars[name] = String(cores[key]).toUpperCase();
+  }
   return vars;
 }
 
@@ -209,6 +217,14 @@ export const ELEMENT_FILE = "src/content/aparencia-elementos.json";
 export const ELEMENT_SIZES = { "mais-pequeno": 0.85, normal: 1, maior: 1.2, "muito-maior": 1.45 };
 export const ELEMENT_FONTS = { titulos: "--font-head", texto: "--font-body" };
 export const ELEMENT_ALIGN = { esquerda: "left", centro: "center", direita: "right" };
+export const ELEMENT_SPACING = { apertado: "-0.02em", normal: null, largo: "0.06em" };
+export const ELEMENT_LINE_HEIGHT = { compacta: "1.2", normal: null, ampla: "1.8" };
+export const ELEMENT_TRANSFORM = { maiusculas: "uppercase", minusculas: "lowercase", normal: "none" };
+// Every font offered provides 400, 600 and 700 (Lora is 400-700), so no mapping is needed.
+export const ELEMENT_WEIGHT = { normal: "400", semi: "600", negrito: "700" };
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+// A colour is a palette name ("destaque") or any #rrggbb the client picked.
+const colorValue = (v) => (COLOR_VARS[v] ? `var(${COLOR_VARS[v]})` : HEX_COLOR.test(String(v || "")) ? String(v).toLowerCase() : null);
 
 const hookOf = (key) => createHash("sha1").update(key).digest("hex").slice(0, 8);
 const styled = (key) => {
@@ -230,11 +246,20 @@ export function elementCss(map, a) {
     const step = ELEMENT_SIZES[s.tamanho];
     if (step && step !== 1) d.push(`--fs-body:${+(a.fsBody * step).toFixed(4)}`, `--fs-head:${+(a.fsHead * step).toFixed(4)}`, `--fs-el:${step}`);
     if (ELEMENT_FONTS[s.letra]) d.push(`font-family:var(${ELEMENT_FONTS[s.letra]})!important`);
-    if (COLOR_VARS[s.cor]) d.push(`color:var(${COLOR_VARS[s.cor]})!important`);
-    if (s.negrito === true) d.push("font-weight:700!important");
-    if (s.negrito === false) d.push("font-weight:400!important");
+    const color = colorValue(s.cor);
+    if (color) d.push(`color:${color}!important`);
+    const background = colorValue(s.fundo);
+    if (background) d.push(`background-color:${background}!important`, "padding:0 .15em", "border-radius:.15em", "-webkit-box-decoration-break:clone", "box-decoration-break:clone");
+    if (ELEMENT_WEIGHT[s.peso]) d.push(`font-weight:${ELEMENT_WEIGHT[s.peso]}!important`);
+    else if (s.negrito === true) d.push("font-weight:700!important");
+    else if (s.negrito === false) d.push("font-weight:400!important");
     if (s.italico === true) d.push("font-style:italic!important");
     if (s.italico === false) d.push("font-style:normal!important");
+    const lines = [s.sublinhado === true && "underline", s.riscado === true && "line-through"].filter(Boolean);
+    if (lines.length) d.push(`text-decoration-line:${lines.join(" ")}!important`);
+    if (ELEMENT_TRANSFORM[s.transformacao]) d.push(`text-transform:${ELEMENT_TRANSFORM[s.transformacao]}!important`);
+    if (ELEMENT_SPACING[s.espacamento]) d.push(`letter-spacing:${ELEMENT_SPACING[s.espacamento]}!important`);
+    if (ELEMENT_LINE_HEIGHT[s.alturaLinha]) d.push(`line-height:${ELEMENT_LINE_HEIGHT[s.alturaLinha]}!important`);
     if (ELEMENT_ALIGN[s.alinhamento]) d.push(`text-align:${ELEMENT_ALIGN[s.alinhamento]}!important`);
     if (d.length) rules.push(`[data-s="${hookOf(key)}"]{${d.join(";")}}`);
   }
@@ -268,9 +293,12 @@ export function previewManifest(aparencia = {}, file = "src/content/aparencia.js
     // The values this build was made with, by key path.
     values: {
       ...Object.fromEntries(Object.keys(COLOR_VARS).map((k) => [`cores.${k}`, aparencia.cores?.[k] ?? ANCHOR[k]])),
+      ...Object.fromEntries(Object.keys(OPTIONAL_COLOR_VARS).map((k) => [`cores.${k}`, aparencia.cores?.[k] ?? ""])),
       ...Object.fromEntries(["titulos", "corpo", "tamanhoCorpo", "tamanhoTitulos"].map((k) => [`texto.${k}`, aparencia.texto?.[k] ?? ""])),
     },
     colors: Object.fromEntries(Object.entries(COLOR_VARS).map(([k, v]) => [`cores.${k}`, v])),
+    // Set only when the client picked one; otherwise the derived shade stands.
+    optionalColors: Object.fromEntries(Object.entries(OPTIONAL_COLOR_VARS).map(([k, v]) => [`cores.${k}`, v])),
     checks: CONTRAST_CHECKS,
     derived: DERIVED.map(({ name, from, format, dL, cRatio, c, dH }) => ({ name, from: `cores.${from}`, format, dL, cRatio, c, dH })),
     fonts: {
@@ -286,6 +314,10 @@ export function previewManifest(aparencia = {}, file = "src/content/aparencia.js
       fonts: ELEMENT_FONTS,
       colors: Object.fromEntries(Object.entries(COLOR_VARS).map(([k, v]) => [k, v])),
       align: ELEMENT_ALIGN,
+      spacing: ELEMENT_SPACING,
+      lineHeight: ELEMENT_LINE_HEIGHT,
+      transform: ELEMENT_TRANSFORM,
+      weight: ELEMENT_WEIGHT,
       background: "cores.fundo",
     },
     sizes: {
