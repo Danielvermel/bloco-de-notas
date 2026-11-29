@@ -1,7 +1,14 @@
 // @ts-check
 import { defineConfig } from "astro/config";
+import { satteri } from "@astrojs/markdown-satteri";
+import { safeMarkdown } from "./src/lib/safe-markdown.js";
 
 export default defineConfig({
+  // Client-edited Markdown is made safe (src/lib/safe-markdown.js): no raw HTML, no
+  // javascript: links. The processor is Astro's default (Sätteri) with that one plugin.
+  markdown: {
+    processor: satteri({ mdastPlugins: [safeMarkdown] }),
+  },
   site: "https://blocodenotas.com.pt",
   build: {
     // Emit dist/privacidade.html, not dist/privacidade/index.html. Cloudflare's
