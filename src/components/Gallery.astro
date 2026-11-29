@@ -1,17 +1,18 @@
 ---
+import { cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
 import { gallery, home } from "../data/site.js";
 ---
 
 <section class="section" id="espaco">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow">{home.gallery.eyebrow}</span>
-      <h2>{home.gallery.heading}</h2>
-      <p class="lede">{home.gallery.lede}</p>
+      <span class="eyebrow" {...cms(HOME, "gallery.eyebrow")}>{home.gallery.eyebrow}</span>
+      <h2 {...cms(HOME, "gallery.heading")}>{home.gallery.heading}</h2>
+      <p class="lede" {...cms(HOME, "gallery.lede")}>{home.gallery.lede}</p>
     </div>
     <div class="gallery is-collapsed" id="gallery">
       {
-        gallery.map((photo) => (
+        gallery.map((photo, i) => (
           <button
             type="button"
             class:list={[{ feature: photo.feature }]}
@@ -20,6 +21,7 @@ import { gallery, home } from "../data/site.js";
           >
             <img
               src={photo.src}
+              {...cmsImg(HOME, `gallery.photos.${i}.src`, `gallery.photos.${i}.alt`)}
               width={photo.w}
               height={photo.h}
               alt={photo.alt}

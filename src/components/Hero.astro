@@ -1,25 +1,27 @@
 ---
+import { cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
 import { hero } from "../data/site.js";
 ---
 
 <section class="hero" id="topo">
   <div class="container">
     <div class="hero-copy">
-      <span class="eyebrow">{hero.eyebrow}</span>
-      <h1>{hero.headingBefore} <mark class="hl">{hero.headingHighlight}</mark>{hero.headingAfter}</h1>
-      <p class="lede">{hero.lede}</p>
+      <span class="eyebrow" {...cms(HOME, "hero.eyebrow")}>{hero.eyebrow}</span>
+      <h1>{cmsOn ? <span {...cms(HOME, "hero.headingBefore")}>{hero.headingBefore}</span> : hero.headingBefore} <mark class="hl" {...cms(HOME, "hero.headingHighlight")}>{hero.headingHighlight}</mark>{cmsOn && hero.headingAfter ? <span {...cms(HOME, "hero.headingAfter")}>{hero.headingAfter}</span> : hero.headingAfter}</h1>
+      <p class="lede" {...cms(HOME, "hero.lede")}>{hero.lede}</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#contactos">Contacte-nos</a>
         <a class="btn btn-outline" href="#espaco">Conhecer o espaço</a>
       </div>
       <div class="chip-row">
-        {hero.chips.map((chip) => <span class="chip">{chip}</span>)}
+        {hero.chips.map((chip, i) => <span class="chip" {...cms(HOME, `hero.chips.${i}`)}>{chip}</span>)}
       </div>
     </div>
     <div class="hero-media">
       <div class="hero-photo">
         <img
           src={hero.image.src}
+          {...cmsImg(HOME, "hero.image.src", "hero.image.alt")}
           width={hero.image.w}
           height={hero.image.h}
           alt={hero.image.alt}

@@ -1,4 +1,5 @@
 ---
+import { cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
 import { formatDate, getPublishedPosts } from "../data/blog.js";
 import { home } from "../data/site.js";
 
@@ -10,9 +11,9 @@ const posts = (await getPublishedPosts()).slice(0, 3);
     <section class="section" id="blog">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">{home.blog.eyebrow}</span>
-          <h2>{home.blog.heading}</h2>
-          <p class="lede">{home.blog.lede}</p>
+          <span class="eyebrow" {...cms(HOME, "blog.eyebrow")}>{home.blog.eyebrow}</span>
+          <h2 {...cms(HOME, "blog.heading")}>{home.blog.heading}</h2>
+          <p class="lede" {...cms(HOME, "blog.lede")}>{home.blog.lede}</p>
         </div>
         <ul class="home-posts">
           {posts.map((post) => (

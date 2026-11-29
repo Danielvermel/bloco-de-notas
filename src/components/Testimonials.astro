@@ -1,11 +1,12 @@
 ---
+import { cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
 import { home, site, testimonials } from "../data/site.js";
 ---
 
 <section class="section" id="testemunhos">
   <div class="container">
     <div class="section-head is-centered">
-      <h2>{home.testimonials.heading}</h2>
+      <h2 {...cms(HOME, "testimonials.heading")}>{home.testimonials.heading}</h2>
       <a
         class="testi-rating"
         href={site.reviewsLink}
@@ -25,10 +26,10 @@ import { home, site, testimonials } from "../data/site.js";
     </div>
     <div class="testi-grid">
       {
-        testimonials.map((t) => (
+        testimonials.map((t, i) => (
           <figure class="testi-card">
             <blockquote class="testi-quote">
-              <p>{t.quote}</p>
+              <p {...cms(HOME, `testimonials.items.${i}.quote`)}>{t.quote}</p>
             </blockquote>
             <figcaption class="testi-author">
               <span
@@ -38,7 +39,7 @@ import { home, site, testimonials } from "../data/site.js";
                 {t.initials}
               </span>
               <span>
-                <cite class="testi-name">{t.name}</cite>
+                <cite class="testi-name" {...cms(HOME, `testimonials.items.${i}.name`)}>{t.name}</cite>
                 <span class="testi-source">Avaliação no Google</span>
               </span>
             </figcaption>

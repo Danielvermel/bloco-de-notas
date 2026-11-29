@@ -1,4 +1,5 @@
 ---
+import { cms, cmsImg, cmsOn, HOME, serviceFile } from "../../data/cms.js";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/Header.astro";
 import Contact from "../../components/Contact.astro";
@@ -78,8 +79,8 @@ const jsonLd = graph(
           <a href="/#servicos">Serviços</a>
         </nav>
         <span class="eyebrow">{service.title}</span>
-        <h1>{page.h1}</h1>
-        <p class="lede">{page.lede}</p>
+        <h1 {...cms(serviceFile(service.slug), "h1")}>{page.h1}</h1>
+        <p class="lede" {...cms(serviceFile(service.slug), "lede")}>{page.lede}</p>
         <div class="svc-hero-actions">
           <a class="btn btn-primary" href="#contactos">Marcar uma visita</a>
           <a class="btn btn-outline" href={site.whatsapp} rel="noopener" target="_blank">
@@ -94,6 +95,7 @@ const jsonLd = graph(
       <figure class="svc-hero-photo">
         <img
           src={page.image.src}
+          {...cmsImg(serviceFile(service.slug), "image.src", "image.alt")}
           alt={page.image.alt}
           width={page.image.w}
           height={page.image.h}
@@ -106,14 +108,14 @@ const jsonLd = graph(
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">{service.title}</span>
-          <h2>{page.pointsTitle}</h2>
+          <h2 {...cms(serviceFile(service.slug), "pointsTitle")}>{page.pointsTitle}</h2>
         </div>
         <ul class="svc-points">
           {
-            page.points.map((p) => (
+            page.points.map((p, i) => (
               <li>
-                <h3>{p.title}</h3>
-                <p>{p.text}</p>
+                <h3 {...cms(serviceFile(service.slug), `points.${i}.title`)}>{p.title}</h3>
+                <p {...cms(serviceFile(service.slug), `points.${i}.text`)}>{p.text}</p>
               </li>
             ))
           }
@@ -157,7 +159,7 @@ const jsonLd = graph(
             page.faq.map((item, i) => (
               <details open={i === 0}>
                 <summary>{item.q}</summary>
-                <p>{item.a}</p>
+                <p {...cms(serviceFile(service.slug), `faq.${i}.a`)}>{item.a}</p>
               </details>
             ))
           }

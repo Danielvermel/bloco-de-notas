@@ -1,4 +1,5 @@
 ---
+import { cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
 import StreetMap from "./StreetMap.astro";
 import { formEndpoint, home, interesses, site } from "../data/site.js";
 
@@ -9,9 +10,9 @@ const { interesse } = Astro.props;
 <section class="section" id="contactos">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow">{home.contact.eyebrow}</span>
-      <h2>{home.contact.heading}</h2>
-      <p class="lede">{home.contact.lede}</p>
+      <span class="eyebrow" {...cms(HOME, "contact.eyebrow")}>{home.contact.eyebrow}</span>
+      <h2 {...cms(HOME, "contact.heading")}>{home.contact.heading}</h2>
+      <p class="lede" {...cms(HOME, "contact.lede")}>{home.contact.lede}</p>
     </div>
     <div class="contact-grid">
       <div>

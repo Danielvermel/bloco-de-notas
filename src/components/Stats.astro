@@ -1,17 +1,18 @@
 ---
+import { cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
 import { stats } from "../data/site.js";
 ---
 
 <section class="stats" aria-label="Bloco de Notas em números">
   <div class="container">
     {
-      stats.map((s) => (
+      stats.map((s, i) => (
         <div class="stat">
           <span class="stat-num">
             {s.value}
             {s.suffix && <span class="st">{s.suffix}</span>}
           </span>
-          <span class="stat-label">{s.label}</span>
+          <span class="stat-label" {...cms(HOME, `stats.${i}.label`)}>{s.label}</span>
         </div>
       ))
     }

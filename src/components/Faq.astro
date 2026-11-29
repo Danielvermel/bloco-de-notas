@@ -1,4 +1,5 @@
 ---
+import { cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
 import { faq, home } from "../data/site.js";
 ---
 
@@ -6,7 +7,7 @@ import { faq, home } from "../data/site.js";
   <div class="container">
     <div class="section-head is-centered">
       <span class="eyebrow no-bar">{home.faq.eyebrow}</span>
-      <h2>{home.faq.heading}</h2>
+      <h2 {...cms(HOME, "faq.heading")}>{home.faq.heading}</h2>
     </div>
     <div class="faq" id="faqList">
       {
@@ -18,7 +19,7 @@ import { faq, home } from "../data/site.js";
             </button>
             <div class="faq-a">
               <div class="faq-a-inner">
-                <p>{item.a}</p>
+                <p {...cms(HOME, `faq.items.${i}.a`)}>{item.a}</p>
               </div>
             </div>
           </div>

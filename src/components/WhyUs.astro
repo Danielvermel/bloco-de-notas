@@ -1,16 +1,17 @@
 ---
+import { cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
 import { home, whyUs } from "../data/site.js";
 ---
 
 <section class="section bg-mint" id="porque-nos">
   <div class="container why-grid">
     <div class="why-sticky">
-      <span class="eyebrow">{home.whyUs.eyebrow}</span>
-      <h2>{home.whyUs.heading}</h2>
-      <p class="lede">{home.whyUs.lede}</p>
+      <span class="eyebrow" {...cms(HOME, "whyUs.eyebrow")}>{home.whyUs.eyebrow}</span>
+      <h2 {...cms(HOME, "whyUs.heading")}>{home.whyUs.heading}</h2>
+      <p class="lede" {...cms(HOME, "whyUs.lede")}>{home.whyUs.lede}</p>
       <div class="pledge">
-        <span class="pledge-label">{home.whyUs.pledgeLabel}</span>
-        <p>{home.whyUs.pledge}</p>
+        <span class="pledge-label" {...cms(HOME, "whyUs.pledgeLabel")}>{home.whyUs.pledgeLabel}</span>
+        <p {...cms(HOME, "whyUs.pledge")}>{home.whyUs.pledge}</p>
       </div>
     </div>
     <ol class="why-list">
@@ -19,8 +20,8 @@ import { home, whyUs } from "../data/site.js";
           <li>
             <span class="why-num">{String(i + 1).padStart(2, "0")}</span>
             <div class="why-item">
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
+              <h3 {...cms(HOME, `whyUs.items.${i}.title`)}>{item.title}</h3>
+              <p {...cms(HOME, `whyUs.items.${i}.text`)}>{item.text}</p>
             </div>
           </li>
         ))
