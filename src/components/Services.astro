@@ -1,5 +1,5 @@
 ---
-import { cms, cmsImg, cmsOn, HOME, serviceFile, TEXTOS } from "../data/cms.js";
+import { cmsCollection, cmsEntry, cms, cmsImg, cmsOn, HOME, serviceFile, TEXTOS } from "../data/cms.js";
 import { home, services, textos } from "../data/site.js";
 ---
 
@@ -10,10 +10,10 @@ import { home, services, textos } from "../data/site.js";
       <h2 {...cms(HOME, "services.heading")}>{home.services.heading}</h2>
       <p class="lede" {...cms(HOME, "services.lede")}>{home.services.lede}</p>
     </div>
-    <div class="card-grid">
+    <div class="card-grid" {...cmsCollection("src/content/servicos")}>
       {
         services.map((s) => (
-          <article class="svc-card">
+          <article class="svc-card" {...cmsEntry(serviceFile(s.slug))}>
             <div class:list={["icon-chip", { "chip-yellow": s.yellow }]}>
               <svg
                 viewBox="0 0 256 256"

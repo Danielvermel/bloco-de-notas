@@ -21,6 +21,11 @@ export const cms = (file, path) => ({
 // the container carries the list's key, each item its index.
 export const cmsList = (file, path) => (cmsOn ? { "data-cms-list": `${file}#${path}` } : {});
 export const cmsItem = (index) => (cmsOn ? { "data-cms-item": String(index) } : {});
+// Collections shown as cards on a page (preview builds only): the grid carries the
+// collection's folder, each card its entry file, so the editor can add, duplicate,
+// reorder and remove entries (Teialoom CMS 1.7.0).
+export const cmsCollection = (folder) => (cmsOn ? { "data-cms-collection": folder } : {});
+export const cmsEntry = (file) => (cmsOn ? { "data-cms-entry": file } : {});
 export const TEXTOS = "src/content/textos.json";
 export const SITE = "src/content/site.json";
 export const cmsImg = (file, src, alt) =>

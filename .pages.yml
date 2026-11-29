@@ -165,6 +165,9 @@ content:
       fields: [title, order]
       primary: title
       sort: [order, title]
+      # Teialoom CMS 1.7.0: at most 12 services; placeholders for a new one.
+      max: 12
+      placeholders: { title: "Novo serviço", text: "Descreva o serviço…", h1: "Novo serviço", lede: "Descreva o serviço…", seoTitle: "Novo serviço · Bloco de Notas", description: "Descreva o serviço…" }
       default:
         sort: order
         order: asc
