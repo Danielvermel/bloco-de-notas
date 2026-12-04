@@ -1,17 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Header from "../components/Header.astro";
-import Hero from "../components/Hero.astro";
-import Stats from "../components/Stats.astro";
-import Services from "../components/Services.astro";
-import WhyUs from "../components/WhyUs.astro";
-import Gallery from "../components/Gallery.astro";
-import Testimonials from "../components/Testimonials.astro";
-import LatestPosts from "../components/LatestPosts.astro";
-import Faq from "../components/Faq.astro";
-import Contact from "../components/Contact.astro";
-import Footer from "../components/Footer.astro";
-import ExtraSections from "../components/ExtraSections.astro";
+import Home from "@template/Home.astro";
 import SectionLibrary from "../components/SectionLibrary.astro";
 import { faq, hero, homeSeo, site } from "../data/site.js";
 import { graph, ids, serviceNodes, webPage, website } from "../data/schema.js";
@@ -94,27 +83,9 @@ const jsonLd = graph(
     />
   </Fragment>
 
-  <Header mobileCta />
-  <main id="conteudo">
-    <Hero />
-    <ExtraSections after="topo" />
-    <Stats />
-    <ExtraSections after="numeros" />
-    <Services />
-    <ExtraSections after="servicos" />
-    <WhyUs />
-    <ExtraSections after="porque-nos" />
-    <Gallery />
-    <ExtraSections after="espaco" />
-    <Testimonials />
-    <ExtraSections after="testemunhos" />
-    <LatestPosts />
-    <ExtraSections after="blog" />
-    <Faq />
-    <ExtraSections after="faq" />
-    <Contact />
-    <ExtraSections after="contactos" />
-  </main>
-  <SectionLibrary />
-  <Footer rating />
+  {/* The chosen template's homepage (src/templates/registry.js); the section library
+      sits before its footer. */}
+  <Home>
+    <SectionLibrary />
+  </Home>
 </BaseLayout>

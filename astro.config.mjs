@@ -2,6 +2,15 @@
 import { defineConfig } from "astro/config";
 import { satteri } from "@astrojs/markdown-satteri";
 import { safeMarkdown } from "./src/lib/safe-markdown.js";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { templateOf, unknownTemplate } from "./src/templates/registry.js";
+
+// The site's template (src/templates/registry.js): aparencia.json `template`, read once
+// per build. `@template` points at its folder, so only its components are built.
+const aparencia = JSON.parse(readFileSync(new URL("./src/content/aparencia.json", import.meta.url), "utf8"));
+const template = templateOf(aparencia);
+if (unknownTemplate(aparencia)) console.warn(`[templates] aparencia.json names an unknown template "${unknownTemplate(aparencia)}"; building "${template}".`);
 
 export default defineConfig({
   // Client-edited Markdown is made safe (src/lib/safe-markdown.js): no raw HTML, no
@@ -20,6 +29,9 @@ export default defineConfig({
     inlineStylesheets: "always",
   },
   vite: {
+    resolve: {
+      alias: { "@template": fileURLToPath(new URL(`./src/templates/${template}`, import.meta.url)) },
+    },
     // Lightning CSS rewrites `backdrop-filter` down to the -webkit- alias
     // alone, which loses the sticky header's blur on Firefox. esbuild keeps
     // both declarations, for a few hundred bytes more before gzip.
