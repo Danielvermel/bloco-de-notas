@@ -617,6 +617,29 @@ content:
                 - { value: pequeno, label: Pequeno }
                 - { value: normal, label: Normal }
                 - { value: grande, label: Grande }
+      # Looks (Teialoom CMS 2.0): chosen on the Style page, hidden here so a save of this
+      # form keeps them. One object per section in src/data/looks.config.js SECCOES;
+      # `variante` only for a section with layout variants (Início, Serviços).
+      - name: forma
+        label: Forma
+        type: object
+        hidden: true
+        fields:
+          - { name: cantos, label: Cantos, type: string }
+          - { name: botoes, label: Botões, type: string }
+          - { name: densidade, label: Espaço entre secções, type: string }
+      - name: seccoes
+        label: Secções
+        type: object
+        hidden: true
+        fields:
+          - { name: topo, label: Início, type: object, fields: [{ name: esquema, label: Cores, type: string }, { name: variante, label: Disposição, type: string }] }
+          - { name: servicos, label: Serviços, type: object, fields: [{ name: esquema, label: Cores, type: string }, { name: variante, label: Disposição, type: string }] }
+          - { name: porque-nos, label: Porquê nós, type: object, fields: [{ name: esquema, label: Cores, type: string }] }
+          - { name: espaco, label: O espaço, type: object, fields: [{ name: esquema, label: Cores, type: string }] }
+          - { name: testemunhos, label: Testemunhos, type: object, fields: [{ name: esquema, label: Cores, type: string }] }
+          - { name: faq, label: Perguntas, type: object, fields: [{ name: esquema, label: Cores, type: string }] }
+      - { name: look, label: Estilo aplicado, type: string, hidden: true }
   - name: blog
     label: Blog
     type: collection

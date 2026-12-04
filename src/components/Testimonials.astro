@@ -1,9 +1,11 @@
 ---
+import aparencia from "../content/aparencia.json";
+import { sectionAttrs } from "../data/appearance.js";
 import { cmsList, cmsItem, cms, cmsImg, cmsOn, HOME, serviceFile, SITE, TEXTOS } from "../data/cms.js";
 import { home, site, testimonials, textos } from "../data/site.js";
 ---
 
-<section class="section" id="testemunhos">
+<section class="section" id="testemunhos" {...sectionAttrs(aparencia, "testemunhos")}>
   <div class="container">
     <div class="section-head is-centered">
       <h2 {...cms(HOME, "testimonials.heading")}>{home.testimonials.heading}</h2>

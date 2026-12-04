@@ -1,9 +1,11 @@
 ---
+import aparencia from "../content/aparencia.json";
+import { sectionAttrs } from "../data/appearance.js";
 import { cmsList, cmsItem, cms, cmsImg, cmsOn, cmsOptional, EMPTY_IMAGE, HOME, serviceFile } from "../data/cms.js";
 import { home, whyUs } from "../data/site.js";
 ---
 
-<section class="section bg-mint" id="porque-nos">
+<section class="section bg-mint" id="porque-nos" {...sectionAttrs(aparencia, "porque-nos")}>
   <div class="container why-grid">
     <div class="why-sticky">
       <span class="eyebrow" {...cms(HOME, "whyUs.eyebrow")}>{home.whyUs.eyebrow}</span>

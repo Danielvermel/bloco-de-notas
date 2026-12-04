@@ -1,9 +1,11 @@
 ---
+import aparencia from "../content/aparencia.json";
+import { sectionAttrs } from "../data/appearance.js";
 import { cmsList, cmsItem, cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
 import { faq, home } from "../data/site.js";
 ---
 
-<section class="section bg-mint" id="faq">
+<section class="section bg-mint" id="faq" {...sectionAttrs(aparencia, "faq")}>
   <div class="container">
     <div class="section-head is-centered">
       <span class="eyebrow no-bar" {...cms(HOME, "faq.eyebrow")}>{home.faq.eyebrow}</span>

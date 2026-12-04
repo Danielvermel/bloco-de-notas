@@ -1,9 +1,11 @@
 ---
+import aparencia from "../content/aparencia.json";
+import { sectionAttrs } from "../data/appearance.js";
 import { cmsList, cmsItem, cms, cmsImg, cmsOn, HOME, serviceFile, TEXTOS } from "../data/cms.js";
 import { gallery, home, textos } from "../data/site.js";
 ---
 
-<section class="section" id="espaco">
+<section class="section" id="espaco" {...sectionAttrs(aparencia, "espaco")}>
   <div class="container">
     <div class="section-head">
       <span class="eyebrow" {...cms(HOME, "gallery.eyebrow")}>{home.gallery.eyebrow}</span>

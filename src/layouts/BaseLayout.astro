@@ -1,7 +1,7 @@
 ---
 import "../styles/global.css";
 import aparencia from "../content/aparencia.json";
-import { appearanceCss, colorVars, fontPreloads, previewManifest } from "../data/appearance.js";
+import { appearanceCss, colorVars, fontPreloads, formaAttrs, previewManifest } from "../data/appearance.js";
 import { cmsOn } from "../data/cms.js";
 import JsonLd from "../components/JsonLd.astro";
 import { negocio, site } from "../data/site.js";
@@ -24,7 +24,7 @@ const {
 ---
 
 <!doctype html>
-<html lang="pt-PT">
+<html lang="pt-PT" {...formaAttrs(aparencia)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

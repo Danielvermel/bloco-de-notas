@@ -11,5 +11,33 @@
     "corpo": "hanken",
     "tamanhoCorpo": "normal",
     "tamanhoTitulos": "normal"
-  }
+  },
+  "forma": {
+    "cantos": "",
+    "botoes": "",
+    "densidade": ""
+  },
+  "seccoes": {
+    "topo": {
+      "esquema": "",
+      "variante": ""
+    },
+    "servicos": {
+      "esquema": "",
+      "variante": ""
+    },
+    "porque-nos": {
+      "esquema": ""
+    },
+    "espaco": {
+      "esquema": ""
+    },
+    "testemunhos": {
+      "esquema": ""
+    },
+    "faq": {
+      "esquema": ""
+    }
+  },
+  "look": ""
 }
