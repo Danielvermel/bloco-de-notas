@@ -281,6 +281,165 @@ content:
                 list: { min: 1, max: 12, collapsible: false }
                 fields:
                   - { name: texto, label: Ponto, type: string, required: true }
+          # Trade blocks (Teialoom CMS 2.0, contract 6c): the kinds a tutoring centre uses,
+          # from the kit's src/data/blocks.js. Their fields must match its `shape`; the
+          # labels and starting texts for this site are in src/data/sections.js.
+          - name: horario-cursos
+            label: Horários e turmas
+            fields:
+              - name: depois
+                label: Aparece depois de
+                type: select
+                required: true
+                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
+              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: intro, label: Introdução (opcional), type: text }
+              - { name: rotuloNivel, label: Etiqueta «Anos», type: string }
+              - { name: rotuloHorario, label: Etiqueta «Horário», type: string }
+              - { name: rotuloValor, label: Etiqueta «Valor», type: string }
+              - name: cursos
+                label: Turmas ou serviços
+                type: object
+                list: { min: 1, max: 24, collapsible: { collapsed: true, summary: "{nome}" } }
+                fields:
+                  - { name: nome, label: Turma ou serviço, type: string, required: true }
+                  - { name: nivel, label: Anos de escolaridade, type: string }
+                  - { name: horario, label: Dias e horas, type: string }
+                  - { name: preco, label: Valor, description: "Por exemplo «90 € por mês». Vazio, não mostra valor.", type: string }
+                  - { name: texto, label: Uma frase sobre a turma, type: text }
+                  - name: botoes
+                    label: Botões
+                    type: object
+                    list: { min: 1, max: 2, collapsible: { collapsed: true, summary: "{texto}" } }
+                    fields:
+                      - { name: texto, label: Texto do botão, type: string, required: true }
+                      - name: estilo
+                        label: Estilo
+                        type: select
+                        required: true
+                        options: { values: [{ value: principal, label: Principal (cheio) }, { value: contorno, label: Contorno }] }
+                      - { name: destino, label: Para onde vai, type: destination, required: true }
+                      - { name: mostrarNumero, label: Mostrar o número de telefone no botão, type: boolean }
+          - name: equipa
+            label: Equipa
+            fields:
+              - name: depois
+                label: Aparece depois de
+                type: select
+                required: true
+                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
+              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: intro, label: Introdução (opcional), type: text }
+              - name: pessoas
+                label: Pessoas
+                type: object
+                list: { min: 1, max: 24, collapsible: { collapsed: true, summary: "{nome}" } }
+                fields:
+                  - { name: nome, label: Nome, type: string, required: true }
+                  - { name: funcao, label: Função, description: "Por exemplo «Professora de Matemática».", type: string }
+                  - { name: registo, label: N.º de registo profissional (opcional), type: string }
+                  - { name: foto, label: Fotografia (opcional), description: "Sem fotografia, aparecem as iniciais.", type: image }
+                  - { name: alt, label: Descrição da fotografia, description: Obrigatória quando há fotografia., type: alt }
+                  - { name: texto, label: Uma frase sobre a pessoa, type: text }
+          - name: processo
+            label: Como funciona
+            fields:
+              - name: depois
+                label: Aparece depois de
+                type: select
+                required: true
+                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
+              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: intro, label: Introdução (opcional), type: text }
+              - name: passos
+                label: Passos
+                type: object
+                list: { min: 1, max: 8, collapsible: { collapsed: true, summary: "{titulo}" } }
+                fields:
+                  - { name: titulo, label: Passo, type: string, required: true }
+                  - { name: texto, label: Descrição, type: text }
+              - { name: garantiaTitulo, label: Título do compromisso (opcional), type: string }
+              - { name: garantiaTexto, label: Texto do compromisso (opcional), type: text }
+          - name: tabela-precos
+            label: Tabela de valores
+            fields:
+              - name: depois
+                label: Aparece depois de
+                type: select
+                required: true
+                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
+              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: intro, label: Introdução (opcional), type: text }
+              - name: grupos
+                label: Grupos
+                type: object
+                list: { min: 1, max: 12, collapsible: { collapsed: true, summary: "{nome}" } }
+                fields:
+                  - { name: nome, label: Nome do grupo, type: string, required: true }
+                  - name: precos
+                    label: Valores
+                    type: object
+                    list: { min: 1, max: 30, collapsible: { collapsed: true, summary: "{nome}" } }
+                    fields:
+                      - { name: nome, label: Serviço, type: string, required: true }
+                      - { name: duracao, label: Duração ou frequência, description: "Por exemplo «1 hora» ou «por mês».", type: string }
+                      - { name: preco, label: Valor, type: string, required: true }
+                      - { name: nota, label: Nota (opcional), type: string }
+          - name: credenciais
+            label: Certificações e parcerias
+            fields:
+              - name: depois
+                label: Aparece depois de
+                type: select
+                required: true
+                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
+              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: intro, label: Introdução (opcional), type: text }
+              - { name: rotuloVerificar, label: Texto do link para verificar, description: "Por exemplo «Verificar».", type: string }
+              - name: credenciais
+                label: Certificações
+                type: object
+                list: { min: 1, max: 12, collapsible: { collapsed: true, summary: "{nome}" } }
+                fields:
+                  - { name: nome, label: Nome, description: "Certificação, licença ou associação.", type: string, required: true }
+                  - { name: numero, label: Número de registo, description: Exatamente como consta do registo., type: string }
+                  - { name: logo, label: Logótipo (opcional), type: image }
+                  - { name: alt, label: Descrição do logótipo, description: Obrigatória quando há logótipo., type: alt }
+                  - { name: url, label: Link para verificar (opcional), type: string, pattern: { regex: '^(|https?://.+|mailto:.+|tel:.+)$', message: "Escreva um endereço começado por https://." } }
+          - name: pedido-orcamento
+            label: Pedido de informações
+            fields:
+              - name: depois
+                label: Aparece depois de
+                type: select
+                required: true
+                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
+              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: intro, label: Introdução (opcional), type: text }
+              - { name: rotuloNome, label: Nome do campo «Nome», type: string, required: true }
+              - { name: rotuloTelefone, label: Nome do campo «Telefone», type: string, required: true }
+              - { name: rotuloEmail, label: Nome do campo «Email», type: string, required: true }
+              - { name: rotuloLocalidade, label: Nome do campo «Localidade», type: string, required: true }
+              - { name: rotuloServico, label: Nome do campo «Serviço», type: string, required: true }
+              - { name: rotuloEscolha, label: Primeira opção da lista de serviços, description: "Por exemplo «Escolha um serviço».", type: string, required: true }
+              - { name: rotuloMensagem, label: Nome do campo «Mensagem», type: string, required: true }
+              - { name: rotuloFotos, label: Nome do campo «Fotografias», type: string, required: true }
+              - { name: rotuloEnviar, label: Texto do botão de envio, type: string, required: true }
+              - { name: nota, label: Nota sobre os dados pessoais (opcional), type: text }
+              - { name: pedirFotos, label: Pedir fotografias, description: "Deixe desligado: um pedido de informações não precisa de fotografias.", type: boolean }
+              - name: opcoesServico
+                label: Serviços da lista
+                description: Os serviços que os pais podem escolher no formulário.
+                type: object
+                list: { min: 0, max: 20, collapsible: { collapsed: true, summary: "{texto}" } }
+                fields:
+                  - { name: texto, label: Serviço, type: string, required: true }
       - name: contact
         label: Secção Contactos
         description: Telefone, email, morada e horário editam-se em «O meu negócio».

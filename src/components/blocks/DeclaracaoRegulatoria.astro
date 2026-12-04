@@ -1,0 +1,33 @@
+---
+/**
+ * Informação regulatória (block "accreditations", fixed format): a regulatory statement,
+ * such as the Banco de Portugal model for credit intermediaries, as text blocks in order.
+ * The text is shown exactly as written (line breaks kept, no capitals or truncation), and
+ * never smaller than `tamanhoMinimo` (10pt at least), whatever the site's sizes or the
+ * client's element styles: every element inside uses max(minimum, 1em).
+ */
+import Opt from "./Opt.astro";
+import { cms, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import { regulatorySize } from "../../data/blocks.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const paragrafos = Array.isArray(item.paragrafos) ? item.paragrafos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+---
+
+<section class="section xs xs-reg" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <div class="xs-reg-box" style={`--xs-reg-min:${regulatorySize(item.tamanhoMinimo)}`}>
+      <h2 id={`${id}-titulo`} {...cms(file, at("titulo"))}>{item.titulo}</h2>
+      <div class="xs-reg-body" {...cmsList(file, at("paragrafos"))}>
+        {paragrafos.map((p, i) => (
+          <p {...cmsItem(i)}>
+            <Opt as="strong" file={file} path={at(`paragrafos.${i}.rotulo`)} value={p.rotulo} placeholder="Rótulo (opcional)" />
+            {(filled(p.rotulo) || cmsOn) && " "}
+            <span {...cms(file, at(`paragrafos.${i}.texto`))}>{p.texto}</span>
+          </p>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

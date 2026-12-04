@@ -1,0 +1,33 @@
+---
+/**
+ * Como trabalhamos (block "process"): numbered steps and an optional guarantee.
+ */
+import Head from "./Head.astro";
+import Opt from "./Opt.astro";
+import { cms, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const passos = Array.isArray(item.passos) ? item.passos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const guarantee = filled(item.garantiaTitulo) || filled(item.garantiaTexto) || cmsOn;
+---
+
+<section class="section xs xs-process" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <Head item={item} id={id} at={at} file={file} />
+    <ol class="xs-steps" {...cmsList(file, at("passos"))}>
+      {passos.map((p, i) => (
+        <li class="xs-step" {...cmsItem(i)}>
+          <h3 {...cms(file, at(`passos.${i}.titulo`))}>{p.titulo}</h3>
+          <Opt file={file} path={at(`passos.${i}.texto`)} value={p.texto} placeholder="O que acontece neste passo (opcional)" />
+        </li>
+      ))}
+    </ol>
+    {guarantee && (
+      <div class="xs-guarantee">
+        <Opt as="h3" file={file} path={at("garantiaTitulo")} value={item.garantiaTitulo} placeholder="Garantia (opcional)" />
+        <Opt file={file} path={at("garantiaTexto")} value={item.garantiaTexto} placeholder="Descreva a garantia (opcional)" />
+      </div>
+    )}
+  </div>
+</section>

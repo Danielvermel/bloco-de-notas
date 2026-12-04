@@ -1,0 +1,36 @@
+---
+/**
+ * Serviços (block "services"): one card per service, with an optional "a partir de"
+ * price and an urgent badge (`urgente`, set in the form).
+ */
+import Head from "./Head.astro";
+import Opt from "./Opt.astro";
+import { cms, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+---
+
+<section class="section xs xs-services" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <Head item={item} id={id} at={at} file={file} />
+    <ul class="xs-cards" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => (
+        <li class="xs-card" {...cmsItem(i)}>
+          <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+          {s.urgente === true && (filled(item.rotuloUrgente) || cmsOn) && (
+            <p class="xs-badge"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>
+          )}
+          <Opt class="xs-card-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />
+          {(filled(s.preco) || cmsOn) && (
+            <p class="xs-price">
+              {(filled(item.rotuloPreco) || cmsOn) && <span class="xs-price-from" {...cms(file, at("rotuloPreco"))}>{item.rotuloPreco}</span>}
+              <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+            </p>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

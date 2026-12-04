@@ -1,0 +1,142 @@
+/* Trade blocks of the section library (Phase 3). Inlined with sections.css, only on a page
+   that shows a library section and in preview builds, so a page without any is
+   byte-for-byte what it was. Colours, fonts, radii and shadows come from the site's
+   variables (white and the error red are the only literals). */
+  .xs-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .xs a:focus-visible, .xs button:focus-visible, .xs input:focus-visible, .xs select:focus-visible, .xs textarea:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+  /* Serviços */
+  .xs-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+  .xs-card { background: #fff; border: 1px solid var(--hairline); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .xs-card h3 { margin: 0; color: var(--ink); }
+  .xs-card-text { margin: 0; color: var(--body); }
+  .xs-badge { margin: 0; order: -1; }
+  .xs-badge span { display: inline-block; background: var(--yellow); color: var(--ink); font-weight: 700; font-size: calc(13px * var(--fs-body, 1)); border-radius: 999px; padding: 2px 10px; }
+  .xs-price { margin: auto 0 0; color: var(--teal); }
+  .xs-price-from { margin-right: 6px; color: var(--body); }
+  .xs-price strong { font-family: var(--font-head); font-size: calc(20px * var(--fs-head, 1)); }
+
+  /* Zonas */
+  .xs-areas-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 24px; }
+  .xs-areas-list li { position: relative; padding-left: 22px; display: flex; flex-direction: column; }
+  .xs-areas-list li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 10px; height: 10px; border-radius: 50%; background: var(--teal); }
+  .xs-area-name { font-weight: 700; color: var(--ink); }
+  .xs-area-note { color: var(--body); font-size: calc(15px * var(--fs-body, 1)); }
+
+  /* Pedido de orçamento */
+  .xs-form-wrap { max-width: 820px; }
+  .xs-form { background: #fff; border: 1px solid var(--hairline); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: clamp(20px, 4vw, 36px); display: grid; gap: 16px; }
+  .xs-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .xs-field { display: flex; flex-direction: column; gap: 6px; }
+  .xs-field label { font-weight: 700; color: var(--ink); }
+  .xs-req { color: var(--teal); }
+  .xs-field input, .xs-field select, .xs-field textarea { font: inherit; color: var(--body); background: #fff; border: 1px solid var(--hairline); border-radius: 10px; padding: 10px 12px; min-height: 44px; width: 100%; box-sizing: border-box; }
+  .xs-field input[type="file"] { padding: 8px; }
+  .xs-field [aria-invalid="true"] { border-color: #b42318; }
+  .xs-error { margin: 0; color: #b42318; font-size: calc(14px * var(--fs-body, 1)); }
+  .xs-error[hidden] { display: none; }
+  .xs-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .xs-form-note { margin: 0; color: var(--body); font-size: calc(14px * var(--fs-body, 1)); }
+  .xs-form .btn { justify-self: start; }
+
+  /* Urgências */
+  .xs-emergency-box { background: var(--teal-dark, var(--teal)); color: #fff; border-radius: var(--radius-card); padding: clamp(24px, 4vw, 44px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; border-left: 8px solid var(--yellow); }
+  .xs-emergency-box h2, .xs-emergency-box p { color: #fff; margin: 0; }
+  .xs-emergency-text { display: grid; gap: 8px; }
+  .xs-emergency-hours { font-weight: 700; }
+  .xs-emergency-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  /* Antes e depois */
+  .xs-ba-list { display: grid; gap: 28px; }
+  .xs-ba-pair { margin: 0; }
+  .xs-ba-pair figcaption { margin-bottom: 10px; font-weight: 700; color: var(--ink); }
+  .xs-ba-frame { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .xs-ba-side { position: relative; }
+  .xs-ba-side img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-img); }
+  .xs-ba-tag { position: absolute; top: 10px; left: 10px; background: rgba(0, 0, 0, .6); color: #fff; font-weight: 700; font-size: calc(13px * var(--fs-body, 1)); border-radius: 999px; padding: 2px 10px; }
+  .xs-ba-handle { display: none; }
+  .xs-ba-range { display: block; width: 100%; margin-top: 12px; accent-color: var(--teal); min-height: 32px; }
+  .xs-ba-range[hidden] { display: none; }
+  .xs-ba-pair.is-slider .xs-ba-frame { display: block; position: relative; overflow: hidden; border-radius: var(--radius-img); }
+  .xs-ba-pair.is-slider .xs-ba-after { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--pos, 50%)); transition: clip-path .12s ease-out; }
+  .xs-ba-pair.is-slider .xs-ba-after .xs-ba-tag { left: auto; right: 10px; }
+  .xs-ba-pair.is-slider .xs-ba-handle { display: block; position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 3px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); pointer-events: none; transition: left .12s ease-out; }
+  @media (prefers-reduced-motion: reduce) { .xs-ba-pair.is-slider .xs-ba-after, .xs-ba-pair.is-slider .xs-ba-handle { transition: none; } }
+
+  /* Projetos */
+  .xs-projects-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; }
+  .xs-project { background: #fff; border: 1px solid var(--hairline); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .xs-project h3 { margin: 0; color: var(--ink); }
+  .xs-project-meta { margin: 0; color: var(--teal); font-weight: 700; font-size: calc(14px * var(--fs-body, 1)); display: flex; flex-wrap: wrap; gap: 0 10px; }
+  .xs-project-meta > * + *::before { content: "·"; margin-right: 10px; color: var(--body); }
+  .xs-project-text { margin: 0; color: var(--body); }
+  .xs-project-photos { order: -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .xs-project-photos figure { margin: 0; }
+  .xs-project-photos figure:first-child { grid-column: 1 / -1; }
+  .xs-project-photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-img); }
+
+  /* Certificações e registos */
+  .xs-creds-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .xs-cred { border: 1px solid var(--hairline); border-radius: var(--radius-card); background: #fff; padding: 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .xs-cred-logo { height: 56px; width: auto; max-width: 160px; object-fit: contain; }
+  .xs-cred-name { margin: 0; font-weight: 700; color: var(--ink); }
+  .xs-cred-number { margin: 0; color: var(--body); }
+  .xs-cred-link { color: var(--teal); font-weight: 700; }
+
+  /* Informação regulatória: never below the minimum size, text as written. */
+  .xs-reg-box { font-size: max(var(--xs-reg-min, 10pt), 1em); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: #fff; padding: clamp(20px, 4vw, 36px); max-width: 880px; }
+  .xs-reg-box * { font-size: max(var(--xs-reg-min, 10pt), 1em); text-transform: none; letter-spacing: normal; }
+  .xs-reg-box h2 { font-size: max(var(--xs-reg-min, 10pt), calc(clamp(20px, 2.2vw, 26px) * var(--fs-head, 1))); margin: 0 0 16px; color: var(--ink); }
+  .xs-reg-body p { margin: 0 0 10px; color: var(--body); white-space: pre-line; line-height: 1.5; }
+  .xs-reg-body strong { color: var(--ink); }
+
+  /* Equipa */
+  .xs-team-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 22px; }
+  .xs-person { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .xs-person-photo { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 8px; }
+  .xs-person-initials { display: flex; align-items: center; justify-content: center; background: var(--mint); color: var(--teal); font-family: var(--font-head); font-weight: 700; font-size: calc(34px * var(--fs-head, 1)); }
+  .xs-person h3 { margin: 0; color: var(--ink); }
+  .xs-person-role { margin: 0; color: var(--teal); font-weight: 700; }
+  .xs-person-reg { margin: 0; color: var(--body); font-size: calc(14px * var(--fs-body, 1)); }
+  .xs-person-text { margin: 4px 0 0; color: var(--body); }
+
+  /* Como trabalhamos */
+  .xs-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; counter-reset: xs-step; }
+  .xs-step { counter-increment: xs-step; position: relative; padding-top: 52px; }
+  .xs-step::before { content: counter(xs-step); position: absolute; top: 0; left: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; font-family: var(--font-head); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .xs-step h3 { margin: 0 0 6px; color: var(--ink); }
+  .xs-step p { margin: 0; color: var(--body); }
+  .xs-guarantee { margin-top: 28px; background: var(--yellow-soft, var(--mint)); border-radius: var(--radius-card); padding: 20px 24px; }
+  .xs-guarantee h3 { margin: 0 0 6px; color: var(--ink); }
+  .xs-guarantee p { margin: 0; color: var(--body); }
+
+  /* Parceiros */
+  .xs-partners-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+  .xs-partner-inner { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 140px; padding: 14px 18px; border: 1px solid var(--hairline); border-radius: var(--radius-card); background: #fff; color: var(--ink); text-decoration: none; }
+  .xs-partner-inner img { height: 48px; width: auto; max-width: 150px; object-fit: contain; }
+  .xs-partner-name { font-weight: 700; }
+  a.xs-partner-inner:hover .xs-partner-name { color: var(--teal); text-decoration: underline; }
+
+  /* Cursos e horários */
+  .xs-courses-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+  .xs-course { background: #fff; border: 1px solid var(--hairline); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .xs-course h3 { margin: 0; color: var(--ink); }
+  .xs-course-text { margin: 0; color: var(--body); }
+  .xs-course-facts { margin: 0; display: grid; gap: 6px; }
+  .xs-course-facts div { display: flex; flex-wrap: wrap; gap: 6px; }
+  .xs-course-facts dt { font-weight: 700; color: var(--ink); }
+  .xs-course-facts dt::after { content: ":"; }
+  .xs-course-facts dd { margin: 0; color: var(--body); }
+  .xs-course-buttons { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; }
+
+  /* Tabela de preços */
+  .xs-price-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 40px; }
+  .xs-price-group h3 { margin: 0 0 10px; color: var(--ink); }
+  .xs-price-rows { list-style: none; padding: 0; margin: 0; }
+  .xs-price-row { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 14px; padding: 10px 0; border-bottom: 1px dashed var(--hairline); align-items: baseline; }
+  .xs-price-name { color: var(--ink); font-weight: 600; }
+  .xs-price-duration { color: var(--body); font-size: calc(14px * var(--fs-body, 1)); }
+  .xs-price-value { grid-column: 3; color: var(--teal); font-weight: 700; white-space: nowrap; }
+  .xs-price-note { grid-column: 1 / -1; color: var(--body); font-size: calc(14px * var(--fs-body, 1)); }
+
+  @media (max-width: 760px) { .xs-form-grid { grid-template-columns: 1fr; } .xs-ba-frame { grid-template-columns: 1fr; } }

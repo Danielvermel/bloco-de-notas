@@ -1,0 +1,41 @@
+---
+/**
+ * Projetos (block "projects"): work done, each with title, place, service, date, a short
+ * text and its photos (the first one large).
+ */
+import Head from "./Head.astro";
+import Opt from "./Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const projetos = Array.isArray(item.projetos) ? item.projetos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+---
+
+<section class="section xs xs-projects" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <Head item={item} id={id} at={at} file={file} />
+    <ul class="xs-projects-list" {...cmsList(file, at("projetos"))}>
+      {projetos.map((p, i) => (
+        <li class="xs-project" {...cmsItem(i)}>
+          <h3 {...cms(file, at(`projetos.${i}.titulo`))}>{p.titulo}</h3>
+          {(filled(p.local) || filled(p.servico) || filled(p.data) || cmsOn) && (
+            <p class="xs-project-meta">
+              <Opt as="span" file={file} path={at(`projetos.${i}.local`)} value={p.local} placeholder="Local" />
+              <Opt as="span" file={file} path={at(`projetos.${i}.servico`)} value={p.servico} placeholder="Serviço" />
+              <Opt as="span" file={file} path={at(`projetos.${i}.data`)} value={p.data} placeholder="Data" />
+            </p>
+          )}
+          <Opt class="xs-project-text" file={file} path={at(`projetos.${i}.texto`)} value={p.texto} placeholder="O que foi feito (opcional)" />
+          <div class="xs-project-photos" {...cmsList(file, at(`projetos.${i}.fotos`))}>
+            {(Array.isArray(p.fotos) ? p.fotos : []).map((foto, j) => (
+              <figure {...cmsItem(j)}>
+                <img src={foto.src} alt={foto.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`projetos.${i}.fotos.${j}.src`), at(`projetos.${i}.fotos.${j}.alt`))} />
+              </figure>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

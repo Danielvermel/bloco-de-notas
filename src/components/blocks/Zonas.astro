@@ -1,0 +1,26 @@
+---
+/**
+ * Zonas onde trabalha (block "service-areas"): the places served, each with an optional
+ * short note.
+ */
+import Head from "./Head.astro";
+import Opt from "./Opt.astro";
+import { cms, cmsItem, cmsList } from "../../data/cms.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const zonas = Array.isArray(item.zonas) ? item.zonas : [];
+---
+
+<section class="section xs xs-areas" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <Head item={item} id={id} at={at} file={file} />
+    <ul class="xs-areas-list" {...cmsList(file, at("zonas"))}>
+      {zonas.map((z, i) => (
+        <li {...cmsItem(i)}>
+          <span class="xs-area-name" {...cms(file, at(`zonas.${i}.nome`))}>{z.nome}</span>
+          <Opt as="span" class="xs-area-note" file={file} path={at(`zonas.${i}.texto`)} value={z.texto} placeholder="Nota (opcional)" />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

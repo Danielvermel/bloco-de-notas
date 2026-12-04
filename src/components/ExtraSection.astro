@@ -8,13 +8,49 @@
 import Buttons from "./Buttons.astro";
 import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../data/cms.js";
 import { SECTIONS_FILE as FILE, SECTIONS_PATH, sectionId } from "../data/sections.js";
+import { validateSection } from "../data/blocks.js";
+// Trade blocks (Phase 3): one component per kind, same props.
+import Servicos from "./blocks/Servicos.astro";
+import Zonas from "./blocks/Zonas.astro";
+import PedidoOrcamento from "./blocks/PedidoOrcamento.astro";
+import Urgencias from "./blocks/Urgencias.astro";
+import AntesDepois from "./blocks/AntesDepois.astro";
+import Projetos from "./blocks/Projetos.astro";
+import Credenciais from "./blocks/Credenciais.astro";
+import DeclaracaoRegulatoria from "./blocks/DeclaracaoRegulatoria.astro";
+import Equipa from "./blocks/Equipa.astro";
+import Processo from "./blocks/Processo.astro";
+import Parceiros from "./blocks/Parceiros.astro";
+import HorarioCursos from "./blocks/HorarioCursos.astro";
+import TabelaPrecos from "./blocks/TabelaPrecos.astro";
+
+const BLOCKS = {
+  servicos: Servicos,
+  zonas: Zonas,
+  "pedido-orcamento": PedidoOrcamento,
+  urgencias: Urgencias,
+  "antes-depois": AntesDepois,
+  projetos: Projetos,
+  credenciais: Credenciais,
+  "declaracao-regulatoria": DeclaracaoRegulatoria,
+  equipa: Equipa,
+  processo: Processo,
+  parceiros: Parceiros,
+  "horario-cursos": HorarioCursos,
+  "tabela-precos": TabelaPrecos,
+};
 
 const { item = {}, index } = Astro.props;
 const at = (rest) => `${SECTIONS_PATH}.${index}.${rest}`;
 const id = typeof index === "number" ? sectionId(item, index) : `seccao-${index}`;
 const tipo = item.tipo;
 const extra = cmsOn ? { "data-cms-extra": String(index), "data-cms-extra-type": tipo } : {};
+const Block = BLOCKS[tipo];
+// Like a broken button destination: a warning in the build log, never a failed build.
+if (Block && typeof index === "number") for (const p of validateSection(item, `${FILE}#${SECTIONS_PATH}.${index}`)) console.warn(`[seccoes] ${p}`);
 ---
+
+{Block && <Block item={item} index={index} id={id} extra={extra} at={at} file={FILE} />}
 
 {tipo === "texto-imagem" && (
   <section class="section xs xs-media" id={id} {...extra}>

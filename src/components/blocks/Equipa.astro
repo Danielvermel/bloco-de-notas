@@ -1,0 +1,37 @@
+---
+/**
+ * Equipa (block "team"): the people, with role, professional registration number, an
+ * optional photo (initials without one) and a short text.
+ */
+import Head from "./Head.astro";
+import Opt from "./Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional, EMPTY_IMAGE } from "../../data/cms.js";
+import { initials } from "../../data/blocks.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const pessoas = Array.isArray(item.pessoas) ? item.pessoas : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+---
+
+<section class="section xs xs-team" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <Head item={item} id={id} at={at} file={file} />
+    <ul class="xs-team-list" {...cmsList(file, at("pessoas"))}>
+      {pessoas.map((p, i) => (
+        <li class="xs-person" {...cmsItem(i)}>
+          {filled(p.foto) ? (
+            <img class="xs-person-photo" src={p.foto} alt={p.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`pessoas.${i}.foto`), at(`pessoas.${i}.alt`))} />
+          ) : cmsOn ? (
+            <img class="xs-person-photo" src={EMPTY_IMAGE} alt="" {...cmsImg(file, at(`pessoas.${i}.foto`), at(`pessoas.${i}.alt`))} {...cmsOptional("Fotografia (opcional)")} />
+          ) : (
+            <span class="xs-person-photo xs-person-initials" aria-hidden="true">{initials(p.nome)}</span>
+          )}
+          <h3 {...cms(file, at(`pessoas.${i}.nome`))}>{p.nome}</h3>
+          <Opt class="xs-person-role" file={file} path={at(`pessoas.${i}.funcao`)} value={p.funcao} placeholder="Função (opcional)" />
+          <Opt class="xs-person-reg" file={file} path={at(`pessoas.${i}.registo`)} value={p.registo} placeholder="N.º de registo profissional (opcional)" />
+          <Opt class="xs-person-text" file={file} path={at(`pessoas.${i}.texto`)} value={p.texto} placeholder="Uma frase sobre a pessoa (opcional)" />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

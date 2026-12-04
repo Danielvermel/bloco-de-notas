@@ -9,6 +9,7 @@ import ExtraSection from "./ExtraSection.astro";
 import { cmsOn } from "../data/cms.js";
 import { extraSections } from "../data/sections.js";
 import sectionsCss from "../styles/sections.css?raw";
+import blocksCss from "../styles/blocks.css?raw";
 
 const { after } = Astro.props;
 const here = extraSections.map((item, index) => ({ item, index })).filter(({ item }) => item && item.depois === after);
@@ -18,6 +19,6 @@ const withCss = here.length > 0 && !locals.teiaSectionsCss;
 if (withCss) locals.teiaSectionsCss = true;
 ---
 
-{withCss && <style is:inline set:html={sectionsCss} />}
+{withCss && <style is:inline set:html={sectionsCss + blocksCss} />}
 {here.map(({ item, index }) => <ExtraSection item={item} index={index} />)}
 {cmsOn && <template data-cms-anchor={after}></template>}

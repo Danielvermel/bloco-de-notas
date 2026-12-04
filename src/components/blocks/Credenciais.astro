@@ -1,0 +1,43 @@
+---
+/**
+ * Certificações e registos (block "accreditations"): accreditations, memberships and
+ * registration numbers, each with an optional logo and a link to check it on the
+ * register (https:, http:, mailto: or tel: only).
+ */
+import Head from "./Head.astro";
+import Opt from "./Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional, EMPTY_IMAGE } from "../../data/cms.js";
+import { safeUrl } from "../../data/blocks.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const credenciais = Array.isArray(item.credenciais) ? item.credenciais : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const verify = filled(item.rotuloVerificar) || cmsOn;
+---
+
+<section class="section xs xs-creds" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <Head item={item} id={id} at={at} file={file} />
+    <ul class="xs-creds-list" {...cmsList(file, at("credenciais"))}>
+      {credenciais.map((c, i) => {
+        const url = safeUrl(c.url);
+        return (
+          <li class="xs-cred" {...cmsItem(i)}>
+            {filled(c.logo) ? (
+              <img class="xs-cred-logo" src={c.logo} alt={c.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`credenciais.${i}.logo`), at(`credenciais.${i}.alt`))} />
+            ) : cmsOn ? (
+              <img class="xs-cred-logo" src={EMPTY_IMAGE} alt="" {...cmsImg(file, at(`credenciais.${i}.logo`), at(`credenciais.${i}.alt`))} {...cmsOptional("Logótipo (opcional)")} />
+            ) : null}
+            <p class="xs-cred-name" {...cms(file, at(`credenciais.${i}.nome`))}>{c.nome}</p>
+            <Opt class="xs-cred-number" file={file} path={at(`credenciais.${i}.numero`)} value={c.numero} placeholder="N.º de registo (opcional)" />
+            {url && verify && (
+              <a class="xs-cred-link" href={url} target="_blank" rel="noopener noreferrer">
+                <span {...cms(file, at("rotuloVerificar"))}>{item.rotuloVerificar}</span><span class="xs-sr"> {c.nome}</span>
+              </a>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>

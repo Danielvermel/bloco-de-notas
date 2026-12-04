@@ -1,0 +1,44 @@
+---
+/**
+ * Cursos e horários (block "timetable"): courses or classes, each with level, days and
+ * times, price, a short text and its buttons ("Inscrever").
+ */
+import Buttons from "../Buttons.astro";
+import Head from "./Head.astro";
+import Opt from "./Opt.astro";
+import { cms, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const cursos = Array.isArray(item.cursos) ? item.cursos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const facts = [
+  { key: "nivel", label: "rotuloNivel", placeholder: "Nível (opcional)" },
+  { key: "horario", label: "rotuloHorario", placeholder: "Dias e horas (opcional)" },
+  { key: "preco", label: "rotuloValor", placeholder: "Preço (opcional)" },
+];
+---
+
+<section class="section xs xs-courses" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <Head item={item} id={id} at={at} file={file} />
+    <ul class="xs-courses-list" {...cmsList(file, at("cursos"))}>
+      {cursos.map((c, i) => (
+        <li class="xs-course" {...cmsItem(i)}>
+          <h3 {...cms(file, at(`cursos.${i}.nome`))}>{c.nome}</h3>
+          <Opt class="xs-course-text" file={file} path={at(`cursos.${i}.texto`)} value={c.texto} placeholder="Uma frase sobre o curso (opcional)" />
+          <dl class="xs-course-facts">
+            {facts.filter((x) => filled(c[x.key]) || cmsOn).map((x) => (
+              <div>
+                <Opt as="dt" file={file} path={at(x.label)} value={item[x.label]} placeholder="Rótulo" />
+                <Opt as="dd" file={file} path={at(`cursos.${i}.${x.key}`)} value={c[x.key]} placeholder={x.placeholder} />
+              </div>
+            ))}
+          </dl>
+          <div class="xs-course-buttons">
+            <Buttons file={file} path={at(`cursos.${i}.botoes`)} items={Array.isArray(c.botoes) ? c.botoes : []} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

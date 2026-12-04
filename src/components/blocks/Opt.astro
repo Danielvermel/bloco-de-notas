@@ -1,0 +1,14 @@
+---
+/**
+ * An optional text of a trade block (SITE-CONTRACT 6c, optional slots): nothing on the
+ * live site when it is empty; in a preview build an empty tagged element, which the
+ * visual editor shows dashed with the placeholder and fills when clicked.
+ */
+import { cms, cmsOn, cmsOptional } from "../../data/cms.js";
+
+const { as: Tag = "p", class: cls, file, path, value, placeholder = "Escreva aqui (opcional)" } = Astro.props;
+const text = typeof value === "string" ? value : "";
+const filled = text.trim() !== "";
+---
+
+{(filled || cmsOn) && <Tag class={cls} {...cms(file, path)} {...(filled ? {} : cmsOptional(placeholder))}>{text}</Tag>}

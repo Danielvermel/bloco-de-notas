@@ -1,0 +1,26 @@
+---
+/**
+ * Urgências (block "emergency"): a strong band with the call-out phone (a button group,
+ * normally { tipo: "telefone" } with the number shown) and the hours.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "./Opt.astro";
+import { cms } from "../../data/cms.js";
+
+const { item, id, extra, at, file } = Astro.props;
+---
+
+<section class="section xs xs-emergency" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <div class="xs-emergency-box">
+      <div class="xs-emergency-text">
+        <h2 id={`${id}-titulo`} {...cms(file, at("titulo"))}>{item.titulo}</h2>
+        <Opt file={file} path={at("intro")} value={item.intro} placeholder="Uma frase curta (opcional)" />
+        <Opt class="xs-emergency-hours" file={file} path={at("horario")} value={item.horario} placeholder="Horário, por exemplo «Todos os dias, 24 horas»" />
+      </div>
+      <div class="xs-emergency-buttons">
+        <Buttons file={file} path={at("botoes")} items={Array.isArray(item.botoes) ? item.botoes : []} icons />
+      </div>
+    </div>
+  </div>
+</section>

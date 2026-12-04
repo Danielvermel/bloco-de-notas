@@ -1,0 +1,35 @@
+---
+/**
+ * Tabela de preços (block "price-list"): prices in groups, each line with its duration
+ * and an optional note.
+ */
+import Head from "./Head.astro";
+import Opt from "./Opt.astro";
+import { cms, cmsItem, cmsList } from "../../data/cms.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const grupos = Array.isArray(item.grupos) ? item.grupos : [];
+---
+
+<section class="section xs xs-pricelist" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <Head item={item} id={id} at={at} file={file} />
+    <div class="xs-price-groups" {...cmsList(file, at("grupos"))}>
+      {grupos.map((g, i) => (
+        <div class="xs-price-group" {...cmsItem(i)}>
+          <h3 {...cms(file, at(`grupos.${i}.nome`))}>{g.nome}</h3>
+          <ul class="xs-price-rows" {...cmsList(file, at(`grupos.${i}.precos`))}>
+            {(Array.isArray(g.precos) ? g.precos : []).map((p, j) => (
+              <li class="xs-price-row" {...cmsItem(j)}>
+                <span class="xs-price-name" {...cms(file, at(`grupos.${i}.precos.${j}.nome`))}>{p.nome}</span>
+                <Opt as="span" class="xs-price-duration" file={file} path={at(`grupos.${i}.precos.${j}.duracao`)} value={p.duracao} placeholder="Duração" />
+                <span class="xs-price-value" {...cms(file, at(`grupos.${i}.precos.${j}.preco`))}>{p.preco}</span>
+                <Opt as="span" class="xs-price-note" file={file} path={at(`grupos.${i}.precos.${j}.nota`)} value={p.nota} placeholder="Nota (opcional)" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

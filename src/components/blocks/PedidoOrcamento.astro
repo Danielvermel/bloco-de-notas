@@ -1,0 +1,83 @@
+---
+/**
+ * Pedido de orçamento (block "quote-form"): name, phone, email, postcode or town,
+ * service, message and optional photos. It posts to the site's FORM_ACTION
+ * (src/data/forms.js); without one it falls back to mailto: and leaves out the photos.
+ *
+ * The service list is the titles of the page's Serviços sections, else the form's own
+ * `opcoesServico` (edited in the form editor: options inside a <select> cannot be
+ * clicked on the page). Plain HTML with the browser's own checks; on the live site a
+ * small script shows each problem under its field. `website` is a honeypot.
+ */
+import Head from "./Head.astro";
+import Opt from "./Opt.astro";
+import { cms, cmsOn } from "../../data/cms.js";
+import { extraSections } from "../../data/sections.js";
+import { formTarget, serviceOptions } from "../../data/blocks.js";
+import { FORM_SCRIPT } from "../../data/block-scripts.js";
+import { FORM_ACTION } from "../../data/forms.js";
+import { contact } from "../../data/destinations.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const target = formTarget(FORM_ACTION, contact.email);
+const options = serviceOptions(extraSections, item);
+const askPhotos = item.pedirFotos !== false;
+const photos = askPhotos && (target.uploads || cmsOn);
+const f = (name) => `${id}-${name}`;
+const inputs = [
+  { name: "nome", key: "rotuloNome", type: "text", required: true, autocomplete: "name" },
+  { name: "telefone", key: "rotuloTelefone", type: "tel", required: true, autocomplete: "tel" },
+  { name: "email", key: "rotuloEmail", type: "email", required: false, autocomplete: "email" },
+  { name: "localidade", key: "rotuloLocalidade", type: "text", required: false, autocomplete: undefined },
+];
+// The script once per page, on the live site only.
+const locals = Astro.locals as Record<string, unknown>;
+const withScript = !cmsOn && !locals.teiaFormScript;
+if (withScript) locals.teiaFormScript = true;
+---
+
+<section class="section xs xs-quote-form" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container xs-form-wrap">
+    <Head item={item} id={id} at={at} file={file} />
+    <form class="xs-form" action={target.action} method={target.method} enctype={target.enctype} accept-charset="UTF-8" data-teia-form="pedido-orcamento">
+      <input type="hidden" name="formulario" value="pedido-orcamento" />
+      <input type="hidden" name="seccao" value={id} />
+      <div class="xs-form-grid">
+        {inputs.map((x) => (
+          <div class="xs-field">
+            <label for={f(x.name)}><span {...cms(file, at(x.key))}>{item[x.key]}</span>{x.required && <span class="xs-req" aria-hidden="true"> *</span>}</label>
+            <input id={f(x.name)} name={x.name} type={x.type} autocomplete={x.autocomplete} required={x.required} aria-describedby={f(`${x.name}-erro`)} data-teia-error={f(`${x.name}-erro`)} />
+            <p class="xs-error" id={f(`${x.name}-erro`)} hidden></p>
+          </div>
+        ))}
+      </div>
+      {(options.length > 0 || cmsOn) && (
+        <div class="xs-field">
+          <label for={f("servico")}><span {...cms(file, at("rotuloServico"))}>{item.rotuloServico}</span></label>
+          <select id={f("servico")} name="servico">
+            <option value="">{item.rotuloEscolha}</option>
+            {options.map((o) => <option value={o}>{o}</option>)}
+          </select>
+        </div>
+      )}
+      <div class="xs-field">
+        <label for={f("mensagem")}><span {...cms(file, at("rotuloMensagem"))}>{item.rotuloMensagem}</span><span class="xs-req" aria-hidden="true"> *</span></label>
+        <textarea id={f("mensagem")} name="mensagem" rows="5" required aria-describedby={f("mensagem-erro")} data-teia-error={f("mensagem-erro")}></textarea>
+        <p class="xs-error" id={f("mensagem-erro")} hidden></p>
+      </div>
+      {photos && (
+        <div class="xs-field">
+          <label for={f("fotos")}><span {...cms(file, at("rotuloFotos"))}>{item.rotuloFotos}</span></label>
+          <input id={f("fotos")} name="fotos" type="file" accept="image/*" multiple />
+        </div>
+      )}
+      <div class="xs-hp" aria-hidden="true">
+        <label for={f("website")}>Website</label>
+        <input id={f("website")} name="website" type="text" tabindex="-1" autocomplete="off" data-teia-hp />
+      </div>
+      <Opt class="xs-form-note" file={file} path={at("nota")} value={item.nota} placeholder="Nota sobre os dados pessoais (opcional)" />
+      <button class="btn btn-primary" type="submit" {...cms(file, at("rotuloEnviar"))}>{item.rotuloEnviar}</button>
+    </form>
+  </div>
+</section>
+{withScript && <script is:inline set:html={FORM_SCRIPT} />}

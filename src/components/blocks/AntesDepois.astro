@@ -1,0 +1,47 @@
+---
+/**
+ * Antes e depois (block "before-after"): pairs of photos, each with its own description.
+ * The markup is the two photos side by side; with `modo: "deslizar"`, on the live site, a
+ * small script lays the second over the first and reveals a range control (keyboard and
+ * touch; motion is reduced when the visitor asks). Preview builds keep them side by side
+ * so both photos can be replaced on the page.
+ */
+import Head from "./Head.astro";
+import Opt from "./Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import { SLIDER_SCRIPT } from "../../data/block-scripts.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const pares = Array.isArray(item.comparacoes) ? item.comparacoes : [];
+const slider = !cmsOn && item.modo !== "lado-a-lado" && pares.length > 0;
+const locals = Astro.locals as Record<string, unknown>;
+const withScript = slider && !locals.teiaSliderScript;
+if (withScript) locals.teiaSliderScript = true;
+const rangeLabel = [item.rotuloAntes, item.rotuloDepois].filter((s) => typeof s === "string" && s.trim()).join(" / ");
+---
+
+<section class="section xs xs-ba" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <Head item={item} id={id} at={at} file={file} />
+    <div class="xs-ba-list" {...cmsList(file, at("comparacoes"))}>
+      {pares.map((c, i) => (
+        <figure class="xs-ba-pair" data-teia-ba={slider ? "" : undefined} {...cmsItem(i)}>
+          <Opt as="figcaption" file={file} path={at(`comparacoes.${i}.legenda`)} value={c.legenda} placeholder="Legenda (opcional)" />
+          <div class="xs-ba-frame">
+            <div class="xs-ba-side xs-ba-before">
+              <img src={c.antes} alt={c.altAntes || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`comparacoes.${i}.antes`), at(`comparacoes.${i}.altAntes`))} />
+              <span class="xs-ba-tag" {...cms(file, at("rotuloAntes"))}>{item.rotuloAntes}</span>
+            </div>
+            <div class="xs-ba-side xs-ba-after">
+              <img src={c.depois} alt={c.altDepois || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`comparacoes.${i}.depois`), at(`comparacoes.${i}.altDepois`))} />
+              <span class="xs-ba-tag" {...cms(file, at("rotuloDepois"))}>{item.rotuloDepois}</span>
+            </div>
+            {slider && <span class="xs-ba-handle" aria-hidden="true"></span>}
+          </div>
+          {slider && <input class="xs-ba-range" type="range" min="0" max="100" value="50" step="1" aria-label={rangeLabel || undefined} hidden />}
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+{withScript && <script is:inline set:html={SLIDER_SCRIPT} />}

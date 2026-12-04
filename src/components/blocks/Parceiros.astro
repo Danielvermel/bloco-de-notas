@@ -1,0 +1,38 @@
+---
+/**
+ * Parceiros (block "partners"): insurers, lenders, brands or partners, each with its name
+ * and an optional logo and link.
+ */
+import Head from "./Head.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional, EMPTY_IMAGE } from "../../data/cms.js";
+import { safeUrl } from "../../data/blocks.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const parceiros = Array.isArray(item.parceiros) ? item.parceiros : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+---
+
+<section class="section xs xs-partners" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <Head item={item} id={id} at={at} file={file} centered />
+    <ul class="xs-partners-list" {...cmsList(file, at("parceiros"))}>
+      {parceiros.map((p, i) => {
+        const url = safeUrl(p.url);
+        const Wrap = url ? "a" : "div";
+        const link = url ? { href: url, target: "_blank", rel: "noopener noreferrer" } : {};
+        return (
+          <li class="xs-partner" {...cmsItem(i)}>
+            <Wrap class="xs-partner-inner" {...link}>
+              {filled(p.logo) ? (
+                <img src={p.logo} alt={p.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`parceiros.${i}.logo`), at(`parceiros.${i}.alt`))} />
+              ) : cmsOn ? (
+                <img src={EMPTY_IMAGE} alt="" {...cmsImg(file, at(`parceiros.${i}.logo`), at(`parceiros.${i}.alt`))} {...cmsOptional("Logótipo (opcional)")} />
+              ) : null}
+              <span class="xs-partner-name" {...cms(file, at(`parceiros.${i}.nome`))}>{p.nome}</span>
+            </Wrap>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>

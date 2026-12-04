@@ -1,0 +1,15 @@
+---
+/**
+ * A trade block's heading: its title (the section's <h2>, which labels the section) and
+ * an optional introduction.
+ */
+import Opt from "./Opt.astro";
+import { cms } from "../../data/cms.js";
+
+const { item, id, at, file, centered = false } = Astro.props;
+---
+
+<div class:list={["section-head", { "is-centered": centered }]}>
+  <h2 id={`${id}-titulo`} {...cms(file, at("titulo"))}>{item.titulo}</h2>
+  <Opt class="lede" file={file} path={at("intro")} value={item.intro} placeholder="Uma introdução curta (opcional)" />
+</div>
