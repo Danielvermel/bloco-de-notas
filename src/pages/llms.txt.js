@@ -1,4 +1,4 @@
-import { faq, services, site } from "../data/site.js";
+import { faq, faqSection, services, site } from "../data/site.js";
 import { getPublishedPosts } from "../data/blog.js";
 
 /**
@@ -27,7 +27,7 @@ export async function GET() {
     "",
     `- [Página inicial](${site.url}/): serviços, espaço, testemunhos de pais, perguntas frequentes e contactos.`,
     ...services.map((s) => `- [${s.title}](${site.url}/servicos/${s.slug}): ${s.text}`),
-    `- [Perguntas frequentes](${site.url}/#faq): ${faq.length} respostas sobre anos de escolaridade, explicações, transporte, grupos, horários e valores.`,
+    ...(faqSection ? [`- [Perguntas frequentes](${site.url}/#${faqSection.id}): ${faq.length} respostas sobre anos de escolaridade, explicações, transporte, grupos, horários e valores.`] : []),
     `- [Contactos](${site.url}/#contactos): morada, telemóvel, email, horário e formulário para marcar uma visita.`,
     `- [Blog](${site.url}/blog): artigos para pais e alunos do Ensino Básico, cada um com as fontes em que se apoia.`,
     "",

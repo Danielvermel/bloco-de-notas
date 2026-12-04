@@ -30,6 +30,10 @@ src/
                    (@id /#business, gerado do perfil por components/JsonLd.astro)
   layouts/         estrutura HTML partilhada (meta tags, JSON-LD, tipos de letra)
   components/      cabeçalho, rodapé e as secções da página inicial
+                   (components/page/Sections.astro desenha a lista de secções)
+  data/page.js     os tipos de secção da página inicial (campos, disposições)
+  designs/         os três desenhos (classico, editorial, moderno): a disposição
+                   de cada tipo de secção; designs/layouts.js liga-as aos componentes
   pages/           index.astro · privacidade.astro · 404.astro · blog.astro ·
                    blog/[slug].astro · servicos/[slug].astro · sitemap.xml.js e llms.txt.js
                    (gerados, incluem os artigos publicados)
@@ -41,9 +45,12 @@ wrangler.toml      configuração da Cloudflare (serve ./dist)
 
 O nome, os contactos, a morada, o horário e as redes sociais vivem em
 `src/content/negocio.json` (o perfil do negócio, editado em «O meu negócio» no
-Teialoom CMS). O resto do texto e dos dados chega a `src/data/site.js`: serviços, motivos («Porquê Nós»), fotografias da galeria,
-testemunhos e as perguntas frequentes. As FAQ alimentam ao mesmo tempo a
-secção visível e o JSON-LD `FAQPage`, por isso basta editá-las num sítio.
+Teialoom CMS). A página inicial é uma lista ordenada de secções em
+`src/content/pages/home.json` (`seccoes`: cada uma com `tipo`, `id`, que é a
+âncora, `layout` opcional e `oculta`), que o CMS reordena, esconde e muda de
+disposição (SITE-CONTRACT 6d). Os serviços vivem em `src/content/servicos/`.
+As perguntas frequentes alimentam ao mesmo tempo a secção visível e o JSON-LD
+`FAQPage`, por isso basta editá-las num sítio.
 
 ### Notas de build
 

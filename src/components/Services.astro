@@ -1,17 +1,22 @@
 ---
-import aparencia from "../content/aparencia.json";
-import { sectionAttrs } from "../data/appearance.js";
-import { cmsCollection, cmsEntry, cms, cmsImg, cmsOn, cmsOptional, HOME, serviceFile, TEXTOS } from "../data/cms.js";
-import { home, services, textos } from "../data/site.js";
+/**
+ * Services, layout "cartoes" (Clássico): the section's heading over one card per service.
+ * The cards are the services collection (src/content/servicos/<slug>.json, one page each).
+ */
+import { cmsCollection, cmsEntry, cms, cmsOn, cmsOptional, serviceFile, TEXTOS } from "../data/cms.js";
+import { services, textos } from "../data/site.js";
+
+const { item, id, file, at, extra = {} } = Astro.props;
+const texto = item.texto || (cmsOn && typeof item.texto === "string");
 ---
 
-<section class="section" id="servicos" {...sectionAttrs(aparencia, "servicos")}>
+<section class="section" id={id} {...extra}>
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow" {...cms(HOME, "services.eyebrow")}>{home.services.eyebrow}</span>
-      <h2 {...cms(HOME, "services.heading")}>{home.services.heading}</h2>
-      <p class="lede" {...cms(HOME, "services.lede")}>{home.services.lede}</p>
-      {(home.services.intro || cmsOn) && <p class="services-intro" style="margin-top:12px;max-width:60ch;white-space:pre-line" {...cms(HOME, "services.intro")} {...(home.services.intro ? {} : cmsOptional("Adicionar uma introdução aos serviços"))}>{home.services.intro}</p>}
+      <span class="eyebrow" {...cms(file, at("antetitulo"))}>{item.antetitulo}</span>
+      <h2 {...cms(file, at("titulo"))}>{item.titulo}</h2>
+      <p class="lede" {...cms(file, at("intro"))}>{item.intro}</p>
+      {texto && <p class="services-intro" style="margin-top:12px;max-width:60ch;white-space:pre-line" {...cms(file, at("texto"))} {...(item.texto ? {} : cmsOptional("Adicionar uma introdução aos serviços"))}>{item.texto}</p>}
     </div>
     <div class="card-grid" {...cmsCollection("src/content/servicos")}>
       {

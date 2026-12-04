@@ -1,27 +1,32 @@
 ---
-import aparencia from "../content/aparencia.json";
-import { sectionAttrs } from "../data/appearance.js";
-import { cmsList, cmsItem, cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
-import { faq, home } from "../data/site.js";
+/**
+ * Questions, layout "acordeao" (Clássico): the heading centred, the questions as an
+ * accordion, the first one open. The page's FAQPage JSON-LD comes from the same list
+ * (src/pages/index.astro).
+ */
+import { cmsList, cmsItem, cms, cmsOn } from "../data/cms.js";
+
+const { item, id, file, at, extra = {} } = Astro.props;
+const faq = Array.isArray(item.itens) ? item.itens : [];
 ---
 
-<section class="section bg-mint" id="faq" {...sectionAttrs(aparencia, "faq")}>
+<section class="section bg-mint" id={id} {...extra}>
   <div class="container">
     <div class="section-head is-centered">
-      <span class="eyebrow no-bar" {...cms(HOME, "faq.eyebrow")}>{home.faq.eyebrow}</span>
-      <h2 {...cms(HOME, "faq.heading")}>{home.faq.heading}</h2>
+      <span class="eyebrow no-bar" {...cms(file, at("antetitulo"))}>{item.antetitulo}</span>
+      <h2 {...cms(file, at("titulo"))}>{item.titulo}</h2>
     </div>
-    <div class="faq" id="faqList" {...cmsList(HOME, "faq.items")}>
+    <div class="faq" id="faqList" {...cmsList(file, at("itens"))}>
       {
-        faq.map((item, i) => (
+        faq.map((q, i) => (
           <div class="faq-item" {...cmsItem(i)}>
             <button class="faq-q" aria-expanded={i === 0 ? "true" : "false"}>
-              {cmsOn ? <span {...cms(HOME, `faq.items.${i}.q`)}>{item.q}</span> : item.q}
+              {cmsOn ? <span {...cms(file, at(`itens.${i}.q`))}>{q.q}</span> : q.q}
               <span class="faq-toggle" aria-hidden="true" />
             </button>
             <div class="faq-a">
               <div class="faq-a-inner">
-                <p {...cms(HOME, `faq.items.${i}.a`)}>{item.a}</p>
+                <p {...cms(file, at(`itens.${i}.a`))}>{q.a}</p>
               </div>
             </div>
           </div>

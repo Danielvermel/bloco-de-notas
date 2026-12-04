@@ -1,11 +1,11 @@
 ---
 import { cmsList, cmsItem, cms, cmsImg, cmsOn, cmsProfile, HOME, serviceFile, SITE, TEXTOS } from "../../data/cms.js";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import Contact from "@template/Contact.astro";
 import Header from "@template/Header.astro";
-import Contact from "../../components/Contact.astro";
 import Footer from "@template/Footer.astro";
 import Buttons from "../../components/Buttons.astro";
-import { services, site, testimonials, textos } from "../../data/site.js";
+import { services, site, testimonials, testimonialsId, textos } from "../../data/site.js";
 import { breadcrumbList, graph, serviceNode, serviceUrl, webPage, website } from "../../data/schema.js";
 
 export function getStaticPaths() {
@@ -137,9 +137,9 @@ const jsonLd = graph(
       quote && (
         <section class="container svc-quote">
           <blockquote>
-            <p>«{cmsOn ? <span {...cms(HOME, `testimonials.items.${page.testimonial}.quote`)}>{quote.quote}</span> : quote.quote}»</p>
+            <p>«{cmsOn ? <span {...cms(HOME, `seccoes.@${testimonialsId}.testemunhos.${page.testimonial}.texto`)}>{quote.texto}</span> : quote.texto}»</p>
             <footer>
-              {cmsOn ? <span {...cms(HOME, `testimonials.items.${page.testimonial}.name`)}>{quote.name}</span> : quote.name} · <a href={site.reviewsLink} rel="noopener" target="_blank" {...cms(TEXTOS, "testemunhos.avaliacaoNoGoogle")}>{textos.testemunhos.avaliacaoNoGoogle}</a>
+              {cmsOn ? <span {...cms(HOME, `seccoes.@${testimonialsId}.testemunhos.${page.testimonial}.nome`)}>{quote.nome}</span> : quote.nome} · <a href={site.reviewsLink} rel="noopener" target="_blank" {...cms(TEXTOS, "testemunhos.avaliacaoNoGoogle")}>{textos.testemunhos.avaliacaoNoGoogle}</a>
             </footer>
           </blockquote>
         </section>

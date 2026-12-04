@@ -12,15 +12,14 @@
 import Head from "./Head.astro";
 import Opt from "./Opt.astro";
 import { cms, cmsOn } from "../../data/cms.js";
-import { extraSections } from "../../data/sections.js";
 import { formTarget, serviceOptions } from "../../data/blocks.js";
 import { FORM_SCRIPT } from "../../data/block-scripts.js";
 import { FORM_ACTION } from "../../data/forms.js";
 import { contact } from "../../data/destinations.js";
 
-const { item, id, extra, at, file } = Astro.props;
+const { item, id, extra, at, file, sections = [] } = Astro.props;
 const target = formTarget(FORM_ACTION, contact.email);
-const options = serviceOptions(extraSections, item);
+const options = serviceOptions(sections, item);
 const askPhotos = item.pedirFotos !== false;
 const photos = askPhotos && (target.uploads || cmsOn);
 const f = (name) => `${id}-${name}`;

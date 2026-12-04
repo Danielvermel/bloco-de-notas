@@ -1,20 +1,23 @@
 ---
-/** Editorial numbers: a ruled row of figures, set like a table of facts. */
-import { cms, cmsItem, cmsList, cmsOn, HOME } from "../../../data/cms.js";
-import { stats } from "../../../data/site.js";
+/** Numbers, layout "filete" (Editorial): a ruled row of figures, set like a table of facts. */
+import "./base.css";
+import { cms, cmsItem, cmsList, cmsOn } from "../../../data/cms.js";
+
+const { item, id, file, at, extra = {} } = Astro.props;
+const stats = Array.isArray(item.stats) ? item.stats : [];
 ---
 
-<section class="ed-stats" aria-label="Bloco de Notas em números">
+<section class="ed-stats" id={id} aria-label={item.titulo || "Bloco de Notas em números"} {...extra}>
   <div class="ed-wrap">
-    <ul class="ed-stats-list" {...cmsList(HOME, "stats")}>
+    <ul class="ed-stats-list" {...cmsList(file, at("stats"))}>
       {
         stats.map((s, i) => (
           <li {...cmsItem(i)}>
             <span class="ed-stat-num">
-              {cmsOn ? <span {...cms(HOME, `stats.${i}.value`)}>{s.value}</span> : s.value}
-              {s.suffix && <span class="ed-stat-suffix" {...cms(HOME, `stats.${i}.suffix`)}>{s.suffix}</span>}
+              {cmsOn ? <span {...cms(file, at(`stats.${i}.valor`))}>{s.valor}</span> : s.valor}
+              {s.sufixo && <span class="ed-stat-suffix" {...cms(file, at(`stats.${i}.sufixo`))}>{s.sufixo}</span>}
             </span>
-            <span class="ed-stat-label" {...cms(HOME, `stats.${i}.label`)}>{s.label}</span>
+            <span class="ed-stat-label" {...cms(file, at(`stats.${i}.rotulo`))}>{s.rotulo}</span>
           </li>
         ))
       }
@@ -23,7 +26,7 @@ import { stats } from "../../../data/site.js";
 </section>
 
 <style is:global>
-  :where(html[data-template="editorial"]) {
+  :where(html) {
     & .ed-stats-list {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       border-top: 1px solid var(--ed-rule); border-bottom: 1px solid var(--ed-rule);

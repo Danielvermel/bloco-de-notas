@@ -1,0 +1,24 @@
+---
+/**
+ * Preview builds only: what the CMS needs to drive a page's section list (SITE-CONTRACT
+ * 6d). One per page that has a list, in <body>:
+ *
+ *   <script type="application/json" id="cms-page-sections">
+ *   { "version": 1, "file": "src/content/pages/home.json", "path": "seccoes",
+ *     "key": "id", "idPattern": "^[a-z][a-z0-9-]*$",
+ *     "ids": ["topo", "servicos", …],            the sections in this build, in order
+ *     "kinds": [{ tipo, nome, label, description, thumb, block, required, max, core,
+ *                 layouts: [{ id, nome, thumb? }], defaults }] }
+ *
+ * Tag keys of a section are "<file>#seccoes.@<id>.<field>" (src/data/page.js).
+ */
+import { cmsOn } from "../../data/cms.js";
+import { ID_PATTERN, PAGE_PATH, kindsManifest, sectionIds } from "../../data/page.js";
+
+const { file, seccoes = [] } = Astro.props;
+const manifest = cmsOn
+  ? { version: 1, file, path: PAGE_PATH, key: "id", idPattern: ID_PATTERN.source, ids: sectionIds(seccoes), kinds: kindsManifest() }
+  : null;
+---
+
+{manifest && <script type="application/json" id="cms-page-sections" set:html={JSON.stringify(manifest).replace(/</g, "\\u003c")} />}

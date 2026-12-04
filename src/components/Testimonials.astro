@@ -1,14 +1,19 @@
 ---
-import aparencia from "../content/aparencia.json";
-import { sectionAttrs } from "../data/appearance.js";
-import { cmsList, cmsItem, cms, cmsImg, cmsOn, HOME, serviceFile, SITE, TEXTOS } from "../data/cms.js";
-import { home, site, testimonials, textos } from "../data/site.js";
+/**
+ * Testimonials, layout "cartoes" (Clássico): the heading and the Google rating, then one
+ * card per testimonial with the initials in a circle (`amarelo`: in the secondary colour).
+ */
+import { cmsList, cmsItem, cms, cmsOn, TEXTOS } from "../data/cms.js";
+import { initialsOf, site, textos } from "../data/site.js";
+
+const { item, id, file, at, extra = {} } = Astro.props;
+const testimonials = (Array.isArray(item.testemunhos) ? item.testemunhos : []).map((t) => ({ ...t, initials: initialsOf(t.nome) }));
 ---
 
-<section class="section" id="testemunhos" {...sectionAttrs(aparencia, "testemunhos")}>
+<section class="section" id={id} {...extra}>
   <div class="container">
     <div class="section-head is-centered">
-      <h2 {...cms(HOME, "testimonials.heading")}>{home.testimonials.heading}</h2>
+      <h2 {...cms(file, at("titulo"))}>{item.titulo}</h2>
       <a
         class="testi-rating"
         href={site.reviewsLink}
@@ -26,22 +31,22 @@ import { home, site, testimonials, textos } from "../data/site.js";
         <span class="count">{site.reviewCount} {cmsOn ? <span {...cms(TEXTOS, "testemunhos.avaliacoesNoGoogle")}>{textos.testemunhos.avaliacoesNoGoogle}</span> : textos.testemunhos.avaliacoesNoGoogle}</span>
       </a>
     </div>
-    <div class="testi-grid" {...cmsList(HOME, "testimonials.items")}>
+    <div class="testi-grid" {...cmsList(file, at("testemunhos"))}>
       {
         testimonials.map((t, i) => (
           <figure class="testi-card" {...cmsItem(i)}>
             <blockquote class="testi-quote">
-              <p {...cms(HOME, `testimonials.items.${i}.quote`)}>{t.quote}</p>
+              <p {...cms(file, at(`testemunhos.${i}.texto`))}>{t.texto}</p>
             </blockquote>
             <figcaption class="testi-author">
               <span
-                class:list={["testi-avatar", { "av-yellow": t.yellow }]}
+                class:list={["testi-avatar", { "av-yellow": t.amarelo }]}
                 aria-hidden="true"
               >
                 {t.initials}
               </span>
               <span>
-                <cite class="testi-name" {...cms(HOME, `testimonials.items.${i}.name`)}>{t.name}</cite>
+                <cite class="testi-name" {...cms(file, at(`testemunhos.${i}.nome`))}>{t.nome}</cite>
                 <span class="testi-source" {...cms(TEXTOS, "testemunhos.fonte")}>{textos.testemunhos.fonte}</span>
               </span>
             </figcaption>

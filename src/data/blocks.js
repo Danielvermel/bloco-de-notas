@@ -427,6 +427,15 @@ const checkObject = (shape, obj, where, problems, allowed = []) => {
   for (const [key, spec] of Object.entries(shape)) checkValue(spec, obj[key], `${where}.${key}`, obj, problems);
 };
 
+// Problems with an object against a shape (the field specs above), for the page model
+// (./page.js), which checks every section kind the same way. `allowed` are keys the shape
+// does not list but the object may carry (tipo, id...).
+export const shapeProblems = (shape, obj, where, allowed = []) => {
+  const problems = [];
+  checkObject(shape, obj, where, problems, allowed);
+  return problems;
+};
+
 export const blockType = (tipo) => BLOCK_SECTION_TYPES.find((t) => t.tipo === tipo) || null;
 
 // Problems with one trade section's data, as short English lines for the build log and

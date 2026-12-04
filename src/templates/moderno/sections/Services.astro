@@ -1,24 +1,25 @@
 ---
 /**
- * Moderno services: a bento grid. The first service is a large tile with its photo (the
- * service page's own, servicos/<slug>.json image), every fourth a wide one; a service
- * marked "yellow" is a yellow tile. The cards' layout variants do not apply here.
+ * Services, layout "bento" (Moderno): a bento grid. The first service is a large tile with
+ * its photo (the service page's own, servicos/<slug>.json image), every fourth a wide one;
+ * a service marked "yellow" is a yellow tile. The cards' layout variants do not apply.
  */
-import aparencia from "../../../content/aparencia.json";
-import { sectionAttrs } from "../../../data/appearance.js";
-import { cms, cmsCollection, cmsEntry, cmsImg, cmsOn, cmsOptional, HOME, serviceFile, TEXTOS } from "../../../data/cms.js";
-import { home, services, textos } from "../../../data/site.js";
+import "./base.css";
+import { cms, cmsCollection, cmsEntry, cmsImg, cmsOn, cmsOptional, serviceFile, TEXTOS } from "../../../data/cms.js";
+import { services, textos } from "../../../data/site.js";
 
+const { item, id, file, at, extra = {} } = Astro.props;
+const texto = item.texto || (cmsOn && typeof item.texto === "string");
 const kind = (s, i) => (i === 0 ? "is-big" : i % 4 === 3 ? "is-wide" : s.yellow ? "is-yellow" : "is-mint");
 ---
 
-<section class="section mo-services" id="servicos" {...sectionAttrs(aparencia, "servicos")}>
+<section class="section mo-services" id={id} {...extra}>
   <div class="mo-wrap">
     <div class="mo-head">
-      <span class="eyebrow" {...cms(HOME, "services.eyebrow")}>{home.services.eyebrow}</span>
-      <h2 {...cms(HOME, "services.heading")}>{home.services.heading}</h2>
-      <p class="lede" {...cms(HOME, "services.lede")}>{home.services.lede}</p>
-      {(home.services.intro || cmsOn) && <p class="mo-svc-intro" {...cms(HOME, "services.intro")} {...(home.services.intro ? {} : cmsOptional("Adicionar uma introdução aos serviços"))}>{home.services.intro}</p>}
+      <span class="eyebrow" {...cms(file, at("antetitulo"))}>{item.antetitulo}</span>
+      <h2 {...cms(file, at("titulo"))}>{item.titulo}</h2>
+      <p class="lede" {...cms(file, at("intro"))}>{item.intro}</p>
+      {texto && <p class="mo-svc-intro" {...cms(file, at("texto"))} {...(item.texto ? {} : cmsOptional("Adicionar uma introdução aos serviços"))}>{item.texto}</p>}
     </div>
     <div class="mo-bento" {...cmsCollection("src/content/servicos")}>
       {
@@ -54,7 +55,7 @@ const kind = (s, i) => (i === 0 ? "is-big" : i % 4 === 3 ? "is-wide" : s.yellow 
 </section>
 
 <style is:global>
-  :where(html[data-template="moderno"]) {
+  :where(html) {
     & .mo-svc-intro { white-space: pre-line; max-width: 60ch; margin: 12px auto 0; }
     & .mo-bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(240px, auto); gap: 16px; grid-auto-flow: dense; }
     & .mo-tile {

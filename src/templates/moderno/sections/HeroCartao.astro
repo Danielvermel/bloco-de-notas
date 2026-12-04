@@ -1,0 +1,33 @@
+---
+/**
+ * Hero, layout "cartao": the Moderno hero (./Hero.astro), the photo across the full width,
+ * with the headline, text and buttons in a light card over it instead of a dark wash.
+ * Props: the page model's (src/components/page/Sections.astro).
+ */
+import Hero from "./Hero.astro";
+---
+
+<Hero {...Astro.props} class="mo-hero--cartao" />
+
+<style is:global>
+  :where(html) {
+    & .mo-hero--cartao { align-items: center; color: var(--body); }
+    & .mo-hero--cartao::before { background: linear-gradient(to right, rgba(var(--teal-900-rgb), 0.35), transparent 70%); }
+    & .mo-hero--cartao .mo-hero-copy {
+      padding: clamp(28px, 4vw, 52px); background: var(--paper); border-radius: var(--radius-card);
+      box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.45); max-width: 640px;
+    }
+    & .mo-hero--cartao h1 { color: var(--ink); font-size: calc(clamp(38px, 5vw, 72px) * var(--fs-head, 1)); }
+    & .mo-hero--cartao .mo-hl { color: var(--teal); }
+    & .mo-hero--cartao .mo-hero-lede { color: var(--body); }
+    & .mo-hero--cartao .btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    & .mo-hero--cartao .btn-primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+    & .mo-hero--cartao .btn-outline { color: var(--ink); border-color: rgba(var(--shade-rgb), 0.3); }
+    & .mo-hero--cartao .btn-outline:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+    & .mo-hero--cartao :focus-visible { outline-color: var(--teal); }
+    @media (max-width: 640px) {
+      & .mo-hero--cartao { align-items: flex-end; }
+      & .mo-hero--cartao .mo-hero-inner { padding-top: calc(var(--header-h) + 200px); }
+    }
+  }
+</style>

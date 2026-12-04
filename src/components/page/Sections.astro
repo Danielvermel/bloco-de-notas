@@ -1,0 +1,80 @@
+---
+/**
+ * The home page's sections (home.json `seccoes`, SITE-CONTRACT 6d) in list order, each drawn
+ * with its layout: the section's own `layout`, else the design's choice for its kind
+ * (src/designs/<id>.js), else the kind's first. The layouts' components come from
+ * `virtual:teia-layouts` (src/designs/layouts.js, astro.config.mjs); trade and library kinds
+ * are drawn by ExtraSection.astro.
+ *
+ * Every layout component gets the same props:
+ *   item    the section's data            id      its id (anchor and key)
+ *   layout  the layout id                 file    the page's content file
+ *   at      at("titulo") -> "seccoes.@<id>.titulo", the key of a field
+ *   extra   the root's attributes: the section's looks attributes (sectionAttrs: scheme
+ *           and variant, keyed by id) and, in preview builds only, data-cms-section,
+ *           data-cms-section-type, data-cms-layout, data-cms-required and, for a hidden
+ *           section, data-cms-hidden and hidden (drawn, so it can be shown again)
+ *
+ * A hidden section (`oculta: true`) is left out of a live build. A section with an unknown
+ * kind, a bad or repeated id, or past its kind's maximum is left out, with a build warning.
+ *
+ * Props: design (a recipe, src/designs/<id>.js).
+ */
+import aparencia from "../../content/aparencia.json";
+import home from "../../content/pages/home.json";
+import { ExtraSection, LAYOUTS } from "virtual:teia-layouts";
+import { cmsOn, HOME } from "../../data/cms.js";
+import { sectionAttrs } from "../../data/appearance.js";
+import { LAYOUT_COMPONENTS } from "../../designs/layouts.js";
+import { KINDS, PAGE_PATH, layoutOf, pageProblems, pageSections, sectionPath } from "../../data/page.js";
+import sectionsCss from "../../styles/sections.css?raw";
+import blocksCss from "../../styles/blocks.css?raw";
+
+const { design } = Astro.props;
+// The layouts page.js offers and the components that draw them must be the same.
+for (const k of KINDS.filter((k) => k.layouts.length > 1)) {
+  const drawnBy = Object.keys(LAYOUT_COMPONENTS[k.tipo] ?? {}).join(",");
+  if (k.layouts.map((l) => l.id).join(",") !== drawnBy) throw new Error(`The ${k.tipo} layouts of src/data/page.js and src/designs/layouts.js differ`);
+}
+const seccoes = home.seccoes;
+const sections = pageSections(seccoes, { preview: cmsOn });
+const items = sections.map((s) => s.item);
+const locals = Astro.locals as Record<string, unknown>;
+// Like a broken button destination: a warning in the build log, once per build, never a
+// failed build.
+if (!locals.teiaPageChecked) {
+  locals.teiaPageChecked = true;
+  for (const p of pageProblems(seccoes, `${HOME}#${PAGE_PATH}`)) console.warn(`[seccoes] ${p}`);
+}
+const drawn = sections.map(({ item, kind, id }) => {
+  const layout = layoutOf(item, design.layouts);
+  const Layout = LAYOUTS[`${item.tipo}/${layout}`];
+  if (!Layout && kind.layouts.length > 1) throw new Error(`No component draws the ${item.tipo} layout "${layout}" (src/designs/layouts.js)`);
+  const extra = {
+    ...sectionAttrs(aparencia, id),
+    ...(cmsOn
+      ? {
+          "data-cms-section": id,
+          "data-cms-section-type": item.tipo,
+          "data-cms-layout": layout,
+          ...(kind.required ? { "data-cms-required": "" } : {}),
+          ...(item.oculta === true ? { "data-cms-hidden": "", hidden: true } : {}),
+        }
+      : {}),
+  };
+  return { item, id, layout, Layout, extra, at: (rest) => sectionPath(id, rest) };
+});
+// The trade and library kinds' styles, once per page: always in a preview build (the CMS
+// may add one), on the live site only when the page has one.
+const withCss = (cmsOn || drawn.some((d) => !d.Layout)) && !locals.teiaSectionsCss;
+if (withCss) locals.teiaSectionsCss = true;
+---
+
+{withCss && <style is:inline set:html={sectionsCss + blocksCss} />}
+{drawn.map(({ item, id, layout, Layout, extra, at }) =>
+  Layout ? (
+    <Layout item={item} id={id} layout={layout} file={HOME} at={at} extra={extra} />
+  ) : (
+    <ExtraSection item={item} file={HOME} at={at} id={id} extra={extra} sections={items} />
+  ),
+)}

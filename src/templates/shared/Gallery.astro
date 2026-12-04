@@ -1,27 +1,29 @@
 ---
 /**
- * The photos of "O espaço" (home.json gallery.photos) for a template: each photo a
- * <figure class="shot"> with a button that opens the viewer and, when `captions` is set,
- * its short caption (gallery.photos.N.short, the text the viewer shows). `class` goes on
- * the grid; the first `visible` photos show until "Ver mais fotos" (textos.json) is
- * pressed. `id` is the grid's id, one per template. Behaviour: ./gallery.js.
+ * A gallery section's photos (`fotos`) for a layout: each photo a <figure class="shot">
+ * with a button that opens the viewer and, when `captions` is set, its caption (`legenda`,
+ * the text the viewer shows). `class` goes on the grid; the first photos show until "Ver
+ * mais fotos" (textos.json) is pressed. `id` is the grid's id. Behaviour: ./gallery.js.
+ * The viewer's look is the design's (theme.css); the default below loses to it.
+ * Props: item, file, at (the page model's), id, class, captions, moreClass.
  */
-import { cms, cmsImg, cmsItem, cmsList, HOME, TEXTOS } from "../../data/cms.js";
-import { gallery, textos } from "../../data/site.js";
+import { cms, cmsImg, cmsItem, cmsList, TEXTOS } from "../../data/cms.js";
+import { sizeOf, textos } from "../../data/site.js";
 
-const { id, class: cls, captions = false, moreClass = "" } = Astro.props;
+const { item, file, at, id, class: cls, captions = false, moreClass = "" } = Astro.props;
+const gallery = await Promise.all((Array.isArray(item.fotos) ? item.fotos : []).map(async (p) => ({ ...p, ...(await sizeOf(p.src)) })));
 ---
 
 <div class="tpl-gallery" data-gallery-root>
 
-<div class:list={[cls, "is-collapsed"]} id={id} data-gallery {...cmsList(HOME, "gallery.photos")}>
+<div class:list={[cls, "is-collapsed"]} id={id} data-gallery {...cmsList(file, at("fotos"))}>
   {
     gallery.map((photo, i) => (
-      <figure class:list={["shot", { feature: photo.feature }]} {...cmsItem(i)}>
-        <button type="button" data-src={photo.src} data-alt={photo.short}>
+      <figure class:list={["shot", { feature: photo.grande }]} {...cmsItem(i)}>
+        <button type="button" data-src={photo.src} data-alt={photo.legenda || photo.alt}>
           <img
             src={photo.src}
-            {...cmsImg(HOME, `gallery.photos.${i}.src`, `gallery.photos.${i}.alt`)}
+            {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`))}
             width={photo.w}
             height={photo.h}
             alt={photo.alt}
@@ -29,7 +31,7 @@ const { id, class: cls, captions = false, moreClass = "" } = Astro.props;
             decoding="async"
           />
         </button>
-        {captions && <figcaption {...cms(HOME, `gallery.photos.${i}.short`)}>{photo.short}</figcaption>}
+        {captions && <figcaption {...cms(file, at(`fotos.${i}.legenda`))}>{photo.legenda}</figcaption>}
       </figure>
     ))
   }
@@ -52,3 +54,16 @@ const { id, class: cls, captions = false, moreClass = "" } = Astro.props;
 <script>
   import "./gallery.js";
 </script>
+
+<style is:global>
+  /* The viewer when the design has none of its own (a Clássico page using this layout);
+     zero specificity, so a design's theme.css wins. */
+  :where(.tpl-lightbox) { border: 0; padding: 0; background: var(--paper); max-width: min(1100px, 94vw); border-radius: var(--radius-img); overflow: hidden; }
+  :where(.tpl-lightbox)::backdrop { background: rgba(var(--teal-900-rgb), 0.84); }
+  :where(.tpl-lightbox img) { width: 100%; height: auto; max-height: 86vh; object-fit: contain; }
+  :where(.tpl-lightbox-close) {
+    position: absolute; top: 10px; right: 10px; width: 44px; height: 44px;
+    border: 0; border-radius: 50%; background: var(--paper); color: var(--ink);
+    font-size: 28px; line-height: 1; cursor: pointer;
+  }
+</style>

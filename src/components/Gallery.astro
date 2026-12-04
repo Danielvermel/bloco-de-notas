@@ -1,30 +1,35 @@
 ---
-import aparencia from "../content/aparencia.json";
-import { sectionAttrs } from "../data/appearance.js";
-import { cmsList, cmsItem, cms, cmsImg, cmsOn, HOME, serviceFile, TEXTOS } from "../data/cms.js";
-import { gallery, home, textos } from "../data/site.js";
+/**
+ * Gallery, layout "grelha" (Clássico): a grid of photos (`grande` ones span two columns),
+ * the first rows until "Ver mais fotos", and a viewer that shows each photo's caption.
+ */
+import { cmsList, cmsItem, cms, cmsImg, TEXTOS } from "../data/cms.js";
+import { sizeOf, textos } from "../data/site.js";
+
+const { item, id, file, at, extra = {} } = Astro.props;
+const fotos = await Promise.all((Array.isArray(item.fotos) ? item.fotos : []).map(async (p) => ({ ...p, ...(await sizeOf(p.src)) })));
 ---
 
-<section class="section" id="espaco" {...sectionAttrs(aparencia, "espaco")}>
+<section class="section" id={id} {...extra}>
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow" {...cms(HOME, "gallery.eyebrow")}>{home.gallery.eyebrow}</span>
-      <h2 {...cms(HOME, "gallery.heading")}>{home.gallery.heading}</h2>
-      <p class="lede" {...cms(HOME, "gallery.lede")}>{home.gallery.lede}</p>
+      <span class="eyebrow" {...cms(file, at("antetitulo"))}>{item.antetitulo}</span>
+      <h2 {...cms(file, at("titulo"))}>{item.titulo}</h2>
+      <p class="lede" {...cms(file, at("intro"))}>{item.intro}</p>
     </div>
-    <div class="gallery is-collapsed" id="gallery" {...cmsList(HOME, "gallery.photos")}>
+    <div class="gallery is-collapsed" id="gallery" {...cmsList(file, at("fotos"))}>
       {
-        gallery.map((photo, i) => (
+        fotos.map((photo, i) => (
           <button
             type="button"
-            class:list={[{ feature: photo.feature }]}
+            class:list={[{ feature: photo.grande }]}
             {...cmsItem(i)}
             data-src={photo.src}
-            data-alt={photo.short}
+            data-alt={photo.legenda || photo.alt}
           >
             <img
               src={photo.src}
-              {...cmsImg(HOME, `gallery.photos.${i}.src`, `gallery.photos.${i}.alt`)}
+              {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`))}
               width={photo.w}
               height={photo.h}
               alt={photo.alt}

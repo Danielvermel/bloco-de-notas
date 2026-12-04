@@ -1,18 +1,21 @@
 ---
-import { cmsList, cmsItem, cms, cmsImg, cmsOn, HOME, serviceFile } from "../data/cms.js";
-import { stats } from "../data/site.js";
+/** Numbers, layout "faixa" (Clássico): a dark band of figures in ruled columns. */
+import { cmsList, cmsItem, cms, cmsOn } from "../data/cms.js";
+
+const { item, id, file, at, extra = {} } = Astro.props;
+const stats = Array.isArray(item.stats) ? item.stats : [];
 ---
 
-<section class="stats" aria-label="Bloco de Notas em números">
-  <div class="container" {...cmsList(HOME, "stats")}>
+<section class="stats" id={id} aria-label={item.titulo || "Bloco de Notas em números"} {...extra}>
+  <div class="container" {...cmsList(file, at("stats"))}>
     {
       stats.map((s, i) => (
         <div class="stat" {...cmsItem(i)}>
           <span class="stat-num">
-            {cmsOn ? <span {...cms(HOME, `stats.${i}.value`)}>{s.value}</span> : s.value}
-            {s.suffix && <span class="st" {...cms(HOME, `stats.${i}.suffix`)}>{s.suffix}</span>}
+            {cmsOn ? <span {...cms(file, at(`stats.${i}.valor`))}>{s.valor}</span> : s.valor}
+            {s.sufixo && <span class="st" {...cms(file, at(`stats.${i}.sufixo`))}>{s.sufixo}</span>}
           </span>
-          <span class="stat-label" {...cms(HOME, `stats.${i}.label`)}>{s.label}</span>
+          <span class="stat-label" {...cms(file, at(`stats.${i}.rotulo`))}>{s.rotulo}</span>
         </div>
       ))
     }

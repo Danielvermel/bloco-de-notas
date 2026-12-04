@@ -1,19 +1,24 @@
 ---
-import { cms, cmsImg, cmsOn, HOME, serviceFile, TEXTOS } from "../data/cms.js";
+/**
+ * Blog, layout "cartoes" (Clássico): the three latest articles as cards, and a link to the
+ * blog. Nothing when there is no published article.
+ */
+import { cms, TEXTOS } from "../data/cms.js";
 import { formatDate, getPublishedPosts } from "../data/blog.js";
-import { home, textos } from "../data/site.js";
+import { textos } from "../data/site.js";
 
+const { item, id, file, at, extra = {} } = Astro.props;
 const posts = (await getPublishedPosts()).slice(0, 3);
 ---
 
 {
   posts.length > 0 && (
-    <section class="section" id="blog">
+    <section class="section" id={id} {...extra}>
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow" {...cms(HOME, "blog.eyebrow")}>{home.blog.eyebrow}</span>
-          <h2 {...cms(HOME, "blog.heading")}>{home.blog.heading}</h2>
-          <p class="lede" {...cms(HOME, "blog.lede")}>{home.blog.lede}</p>
+          <span class="eyebrow" {...cms(file, at("antetitulo"))}>{item.antetitulo}</span>
+          <h2 {...cms(file, at("titulo"))}>{item.titulo}</h2>
+          <p class="lede" {...cms(file, at("intro"))}>{item.intro}</p>
         </div>
         <ul class="home-posts">
           {posts.map((post) => (

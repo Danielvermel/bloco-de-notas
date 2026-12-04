@@ -1,24 +1,24 @@
 ---
-/** Editorial questions: heading on the left, the questions as a ruled list of <details>. */
-import aparencia from "../../../content/aparencia.json";
-import { sectionAttrs } from "../../../data/appearance.js";
-import { cms, HOME } from "../../../data/cms.js";
-import { home } from "../../../data/site.js";
+/** Questions, layout "colunas" (Editorial): heading on the left, the questions as a ruled list of <details>. */
+import "./base.css";
+import { cms } from "../../../data/cms.js";
 import Faq from "../../shared/Faq.astro";
+
+const { item, id, file, at, extra = {} } = Astro.props;
 ---
 
-<section class="section ed-faq" id="faq" {...sectionAttrs(aparencia, "faq")}>
+<section class="section ed-faq" id={id} {...extra}>
   <div class="ed-wrap ed-faq-grid">
     <div class="ed-faq-head">
-      <span class="eyebrow ed-kicker" {...cms(HOME, "faq.eyebrow")}>{home.faq.eyebrow}</span>
-      <h2 {...cms(HOME, "faq.heading")}>{home.faq.heading}</h2>
+      <span class="eyebrow ed-kicker" {...cms(file, at("antetitulo"))}>{item.antetitulo}</span>
+      <h2 {...cms(file, at("titulo"))}>{item.titulo}</h2>
     </div>
-    <Faq class="ed-faq-list" />
+    <Faq item={item} file={file} at={at} class="ed-faq-list" />
   </div>
 </section>
 
 <style is:global>
-  :where(html[data-template="editorial"]) {
+  :where(html) {
     & .ed-faq-grid {
       display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px);
       padding-top: 28px; border-top: 1px solid var(--ed-rule-strong);
@@ -33,10 +33,10 @@ import Faq from "../../shared/Faq.astro";
       font-size: calc(clamp(18px, 1.6vw, 22px) * var(--fs-head, 1));
     }
     & .ed-faq-list summary::-webkit-details-marker { display: none; }
-    & .faq-d-icon { position: relative; flex: none; width: 14px; height: 14px; }
-    & .faq-d-icon::before, & .faq-d-icon::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 1.5px; background: currentColor; transition: transform 0.25s var(--ease-out); }
-    & .faq-d-icon::after { transform: rotate(90deg); }
-    & .faq-d[open] .faq-d-icon::after { transform: rotate(0deg); }
+    & .ed-faq-list .faq-d-icon { position: relative; flex: none; width: 14px; height: 14px; }
+    & .ed-faq-list .faq-d-icon::before, & .ed-faq-list .faq-d-icon::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 1.5px; background: currentColor; transition: transform 0.25s var(--ease-out); }
+    & .ed-faq-list .faq-d-icon::after { transform: rotate(90deg); }
+    & .ed-faq-list .faq-d[open] .faq-d-icon::after { transform: rotate(0deg); }
     & .ed-faq-list .faq-d p { margin: 0; padding: 0 40px 26px 0; max-width: 62ch; }
     @media (max-width: 860px) {
       & .ed-faq-grid { grid-template-columns: 1fr; }

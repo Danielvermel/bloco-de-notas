@@ -1,41 +1,46 @@
 ---
-import aparencia from "../content/aparencia.json";
-import { sectionAttrs } from "../data/appearance.js";
-import { cmsList, cmsItem, cms, cmsImg, cmsOn, cmsOptional, EMPTY_IMAGE, HOME, serviceFile } from "../data/cms.js";
-import { home, whyUs } from "../data/site.js";
+/**
+ * Why us, layout "cartoes" (Clássico): the heading, text and pledge card, sticky, beside the
+ * numbered, ruled reasons; the optional photo under the pledge.
+ */
+import { cmsList, cmsItem, cms, cmsImg, cmsOn, cmsOptional, EMPTY_IMAGE } from "../data/cms.js";
+
+const { item, id, file, at, extra = {} } = Astro.props;
+const razoes = Array.isArray(item.razoes) ? item.razoes : [];
+const withImage = Boolean(item.imagem) || (cmsOn && typeof item.imagem === "string");
 ---
 
-<section class="section bg-mint" id="porque-nos" {...sectionAttrs(aparencia, "porque-nos")}>
+<section class="section bg-mint" id={id} {...extra}>
   <div class="container why-grid">
     <div class="why-sticky">
-      <span class="eyebrow" {...cms(HOME, "whyUs.eyebrow")}>{home.whyUs.eyebrow}</span>
-      <h2 {...cms(HOME, "whyUs.heading")}>{home.whyUs.heading}</h2>
-      <p class="lede" {...cms(HOME, "whyUs.lede")}>{home.whyUs.lede}</p>
+      <span class="eyebrow" {...cms(file, at("antetitulo"))}>{item.antetitulo}</span>
+      <h2 {...cms(file, at("titulo"))}>{item.titulo}</h2>
+      <p class="lede" {...cms(file, at("intro"))}>{item.intro}</p>
       <div class="pledge">
-        <span class="pledge-label" {...cms(HOME, "whyUs.pledgeLabel")}>{home.whyUs.pledgeLabel}</span>
-        <p {...cms(HOME, "whyUs.pledge")}>{home.whyUs.pledge}</p>
+        <span class="pledge-label" {...cms(file, at("compromissoTitulo"))}>{item.compromissoTitulo}</span>
+        <p {...cms(file, at("compromisso"))}>{item.compromisso}</p>
       </div>
-      {(home.whyUs.imagem || cmsOn) && (
+      {withImage && (
         <img
           class="why-img"
           style="display:block;width:100%;margin-top:24px;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius-img);box-shadow:var(--shadow-card)"
-          src={home.whyUs.imagem || EMPTY_IMAGE}
-          alt={home.whyUs.imagemAlt || ""}
+          src={item.imagem || EMPTY_IMAGE}
+          alt={item.alt || ""}
           loading="lazy"
           decoding="async"
-          {...cmsImg(HOME, "whyUs.imagem", "whyUs.imagemAlt")}
-          {...(home.whyUs.imagem ? {} : cmsOptional("Adicionar uma fotografia"))}
+          {...cmsImg(file, at("imagem"), at("alt"))}
+          {...(item.imagem ? {} : cmsOptional("Adicionar uma fotografia"))}
         />
       )}
     </div>
-    <ol class="why-list" {...cmsList(HOME, "whyUs.items")}>
+    <ol class="why-list" {...cmsList(file, at("razoes"))}>
       {
-        whyUs.map((item, i) => (
+        razoes.map((r, i) => (
           <li {...cmsItem(i)}>
             <span class="why-num">{String(i + 1).padStart(2, "0")}</span>
             <div class="why-item">
-              <h3 {...cms(HOME, `whyUs.items.${i}.title`)}>{item.title}</h3>
-              <p {...cms(HOME, `whyUs.items.${i}.text`)}>{item.text}</p>
+              <h3 {...cms(file, at(`razoes.${i}.titulo`))}>{r.titulo}</h3>
+              <p {...cms(file, at(`razoes.${i}.texto`))}>{r.texto}</p>
             </div>
           </li>
         ))

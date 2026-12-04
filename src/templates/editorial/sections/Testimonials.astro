@@ -1,31 +1,33 @@
 ---
-/** Editorial testimonials: the first as a large pull quote, the others in columns below. */
-import aparencia from "../../../content/aparencia.json";
-import { sectionAttrs } from "../../../data/appearance.js";
-import { cms, cmsItem, cmsList, HOME, TEXTOS } from "../../../data/cms.js";
-import { home, testimonials, textos } from "../../../data/site.js";
+/** Testimonials, layout "destaque" (Editorial): the first as a large pull quote, the others in columns below. */
+import "./base.css";
+import { cms, cmsItem, cmsList, TEXTOS } from "../../../data/cms.js";
+import { textos } from "../../../data/site.js";
 import Rating from "../../shared/Rating.astro";
+
+const { item, id, file, at, extra = {} } = Astro.props;
+const testimonials = Array.isArray(item.testemunhos) ? item.testemunhos : [];
 ---
 
-<section class="section ed-testi" id="testemunhos" {...sectionAttrs(aparencia, "testemunhos")}>
+<section class="section ed-testi" id={id} {...extra}>
   <div class="ed-wrap">
     <div class="ed-head">
       <div>
-        <h2 {...cms(HOME, "testimonials.heading")}>{home.testimonials.heading}</h2>
+        <h2 {...cms(file, at("titulo"))}>{item.titulo}</h2>
       </div>
       <div class="ed-head-aside">
         <Rating class="ed-rating" />
       </div>
     </div>
-    <div class="ed-quotes" {...cmsList(HOME, "testimonials.items")}>
+    <div class="ed-quotes" {...cmsList(file, at("testemunhos"))}>
       {
         testimonials.map((t, i) => (
           <figure class="ed-quote" {...cmsItem(i)}>
             <blockquote>
-              <p {...cms(HOME, `testimonials.items.${i}.quote`)}>{t.quote}</p>
+              <p {...cms(file, at(`testemunhos.${i}.texto`))}>{t.texto}</p>
             </blockquote>
             <figcaption>
-              <cite {...cms(HOME, `testimonials.items.${i}.name`)}>{t.name}</cite>
+              <cite {...cms(file, at(`testemunhos.${i}.nome`))}>{t.nome}</cite>
               <span {...cms(TEXTOS, "testemunhos.fonte")}>{textos.testemunhos.fonte}</span>
             </figcaption>
           </figure>
@@ -36,7 +38,7 @@ import Rating from "../../shared/Rating.astro";
 </section>
 
 <style is:global>
-  :where(html[data-template="editorial"]) {
+  :where(html) {
     & .ed-rating {
       display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none;
       font-weight: 600; border-bottom: 1px solid var(--ed-rule-strong); padding-bottom: 4px;

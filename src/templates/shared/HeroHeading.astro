@@ -1,13 +1,12 @@
 ---
 /**
- * The homepage headline's words (home.json hero.headingBefore, headingHighlight,
- * headingAfter), tagged for the visual editor, for a template's <h1>. `markClass` styles
- * the highlighted word.
+ * A hero section's headline words (`titulo`, the highlighted `destaque`, then `depois`),
+ * tagged for the visual editor, for a layout's <h1>. `markClass` styles the highlighted
+ * words. Props: item, file, at (the page model's), markClass.
  */
-import { cms, cmsOn, HOME } from "../../data/cms.js";
-import { hero } from "../../data/site.js";
+import { cms, cmsOn } from "../../data/cms.js";
 
-const { markClass = "hl" } = Astro.props;
+const { item, file, at, markClass = "hl" } = Astro.props;
 ---
 
-{cmsOn ? <span {...cms(HOME, "hero.headingBefore")}>{hero.headingBefore}</span> : hero.headingBefore} <mark class={markClass} {...cms(HOME, "hero.headingHighlight")}>{hero.headingHighlight}</mark>{cmsOn && hero.headingAfter ? <span {...cms(HOME, "hero.headingAfter")}>{hero.headingAfter}</span> : hero.headingAfter}
+{cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo} <mark class={markClass} {...cms(file, at("destaque"))}>{item.destaque}</mark>{cmsOn && item.depois ? <span {...cms(file, at("depois"))}>{item.depois}</span> : item.depois}

@@ -16,7 +16,11 @@
  *   5. when the site has src/content/negocio.json (the business profile, contract 2c): the
  *      file parses and has versao, identidade.nome and contactos; it is not in .pages.yml;
  *      every page of the live build carries exactly one LocalBusiness JSON-LD block, which
- *      parses; live pages carry no data-cms-profile; preview profile marks name a profile key.
+ *      parses (a page marked noindex by its robots meta may carry none; redirect pages are
+ *      skipped); live pages carry no data-cms-profile; preview profile marks name a profile key.
+ *   6. every section list (data-cms-sections, the page model) is an array whose items have
+ *      unique ids, and every data-cms-section names one of them. A key segment "@<id>"
+ *      selects the array item with that id (none or two is a failure).
  * Exits 1 on any failure. No dependencies; Node 18 or later.
  */
 import { execFileSync } from "node:child_process";
@@ -91,6 +95,14 @@ const valueAt = (key) => {
   let node = jsonCache.get(file);
   if (node === undefined) return { error: `cannot read ${file}` };
   for (const s of segments) {
+    // "@<id>" selects the item of an array whose id is <id> (the page model's section keys,
+    // SITE-CONTRACT 6d): seccoes.@topo.titulo.
+    if (Array.isArray(node) && s.startsWith("@")) {
+      const found = node.filter((x) => x && typeof x === "object" && x.id === s.slice(1));
+      if (found.length !== 1) return { error: found.length ? `two items with id "${s.slice(1)}"` : "path not in the file" };
+      node = found[0];
+      continue;
+    }
     if (node === null || typeof node !== "object" || !(s in node)) return { error: "path not in the file" };
     node = node[s];
   }
@@ -109,7 +121,7 @@ for (const file of htmlFiles(live)) {
 }
 
 // 2-4. Preview tags match their JSON.
-const counts = { text: 0, image: 0, alt: 0, list: 0, buttons: 0, appearance: 0 };
+const counts = { text: 0, image: 0, alt: 0, list: 0, buttons: 0, appearance: 0, sections: 0 };
 const seen = new Set();
 const check = (file, kind, key, actual) => {
   const id = `${kind}|${key}|${actual}`;
@@ -152,6 +164,23 @@ for (const file of htmlFiles(preview)) {
   }
   for (const m of html.matchAll(/\sdata-cms-list\s*=\s*"([^"]*)"/g)) check(file, "list", decode(m[1]), "");
   for (const m of html.matchAll(/\sdata-cms-buttons\s*=\s*"([^"]*)"/g)) check(file, "buttons", decode(m[1]), "");
+  // 6. The page model (SITE-CONTRACT 6d): the section list is an array of items with unique
+  // ids, and every drawn section names one of them.
+  for (const m of html.matchAll(/\sdata-cms-sections\s*=\s*"([^"]*)"/g)) {
+    const key = decode(m[1]);
+    const id = `sections|${key}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    counts.sections++;
+    const r = valueAt(key);
+    if (r.error || !Array.isArray(r.value)) { fail(file, `sections ${key}: ${r.error || "not an array in the file"}`); continue; }
+    const ids = r.value.map((x) => x && x.id);
+    const dupes = ids.filter((x, i) => ids.indexOf(x) !== i);
+    if (dupes.length) fail(file, `sections ${key}: ids used twice (${[...new Set(dupes)].join(", ")})`);
+    for (const s of html.matchAll(/\sdata-cms-section\s*=\s*"([^"]*)"/g)) {
+      if (!ids.includes(decode(s[1]))) fail(file, `section "${decode(s[1])}" is not an item of ${key}`);
+    }
+  }
   const manifest = html.match(/<script\b[^>]*\bid\s*=\s*"cms-appearance"[^>]*>([\s\S]*?)<\/script>/i);
   if (manifest) {
     try {
@@ -169,7 +198,7 @@ if (previewTags === 0) failures.push("the preview build carries no data-cms tags
 
 // 5. The business profile (contract 2c), only when the site has adopted it.
 const PROFILE = "src/content/negocio.json";
-const profileCounts = { pages: 0, marks: 0 };
+const profileCounts = { pages: 0, noindex: 0, marks: 0 };
 if (existsSync(path.join(root, PROFILE))) {
   const profileFile = path.join(root, PROFILE);
   let negocio = null;
@@ -205,6 +234,10 @@ if (existsSync(path.join(root, PROFILE))) {
   for (const file of htmlFiles(live)) {
     const html = readFileSync(file, "utf8");
     if (/<meta\s+http-equiv\s*=\s*"refresh"/i.test(html)) continue; // a redirect page
+    // A page kept out of search (robots noindex: a thank-you page, a 404) need not carry
+    // the business's JSON-LD; it is still checked when it has some.
+    const robots = [...html.matchAll(/<meta\b[^>]*>/gi)].map((m) => m[0]).find((t) => /^(robots|googlebot)$/i.test(attr(t, "name") ?? ""));
+    const noindex = robots && /\bnoindex\b|\bnone\b/i.test(attr(robots, "content") ?? "");
     profileCounts.pages++;
     // A data-cms-profile mark in the live build is already reported by check 1 (data-cms*).
     const found = [];
@@ -219,7 +252,8 @@ if (existsSync(path.join(root, PROFILE))) {
       const nodes = [data].flat().flatMap((d) => (isObj(d) && Array.isArray(d["@graph"]) ? d["@graph"] : [d]));
       found.push(...nodes.filter(isBusiness));
     }
-    if (found.length !== 1) fail(file, `carries ${found.length} LocalBusiness JSON-LD blocks; exactly one is wanted (JsonLd.astro, and no hand-written one)`);
+    if (noindex && found.length === 0) profileCounts.noindex++;
+    else if (found.length !== 1) fail(file, `carries ${found.length} LocalBusiness JSON-LD blocks; exactly one is wanted (JsonLd.astro, and no hand-written one)`);
     else if (expectedName && found[0].name !== expectedName) fail(file, `the LocalBusiness JSON-LD name ${JSON.stringify(found[0].name)} is not identidade.nome ${JSON.stringify(expectedName)}`);
   }
   const PROFILE_KEYS = new Set(["versao", "negocio", "identidade", "contactos", "moradas", "areas", "horarios", "fechos", "redes", "objetivo", "pagamentos", "marca", "servicos", "legal", "respostas"]);
@@ -233,8 +267,8 @@ if (existsSync(path.join(root, PROFILE))) {
   }
 }
 
-console.log(`Checked: ${counts.text} text, ${counts.image} image, ${counts.alt} alt, ${counts.list} lists, ${counts.buttons} button groups, ${counts.appearance} appearance values.`);
-if (existsSync(path.join(root, PROFILE))) console.log(`Business profile: ${profileCounts.pages} pages checked for exactly one LocalBusiness JSON-LD, ${profileCounts.marks} profile marks in the preview.`);
+console.log(`Checked: ${counts.text} text, ${counts.image} image, ${counts.alt} alt, ${counts.list} lists, ${counts.buttons} button groups, ${counts.appearance} appearance values, ${counts.sections} section lists.`);
+if (existsSync(path.join(root, PROFILE))) console.log(`Business profile: ${profileCounts.pages} pages checked for exactly one LocalBusiness JSON-LD${profileCounts.noindex ? ` (${profileCounts.noindex} noindex without one, allowed)` : ""}, ${profileCounts.marks} profile marks in the preview.`);
 if (failures.length) {
   console.log(`\n${failures.length} problem(s):`);
   for (const f of failures.slice(0, 50)) console.log(`  - ${f}`);

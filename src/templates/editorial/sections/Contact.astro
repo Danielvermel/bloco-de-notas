@@ -1,0 +1,23 @@
+---
+/**
+ * Contacts, layout "centrado" (Editorial): the Clássico contact section (Contact.astro),
+ * flat and ruled, without cards. Props: the page model's (src/components/page/Sections.astro).
+ */
+import "./base.css";
+import Contact from "../../../components/Contact.astro";
+---
+
+<Contact {...Astro.props} class="ed-contact" />
+
+<style is:global>
+  /* `:is(.ed-contact, #ed-contact)` weighs as an id, like the #contactos these rules were
+     written for, so they win over Contact.astro's own; the id itself is never used. */
+  :where(html) {
+    & :is(.ed-contact, #ed-contact) .contact-icon { background: transparent; border: 1px solid var(--ed-rule); border-radius: 50%; }
+    & :is(.ed-contact, #ed-contact) .contact-form { background: transparent; border: 0; border-top: 1px solid var(--ed-rule-strong); border-radius: 0; padding: 28px 0 0; }
+    & :is(.ed-contact, #ed-contact) .field input, & :is(.ed-contact, #ed-contact) .field select, & :is(.ed-contact, #ed-contact) .field textarea { background: #fff; }
+    & :is(.ed-contact, #ed-contact) .social-btn { background: transparent; }
+    & :is(.ed-contact, #ed-contact) .map-embed { border-radius: var(--radius-img); box-shadow: none; }
+    & :is(.ed-contact, #ed-contact) .map-cta { border-radius: 2px; }
+  }
+</style>

@@ -1,0 +1,19 @@
+---
+/**
+ * The contacts section of the other pages (the service pages) in this design: the home page's,
+ * as it draws it (see HomeContact.astro, which the other designs use). Drawn here without
+ * HomeContact and with `virtual:teia-contact` imported first so the classic page keeps its
+ * stylesheet order: Astro orders a page's CSS by how far down the import chain it sits.
+ */
+import { CONTACTS } from "virtual:teia-contact";
+import home from "../../content/pages/home.json";
+import design from "../../designs/classico.js";
+import { HOME } from "../../data/cms.js";
+import { sectionPath } from "../../data/page.js";
+import { homeContact } from "../../components/page/home-contact.js";
+
+const { item, layout } = homeContact(home.seccoes, design.layouts);
+const Layout = CONTACTS[layout] ?? Object.values(CONTACTS)[0];
+---
+
+<Layout item={item} id={item.id} layout={layout} file={HOME} at={(rest) => sectionPath(item.id, rest)} interesse={Astro.props.interesse} />

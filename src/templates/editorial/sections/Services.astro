@@ -1,25 +1,27 @@
 ---
 /**
- * Editorial services: alternating rows of text and photo, one per service, numbered.
- * The photo is the service page's own (servicos/<slug>.json image), so it is edited
- * once for both. The cards' layout variants (looks.config.js) do not apply here.
+ * Services, layout "linhas" (Editorial): alternating rows of text and photo, one per
+ * service, numbered. The photo is the service page's own (servicos/<slug>.json image), so
+ * it is edited once for both. The cards' layout variants (looks.config.js) do not apply.
  */
-import aparencia from "../../../content/aparencia.json";
-import { sectionAttrs } from "../../../data/appearance.js";
-import { cms, cmsCollection, cmsEntry, cmsImg, cmsOn, cmsOptional, HOME, serviceFile, TEXTOS } from "../../../data/cms.js";
-import { home, services, textos } from "../../../data/site.js";
+import "./base.css";
+import { cms, cmsCollection, cmsEntry, cmsImg, cmsOn, cmsOptional, serviceFile, TEXTOS } from "../../../data/cms.js";
+import { services, textos } from "../../../data/site.js";
+
+const { item, id, file, at, extra = {} } = Astro.props;
+const texto = item.texto || (cmsOn && typeof item.texto === "string");
 ---
 
-<section class="section ed-services" id="servicos" {...sectionAttrs(aparencia, "servicos")}>
+<section class="section ed-services" id={id} {...extra}>
   <div class="ed-wrap">
     <div class="ed-head">
       <div>
-        <span class="eyebrow ed-kicker" {...cms(HOME, "services.eyebrow")}>{home.services.eyebrow}</span>
-        <h2 {...cms(HOME, "services.heading")}>{home.services.heading}</h2>
+        <span class="eyebrow ed-kicker" {...cms(file, at("antetitulo"))}>{item.antetitulo}</span>
+        <h2 {...cms(file, at("titulo"))}>{item.titulo}</h2>
       </div>
       <div class="ed-head-aside">
-        <p class="lede" {...cms(HOME, "services.lede")}>{home.services.lede}</p>
-        {(home.services.intro || cmsOn) && <p class="ed-svc-intro" {...cms(HOME, "services.intro")} {...(home.services.intro ? {} : cmsOptional("Adicionar uma introdução aos serviços"))}>{home.services.intro}</p>}
+        <p class="lede" {...cms(file, at("intro"))}>{item.intro}</p>
+        {texto && <p class="ed-svc-intro" {...cms(file, at("texto"))} {...(item.texto ? {} : cmsOptional("Adicionar uma introdução aos serviços"))}>{item.texto}</p>}
       </div>
     </div>
     <ol class="ed-svc-list" {...cmsCollection("src/content/servicos")}>
@@ -53,7 +55,7 @@ import { home, services, textos } from "../../../data/site.js";
 </section>
 
 <style is:global>
-  :where(html[data-template="editorial"]) {
+  :where(html) {
     & .ed-svc-intro { white-space: pre-line; }
     & .ed-svc-list { display: grid; gap: clamp(56px, 8vw, 120px); }
     & .ed-svc {

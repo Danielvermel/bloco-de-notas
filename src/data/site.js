@@ -29,9 +29,22 @@ export { textos };
 export { negocio };
 
 /** Intrinsic size of a file in public/, read at build time so nobody types it. */
-async function sizeOf(src) {
+async function publicSize(src) {
   const { width, height } = await imageMetadata(readFileSync(join(process.cwd(), "public", src)), src);
   return { w: width, h: height };
+}
+
+/**
+ * The same for a photo a section shows: { w, h }, or {} when the path is not a file in
+ * public/ (empty, a data: placeholder), so the page draws it without width and height.
+ */
+export async function sizeOf(src) {
+  if (typeof src !== "string" || !src.startsWith("/") || src.startsWith("//")) return {};
+  try {
+    return await publicSize(src);
+  } catch {
+    return {};
+  }
 }
 
 // "07:30" -> "7h30", the way the page prints times.
@@ -109,31 +122,46 @@ export const site = {
  */
 export async function shareImageOf(src) {
   if (!src) return { src: site.ogImage, w: 1200, h: 630 };
-  return { src, ...(await sizeOf(src)) };
+  return { src, ...(await publicSize(src)) };
 }
 
 /** The homepage's Google title and description and its share card (home.json `seo`). */
 export const homeSeo = { ...home.seo, share: await shareImageOf(home.seo.image) };
 
-// `key` is the label's path in textos.json, for the CMS's visual editor.
-export const nav = [
-  { href: "#servicos", label: textos.menu.servicos, key: "menu.servicos" },
-  { href: "#porque-nos", label: textos.menu.porqueNos, key: "menu.porqueNos" },
-  { href: "#espaco", label: textos.menu.espaco, key: "menu.espaco" },
-  { href: "/blog", label: textos.menu.blog, key: "menu.blog" },
+/**
+ * The home page's sections (home.json `seccoes`, the page model: SITE-CONTRACT 6d) that the
+ * live site shows, in order: not hidden, with an id. The page draws them through
+ * src/components/page/Sections.astro (src/data/page.js checks them); this is for what other
+ * pages and files take from them (the menu, the service pages' testimonial and contact
+ * section, llms.txt, the FAQ's JSON-LD).
+ */
+const seccoes = Array.isArray(home.seccoes) ? home.seccoes : [];
+export const homeSections = seccoes.filter((s) => s && typeof s.id === "string" && s.oculta !== true);
+/** The first shown section of a kind, or undefined. */
+export const homeSection = (tipo) => homeSections.find((s) => s.tipo === tipo);
+
+// The menus link to the first shown home section of a kind, by its id; a kind the page
+// does not show (hidden or removed) has no link. `key` is the label's path in textos.json,
+// for the CMS's visual editor.
+const toKind = (tipo, label, key) => {
+  const section = homeSection(tipo);
+  return section ? [{ href: `#${section.id}`, label, key }] : [];
+};
+const BLOG = { href: "/blog", label: textos.menu.blog, key: "menu.blog" };
+const MAIN = [
+  ...toKind("servicos", textos.menu.servicos, "menu.servicos"),
+  ...toKind("porque-nos", textos.menu.porqueNos, "menu.porqueNos"),
+  ...toKind("galeria", textos.menu.espaco, "menu.espaco"),
 ];
+export const nav = [...MAIN, BLOG];
 
 /** No "Contactos" link: the header's "Contacte-nos" button already goes there,
  * and the footer has its own Contactos column. The FAQ stays reachable from
  * the footer only, to keep the top menu short. */
-export const footerNav = [...nav.slice(0, 3), { href: "#faq", label: textos.menu.faq, key: "menu.faq" }, ...nav.slice(3)];
+export const footerNav = [...MAIN, ...toKind("perguntas", textos.menu.faq, "menu.faq"), BLOG];
 
-/** The homepage's section texts (eyebrow, heading, lede), by section. */
+/** The home page's content file (seo, seccoes). */
 export { home };
-
-export const hero = { ...home.hero, image: { ...home.hero.image, ...(await sizeOf(home.hero.image.src)) } };
-
-export const stats = home.stats;
 
 /**
  * Phosphor Icons (duotone), inlined so the page makes no icon-font request.
@@ -174,7 +202,7 @@ export const services = await Promise.all(
         share: await shareImageOf(s.shareImage),
         h1: s.h1,
         lede: s.lede,
-        image: { ...s.image, ...(await sizeOf(s.image.src)) },
+        image: { ...s.image, ...(await publicSize(s.image.src)) },
         pointsTitle: s.pointsTitle,
         points: s.points,
         // 1-based in the CMS ("the first testimonial"), an index here.
@@ -187,23 +215,25 @@ export const services = await Promise.all(
     })),
 );
 
-export const whyUs = home.whyUs.items;
-
-/** `feature` items span two grid columns. `w`/`h` are read from the file. */
-export const gallery = await Promise.all(
-  home.gallery.photos.map(async (p) => ({ ...p, ...(await sizeOf(p.src)) })),
-);
-
 // Avatar initials from first and last name: "Carla ... de Jesus" -> "CJ".
-const initialsOf = (name) => {
-  const words = name.trim().split(/\s+/);
+export const initialsOf = (name) => {
+  const words = String(name ?? "").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return "";
   return (words[0][0] + (words.length > 1 ? words.at(-1)[0] : "")).toUpperCase();
 };
 
-export const testimonials = home.testimonials.items.map((t) => ({ ...t, initials: initialsOf(t.name) }));
+/**
+ * The testimonials of the home page's first testimonials section, for the service pages
+ * (servicos/<slug>.json `testimonial` is 1-based): { texto, nome, ... }, with the section's
+ * id for the keys (seccoes.@<id>.testemunhos.<n>.texto).
+ */
+const testimonialsSection = homeSection("testemunhos");
+export const testimonialsId = testimonialsSection?.id;
+export const testimonials = (testimonialsSection?.testemunhos ?? []).map((t) => ({ ...t, initials: initialsOf(t.nome) }));
 
-/** The first entry renders open; the rest collapsed. */
-export const faq = home.faq.items;
+/** The questions of the home page's first questions section (llms.txt, the FAQ's JSON-LD). */
+export const faqSection = homeSection("perguntas");
+export const faq = faqSection?.itens ?? [];
 
 export const interesses = [...services.map((s) => s.title), "Marcar uma visita", "Outro"];
 

@@ -1,0 +1,36 @@
+---
+/**
+ * Contacts, layout "banda" (Moderno): the Clássico contact section (Contact.astro) as a dark
+ * rounded band. Props: the page model's (src/components/page/Sections.astro).
+ */
+import "./base.css";
+import Contact from "../../../components/Contact.astro";
+---
+
+<Contact {...Astro.props} class="mo-contact" />
+
+<style is:global>
+  /* `:is(.mo-contact, #mo-contact)` weighs as an id, like the #contactos these rules were
+     written for, so they win over Contact.astro's own; the id itself is never used. */
+  :where(html) {
+    & :is(.mo-contact, #mo-contact) > .container {
+      max-width: var(--mo-maxw, 1260px); background: var(--teal-900); color: var(--footer-text);
+      border-radius: calc(var(--radius-card) * 1.4); padding: clamp(32px, 6vw, 80px) clamp(20px, 5vw, 72px);
+    }
+    & :is(.mo-contact, #mo-contact) h2, & :is(.mo-contact, #mo-contact) .contact-label { color: #fff; }
+    & :is(.mo-contact, #mo-contact) .lede, & :is(.mo-contact, #mo-contact) .contact-value { color: var(--footer-text); }
+    & :is(.mo-contact, #mo-contact) .contact-row { border-color: rgba(255, 255, 255, 0.14); }
+    & :is(.mo-contact, #mo-contact) .contact-row a { color: var(--yellow); }
+    & :is(.mo-contact, #mo-contact) .contact-icon { background: var(--teal-dark); color: #fff; border-radius: 50%; }
+    & :is(.mo-contact, #mo-contact) .contact-actions .btn-primary { background: var(--yellow); color: var(--teal-900); }
+    & :is(.mo-contact, #mo-contact) .contact-actions .btn-primary:hover { background: var(--yellow-soft); }
+    & :is(.mo-contact, #mo-contact) .social-btn { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+    & :is(.mo-contact, #mo-contact) .social-btn:hover { background: var(--yellow); color: var(--teal-900); }
+    & :is(.mo-contact, #mo-contact) .contact-form { border: 0; box-shadow: none; color: var(--body); }
+    & :is(.mo-contact, #mo-contact) .map-embed { border: 0; }
+    & .mo-contact :focus-visible { outline-color: var(--yellow); }
+    @media (max-width: 640px) {
+      & :is(.mo-contact, #mo-contact) > .container { width: auto; margin-inline: 10px; padding-inline: 18px; }
+    }
+  }
+</style>

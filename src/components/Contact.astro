@@ -1,23 +1,34 @@
 ---
+/**
+ * Contacts, layout "colunas" (Clássico): the heading, the business's details, buttons and
+ * social links beside the form, and the street map. Also the contact section of the
+ * service pages, with the home page's contacts section's texts.
+ *
+ * Props: the page model's (src/components/page/Sections.astro), or none (a service page:
+ * the home page's first contacts section), plus `interesse`, which preselects the form's
+ * "Interesse" option, and `class`, a class the Editorial and Moderno layouts add to the
+ * section (templates/editorial|moderno/sections/Contact.astro).
+ */
 import { cms, cmsImg, cmsOn, cmsProfile, HOME, serviceFile, SITE, TEXTOS } from "../data/cms.js";
 import StreetMap from "./StreetMap.astro";
 import Buttons from "./Buttons.astro";
-import { formEndpoint, home, interesses, negocio, site, textos } from "../data/site.js";
+import { formEndpoint, homeSection, interesses, negocio, site, textos } from "../data/site.js";
+import { sectionPath } from "../data/page.js";
 import { closureLabel, todayIn, upcomingClosures } from "../data/negocio.js";
 
-/** `interesse` preselects the form's "Interesse" option (service pages). */
-const { interesse } = Astro.props;
+const home = homeSection("contactos") ?? { id: "contactos" };
+const { interesse, item = home, id = item.id, file = HOME, at = (rest) => sectionPath(id, rest), extra = {}, class: cls } = Astro.props;
 // Days the centre is closed (the profile's `fechos`, set in "O meu negócio") that have
 // not ended at build time; none today, so nothing is shown.
 const closures = upcomingClosures(negocio.fechos, todayIn("Europe/Lisbon"));
 ---
 
-<section class="section" id="contactos">
+<section class:list={["section", cls]} id={id} {...extra}>
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow" {...cms(HOME, "contact.eyebrow")}>{home.contact.eyebrow}</span>
-      <h2 {...cms(HOME, "contact.heading")}>{home.contact.heading}</h2>
-      <p class="lede" {...cms(HOME, "contact.lede")}>{home.contact.lede}</p>
+      <span class="eyebrow" {...cms(file, at("antetitulo"))}>{item.antetitulo}</span>
+      <h2 {...cms(file, at("titulo"))}>{item.titulo}</h2>
+      <p class="lede" {...cms(file, at("texto"))}>{item.texto}</p>
     </div>
     <div class="contact-grid">
       <div>

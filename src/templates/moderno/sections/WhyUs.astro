@@ -1,39 +1,40 @@
 ---
 /**
- * Moderno "Porquê nós": the reasons as numbered cards, then the pledge as a big yellow
- * band with the header's "Contacte-nos" button (and the optional photo).
+ * Why us, layout "painel" (Moderno): the reasons as numbered cards, then the pledge as a
+ * big yellow band with the header's "Contacte-nos" button (and the optional photo).
  */
-import aparencia from "../../../content/aparencia.json";
-import { sectionAttrs } from "../../../data/appearance.js";
-import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional, EMPTY_IMAGE, HOME, TEXTOS } from "../../../data/cms.js";
-import { home, textos, whyUs } from "../../../data/site.js";
+import "./base.css";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional, EMPTY_IMAGE, TEXTOS } from "../../../data/cms.js";
+import { textos } from "../../../data/site.js";
 import Buttons from "../../../components/Buttons.astro";
 
-const withImage = Boolean(home.whyUs.imagem) || cmsOn;
+const { item, id, file, at, extra = {} } = Astro.props;
+const razoes = Array.isArray(item.razoes) ? item.razoes : [];
+const withImage = Boolean(item.imagem) || (cmsOn && typeof item.imagem === "string");
 ---
 
-<section class="section mo-why" id="porque-nos" {...sectionAttrs(aparencia, "porque-nos")}>
+<section class="section mo-why" id={id} {...extra}>
   <div class="mo-wrap">
     <div class="mo-head">
-      <span class="eyebrow" {...cms(HOME, "whyUs.eyebrow")}>{home.whyUs.eyebrow}</span>
-      <h2 {...cms(HOME, "whyUs.heading")}>{home.whyUs.heading}</h2>
-      <p class="lede" {...cms(HOME, "whyUs.lede")}>{home.whyUs.lede}</p>
+      <span class="eyebrow" {...cms(file, at("antetitulo"))}>{item.antetitulo}</span>
+      <h2 {...cms(file, at("titulo"))}>{item.titulo}</h2>
+      <p class="lede" {...cms(file, at("intro"))}>{item.intro}</p>
     </div>
-    <ol class="mo-why-list" {...cmsList(HOME, "whyUs.items")}>
+    <ol class="mo-why-list" {...cmsList(file, at("razoes"))}>
       {
-        whyUs.map((item, i) => (
+        razoes.map((r, i) => (
           <li {...cmsItem(i)}>
             <span class="mo-why-num" aria-hidden="true">{i + 1}</span>
-            <h3 {...cms(HOME, `whyUs.items.${i}.title`)}>{item.title}</h3>
-            <p {...cms(HOME, `whyUs.items.${i}.text`)}>{item.text}</p>
+            <h3 {...cms(file, at(`razoes.${i}.titulo`))}>{r.titulo}</h3>
+            <p {...cms(file, at(`razoes.${i}.texto`))}>{r.texto}</p>
           </li>
         ))
       }
     </ol>
     <div class:list={["mo-band", { "has-img": withImage }]}>
       <div class="mo-band-copy">
-        <span class="mo-band-label" {...cms(HOME, "whyUs.pledgeLabel")}>{home.whyUs.pledgeLabel}</span>
-        <p class="mo-band-text" {...cms(HOME, "whyUs.pledge")}>{home.whyUs.pledge}</p>
+        <span class="mo-band-label" {...cms(file, at("compromissoTitulo"))}>{item.compromissoTitulo}</span>
+        <p class="mo-band-text" {...cms(file, at("compromisso"))}>{item.compromisso}</p>
         <div class="mo-band-cta">
           <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} />
         </div>
@@ -41,12 +42,12 @@ const withImage = Boolean(home.whyUs.imagem) || cmsOn;
       {withImage && (
         <img
           class="mo-band-img"
-          src={home.whyUs.imagem || EMPTY_IMAGE}
-          alt={home.whyUs.imagemAlt || ""}
+          src={item.imagem || EMPTY_IMAGE}
+          alt={item.alt || ""}
           loading="lazy"
           decoding="async"
-          {...cmsImg(HOME, "whyUs.imagem", "whyUs.imagemAlt")}
-          {...(home.whyUs.imagem ? {} : cmsOptional("Adicionar uma fotografia"))}
+          {...cmsImg(file, at("imagem"), at("alt"))}
+          {...(item.imagem ? {} : cmsOptional("Adicionar uma fotografia"))}
         />
       )}
     </div>
@@ -54,7 +55,7 @@ const withImage = Boolean(home.whyUs.imagem) || cmsOn;
 </section>
 
 <style is:global>
-  :where(html[data-template="moderno"]) {
+  :where(html) {
     & .mo-why { background: var(--mint); }
     & .mo-why-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
     & .mo-why-list li { grid-column: span 2; background: #fff; border-radius: var(--radius-card); padding: clamp(22px, 2.4vw, 32px); }

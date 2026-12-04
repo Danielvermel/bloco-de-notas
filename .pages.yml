@@ -35,419 +35,1057 @@ content:
           siteName: Bloco de Notas
           defaultImage: /img/og-image.jpg
           social: true
-      - name: hero
-        label: Topo da página
-        type: object
-        fields:
-          - { name: eyebrow, label: Texto acima do título, type: string, required: true }
-          - { name: headingBefore, label: Título (antes da palavra destacada), type: string, required: true }
-          - { name: headingHighlight, label: Palavra destacada a amarelo, type: string, required: true }
-          - { name: headingAfter, label: Título (depois da palavra destacada), type: string }
-          - { name: lede, label: Texto, type: text, required: true }
-          - { name: lede2, label: Segundo parágrafo (opcional), type: text }
-          - name: chips
-            label: Etiquetas
-            type: string
-            list: true
-          - name: botoes
-            label: Botões
-            type: object
-            description: Os botões por baixo do texto do topo.
-            list: { min: 1, max: 3, collapsible: { collapsed: true, summary: "{texto}" } }
-            fields:
-              - { name: texto, label: Texto do botão, type: string, required: true }
-              - name: estilo
-                label: Estilo
-                type: select
-                required: true
-                options: { values: [{ value: principal, label: Principal (cheio) }, { value: contorno, label: Contorno }] }
-              - { name: destino, label: Para onde vai, type: destination, required: true }
-          - name: image
-            label: Fotografia
-            type: object
-            fields:
-              - { name: src, label: Fotografia, type: image, required: true }
-              - { name: alt, label: Descrição da fotografia, type: alt, required: true }
-      - name: stats
-        label: Números
-        type: object
-        list:
-          collapsible: { collapsed: true, summary: "{value} · {label}" }
-        fields:
-          - { name: value, label: Valor, type: string, required: true }
-          - { name: suffix, label: Símbolo depois do valor (opcional), type: string }
-          - { name: label, label: Legenda, type: string, required: true }
-      - name: services
-        label: Secção Serviços
-        description: Os serviços em si editam-se em Serviços.
-        type: object
-        fields:
-          - { name: eyebrow, label: Texto acima do título, type: string, required: true }
-          - { name: heading, label: Título, type: string, required: true }
-          - { name: lede, label: Texto, type: text }
-          - { name: intro, label: "Introdução (opcional, por baixo do texto)", type: text }
-      - name: whyUs
-        label: Secção Porquê Nós
-        type: object
-        fields:
-          - { name: eyebrow, label: Texto acima do título, type: string, required: true }
-          - { name: heading, label: Título, type: string, required: true }
-          - { name: lede, label: Texto, type: text }
-          - { name: pledgeLabel, label: Título do compromisso, type: string }
-          - { name: pledge, label: Texto do compromisso, type: text }
-          - { name: imagem, label: Fotografia (opcional), type: image }
-          - { name: imagemAlt, label: Descrição da fotografia, type: alt }
-          - name: items
-            label: Razões
-            type: object
-            list:
-              collapsible: { collapsed: true, summary: "{title}" }
-            fields:
-              - { name: title, label: Título, type: string, required: true }
-              - { name: text, label: Texto, type: text, required: true }
-      - name: gallery
-        label: Secção O Espaço
-        type: object
-        fields:
-          - { name: eyebrow, label: Texto acima do título, type: string, required: true }
-          - { name: heading, label: Título, type: string, required: true }
-          - { name: lede, label: Texto, type: text }
-          - name: photos
-            label: Fotografias
-            type: object
-            list:
-              collapsible: { collapsed: true, summary: "{short}" }
-            fields:
-              - { name: src, label: Fotografia, type: image, required: true }
-              - { name: alt, label: Descrição da fotografia, type: alt, required: true }
-              - { name: short, label: Legenda (ao ampliar), type: string, required: true }
-              - { name: feature, label: Fotografia larga (ocupa duas colunas), type: boolean }
-      - name: testimonials
-        label: Testemunhos
-        type: object
-        fields:
-          - { name: heading, label: Título, type: string, required: true }
-          - name: items
-            label: Testemunhos
-            description: As iniciais do círculo são feitas a partir do nome.
-            type: object
-            list:
-              collapsible: { collapsed: true, summary: "{name}" }
-            fields:
-              - { name: quote, label: Testemunho, type: text, required: true }
-              - { name: name, label: Nome, type: string, required: true }
-              - { name: yellow, label: Círculo amarelo, type: boolean }
-      - name: blog
-        label: Secção Blog
-        description: Os artigos editam-se em Blog.
-        type: object
-        fields:
-          - { name: eyebrow, label: Texto acima do título, type: string, required: true }
-          - { name: heading, label: Título, type: string, required: true }
-          - { name: lede, label: Texto, type: text }
-      - name: faq
-        label: Perguntas frequentes
-        type: object
-        fields:
-          - { name: eyebrow, label: Texto acima do título, type: string, required: true }
-          - { name: heading, label: Título, type: string, required: true }
-          - name: items
-            label: Perguntas
-            description: A primeira aparece aberta.
-            type: object
-            list:
-              collapsible: { collapsed: true, summary: "{q}" }
-            fields:
-              - { name: q, label: Pergunta, type: string, required: true }
-              - { name: a, label: Resposta, type: text, required: true }
-      # Teialoom CMS 1.10.0: the section library. Sections of these kinds, placed after
-      # a designed section (src/data/sections.js, ExtraSection.astro). Empty by default.
-      - name: seccoesExtra
-        label: Secções adicionais
-        description: Secções que acrescenta à página, entre as que já existem. Também se adicionam no editor visual.
+      # The page model (SITE-CONTRACT 6d): the home page is this ordered list of sections, the
+      # hero, services and contacts included. One block per kind of src/data/page.js; each starts
+      # with `id` (unique, the section's anchor and key), `layout` (hidden: the CMS's layout picker
+      # writes it; empty = the design's) and `oculta`. The other fields of each block must match
+      # its kind's `shape` in page.js (Bloco's overlay included); keep them in step.
+      - name: seccoes
+        label: Secções da página
+        description: As secções da página, pela ordem em que aparecem. A disposição de cada uma vem do desenho do site. Também se mudam no editor visual.
         type: block
         blockKey: tipo
-        list: { max: 12, collapsible: { collapsed: true, summary: "{titulo}" } }
+        list:
+          min: 1
+          max: 40
+          collapsible:
+            collapsed: true
+            summary: "{titulo}"
         blocks:
-          - name: texto-imagem
-            label: Texto e imagem
+          - name: hero
+            label: Topo
             fields:
-              - name: depois
-                label: Aparece depois de
-                type: select
+              - name: id
+                label: Nome da secção para links
+                type: string
                 required: true
-                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
-              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
-              - { name: titulo, label: Título, type: string, required: true }
-              - { name: texto, label: Texto, type: text, required: true }
-              - { name: imagem, label: Fotografia, type: image, required: true }
-              - { name: alt, label: Descrição da fotografia, type: alt }
-              - name: lado
-                label: Fotografia do lado
-                type: select
-                options: { values: [{ value: direita, label: Direito }, { value: esquerda, label: Esquerdo }] }
-          - name: texto
-            label: Só texto
-            fields:
-              - name: depois
-                label: Aparece depois de
-                type: select
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: antetitulo
+                label: Texto acima do título (opcional)
+                type: string
+              - name: titulo
+                label: Título
+                type: string
                 required: true
-                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
-              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
-              - { name: titulo, label: Título, type: string, required: true }
-              - { name: texto, label: Texto, type: text, required: true }
-          - name: galeria
-            label: Galeria
-            fields:
+              - name: destaque
+                label: Palavra destacada a amarelo (opcional)
+                type: string
+                description: Aparece a seguir ao título.
               - name: depois
-                label: Aparece depois de
-                type: select
-                required: true
-                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
-              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
-              - { name: titulo, label: Título, type: string, required: true }
-              - name: fotos
-                label: Fotografias
+                label: Depois da palavra destacada (opcional)
+                type: string
+                description: Por exemplo, o ponto final.
+              - name: texto
+                label: Texto (opcional)
+                type: text
+              - name: texto2
+                label: Segundo parágrafo (opcional)
+                type: text
+              - name: chips
+                label: Etiquetas
                 type: object
-                list: { min: 1, max: 12, collapsible: { collapsed: true, summary: "{alt}" } }
+                list:
+                  min: 0
+                  max: 4
+                  collapsible:
+                    collapsed: true
+                    summary: "{texto}"
                 fields:
-                  - { name: src, label: Fotografia, type: image, required: true }
-                  - { name: alt, label: Descrição da fotografia, type: alt }
-          - name: perguntas
-            label: Perguntas
-            fields:
-              - name: depois
-                label: Aparece depois de
-                type: select
-                required: true
-                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
-              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
-              - { name: titulo, label: Título, type: string, required: true }
-              - name: itens
-                label: Perguntas
-                type: object
-                list: { min: 1, max: 20, collapsible: { collapsed: true, summary: "{q}" } }
-                fields:
-                  - { name: q, label: Pergunta, type: string, required: true }
-                  - { name: a, label: Resposta, type: text, required: true }
-          - name: cta
-            label: Chamada para ação
-            fields:
-              - name: depois
-                label: Aparece depois de
-                type: select
-                required: true
-                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
-              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
-              - { name: titulo, label: Título, type: string, required: true }
-              - { name: texto, label: Texto, type: text }
+                  - name: texto
+                    label: Etiqueta
+                    type: string
+                    required: true
               - name: botoes
                 label: Botões
                 type: object
-                list: { min: 1, max: 3, collapsible: { collapsed: true, summary: "{texto}" } }
+                list:
+                  min: 1
+                  max: 3
+                  collapsible:
+                    collapsed: true
+                    summary: "{texto}"
                 fields:
-                  - { name: texto, label: Texto do botão, type: string, required: true }
+                  - name: texto
+                    label: Texto do botão
+                    type: string
+                    required: true
                   - name: estilo
                     label: Estilo
                     type: select
                     required: true
-                    options: { values: [{ value: principal, label: Principal (cheio) }, { value: contorno, label: Contorno }] }
-                  - { name: destino, label: Para onde vai, type: destination, required: true }
-          - name: citacao
-            label: Citação
-            fields:
-              - name: depois
-                label: Aparece depois de
-                type: select
+                    options:
+                      values:
+                        - value: principal
+                          label: Principal (cheio)
+                        - value: contorno
+                          label: Contorno
+                  - name: destino
+                    label: Para onde vai
+                    type: destination
+                    required: true
+                description: Os botões por baixo do texto do topo.
+              - name: imagem
+                label: Fotografia
+                type: image
                 required: true
-                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
-              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
-              - { name: texto, label: Frase, type: text, required: true }
-              - { name: autor, label: Quem disse, type: string }
-          - name: pontos
-            label: Lista de pontos
-            fields:
-              - name: depois
-                label: Aparece depois de
-                type: select
+              - name: alt
+                label: Descrição da fotografia
+                type: alt
                 required: true
-                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
-              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
-              - { name: titulo, label: Título, type: string, required: true }
+          - name: numeros
+            label: Números
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: titulo
+                label: Título (opcional)
+                type: string
+                description: Lido por quem usa leitores de ecrã; alguns desenhos mostram-no.
+              - name: stats
+                label: Números
+                type: object
+                list:
+                  min: 2
+                  max: 6
+                  collapsible:
+                    collapsed: true
+                    summary: "{valor} · {rotulo}"
+                fields:
+                  - name: valor
+                    label: Valor
+                    type: string
+                    required: true
+                  - name: sufixo
+                    label: Símbolo depois do valor (opcional)
+                    type: string
+                  - name: rotulo
+                    label: Legenda
+                    type: string
+                    required: true
+          - name: servicos
+            label: Serviços
+            description: Os serviços em si editam-se em Serviços.
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: antetitulo
+                label: Texto acima do título (opcional)
+                type: string
+              - name: titulo
+                label: Título
+                type: string
+                required: true
+              - name: intro
+                label: Texto (opcional)
+                type: text
+              - name: texto
+                label: Introdução (opcional, por baixo do texto)
+                type: text
+          - name: porque-nos
+            label: Porquê nós
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: antetitulo
+                label: Texto acima do título (opcional)
+                type: string
+              - name: titulo
+                label: Título
+                type: string
+                required: true
+              - name: intro
+                label: Texto (opcional)
+                type: text
+              - name: razoes
+                label: Razões
+                type: object
+                list:
+                  min: 1
+                  max: 8
+                  collapsible:
+                    collapsed: true
+                    summary: "{titulo}"
+                fields:
+                  - name: titulo
+                    label: Título
+                    type: string
+                    required: true
+                  - name: texto
+                    label: Texto
+                    type: text
+                    required: true
+              - name: compromissoTitulo
+                label: Título do compromisso (opcional)
+                type: string
+              - name: compromisso
+                label: Texto do compromisso (opcional)
+                type: text
+              - name: imagem
+                label: Fotografia (opcional)
+                type: image
+              - name: alt
+                label: Descrição da fotografia
+                type: alt
+                description: Obrigatória quando há fotografia.
+          - name: galeria
+            label: Galeria
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: antetitulo
+                label: Texto acima do título (opcional)
+                type: string
+              - name: titulo
+                label: Título
+                type: string
+                required: true
+              - name: intro
+                label: Texto (opcional)
+                type: text
+              - name: fotos
+                label: Fotografias
+                type: object
+                list:
+                  min: 1
+                  max: 16
+                  collapsible:
+                    collapsed: true
+                    summary: "{alt}"
+                fields:
+                  - name: src
+                    label: Fotografia
+                    type: image
+                    required: true
+                  - name: alt
+                    label: Descrição da fotografia
+                    type: alt
+                    required: true
+                  - name: legenda
+                    label: Legenda ao ampliar (opcional)
+                    type: string
+                  - name: grande
+                    label: Fotografia larga (ocupa duas colunas)
+                    type: boolean
+          - name: testemunhos
+            label: Testemunhos
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: antetitulo
+                label: Texto acima do título (opcional)
+                type: string
+              - name: titulo
+                label: Título
+                type: string
+                required: true
+              - name: testemunhos
+                label: Testemunhos
+                type: object
+                description: As iniciais do círculo são feitas a partir do nome.
+                list:
+                  min: 1
+                  max: 9
+                  collapsible:
+                    collapsed: true
+                    summary: "{nome}"
+                fields:
+                  - name: texto
+                    label: Testemunho
+                    type: text
+                    required: true
+                  - name: nome
+                    label: Nome
+                    type: string
+                    required: true
+                  - name: amarelo
+                    label: Círculo amarelo
+                    type: boolean
+          - name: blog
+            label: Blog
+            description: Os artigos editam-se em Blog.
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: antetitulo
+                label: Texto acima do título (opcional)
+                type: string
+              - name: titulo
+                label: Título
+                type: string
+                required: true
+              - name: intro
+                label: Texto (opcional)
+                type: text
+          - name: perguntas
+            label: Perguntas frequentes
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: antetitulo
+                label: Texto acima do título (opcional)
+                type: string
+              - name: titulo
+                label: Título
+                type: string
+                required: true
+              - name: intro
+                label: Texto (opcional)
+                type: text
               - name: itens
-                label: Pontos
+                label: Perguntas
                 type: object
-                list: { min: 1, max: 12, collapsible: false }
+                description: A primeira aparece aberta.
+                list:
+                  min: 1
+                  max: 20
+                  collapsible:
+                    collapsed: true
+                    summary: "{q}"
                 fields:
-                  - { name: texto, label: Ponto, type: string, required: true }
-          # Trade blocks (Teialoom CMS 2.0, contract 6c): the kinds a tutoring centre uses,
-          # from the kit's src/data/blocks.js. Their fields must match its `shape`; the
-          # labels and starting texts for this site are in src/data/sections.js.
-          - name: horario-cursos
-            label: Horários e turmas
+                  - name: q
+                    label: Pergunta
+                    type: string
+                    required: true
+                  - name: a
+                    label: Resposta
+                    type: text
+                    required: true
+          - name: contactos
+            label: Contactos
+            description: Telefone, email, morada e horário editam-se em «O meu negócio».
             fields:
-              - name: depois
-                label: Aparece depois de
-                type: select
+              - name: id
+                label: Nome da secção para links
+                type: string
                 required: true
-                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
-              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
-              - { name: titulo, label: Título, type: string, required: true }
-              - { name: intro, label: Introdução (opcional), type: text }
-              - { name: rotuloNivel, label: Etiqueta «Anos», type: string }
-              - { name: rotuloHorario, label: Etiqueta «Horário», type: string }
-              - { name: rotuloValor, label: Etiqueta «Valor», type: string }
-              - name: cursos
-                label: Turmas ou serviços
-                type: object
-                list: { min: 1, max: 24, collapsible: { collapsed: true, summary: "{nome}" } }
-                fields:
-                  - { name: nome, label: Turma ou serviço, type: string, required: true }
-                  - { name: nivel, label: Anos de escolaridade, type: string }
-                  - { name: horario, label: Dias e horas, type: string }
-                  - { name: preco, label: Valor, description: "Por exemplo «90 € por mês». Vazio, não mostra valor.", type: string }
-                  - { name: texto, label: Uma frase sobre a turma, type: text }
-                  - name: botoes
-                    label: Botões
-                    type: object
-                    list: { min: 1, max: 2, collapsible: { collapsed: true, summary: "{texto}" } }
-                    fields:
-                      - { name: texto, label: Texto do botão, type: string, required: true }
-                      - name: estilo
-                        label: Estilo
-                        type: select
-                        required: true
-                        options: { values: [{ value: principal, label: Principal (cheio) }, { value: contorno, label: Contorno }] }
-                      - { name: destino, label: Para onde vai, type: destination, required: true }
-                      - { name: mostrarNumero, label: Mostrar o número de telefone no botão, type: boolean }
-          - name: equipa
-            label: Equipa
-            fields:
-              - name: depois
-                label: Aparece depois de
-                type: select
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: antetitulo
+                label: Texto acima do título (opcional)
+                type: string
+              - name: titulo
+                label: Título
+                type: string
                 required: true
-                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
-              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
-              - { name: titulo, label: Título, type: string, required: true }
-              - { name: intro, label: Introdução (opcional), type: text }
-              - name: pessoas
-                label: Pessoas
-                type: object
-                list: { min: 1, max: 24, collapsible: { collapsed: true, summary: "{nome}" } }
-                fields:
-                  - { name: nome, label: Nome, type: string, required: true }
-                  - { name: funcao, label: Função, description: "Por exemplo «Professora de Matemática».", type: string }
-                  - { name: registo, label: N.º de registo profissional (opcional), type: string }
-                  - { name: foto, label: Fotografia (opcional), description: "Sem fotografia, aparecem as iniciais.", type: image }
-                  - { name: alt, label: Descrição da fotografia, description: Obrigatória quando há fotografia., type: alt }
-                  - { name: texto, label: Uma frase sobre a pessoa, type: text }
-          - name: processo
-            label: Como funciona
-            fields:
-              - name: depois
-                label: Aparece depois de
-                type: select
-                required: true
-                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
-              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
-              - { name: titulo, label: Título, type: string, required: true }
-              - { name: intro, label: Introdução (opcional), type: text }
-              - name: passos
-                label: Passos
-                type: object
-                list: { min: 1, max: 8, collapsible: { collapsed: true, summary: "{titulo}" } }
-                fields:
-                  - { name: titulo, label: Passo, type: string, required: true }
-                  - { name: texto, label: Descrição, type: text }
-              - { name: garantiaTitulo, label: Título do compromisso (opcional), type: string }
-              - { name: garantiaTexto, label: Texto do compromisso (opcional), type: text }
-          - name: tabela-precos
-            label: Tabela de valores
-            fields:
-              - name: depois
-                label: Aparece depois de
-                type: select
-                required: true
-                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
-              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
-              - { name: titulo, label: Título, type: string, required: true }
-              - { name: intro, label: Introdução (opcional), type: text }
-              - name: grupos
-                label: Grupos
-                type: object
-                list: { min: 1, max: 12, collapsible: { collapsed: true, summary: "{nome}" } }
-                fields:
-                  - { name: nome, label: Nome do grupo, type: string, required: true }
-                  - name: precos
-                    label: Valores
-                    type: object
-                    list: { min: 1, max: 30, collapsible: { collapsed: true, summary: "{nome}" } }
-                    fields:
-                      - { name: nome, label: Serviço, type: string, required: true }
-                      - { name: duracao, label: Duração ou frequência, description: "Por exemplo «1 hora» ou «por mês».", type: string }
-                      - { name: preco, label: Valor, type: string, required: true }
-                      - { name: nota, label: Nota (opcional), type: string }
-          - name: credenciais
-            label: Certificações e parcerias
-            fields:
-              - name: depois
-                label: Aparece depois de
-                type: select
-                required: true
-                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
-              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
-              - { name: titulo, label: Título, type: string, required: true }
-              - { name: intro, label: Introdução (opcional), type: text }
-              - { name: rotuloVerificar, label: Texto do link para verificar, description: "Por exemplo «Verificar».", type: string }
-              - name: credenciais
-                label: Certificações
-                type: object
-                list: { min: 1, max: 12, collapsible: { collapsed: true, summary: "{nome}" } }
-                fields:
-                  - { name: nome, label: Nome, description: "Certificação, licença ou associação.", type: string, required: true }
-                  - { name: numero, label: Número de registo, description: Exatamente como consta do registo., type: string }
-                  - { name: logo, label: Logótipo (opcional), type: image }
-                  - { name: alt, label: Descrição do logótipo, description: Obrigatória quando há logótipo., type: alt }
-                  - { name: url, label: Link para verificar (opcional), type: string, pattern: { regex: '^(|https?://.+|mailto:.+|tel:.+)$', message: "Escreva um endereço começado por https://." } }
+              - name: texto
+                label: Texto (opcional)
+                type: text
           - name: pedido-orcamento
             label: Pedido de informações
             fields:
-              - name: depois
-                label: Aparece depois de
-                type: select
+              - name: id
+                label: Nome da secção para links
+                type: string
                 required: true
-                options: { values: [{ value: topo, label: Início }, { value: numeros, label: Números }, { value: servicos, label: Serviços }, { value: porque-nos, label: Porquê nós }, { value: espaco, label: O espaço }, { value: testemunhos, label: Testemunhos }, { value: blog, label: Blog }, { value: faq, label: Perguntas }, { value: contactos, label: Contactos }] }
-              - { name: id, label: "Endereço da secção (opcional, para os botões)", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Só letras minúsculas, números e hífenes" } }
-              - { name: titulo, label: Título, type: string, required: true }
-              - { name: intro, label: Introdução (opcional), type: text }
-              - { name: rotuloNome, label: Nome do campo «Nome», type: string, required: true }
-              - { name: rotuloTelefone, label: Nome do campo «Telefone», type: string, required: true }
-              - { name: rotuloEmail, label: Nome do campo «Email», type: string, required: true }
-              - { name: rotuloLocalidade, label: Nome do campo «Localidade», type: string, required: true }
-              - { name: rotuloServico, label: Nome do campo «Serviço», type: string, required: true }
-              - { name: rotuloEscolha, label: Primeira opção da lista de serviços, description: "Por exemplo «Escolha um serviço».", type: string, required: true }
-              - { name: rotuloMensagem, label: Nome do campo «Mensagem», type: string, required: true }
-              - { name: rotuloFotos, label: Nome do campo «Fotografias», type: string, required: true }
-              - { name: rotuloEnviar, label: Texto do botão de envio, type: string, required: true }
-              - { name: nota, label: Nota sobre os dados pessoais (opcional), type: text }
-              - { name: pedirFotos, label: Pedir fotografias, description: "Deixe desligado: um pedido de informações não precisa de fotografias.", type: boolean }
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: titulo
+                label: Título
+                type: string
+                required: true
+              - name: intro
+                label: Introdução (opcional)
+                type: text
+              - name: rotuloNome
+                label: Nome do campo «Nome»
+                type: string
+                required: true
+              - name: rotuloTelefone
+                label: Nome do campo «Telefone»
+                type: string
+                required: true
+              - name: rotuloEmail
+                label: Nome do campo «Email»
+                type: string
+                required: true
+              - name: rotuloLocalidade
+                label: Nome do campo «Localidade»
+                type: string
+                required: true
+              - name: rotuloServico
+                label: Nome do campo «Serviço»
+                type: string
+                required: true
+              - name: rotuloEscolha
+                label: Primeira opção da lista de serviços
+                description: Por exemplo «Escolha um serviço».
+                type: string
+                required: true
+              - name: rotuloMensagem
+                label: Nome do campo «Mensagem»
+                type: string
+                required: true
+              - name: rotuloFotos
+                label: Nome do campo «Fotografias»
+                type: string
+                required: true
+              - name: rotuloEnviar
+                label: Texto do botão de envio
+                type: string
+                required: true
+              - name: nota
+                label: Nota sobre os dados pessoais (opcional)
+                type: text
+              - name: pedirFotos
+                label: Pedir fotografias
+                description: "Deixe desligado: um pedido de informações não precisa de fotografias."
+                type: boolean
               - name: opcoesServico
                 label: Serviços da lista
                 description: Os serviços que os pais podem escolher no formulário.
                 type: object
-                list: { min: 0, max: 20, collapsible: { collapsed: true, summary: "{texto}" } }
+                list:
+                  min: 0
+                  max: 20
+                  collapsible:
+                    collapsed: true
+                    summary: "{texto}"
                 fields:
-                  - { name: texto, label: Serviço, type: string, required: true }
-      - name: contact
-        label: Secção Contactos
-        description: Telefone, email, morada e horário editam-se em «O meu negócio».
-        type: object
-        fields:
-          - { name: eyebrow, label: Texto acima do título, type: string, required: true }
-          - { name: heading, label: Título, type: string, required: true }
-          - { name: lede, label: Texto, type: text }
+                  - name: texto
+                    label: Serviço
+                    type: string
+                    required: true
+          - name: credenciais
+            label: Certificações e parcerias
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: titulo
+                label: Título
+                type: string
+                required: true
+              - name: intro
+                label: Introdução (opcional)
+                type: text
+              - name: rotuloVerificar
+                label: Texto do link para verificar
+                description: Por exemplo «Verificar».
+                type: string
+              - name: credenciais
+                label: Certificações
+                type: object
+                list:
+                  min: 1
+                  max: 12
+                  collapsible:
+                    collapsed: true
+                    summary: "{nome}"
+                fields:
+                  - name: nome
+                    label: Nome
+                    description: Certificação, licença ou associação.
+                    type: string
+                    required: true
+                  - name: numero
+                    label: Número de registo
+                    description: Exatamente como consta do registo.
+                    type: string
+                  - name: logo
+                    label: Logótipo (opcional)
+                    type: image
+                  - name: alt
+                    label: Descrição do logótipo
+                    description: Obrigatória quando há logótipo.
+                    type: alt
+                  - name: url
+                    label: Link para verificar (opcional)
+                    type: string
+                    pattern:
+                      regex: ^(|https?://.+|mailto:.+|tel:.+)$
+                      message: Escreva um endereço começado por https://.
+          - name: equipa
+            label: Equipa
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: titulo
+                label: Título
+                type: string
+                required: true
+              - name: intro
+                label: Introdução (opcional)
+                type: text
+              - name: pessoas
+                label: Pessoas
+                type: object
+                list:
+                  min: 1
+                  max: 24
+                  collapsible:
+                    collapsed: true
+                    summary: "{nome}"
+                fields:
+                  - name: nome
+                    label: Nome
+                    type: string
+                    required: true
+                  - name: funcao
+                    label: Função
+                    description: Por exemplo «Professora de Matemática».
+                    type: string
+                  - name: registo
+                    label: N.º de registo profissional (opcional)
+                    type: string
+                  - name: foto
+                    label: Fotografia (opcional)
+                    description: Sem fotografia, aparecem as iniciais.
+                    type: image
+                  - name: alt
+                    label: Descrição da fotografia
+                    description: Obrigatória quando há fotografia.
+                    type: alt
+                  - name: texto
+                    label: Uma frase sobre a pessoa
+                    type: text
+          - name: processo
+            label: Como funciona
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: titulo
+                label: Título
+                type: string
+                required: true
+              - name: intro
+                label: Introdução (opcional)
+                type: text
+              - name: passos
+                label: Passos
+                type: object
+                list:
+                  min: 1
+                  max: 8
+                  collapsible:
+                    collapsed: true
+                    summary: "{titulo}"
+                fields:
+                  - name: titulo
+                    label: Passo
+                    type: string
+                    required: true
+                  - name: texto
+                    label: Descrição
+                    type: text
+              - name: garantiaTitulo
+                label: Título do compromisso (opcional)
+                type: string
+              - name: garantiaTexto
+                label: Texto do compromisso (opcional)
+                type: text
+          - name: horario-cursos
+            label: Horários e turmas
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: titulo
+                label: Título
+                type: string
+                required: true
+              - name: intro
+                label: Introdução (opcional)
+                type: text
+              - name: rotuloNivel
+                label: Etiqueta «Anos»
+                type: string
+              - name: rotuloHorario
+                label: Etiqueta «Horário»
+                type: string
+              - name: rotuloValor
+                label: Etiqueta «Valor»
+                type: string
+              - name: cursos
+                label: Turmas ou serviços
+                type: object
+                list:
+                  min: 1
+                  max: 24
+                  collapsible:
+                    collapsed: true
+                    summary: "{nome}"
+                fields:
+                  - name: nome
+                    label: Turma ou serviço
+                    type: string
+                    required: true
+                  - name: nivel
+                    label: Anos de escolaridade
+                    type: string
+                  - name: horario
+                    label: Dias e horas
+                    type: string
+                  - name: preco
+                    label: Valor
+                    description: Por exemplo «90 € por mês». Vazio, não mostra valor.
+                    type: string
+                  - name: texto
+                    label: Uma frase sobre a turma
+                    type: text
+                  - name: botoes
+                    label: Botões
+                    type: object
+                    list:
+                      min: 1
+                      max: 2
+                      collapsible:
+                        collapsed: true
+                        summary: "{texto}"
+                    fields:
+                      - name: texto
+                        label: Texto do botão
+                        type: string
+                        required: true
+                      - name: estilo
+                        label: Estilo
+                        type: select
+                        required: true
+                        options:
+                          values:
+                            - value: principal
+                              label: Principal (cheio)
+                            - value: contorno
+                              label: Contorno
+                      - name: destino
+                        label: Para onde vai
+                        type: destination
+                        required: true
+                      - name: mostrarNumero
+                        label: Mostrar o número de telefone no botão
+                        type: boolean
+          - name: tabela-precos
+            label: Tabela de valores
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: titulo
+                label: Título
+                type: string
+                required: true
+              - name: intro
+                label: Introdução (opcional)
+                type: text
+              - name: grupos
+                label: Grupos
+                type: object
+                list:
+                  min: 1
+                  max: 12
+                  collapsible:
+                    collapsed: true
+                    summary: "{nome}"
+                fields:
+                  - name: nome
+                    label: Nome do grupo
+                    type: string
+                    required: true
+                  - name: precos
+                    label: Valores
+                    type: object
+                    list:
+                      min: 1
+                      max: 30
+                      collapsible:
+                        collapsed: true
+                        summary: "{nome}"
+                    fields:
+                      - name: nome
+                        label: Serviço
+                        type: string
+                        required: true
+                      - name: duracao
+                        label: Duração ou frequência
+                        description: Por exemplo «1 hora» ou «por mês».
+                        type: string
+                      - name: preco
+                        label: Valor
+                        type: string
+                        required: true
+                      - name: nota
+                        label: Nota (opcional)
+                        type: string
+          - name: texto-imagem
+            label: Texto e imagem
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: titulo
+                label: Título
+                type: string
+                required: true
+              - name: texto
+                label: Texto
+                type: text
+                required: true
+              - name: imagem
+                label: Fotografia
+                type: image
+                required: true
+              - name: alt
+                label: Descrição da fotografia
+                type: alt
+              - name: lado
+                label: Fotografia do lado
+                type: select
+                options:
+                  values:
+                    - value: direita
+                      label: Direito
+                    - value: esquerda
+                      label: Esquerdo
+          - name: texto
+            label: Só texto
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: titulo
+                label: Título
+                type: string
+                required: true
+              - name: texto
+                label: Texto
+                type: text
+                required: true
+          - name: cta
+            label: Chamada para ação
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: titulo
+                label: Título
+                type: string
+                required: true
+              - name: texto
+                label: Texto
+                type: text
+              - name: botoes
+                label: Botões
+                type: object
+                list:
+                  min: 1
+                  max: 3
+                  collapsible:
+                    collapsed: true
+                    summary: "{texto}"
+                fields:
+                  - name: texto
+                    label: Texto do botão
+                    type: string
+                    required: true
+                  - name: estilo
+                    label: Estilo
+                    type: select
+                    required: true
+                    options:
+                      values:
+                        - value: principal
+                          label: Principal (cheio)
+                        - value: contorno
+                          label: Contorno
+                  - name: destino
+                    label: Para onde vai
+                    type: destination
+                    required: true
+          - name: citacao
+            label: Citação
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: texto
+                label: Frase
+                type: text
+                required: true
+              - name: autor
+                label: Quem disse
+                type: string
+          - name: pontos
+            label: Lista de pontos
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: titulo
+                label: Título
+                type: string
+                required: true
+              - name: itens
+                label: Pontos
+                type: object
+                list:
+                  min: 1
+                  max: 12
+                  collapsible: false
+                fields:
+                  - name: texto
+                    label: Ponto
+                    type: string
+                    required: true
 
   - name: servicos
     label: Serviços

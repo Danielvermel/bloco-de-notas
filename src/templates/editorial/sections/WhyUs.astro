@@ -1,52 +1,52 @@
 ---
 /**
- * Editorial "Porquê nós": the reasons as a ruled, numbered three-column index, then
- * the pledge as a large pull quote (beside the optional photo).
+ * Why us, layout "lista" (Editorial): the reasons as a ruled, numbered three-column index,
+ * then the pledge as a large pull quote (beside the optional photo).
  */
-import aparencia from "../../../content/aparencia.json";
-import { sectionAttrs } from "../../../data/appearance.js";
-import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional, EMPTY_IMAGE, HOME } from "../../../data/cms.js";
-import { home, whyUs } from "../../../data/site.js";
+import "./base.css";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional, EMPTY_IMAGE } from "../../../data/cms.js";
 
-const withImage = Boolean(home.whyUs.imagem) || cmsOn;
+const { item, id, file, at, extra = {} } = Astro.props;
+const razoes = Array.isArray(item.razoes) ? item.razoes : [];
+const withImage = Boolean(item.imagem) || (cmsOn && typeof item.imagem === "string");
 ---
 
-<section class="section ed-why" id="porque-nos" {...sectionAttrs(aparencia, "porque-nos")}>
+<section class="section ed-why" id={id} {...extra}>
   <div class="ed-wrap">
     <div class="ed-head">
       <div>
-        <span class="eyebrow ed-kicker" {...cms(HOME, "whyUs.eyebrow")}>{home.whyUs.eyebrow}</span>
-        <h2 {...cms(HOME, "whyUs.heading")}>{home.whyUs.heading}</h2>
+        <span class="eyebrow ed-kicker" {...cms(file, at("antetitulo"))}>{item.antetitulo}</span>
+        <h2 {...cms(file, at("titulo"))}>{item.titulo}</h2>
       </div>
       <div class="ed-head-aside">
-        <p class="lede" {...cms(HOME, "whyUs.lede")}>{home.whyUs.lede}</p>
+        <p class="lede" {...cms(file, at("intro"))}>{item.intro}</p>
       </div>
     </div>
-    <ol class="ed-why-list" {...cmsList(HOME, "whyUs.items")}>
+    <ol class="ed-why-list" {...cmsList(file, at("razoes"))}>
       {
-        whyUs.map((item, i) => (
+        razoes.map((r, i) => (
           <li {...cmsItem(i)}>
             <span class="ed-why-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-            <h3 {...cms(HOME, `whyUs.items.${i}.title`)}>{item.title}</h3>
-            <p {...cms(HOME, `whyUs.items.${i}.text`)}>{item.text}</p>
+            <h3 {...cms(file, at(`razoes.${i}.titulo`))}>{r.titulo}</h3>
+            <p {...cms(file, at(`razoes.${i}.texto`))}>{r.texto}</p>
           </li>
         ))
       }
     </ol>
     <div class:list={["ed-pledge", { "has-img": withImage }]}>
       <figure class="ed-pledge-quote">
-        <figcaption {...cms(HOME, "whyUs.pledgeLabel")}>{home.whyUs.pledgeLabel}</figcaption>
-        <blockquote><p {...cms(HOME, "whyUs.pledge")}>{home.whyUs.pledge}</p></blockquote>
+        <figcaption {...cms(file, at("compromissoTitulo"))}>{item.compromissoTitulo}</figcaption>
+        <blockquote><p {...cms(file, at("compromisso"))}>{item.compromisso}</p></blockquote>
       </figure>
       {withImage && (
         <img
           class="ed-pledge-img"
-          src={home.whyUs.imagem || EMPTY_IMAGE}
-          alt={home.whyUs.imagemAlt || ""}
+          src={item.imagem || EMPTY_IMAGE}
+          alt={item.alt || ""}
           loading="lazy"
           decoding="async"
-          {...cmsImg(HOME, "whyUs.imagem", "whyUs.imagemAlt")}
-          {...(home.whyUs.imagem ? {} : cmsOptional("Adicionar uma fotografia"))}
+          {...cmsImg(file, at("imagem"), at("alt"))}
+          {...(item.imagem ? {} : cmsOptional("Adicionar uma fotografia"))}
         />
       )}
     </div>
@@ -54,7 +54,7 @@ const withImage = Boolean(home.whyUs.imagem) || cmsOn;
 </section>
 
 <style is:global>
-  :where(html[data-template="editorial"]) {
+  :where(html) {
     & .ed-why-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); }
     & .ed-why-list li { padding: 26px 0 40px; border-top: 1px solid var(--ed-rule); }
     & .ed-why-num { display: block; font-family: var(--font-head); color: var(--teal); font-size: calc(14px * var(--fs-body, 1)); letter-spacing: 0.1em; margin-bottom: 18px; }

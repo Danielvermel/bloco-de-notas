@@ -1,39 +1,44 @@
 ---
 /**
- * Editorial hero: no full-bleed photo. The eyebrow over a rule, the headline set very
- * large across the page, then the text, buttons and labels beside a contained photo.
- * Layout variant "imagem-esquerda" (looks.config.js) puts the photo on the left.
+ * Hero, layout "titulo" (Editorial): no full-bleed photo. The eyebrow over a rule, the
+ * headline set very large across the page, then the text, buttons and labels beside a
+ * contained photo. Layout variant "imagem-esquerda" (looks.config.js) puts the photo on
+ * the left. Props: the page model's (src/components/page/Sections.astro).
  */
-import aparencia from "../../../content/aparencia.json";
-import { sectionAttrs } from "../../../data/appearance.js";
-import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional, HOME } from "../../../data/cms.js";
-import { hero } from "../../../data/site.js";
+import "./base.css";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional } from "../../../data/cms.js";
+import { sizeOf } from "../../../data/site.js";
 import Buttons from "../../../components/Buttons.astro";
 import HeroHeading from "../../shared/HeroHeading.astro";
+
+const { item, id, file, at, extra = {} } = Astro.props;
+const image = { src: item.imagem, alt: item.alt, ...(await sizeOf(item.imagem)) };
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const texto2 = item.texto2 || (cmsOn && typeof item.texto2 === "string");
 ---
 
-<section class="ed-hero" id="topo" {...sectionAttrs(aparencia, "topo")}>
+<section class="ed-hero" id={id} {...extra}>
   <div class="ed-wrap">
-    <span class="eyebrow ed-hero-eyebrow" {...cms(HOME, "hero.eyebrow")}>{hero.eyebrow}</span>
-    <h1 class="ed-hero-title"><HeroHeading /></h1>
+    <span class="eyebrow ed-hero-eyebrow" {...cms(file, at("antetitulo"))}>{item.antetitulo}</span>
+    <h1 class="ed-hero-title"><HeroHeading item={item} file={file} at={at} /></h1>
     <div class="ed-hero-body">
       <div class="ed-hero-copy">
-        <p class="lede" {...cms(HOME, "hero.lede")}>{hero.lede}</p>
-        {(hero.lede2 || cmsOn) && <p class="lede" {...cms(HOME, "hero.lede2")} {...(hero.lede2 ? {} : cmsOptional("Adicionar um segundo parágrafo"))}>{hero.lede2}</p>}
+        <p class="lede" {...cms(file, at("texto"))}>{item.texto}</p>
+        {texto2 && <p class="lede" {...cms(file, at("texto2"))} {...(item.texto2 ? {} : cmsOptional("Adicionar um segundo parágrafo"))}>{item.texto2}</p>}
         <div class="ed-hero-cta">
-          <Buttons file={HOME} path="hero.botoes" items={hero.botoes} />
+          <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
         </div>
-        <ul class="ed-hero-chips" {...cmsList(HOME, "hero.chips")}>
-          {hero.chips.map((chip, i) => <li {...cmsItem(i)} {...cms(HOME, `hero.chips.${i}`)}>{chip}</li>)}
+        <ul class="ed-hero-chips" {...cmsList(file, at("chips"))}>
+          {chips.map((chip, i) => <li {...cmsItem(i)} {...cms(file, at(`chips.${i}.texto`))}>{chip.texto}</li>)}
         </ul>
       </div>
       <figure class="ed-hero-photo">
         <img
-          src={hero.image.src}
-          {...cmsImg(HOME, "hero.image.src", "hero.image.alt")}
-          width={hero.image.w}
-          height={hero.image.h}
-          alt={hero.image.alt}
+          src={image.src}
+          {...cmsImg(file, at("imagem"), at("alt"))}
+          width={image.w}
+          height={image.h}
+          alt={image.alt}
           fetchpriority="high"
           decoding="async"
         />
@@ -43,7 +48,7 @@ import HeroHeading from "../../shared/HeroHeading.astro";
 </section>
 
 <style is:global>
-  :where(html[data-template="editorial"]) {
+  :where(html) {
     & .ed-hero { padding: clamp(48px, 8vw, 120px) 0 clamp(56px, 8vw, 112px); }
     & .ed-hero-eyebrow { display: flex; margin-bottom: clamp(24px, 3vw, 40px); }
     & .ed-hero-title { max-width: 15ch; margin-bottom: clamp(40px, 6vw, 88px); text-wrap: balance; }

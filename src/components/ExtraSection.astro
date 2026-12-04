@@ -7,7 +7,7 @@
  */
 import Buttons from "./Buttons.astro";
 import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../data/cms.js";
-import { SECTIONS_FILE as FILE, SECTIONS_PATH, sectionId } from "../data/sections.js";
+import { SECTIONS_FILE, SECTIONS_PATH, sectionId } from "../data/sections.js";
 import { validateSection } from "../data/blocks.js";
 // Trade blocks (Phase 3): one component per kind, same props.
 import Servicos from "./blocks/Servicos.astro";
@@ -40,17 +40,21 @@ const BLOCKS = {
   "tabela-precos": TabelaPrecos,
 };
 
-const { item = {}, index } = Astro.props;
-const at = (rest) => `${SECTIONS_PATH}.${index}.${rest}`;
-const id = typeof index === "number" ? sectionId(item, index) : `seccao-${index}`;
+// The page model (src/data/page.js, components/page/Section.astro) draws these kinds as
+// list items: it passes `file`, `at` (a field's key), `id`, `extra` (the root's
+// attributes) and `sections` (the page's list, for the quote form) instead of an index.
+const { item = {}, index, file: pageFile, at: pageAt, id: pageId, extra: pageExtra, sections } = Astro.props;
+const FILE = pageFile ?? SECTIONS_FILE;
+const at = pageAt ?? ((rest) => `${SECTIONS_PATH}.${index}.${rest}`);
+const id = pageId ?? (typeof index === "number" ? sectionId(item, index) : `seccao-${index}`);
 const tipo = item.tipo;
-const extra = cmsOn ? { "data-cms-extra": String(index), "data-cms-extra-type": tipo } : {};
+const extra = pageExtra ?? (cmsOn ? { "data-cms-extra": String(index), "data-cms-extra-type": tipo } : {});
 const Block = BLOCKS[tipo];
 // Like a broken button destination: a warning in the build log, never a failed build.
 if (Block && typeof index === "number") for (const p of validateSection(item, `${FILE}#${SECTIONS_PATH}.${index}`)) console.warn(`[seccoes] ${p}`);
 ---
 
-{Block && <Block item={item} index={index} id={id} extra={extra} at={at} file={FILE} />}
+{Block && <Block item={item} index={index} id={id} extra={extra} at={at} file={FILE} sections={sections} />}
 
 {tipo === "texto-imagem" && (
   <section class="section xs xs-media" id={id} {...extra}>

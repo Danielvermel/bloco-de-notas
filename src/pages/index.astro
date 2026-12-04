@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Home from "@template/Home.astro";
-import SectionLibrary from "../components/SectionLibrary.astro";
-import { faq, hero, homeSeo, site } from "../data/site.js";
+import PageManifest from "../components/page/PageManifest.astro";
+import { faq, faqSection, home, homeSection, homeSeo, site } from "../data/site.js";
+import { HOME } from "../data/cms.js";
 import { graph, ids, serviceNodes, webPage, website } from "../data/schema.js";
 
 const url = `${site.url}/`;
@@ -30,18 +31,25 @@ const jsonLd = graph(
   website,
   webPage({ url, name: title, description, extra: { mainEntity: { "@id": ids.business } } }),
   ...serviceNodes(),
-  {
-    "@type": "FAQPage",
-    "@id": `${url}#faq`,
-    isPartOf: { "@id": `${url}#webpage` },
-    inLanguage: "pt-PT",
-    mainEntity: faq.map((item) => ({
-      "@type": "Question",
-      name: item.q,
-      acceptedAnswer: { "@type": "Answer", text: item.a },
-    })),
-  },
+  // From the page's first shown questions section, under its anchor; none, no FAQPage.
+  ...(faqSection
+    ? [
+        {
+          "@type": "FAQPage",
+          "@id": `${url}#${faqSection.id}`,
+          isPartOf: { "@id": `${url}#webpage` },
+          inLanguage: "pt-PT",
+          mainEntity: faq.map((item) => ({
+            "@type": "Question",
+            name: item.q,
+            acceptedAnswer: { "@type": "Answer", text: item.a },
+          })),
+        },
+      ]
+    : []),
 );
+// The first shown hero's photo is the page's largest paint: preload it.
+const heroImage = homeSection("hero")?.imagem;
 ---
 
 <BaseLayout
@@ -75,17 +83,20 @@ const jsonLd = graph(
     <meta name="twitter:description" content={twitterDescription} />
     <meta name="twitter:image" content={site.url + share.src} />
 
-    <link
-      rel="preload"
-      href={hero.image.src}
-      as="image"
-      fetchpriority="high"
-    />
+    {heroImage && (
+      <link
+        rel="preload"
+        href={heroImage}
+        as="image"
+        fetchpriority="high"
+      />
+    )}
   </Fragment>
 
-  {/* The chosen template's homepage (src/templates/registry.js); the section library
-      sits before its footer. */}
+  {/* The chosen design's homepage (src/templates/registry.js): its header, the page's
+      sections (home.json `seccoes`, SITE-CONTRACT 6d) and its footer. In a preview build,
+      the manifest of the section list (#cms-page-sections) sits before the footer. */}
   <Home>
-    <SectionLibrary />
+    <PageManifest file={HOME} seccoes={home.seccoes} />
   </Home>
 </BaseLayout>

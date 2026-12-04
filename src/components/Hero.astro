@@ -1,33 +1,40 @@
 ---
-import aparencia from "../content/aparencia.json";
-import { sectionAttrs } from "../data/appearance.js";
-import { cmsList, cmsItem, cms, cmsImg, cmsOn, cmsOptional, HOME, serviceFile, TEXTOS } from "../data/cms.js";
-import { hero, textos } from "../data/site.js";
+/**
+ * Hero, layout "dividido" (Clássico): the headline, text, buttons and labels beside a
+ * framed photo. Props: the page model's (src/components/page/Sections.astro).
+ */
+import { cmsList, cmsItem, cms, cmsImg, cmsOn, cmsOptional } from "../data/cms.js";
+import { sizeOf } from "../data/site.js";
 import Buttons from "./Buttons.astro";
+
+const { item, id, file, at, extra = {} } = Astro.props;
+const image = { src: item.imagem, alt: item.alt, ...(await sizeOf(item.imagem)) };
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const texto2 = item.texto2 || (cmsOn && typeof item.texto2 === "string");
 ---
 
-<section class="hero" id="topo" {...sectionAttrs(aparencia, "topo")}>
+<section class="hero" id={id} {...extra}>
   <div class="container">
     <div class="hero-copy">
-      <span class="eyebrow" {...cms(HOME, "hero.eyebrow")}>{hero.eyebrow}</span>
-      <h1>{cmsOn ? <span {...cms(HOME, "hero.headingBefore")}>{hero.headingBefore}</span> : hero.headingBefore} <mark class="hl" {...cms(HOME, "hero.headingHighlight")}>{hero.headingHighlight}</mark>{cmsOn && hero.headingAfter ? <span {...cms(HOME, "hero.headingAfter")}>{hero.headingAfter}</span> : hero.headingAfter}</h1>
-      <p class="lede" {...cms(HOME, "hero.lede")}>{hero.lede}</p>
-      {(hero.lede2 || cmsOn) && <p class="lede hero-lede2" style="margin-top:-.4em" {...cms(HOME, "hero.lede2")} {...(hero.lede2 ? {} : cmsOptional("Adicionar um segundo parágrafo"))}>{hero.lede2}</p>}
+      <span class="eyebrow" {...cms(file, at("antetitulo"))}>{item.antetitulo}</span>
+      <h1>{cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo} <mark class="hl" {...cms(file, at("destaque"))}>{item.destaque}</mark>{cmsOn && item.depois ? <span {...cms(file, at("depois"))}>{item.depois}</span> : item.depois}</h1>
+      <p class="lede" {...cms(file, at("texto"))}>{item.texto}</p>
+      {texto2 && <p class="lede hero-lede2" style="margin-top:-.4em" {...cms(file, at("texto2"))} {...(item.texto2 ? {} : cmsOptional("Adicionar um segundo parágrafo"))}>{item.texto2}</p>}
       <div class="hero-cta">
-        <Buttons file={HOME} path="hero.botoes" items={hero.botoes} />
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
       </div>
-      <div class="chip-row" {...cmsList(HOME, "hero.chips")}>
-        {hero.chips.map((chip, i) => <span class="chip" {...cmsItem(i)} {...cms(HOME, `hero.chips.${i}`)}>{chip}</span>)}
+      <div class="chip-row" {...cmsList(file, at("chips"))}>
+        {chips.map((chip, i) => <span class="chip" {...cmsItem(i)} {...cms(file, at(`chips.${i}.texto`))}>{chip.texto}</span>)}
       </div>
     </div>
     <div class="hero-media">
       <div class="hero-photo">
         <img
-          src={hero.image.src}
-          {...cmsImg(HOME, "hero.image.src", "hero.image.alt")}
-          width={hero.image.w}
-          height={hero.image.h}
-          alt={hero.image.alt}
+          src={image.src}
+          {...cmsImg(file, at("imagem"), at("alt"))}
+          width={image.w}
+          height={image.h}
+          alt={image.alt}
           fetchpriority="high"
           decoding="async"
         />

@@ -1,24 +1,25 @@
 ---
 /**
- * The homepage questions (home.json faq.items) as native <details>, for a template to
- * lay out: no JavaScript, the first one open. `class` goes on the list; each item is a
- * <details class="faq-d">. The FAQPage JSON-LD comes from the same array (index.astro).
+ * A questions section's list (`itens`) as native <details>, for a layout to lay out: no
+ * JavaScript, the first one open. `class` goes on the list; each item is a
+ * <details class="faq-d">. The FAQPage JSON-LD comes from the same list (index.astro).
+ * Props: item, file, at (the page model's), class.
  */
-import { cms, cmsItem, cmsList, cmsOn, HOME } from "../../data/cms.js";
-import { faq } from "../../data/site.js";
+import { cms, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
 
-const { class: cls } = Astro.props;
+const { item, file, at, class: cls } = Astro.props;
+const faq = Array.isArray(item.itens) ? item.itens : [];
 ---
 
-<div class={cls} {...cmsList(HOME, "faq.items")}>
+<div class={cls} {...cmsList(file, at("itens"))}>
   {
-    faq.map((item, i) => (
+    faq.map((q, i) => (
       <details class="faq-d" open={i === 0} {...cmsItem(i)}>
         <summary>
-          {cmsOn ? <span {...cms(HOME, `faq.items.${i}.q`)}>{item.q}</span> : <span>{item.q}</span>}
+          {cmsOn ? <span {...cms(file, at(`itens.${i}.q`))}>{q.q}</span> : <span>{q.q}</span>}
           <span class="faq-d-icon" aria-hidden="true" />
         </summary>
-        <p {...cms(HOME, `faq.items.${i}.a`)}>{item.a}</p>
+        <p {...cms(file, at(`itens.${i}.a`))}>{q.a}</p>
       </details>
     ))
   }

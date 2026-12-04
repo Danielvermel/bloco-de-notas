@@ -6,235 +6,272 @@
     "shareTitle": "Centro de Estudos em Vila Nova de Gaia · Explicações e Apoio ao Estudo",
     "shareDescription": "Apoio ao estudo e explicações do 1.º ao 9.º ano em Vila Nova de Gaia. Grupos pequenos, transporte, refeições e acompanhamento personalizado."
   },
-  "hero": {
-    "eyebrow": "Vila Nova de Gaia · Do 1.º ao 9.º ano",
-    "headingBefore": "Aprender nunca foi tão",
-    "headingHighlight": "simples",
-    "headingAfter": ".",
-    "lede": "O Bloco de Notas é um centro de estudos em Vila Nova de Gaia para alunos do 1.º ao 9.º ano, com apoio ao estudo, explicações, transporte e refeições. Atenção personalizada, estratégias de estudo ajustadas e apoio contínuo, para que aprender seja uma jornada cheia de conquistas.",
-    "lede2": "",
-    "chips": [
-      "Grupos pequenos",
-      "Transporte e refeições",
-      "Comunicação com os pais"
-    ],
-    "botoes": [
-      {
-        "texto": "Contacte-nos",
-        "estilo": "principal",
-        "destino": {
-          "tipo": "seccao",
-          "seccao": "contactos"
+  "seccoes": [
+    {
+      "tipo": "hero",
+      "id": "topo",
+      "layout": "",
+      "antetitulo": "Vila Nova de Gaia · Do 1.º ao 9.º ano",
+      "titulo": "Aprender nunca foi tão",
+      "destaque": "simples",
+      "depois": ".",
+      "texto": "O Bloco de Notas é um centro de estudos em Vila Nova de Gaia para alunos do 1.º ao 9.º ano, com apoio ao estudo, explicações, transporte e refeições. Atenção personalizada, estratégias de estudo ajustadas e apoio contínuo, para que aprender seja uma jornada cheia de conquistas.",
+      "texto2": "",
+      "chips": [
+        {
+          "texto": "Grupos pequenos"
+        },
+        {
+          "texto": "Transporte e refeições"
+        },
+        {
+          "texto": "Comunicação com os pais"
         }
-      },
-      {
-        "texto": "Conhecer o espaço",
-        "estilo": "contorno",
-        "destino": {
-          "tipo": "seccao",
-          "seccao": "espaco"
+      ],
+      "botoes": [
+        {
+          "texto": "Contacte-nos",
+          "estilo": "principal",
+          "destino": {
+            "tipo": "seccao",
+            "seccao": "contactos"
+          }
+        },
+        {
+          "texto": "Conhecer o espaço",
+          "estilo": "contorno",
+          "destino": {
+            "tipo": "seccao",
+            "seccao": "espaco"
+          }
         }
-      }
-    ],
-    "image": {
-      "src": "/img/hero-alunos-a-estudar.webp",
+      ],
+      "imagem": "/img/hero-alunos-a-estudar.webp",
       "alt": "Aluno a resolver exercícios num caderno, com apoio ao estudo no Bloco de Notas"
+    },
+    {
+      "tipo": "numeros",
+      "id": "numeros",
+      "layout": "",
+      "stats": [
+        {
+          "valor": "4,9",
+          "sufixo": "★",
+          "rotulo": "Avaliação no Google"
+        },
+        {
+          "valor": "1.º–9.º",
+          "sufixo": "",
+          "rotulo": "Do 1.º ao 9.º ano"
+        },
+        {
+          "valor": "Diário",
+          "sufixo": "",
+          "rotulo": "Apoio ao estudo"
+        },
+        {
+          "valor": "Incluídos",
+          "sufixo": "",
+          "rotulo": "Transporte e refeições"
+        }
+      ]
+    },
+    {
+      "tipo": "servicos",
+      "id": "servicos",
+      "layout": "",
+      "antetitulo": "Serviços",
+      "titulo": "Tudo o que o seu filho precisa, num só lugar",
+      "intro": "Do acompanhamento diário às explicações individuais, com a logística do dia a dia resolvida.",
+      "texto": ""
+    },
+    {
+      "tipo": "porque-nos",
+      "id": "porque-nos",
+      "layout": "",
+      "antetitulo": "Porquê Nós",
+      "titulo": "Sem promessas exageradas. Apenas progresso consistente.",
+      "intro": "Cada criança aprende de forma diferente. Por isso dedicamo-nos a entender as necessidades de cada aluno, com apoio personalizado e adaptado ao ritmo de cada um.",
+      "razoes": [
+        {
+          "titulo": "Professores experientes",
+          "texto": "Uma equipa que domina as matérias e compreende as dificuldades comuns dos alunos. Explicamos de forma clara, para construir bases sólidas."
+        },
+        {
+          "titulo": "Ambiente de estudo positivo",
+          "texto": "Grupos pequenos onde os alunos se sentem motivados e confortáveis. Cada um recebe atenção e sente-se incluído e ouvido."
+        },
+        {
+          "titulo": "Estratégias de estudo práticas",
+          "texto": "Ensinamos mais do que a matéria: mostramos como estudar de forma eficiente, com métodos úteis em todo o percurso académico."
+        },
+        {
+          "titulo": "Foco em resultados reais",
+          "texto": "Trabalhamos com objetivos claros e alcançáveis, apoiando cada aluno passo a passo."
+        },
+        {
+          "titulo": "Comunicação com os pais",
+          "texto": "Feedback regular sobre o progresso dos seus filhos, para que todos estejam envolvidos no processo de aprendizagem."
+        }
+      ],
+      "compromissoTitulo": "Compromisso Bloco de Notas",
+      "compromisso": "Comprometemo-nos com um acompanhamento próximo, honesto e consistente, e com resultados construídos passo a passo.",
+      "imagem": "",
+      "alt": ""
+    },
+    {
+      "tipo": "galeria",
+      "id": "espaco",
+      "layout": "",
+      "antetitulo": "O Espaço",
+      "titulo": "Um lugar para estudar e para conviver",
+      "intro": "Salas de estudo, zona de informática e espaço de convívio com matraquilhos e ténis de mesa.",
+      "fotos": [
+        {
+          "src": "/img/sala-de-convivio.webp",
+          "alt": "Sala de convívio do Bloco de Notas, com matraquilhos, sofás e paredes coloridas",
+          "legenda": "Sala de convívio com matraquilhos, sofás e paredes coloridas",
+          "grande": true
+        },
+        {
+          "src": "/img/entrada.webp",
+          "alt": "Entrada do Bloco de Notas com o mural da mascote e escadas em mármore",
+          "legenda": "Entrada do Bloco de Notas com mural da mascote",
+          "grande": false
+        },
+        {
+          "src": "/img/corredor.webp",
+          "alt": "Corredor de acesso às salas de estudo do centro",
+          "legenda": "Corredor de acesso às salas de estudo",
+          "grande": false
+        },
+        {
+          "src": "/img/sala-de-estudo-biblioteca.webp",
+          "alt": "Sala de estudo com mesas de trabalho e biblioteca de apoio",
+          "legenda": "Sala de estudo com biblioteca de apoio",
+          "grande": false
+        },
+        {
+          "src": "/img/zona-de-informatica.webp",
+          "alt": "Zona de informática com computadores para os alunos",
+          "legenda": "Zona de informática com computadores",
+          "grande": false
+        },
+        {
+          "src": "/img/sala-de-jogos.webp",
+          "alt": "Sala de jogos com matraquilhos, sofás e zona de convívio",
+          "legenda": "Sala de jogos com matraquilhos e zona de convívio",
+          "grande": true
+        },
+        {
+          "src": "/img/casas-de-banho.webp",
+          "alt": "Instalações sanitárias do centro de estudos, limpas e cuidadas",
+          "legenda": "Instalações sanitárias do centro de estudos",
+          "grande": false
+        },
+        {
+          "src": "/img/gabinete.webp",
+          "alt": "Gabinete de coordenação e atendimento aos pais",
+          "legenda": "Gabinete de coordenação e atendimento aos pais",
+          "grande": false
+        },
+        {
+          "src": "/img/zona-de-espera.webp",
+          "alt": "Zona de espera e receção com o mural do Bloco de Notas",
+          "legenda": "Zona de espera com mural do Bloco de Notas",
+          "grande": false
+        },
+        {
+          "src": "/img/sala-de-estudo.webp",
+          "alt": "Sala de estudo com mesas de trabalho, quadro e boa luz natural",
+          "legenda": "Sala de estudo com mesas de trabalho",
+          "grande": false
+        }
+      ]
+    },
+    {
+      "tipo": "testemunhos",
+      "id": "testemunhos",
+      "layout": "",
+      "titulo": "O que dizem as famílias",
+      "testemunhos": [
+        {
+          "texto": "Bloco de Notas é mais do que um Centro de Estudos, é apoio, é educação, é aconchego, é proteção... É família! Tenho a minha filha a frequentar desde o 5.º ano e já vai para o 8.º e sente que no Bloco é muito feliz, é o seu Porto Seguro.",
+          "nome": "Elizabete Andrade",
+          "amarelo": false
+        },
+        {
+          "texto": "Excelente ATL/centro de estudos […] Agradecemos toda a ajuda que têm dado à nossa filha, onde tem obtido bons resultados na escola. Ambiente familiar […] As crianças sentem-se em casa.",
+          "nome": "João Filipe Bettencourt",
+          "amarelo": true
+        },
+        {
+          "texto": "Foram 5 anos de uma experiência fantástica! É um prolongamento da família!",
+          "nome": "Carla Ferreira Pinto de Jesus",
+          "amarelo": false
+        }
+      ]
+    },
+    {
+      "tipo": "blog",
+      "id": "blog",
+      "layout": "",
+      "antetitulo": "Blog",
+      "titulo": "Ideias para estudar melhor",
+      "intro": "Conselhos práticos para pais e alunos do Ensino Básico, escritos pela nossa equipa e sempre com fontes."
+    },
+    {
+      "tipo": "perguntas",
+      "id": "faq",
+      "layout": "",
+      "antetitulo": "Perguntas frequentes",
+      "titulo": "Ainda com dúvidas? Respondemos.",
+      "itens": [
+        {
+          "q": "Que anos de escolaridade acompanham?",
+          "a": "Acompanhamos alunos do 1.º ao 9.º ano de escolaridade, ou seja, todo o Ensino Básico (1.º, 2.º e 3.º ciclos). O apoio é ajustado ao ano e às disciplinas de cada aluno."
+        },
+        {
+          "q": "Fazem explicações individuais?",
+          "a": "Sim. Além do apoio ao estudo em grupo, damos explicações individuais e em pequeno grupo, com professores especializados e um plano ajustado às dificuldades de cada aluno."
+        },
+        {
+          "q": "Têm transporte e refeições?",
+          "a": "Sim. Asseguramos o transporte entre a escola e o centro e disponibilizamos refeições e lanches, para que o dia do seu filho decorra com tranquilidade e segurança."
+        },
+        {
+          "q": "Qual é a dimensão dos grupos?",
+          "a": "Trabalhamos em grupos pequenos para garantir atenção personalizada. Assim cada aluno é acompanhado de perto e sente-se à vontade para colocar dúvidas."
+        },
+        {
+          "q": "O Bloco de Notas é um ATL?",
+          "a": "Muitos pais procuram-nos como ATL, e o dia a dia é parecido: ficamos com o seu filho depois das aulas, das 7h30 às 19h00, com transporte da escola, almoço e lanche. A diferença é que somos um centro de estudos: esse tempo é passado a fazer os trabalhos e a estudar com professores, em grupos pequenos. Explicamos as diferenças no blog, no artigo «Centro de estudos ou ATL: diferenças e como escolher»."
+        },
+        {
+          "q": "Como comunicam com os pais?",
+          "a": "Damos feedback regular sobre o progresso, o comportamento e os resultados de cada aluno, por contacto direto e sempre que necessário, para que os pais estejam sempre a par."
+        },
+        {
+          "q": "Como posso marcar uma visita?",
+          "a": "Basta contactar-nos por telefone, WhatsApp ou email. Marcamos uma visita ao espaço, onde explicamos o funcionamento e esclarecemos todas as questões, sem compromisso."
+        },
+        {
+          "q": "Têm atividades de verão?",
+          "a": "Sim. Durante o verão organizamos atividades como praia, passeios e piqueniques, combinando lazer, convívio e momentos de estudo quando necessário."
+        },
+        {
+          "q": "Quais são os horários e valores?",
+          "a": "Estamos abertos de segunda a sexta-feira, das 7h30 às 19h00. Os valores dependem dos serviços pretendidos (apoio ao estudo, explicações, transporte e refeições). Contacte-nos para uma proposta ajustada às suas necessidades."
+        }
+      ]
+    },
+    {
+      "tipo": "contactos",
+      "id": "contactos",
+      "layout": "",
+      "antetitulo": "Contactos",
+      "titulo": "Venha conhecer-nos",
+      "texto": "Estamos a um telefonema de distância. Marque uma visita sem compromisso e conheça o espaço."
     }
-  },
-  "stats": [
-    {
-      "value": "4,9",
-      "suffix": "★",
-      "label": "Avaliação no Google"
-    },
-    {
-      "value": "1.º–9.º",
-      "label": "Do 1.º ao 9.º ano"
-    },
-    {
-      "value": "Diário",
-      "label": "Apoio ao estudo"
-    },
-    {
-      "value": "Incluídos",
-      "label": "Transporte e refeições"
-    }
-  ],
-  "services": {
-    "eyebrow": "Serviços",
-    "heading": "Tudo o que o seu filho precisa, num só lugar",
-    "lede": "Do acompanhamento diário às explicações individuais, com a logística do dia a dia resolvida.",
-    "intro": ""
-  },
-  "whyUs": {
-    "eyebrow": "Porquê Nós",
-    "heading": "Sem promessas exageradas. Apenas progresso consistente.",
-    "lede": "Cada criança aprende de forma diferente. Por isso dedicamo-nos a entender as necessidades de cada aluno, com apoio personalizado e adaptado ao ritmo de cada um.",
-    "pledgeLabel": "Compromisso Bloco de Notas",
-    "pledge": "Comprometemo-nos com um acompanhamento próximo, honesto e consistente, e com resultados construídos passo a passo.",
-    "imagem": "",
-    "imagemAlt": "",
-    "items": [
-      {
-        "title": "Professores experientes",
-        "text": "Uma equipa que domina as matérias e compreende as dificuldades comuns dos alunos. Explicamos de forma clara, para construir bases sólidas."
-      },
-      {
-        "title": "Ambiente de estudo positivo",
-        "text": "Grupos pequenos onde os alunos se sentem motivados e confortáveis. Cada um recebe atenção e sente-se incluído e ouvido."
-      },
-      {
-        "title": "Estratégias de estudo práticas",
-        "text": "Ensinamos mais do que a matéria: mostramos como estudar de forma eficiente, com métodos úteis em todo o percurso académico."
-      },
-      {
-        "title": "Foco em resultados reais",
-        "text": "Trabalhamos com objetivos claros e alcançáveis, apoiando cada aluno passo a passo."
-      },
-      {
-        "title": "Comunicação com os pais",
-        "text": "Feedback regular sobre o progresso dos seus filhos, para que todos estejam envolvidos no processo de aprendizagem."
-      }
-    ]
-  },
-  "gallery": {
-    "eyebrow": "O Espaço",
-    "heading": "Um lugar para estudar e para conviver",
-    "lede": "Salas de estudo, zona de informática e espaço de convívio com matraquilhos e ténis de mesa.",
-    "photos": [
-      {
-        "src": "/img/sala-de-convivio.webp",
-        "alt": "Sala de convívio do Bloco de Notas, com matraquilhos, sofás e paredes coloridas",
-        "short": "Sala de convívio com matraquilhos, sofás e paredes coloridas",
-        "feature": true
-      },
-      {
-        "src": "/img/entrada.webp",
-        "alt": "Entrada do Bloco de Notas com o mural da mascote e escadas em mármore",
-        "short": "Entrada do Bloco de Notas com mural da mascote",
-        "feature": false
-      },
-      {
-        "src": "/img/corredor.webp",
-        "alt": "Corredor de acesso às salas de estudo do centro",
-        "short": "Corredor de acesso às salas de estudo",
-        "feature": false
-      },
-      {
-        "src": "/img/sala-de-estudo-biblioteca.webp",
-        "alt": "Sala de estudo com mesas de trabalho e biblioteca de apoio",
-        "short": "Sala de estudo com biblioteca de apoio",
-        "feature": false
-      },
-      {
-        "src": "/img/zona-de-informatica.webp",
-        "alt": "Zona de informática com computadores para os alunos",
-        "short": "Zona de informática com computadores",
-        "feature": false
-      },
-      {
-        "src": "/img/sala-de-jogos.webp",
-        "alt": "Sala de jogos com matraquilhos, sofás e zona de convívio",
-        "short": "Sala de jogos com matraquilhos e zona de convívio",
-        "feature": true
-      },
-      {
-        "src": "/img/casas-de-banho.webp",
-        "alt": "Instalações sanitárias do centro de estudos, limpas e cuidadas",
-        "short": "Instalações sanitárias do centro de estudos",
-        "feature": false
-      },
-      {
-        "src": "/img/gabinete.webp",
-        "alt": "Gabinete de coordenação e atendimento aos pais",
-        "short": "Gabinete de coordenação e atendimento aos pais",
-        "feature": false
-      },
-      {
-        "src": "/img/zona-de-espera.webp",
-        "alt": "Zona de espera e receção com o mural do Bloco de Notas",
-        "short": "Zona de espera com mural do Bloco de Notas",
-        "feature": false
-      },
-      {
-        "src": "/img/sala-de-estudo.webp",
-        "alt": "Sala de estudo com mesas de trabalho, quadro e boa luz natural",
-        "short": "Sala de estudo com mesas de trabalho",
-        "feature": false
-      }
-    ]
-  },
-  "testimonials": {
-    "heading": "O que dizem as famílias",
-    "items": [
-      {
-        "quote": "Bloco de Notas é mais do que um Centro de Estudos, é apoio, é educação, é aconchego, é proteção... É família! Tenho a minha filha a frequentar desde o 5.º ano e já vai para o 8.º e sente que no Bloco é muito feliz, é o seu Porto Seguro.",
-        "name": "Elizabete Andrade",
-        "yellow": false
-      },
-      {
-        "quote": "Excelente ATL/centro de estudos […] Agradecemos toda a ajuda que têm dado à nossa filha, onde tem obtido bons resultados na escola. Ambiente familiar […] As crianças sentem-se em casa.",
-        "name": "João Filipe Bettencourt",
-        "yellow": true
-      },
-      {
-        "quote": "Foram 5 anos de uma experiência fantástica! É um prolongamento da família!",
-        "name": "Carla Ferreira Pinto de Jesus",
-        "yellow": false
-      }
-    ]
-  },
-  "blog": {
-    "eyebrow": "Blog",
-    "heading": "Ideias para estudar melhor",
-    "lede": "Conselhos práticos para pais e alunos do Ensino Básico, escritos pela nossa equipa e sempre com fontes."
-  },
-  "faq": {
-    "eyebrow": "Perguntas frequentes",
-    "heading": "Ainda com dúvidas? Respondemos.",
-    "items": [
-      {
-        "q": "Que anos de escolaridade acompanham?",
-        "a": "Acompanhamos alunos do 1.º ao 9.º ano de escolaridade, ou seja, todo o Ensino Básico (1.º, 2.º e 3.º ciclos). O apoio é ajustado ao ano e às disciplinas de cada aluno."
-      },
-      {
-        "q": "Fazem explicações individuais?",
-        "a": "Sim. Além do apoio ao estudo em grupo, damos explicações individuais e em pequeno grupo, com professores especializados e um plano ajustado às dificuldades de cada aluno."
-      },
-      {
-        "q": "Têm transporte e refeições?",
-        "a": "Sim. Asseguramos o transporte entre a escola e o centro e disponibilizamos refeições e lanches, para que o dia do seu filho decorra com tranquilidade e segurança."
-      },
-      {
-        "q": "Qual é a dimensão dos grupos?",
-        "a": "Trabalhamos em grupos pequenos para garantir atenção personalizada. Assim cada aluno é acompanhado de perto e sente-se à vontade para colocar dúvidas."
-      },
-      {
-        "q": "O Bloco de Notas é um ATL?",
-        "a": "Muitos pais procuram-nos como ATL, e o dia a dia é parecido: ficamos com o seu filho depois das aulas, das 7h30 às 19h00, com transporte da escola, almoço e lanche. A diferença é que somos um centro de estudos: esse tempo é passado a fazer os trabalhos e a estudar com professores, em grupos pequenos. Explicamos as diferenças no blog, no artigo «Centro de estudos ou ATL: diferenças e como escolher»."
-      },
-      {
-        "q": "Como comunicam com os pais?",
-        "a": "Damos feedback regular sobre o progresso, o comportamento e os resultados de cada aluno, por contacto direto e sempre que necessário, para que os pais estejam sempre a par."
-      },
-      {
-        "q": "Como posso marcar uma visita?",
-        "a": "Basta contactar-nos por telefone, WhatsApp ou email. Marcamos uma visita ao espaço, onde explicamos o funcionamento e esclarecemos todas as questões, sem compromisso."
-      },
-      {
-        "q": "Têm atividades de verão?",
-        "a": "Sim. Durante o verão organizamos atividades como praia, passeios e piqueniques, combinando lazer, convívio e momentos de estudo quando necessário."
-      },
-      {
-        "q": "Quais são os horários e valores?",
-        "a": "Estamos abertos de segunda a sexta-feira, das 7h30 às 19h00. Os valores dependem dos serviços pretendidos (apoio ao estudo, explicações, transporte e refeições). Contacte-nos para uma proposta ajustada às suas necessidades."
-      }
-    ]
-  },
-  "contact": {
-    "eyebrow": "Contactos",
-    "heading": "Venha conhecer-nos",
-    "lede": "Estamos a um telefonema de distância. Marque uma visita sem compromisso e conheça o espaço."
-  },
-  "seccoesExtra": []
+  ]
 }
