@@ -14,7 +14,7 @@ import Footer from "../components/Footer.astro";
 import ExtraSections from "../components/ExtraSections.astro";
 import SectionLibrary from "../components/SectionLibrary.astro";
 import { faq, hero, homeSeo, site } from "../data/site.js";
-import { business, graph, ids, serviceNodes, webPage, website } from "../data/schema.js";
+import { graph, ids, serviceNodes, webPage, website } from "../data/schema.js";
 
 const url = `${site.url}/`;
 // Teialoom CMS 1.10.0: the SEO panel (home.json `seo`). Google's title and
@@ -38,7 +38,6 @@ const share = homeSeo.share;
 // Generated from the same arrays the page renders (services, FAQ), so the
 // markup and the page can't drift. See src/data/schema.js.
 const jsonLd = graph(
-  business,
   website,
   webPage({ url, name: title, description, extra: { mainEntity: { "@id": ids.business } } }),
   ...serviceNodes(),

@@ -3,7 +3,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { site } from "../data/site.js";
-import { breadcrumbList, business, graph, webPage, website } from "../data/schema.js";
+import { cmsProfile } from "../data/cms.js";
+import { breadcrumbList, graph, webPage, website } from "../data/schema.js";
 
 const url = `${site.url}/privacidade`;
 const title = "Política de Privacidade — Bloco de Notas · Centro de Estudos";
@@ -11,7 +12,6 @@ const description =
   "Política de Privacidade do Bloco de Notas · Centro de Estudos em Vila Nova de Gaia. Como recolhemos, usamos e protegemos os seus dados pessoais ao abrigo do RGPD.";
 
 const jsonLd = graph(
-  business,
   website,
   webPage({ url, name: title, description, breadcrumb: true }),
   breadcrumbList(url, [["Início", `${site.url}/`], ["Política de Privacidade", url]]),
@@ -53,9 +53,9 @@ const jsonLd = graph(
       <h2>1. Quem é o responsável pelos seus dados</h2>
       <div class="card">
         <p><strong>Bloco de Notas — Centro de Estudos</strong></p>
-        <p>{site.street}, {site.locality}</p>
-        <p>Email: <a href={`mailto:${site.email}`}>{site.email}</a></p>
-        <p>Telefone: <a href={site.phoneHref}>{site.phone}</a></p>
+        <p {...cmsProfile("moradas.0")}>{site.street}, {site.locality}</p>
+        <p>Email: <a href={`mailto:${site.email}`} {...cmsProfile("contactos.email")}>{site.email}</a></p>
+        <p>Telefone: <a href={site.phoneHref} {...cmsProfile("contactos.telefone")}>{site.phone}</a></p>
       </div>
 
       <h2>2. Que dados recolhemos</h2>

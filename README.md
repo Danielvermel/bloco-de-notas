@@ -23,7 +23,11 @@ src/
   data/site.js     conteúdo do site — moradas, serviços, testemunhos, FAQ…
   data/servicos.js texto das páginas de serviço (/servicos/<slug>)
   data/blog.js     lista dos artigos publicados, datas e tempo de leitura
-  data/schema.js   JSON-LD partilhado: o negócio (@id /#business), o site e cada página
+  content/negocio.json  o perfil do negócio (nome, contactos, morada, horário, redes),
+                   editado em «O meu negócio» no Teialoom CMS
+  data/negocio.js  ajudas do perfil (JSON-LD do negócio, horários, linhas legais)
+  data/schema.js   JSON-LD partilhado: o site e cada página, que apontam para o negócio
+                   (@id /#business, gerado do perfil por components/JsonLd.astro)
   layouts/         estrutura HTML partilhada (meta tags, JSON-LD, tipos de letra)
   components/      cabeçalho, rodapé e as secções da página inicial
   pages/           index.astro · privacidade.astro · 404.astro · blog.astro ·
@@ -35,8 +39,9 @@ wrangler.toml      configuração da Cloudflare (serve ./dist)
 
 ### Onde alterar o conteúdo
 
-Quase tudo o que é texto ou dados vive em `src/data/site.js`: contactos,
-horários, serviços, motivos («Porquê Nós»), fotografias da galeria,
+O nome, os contactos, a morada, o horário e as redes sociais vivem em
+`src/content/negocio.json` (o perfil do negócio, editado em «O meu negócio» no
+Teialoom CMS). O resto do texto e dos dados chega a `src/data/site.js`: serviços, motivos («Porquê Nós»), fotografias da galeria,
 testemunhos e as perguntas frequentes. As FAQ alimentam ao mesmo tempo a
 secção visível e o JSON-LD `FAQPage`, por isso basta editá-las num sítio.
 

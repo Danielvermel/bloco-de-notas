@@ -10,9 +10,8 @@ import { getPublishedPosts } from "../data/blog.js";
  */
 export async function GET() {
   const posts = await getPublishedPosts();
-  // "07:30" -> "7h30", the way the page prints it.
-  const h = (t) => t.replace(/^0/, "").replace(":", "h");
-  const hours = `segunda a sexta-feira, das ${h(site.opens)} às ${h(site.closes)}`;
+  // The opening hours from the business profile, written out (site.js).
+  const hours = site.hoursLong;
   const lines = [
     `# ${site.name}`,
     "",

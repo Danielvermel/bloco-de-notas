@@ -1,0 +1,92 @@
+---
+/**
+ * One set of opening hours from src/content/negocio.json (SITE-CONTRACT.md, 2c), days with
+ * the same hours grouped ("Segunda a Sexta"), closed days as "Encerrado", then the closures
+ * (`fechos`) that have not ended yet at build time.
+ *
+ *   <Hours negocio={negocio} />                         the first set
+ *   <Hours negocio={negocio} set={1} title badge />     the second, with its name and "Aberto agora"
+ *
+ * Props:
+ *   negocio        the parsed negocio.json (required)
+ *   set            index into negocio.horarios (default 0), or an hours set object
+ *   lang           "pt" (default) or "en"
+ *   title          true shows the set's name ("Atendimento") as a heading; a string replaces it
+ *   headingLevel   2 to 6 for that heading (default 3)
+ *   badge          true adds an "Aberto agora" badge, shown by a tiny inline script in the
+ *                  visitor's browser (the site is static), on Lisbon time, or London time
+ *                  for UK businesses. Without JavaScript the badge stays hidden.
+ *   closures       false hides the upcoming closures (default true); closuresLimit (3)
+ *
+ * The only client JavaScript in the kit's profile components is the badge's script, emitted
+ * once per page and only when badge is set. It also hides closures that ended after the build.
+ * Not editable in place: preview builds mark it with data-cms-profile.
+ */
+import { cmsProfile } from "../data/cms.js";
+import { closureLabel, hoursRows, isOpenAt, timeZoneFor, todayIn, upcomingClosures } from "../data/negocio.js";
+
+const { negocio, set = 0, lang = "pt", title = false, headingLevel = 3, badge = false, closures = true, closuresLimit = 3 } = Astro.props;
+const en = lang === "en";
+const hours = typeof set === "number" ? (negocio?.horarios || [])[set] : set;
+const path = typeof set === "number" ? `horarios.${set}` : "horarios";
+const rows = hoursRows(hours, lang);
+const tz = timeZoneFor(negocio);
+const soon = closures ? upcomingClosures(negocio?.fechos, todayIn(tz), closuresLimit) : [];
+const heading = typeof title === "string" ? title : title ? hours?.nome : "";
+const H = `h${Math.min(6, Math.max(2, Number(headingLevel) || 3))}`;
+// The badge's script once per page.
+const locals = Astro.locals as Record<string, unknown>;
+const withScript = badge && rows.length > 0 && !locals.teiaOpenNow;
+if (withScript) locals.teiaOpenNow = true;
+const script = `(function(){var isOpenAt=${isOpenAt.toString()};function run(){var b=document.querySelectorAll("[data-teia-open]");for(var i=0;i<b.length;i++){try{var e=b[i];if(isOpenAt({dias:JSON.parse(e.getAttribute("data-teia-open"))},JSON.parse(e.getAttribute("data-teia-fechos")||"[]"),Date.now(),e.getAttribute("data-teia-tz")))e.hidden=false}catch(x){}}var c=document.querySelectorAll("[data-teia-ate]");for(var j=0;j<c.length;j++){try{var t=new Intl.DateTimeFormat("en-CA",{timeZone:c[j].getAttribute("data-teia-tz")}).format(new Date());if(c[j].getAttribute("data-teia-ate")<t)c[j].hidden=true}catch(x){}}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",run):run()})();`;
+---
+
+{rows.length > 0 && (
+  <div class="teia-hours" {...cmsProfile(path)}>
+    {(heading || badge) && (
+      <div class="teia-hours-head">
+        {heading && <H class="teia-hours-title">{heading}</H>}
+        {badge && (
+          <span class="teia-hours-badge" data-teia-open={JSON.stringify(hours.dias)} data-teia-fechos={JSON.stringify(negocio?.fechos || [])} data-teia-tz={tz} hidden>
+            {en ? "Open now" : "Aberto agora"}
+          </span>
+        )}
+      </div>
+    )}
+    <table class="teia-hours-table">
+      <tbody>
+        {rows.map((r) => (
+          <tr class:list={{ "is-closed": !r.times }}>
+            <th scope="row">{r.label}</th>
+            <td>{r.times || (en ? "Closed" : "Encerrado")}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    {hours?.notas && <p class="teia-hours-notes">{hours.notas}</p>}
+    {soon.length > 0 && (
+      <div class="teia-hours-closures" {...cmsProfile("fechos")}>
+        <p class="teia-hours-closures-title">{en ? "Closed on" : "Encerrado em"}</p>
+        <ul>
+          {soon.map((f) => <li data-teia-ate={badge ? f.ate || f.de : undefined} data-teia-tz={badge ? tz : undefined}>{closureLabel(f, lang)}</li>)}
+        </ul>
+      </div>
+    )}
+  </div>
+)}
+{withScript && <script is:inline set:html={script} />}
+
+<style>
+  .teia-hours-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.75em; margin-bottom: 0.5em; }
+  .teia-hours-title { margin: 0; }
+  .teia-hours-badge { display: inline-block; padding: 0.15em 0.6em; border-radius: 999px; font-size: 0.8125em; font-weight: 600; background: var(--mint, #e7f0ec); color: var(--teal-dark, var(--teal, #0a3f39)); }
+  .teia-hours-badge[hidden] { display: none; }
+  .teia-hours-table { border-collapse: collapse; width: 100%; max-width: 28rem; }
+  .teia-hours-table th, .teia-hours-table td { padding: 0.3em 0; text-align: left; vertical-align: top; font-weight: inherit; }
+  .teia-hours-table th { padding-right: 1.5em; color: var(--ink, inherit); }
+  .teia-hours-table .is-closed td { opacity: 0.7; }
+  .teia-hours-notes, .teia-hours-closures { margin-top: 0.75em; }
+  .teia-hours-closures-title { margin: 0 0 0.25em; font-weight: 600; }
+  .teia-hours-closures ul { margin: 0; padding-left: 1.1em; }
+  .teia-hours-closures li[hidden] { display: none; }
+</style>

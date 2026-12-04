@@ -1,6 +1,7 @@
 ---
-import { cms, cmsOn, SITE, TEXTOS } from "../data/cms.js";
-import { footerNav, site, textos } from "../data/site.js";
+import { cms, cmsOn, cmsProfile, SITE, TEXTOS } from "../data/cms.js";
+import { footerNav, negocio, site, textos } from "../data/site.js";
+import LegalFooter from "./LegalFooter.astro";
 
 const { prefix = "", homeHref = "#topo", rating = false } = Astro.props;
 const buildYear = new Date().getFullYear();
@@ -45,10 +46,10 @@ const buildYear = new Date().getFullYear();
       <div class="footer-contact">
         <h3 {...cms(TEXTOS, "rodape.contactos")}>{textos.rodape.contactos}</h3>
         <address>
-          {cmsOn ? <span {...cms(SITE, "street")}>{site.street}</span> : site.street}<br />
-          {cmsOn ? <span {...cms(SITE, "locality")}>{site.locality}</span> : site.locality}<br />
-          <a href={site.phoneHref} {...cms(SITE, "phone")}>{site.phone}</a><br />
-          <a href={`mailto:${site.email}`} {...cms(SITE, "email")}>{site.email}</a>
+          {cmsOn ? <span {...cmsProfile("moradas.0.rua")}>{site.street}</span> : site.street}<br />
+          {cmsOn ? <span {...cmsProfile("moradas.0.localidade")}>{site.locality}</span> : site.locality}<br />
+          <a href={site.phoneHref} {...cmsProfile("contactos.telefone")}>{site.phone}</a><br />
+          <a href={`mailto:${site.email}`} {...cmsProfile("contactos.email")}>{site.email}</a>
         </address>
       </div>
       <div>
@@ -77,6 +78,9 @@ const buildYear = new Date().getFullYear();
       </p>
       <p><a href="/privacidade" {...cms(TEXTOS, "rodape.privacidade")}>{textos.rodape.privacidade}</a></p>
     </div>
+    {/* The legal lines and the Livro de Reclamações link, from src/content/negocio.json
+        (SITE-CONTRACT 2c). The privacy link is already in the row above. */}
+    <LegalFooter negocio={negocio} class="footer-legal" />
   </div>
 </footer>
 
@@ -174,6 +178,23 @@ const buildYear = new Date().getFullYear();
     text-decoration-color: rgba(var(--footer-muted-rgb), 0.6);
   }
   .footer-bottom a.footer-dev-link:hover {
+    text-decoration-color: currentColor;
+  }
+  .site-footer .footer-legal {
+    padding-top: 14px;
+    font-size: calc(13.5px * var(--fs-body,1));
+    color: var(--footer-muted);
+  }
+  .site-footer .footer-legal a {
+    color: var(--footer-muted);
+    font-size: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    text-decoration-color: rgba(var(--footer-muted-rgb), 0.6);
+  }
+  .site-footer .footer-legal a:hover {
+    color: var(--yellow);
     text-decoration-color: currentColor;
   }
 

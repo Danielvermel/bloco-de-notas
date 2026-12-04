@@ -4,7 +4,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { site, textos } from "../data/site.js";
 import { cms, TEXTOS } from "../data/cms.js";
-import { breadcrumbList, business, graph, ids, webPage, website } from "../data/schema.js";
+import { breadcrumbList, graph, ids, webPage, website } from "../data/schema.js";
 import { formatDate, getPublishedPosts, readingTime } from "../data/blog.js";
 
 const posts = await getPublishedPosts();
@@ -16,7 +16,6 @@ const description =
   "Conselhos práticos para pais e alunos do 1.º ao 9.º ano: métodos de estudo, regresso às aulas, calendário escolar, leitura e muito mais, sempre com fontes.";
 
 const jsonLd = graph(
-  business,
   website,
   webPage({ url, name: title, description, type: "CollectionPage", breadcrumb: true, extra: { mainEntity: { "@id": `${url}#blog` } } }),
   breadcrumbList(url, [["Início", `${site.url}/`], ["Blog", url]]),

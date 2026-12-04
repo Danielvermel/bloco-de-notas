@@ -1,7 +1,9 @@
 /**
- * The site's content, built from the JSON the CMS edits (.pages.yml):
- * src/content/site.json (business details), src/content/pages/home.json
- * (homepage) and src/content/servicos/<slug>.json (one per service).
+ * The site's content, built from the JSON the CMS edits: src/content/negocio.json (the
+ * business profile: name, contacts, address, hours, social links; edited in the CMS's
+ * "O meu negócio" page, SITE-CONTRACT 2c), src/content/site.json (the rest of the site's
+ * details), src/content/pages/home.json (homepage) and src/content/servicos/<slug>.json
+ * (one per service).
  *
  * Anything exported here is rendered into the page *and* into the structured
  * data (JSON-LD), so the two cannot drift apart: the FAQ block and the
@@ -15,11 +17,16 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { imageMetadata } from "astro/assets/utils";
 import details from "../content/site.json";
+import negocio from "../content/negocio.json";
 import home from "../content/pages/home.json";
 import textos from "../content/textos.json";
+import { hoursRows, telHref, whatsappHref } from "./negocio.js";
 
 /** Site-wide interface texts (menu, buttons, footer, form labels...), src/content/textos.json. */
 export { textos };
+
+/** The business profile (src/content/negocio.json), for the kit's components. */
+export { negocio };
 
 /** Intrinsic size of a file in public/, read at build time so nobody types it. */
 async function sizeOf(src) {
@@ -29,40 +36,65 @@ async function sizeOf(src) {
 
 // "07:30" -> "7h30", the way the page prints times.
 const hm = (t) => t.replace(/^0/, "").replace(":", "h");
-const phoneE164 = details.phone.replace(/[^\d+]/g, "");
+
+const contactos = negocio.contactos ?? {};
+const address = negocio.moradas?.[0] ?? {};
+const phone = String(contactos.telefone ?? "").trim();
+const phoneE164 = phone.replace(/[^\d+]/g, "");
+// The first hours set, days with the same hours grouped (negocio.js), open days only.
+const openRows = hoursRows(negocio.horarios?.[0]).filter((r) => r.times);
+const SHORT_DAYS = { seg: "Seg", ter: "Ter", qua: "Qua", qui: "Qui", sex: "Sex", sab: "Sáb", dom: "Dom" };
+const LONG_DAYS = { seg: "segunda", ter: "terça", qua: "quarta", qui: "quinta", sex: "sexta", sab: "sábado", dom: "domingo" };
+const WEEKDAYS = ["seg", "ter", "qua", "qui", "sex"];
+const ranges = (times) => times.split(", ").map((r) => r.split("–").map(hm));
+// "Seg–Sex · 7h30–19h00", as the contact section and the service pages print it.
+const hoursShort = openRows
+  .map((r) => {
+    const days = r.days.length > 1 ? `${SHORT_DAYS[r.days[0]]}–${SHORT_DAYS[r.days.at(-1)]}` : SHORT_DAYS[r.days[0]];
+    return `${days} · ${ranges(r.times).map(([a, b]) => `${a}–${b}`).join(", ")}`;
+  })
+  .join(" · ");
+// "segunda a sexta-feira, das 7h30 às 19h00", as llms.txt writes it.
+const dayLong = (d, last) => (last && WEEKDAYS.includes(d) ? `${LONG_DAYS[d]}-feira` : LONG_DAYS[d]);
+const hoursLong = openRows
+  .map((r) => {
+    const days = r.days.length > 1 ? `${dayLong(r.days[0], false)} a ${dayLong(r.days.at(-1), true)}` : dayLong(r.days[0], true);
+    return `${days}, ${ranges(r.times).map(([a, b]) => `das ${a} às ${b}`).join(" e ")}`;
+  })
+  .join("; ");
 
 export const site = {
   url: "https://blocodenotas.com.pt",
-  name: details.name,
+  name: negocio.identidade?.nome,
   shortName: details.shortName,
   tagline: details.tagline,
-  phone: details.phone,
-  phoneHref: `tel:${phoneE164}`,
+  phone,
+  phoneHref: telHref(phone),
   phoneE164,
   // As said on the phone: "+351 910 533 646" -> "910 533 646".
-  phoneSpoken: details.phone.replace(/^\+351\s*/, ""),
-  whatsapp: `https://wa.me/${phoneE164.replace("+", "")}`,
-  email: details.email,
-  street: details.street,
-  locality: details.locality,
-  postalCode: details.postalCode,
-  country: "PT",
+  phoneSpoken: phone.replace(/^\+351\s*/, ""),
+  whatsapp: whatsappHref(contactos.whatsapp || phone),
+  email: contactos.email,
+  street: address.rua,
+  locality: address.localidade,
+  postalCode: address.codigoPostal,
+  country: negocio.identidade?.pais ?? "PT",
   mapsLink: details.mapsLink,
-  // The Google Maps listing, where the reviews are shown.
-  reviewsLink: details.reviewsLink,
+  // The Google Maps listing, where the reviews are shown (the profile's Google link).
+  reviewsLink: negocio.redes?.google || details.mapsLink,
   // Not in the CMS: the street map (scripts/build-street-map.mjs) is drawn
-  // around these, so moving them means rebuilding the map too.
+  // around these, so moving them means rebuilding the map too. The profile's
+  // address carries the same point for the business's JSON-LD.
   lat: 41.1065368,
   lng: -8.6017534,
-  hours: `Seg–Sex · ${hm(details.opens)}–${hm(details.closes)}`,
-  opens: details.opens,
-  closes: details.closes,
+  hours: hoursShort,
+  hoursLong,
   rating: details.rating,
   ratingValue: details.rating.replace(",", "."),
   // The one place the number of Google reviews is written.
   reviewCount: details.reviewCount,
-  instagram: details.instagram,
-  facebook: details.facebook,
+  instagram: negocio.redes?.instagram,
+  facebook: negocio.redes?.facebook,
   footerText: details.footerText,
   ogImage: "/img/og-image.jpg",
   developer: { name: "teialoom.com", url: "https://teialoom.com" },

@@ -1,0 +1,100 @@
+---
+/**
+ * A contact bar fixed to the bottom of the screen on phones (SITE-CONTRACT.md, 2c): call,
+ * WhatsApp (only when negocio.contactos.whatsapp is set) and the site's main goal from
+ * negocio.objetivo.principal. Hidden on wide screens unless `desktop` is set. It leaves a
+ * spacer of its own height at the end of the page, so it never covers the footer, and keeps
+ * clear of the iPhone home indicator (safe-area inset). No JavaScript.
+ *
+ *   <ContactBar negocio={negocio} goalHref="/#orcamento" />     put it at the end of <body>
+ *
+ * Props:
+ *   negocio        the parsed negocio.json (required)
+ *   lang           "pt" (default) or "en"
+ *   goalHref       where the main goal leads when it is orcamento (quote), marcar (booking)
+ *                  or contacto (form), e.g. "/#orcamento". For visitar it defaults to a Google
+ *                  Maps link of the public address. Without an href that goal gets no button.
+ *   goalLabel      overrides the goal button's label
+ *   whatsappText   optional message pre-filled in WhatsApp
+ *   desktop        true keeps the bar on wide screens too (default false)
+ *
+ * The emphasised button is the goal: ligar emphasises the call button, whatsapp the WhatsApp
+ * one, otherwise the goal's own button (or the call button when it has no href).
+ * Not editable in place: preview builds mark each button with data-cms-profile.
+ */
+import { cmsProfile } from "../data/cms.js";
+import { mapsHref, publicAddress, telHref, whatsappHref } from "../data/negocio.js";
+
+const { negocio, lang = "pt", goalHref, goalLabel, whatsappText, desktop = false } = Astro.props;
+const en = lang === "en";
+const c = negocio?.contactos || {};
+const goal = negocio?.objetivo?.principal || "";
+const call = telHref(c.telefone);
+const wa = whatsappHref(c.whatsapp, whatsappText);
+const GOAL_LABELS = {
+  orcamento: en ? "Get a quote" : "Pedir orçamento",
+  marcar: en ? "Book" : "Marcar",
+  contacto: en ? "Contact us" : "Contactar",
+  visitar: en ? "Directions" : "Como chegar",
+};
+const goalUrl = goal in GOAL_LABELS ? goalHref || (goal === "visitar" ? mapsHref(publicAddress(negocio)) : null) : null;
+const primary = goal === "whatsapp" && wa ? "whatsapp" : goalUrl ? "goal" : call ? "call" : "whatsapp";
+const phone = String(c.telefone || "").trim();
+const buttons = [
+  call && { kind: "call", href: call, label: en ? "Call" : "Ligar", aria: `${en ? "Call" : "Ligar para"} ${phone}`, path: "contactos.telefone" },
+  wa && { kind: "whatsapp", href: wa, label: "WhatsApp", aria: en ? "Message us on WhatsApp (opens in a new tab)" : "Enviar mensagem no WhatsApp (abre num novo separador)", path: "contactos.whatsapp", external: true },
+  goalUrl && { kind: "goal", href: goalUrl, label: goalLabel || GOAL_LABELS[goal], aria: undefined, path: "objetivo.principal", external: /^https:/.test(goalUrl) },
+].filter(Boolean);
+---
+
+{buttons.length > 0 && (
+  <>
+    <div class:list={["teia-cbar-spacer", { "is-desktop": desktop }]} aria-hidden="true"></div>
+    <div class:list={["teia-cbar", { "is-desktop": desktop }]} role="region" aria-label={en ? "Quick contacts" : "Contactos rápidos"}>
+      {buttons.map((b) => (
+        <a
+          class:list={["teia-cbar-btn", `is-${b.kind}`, { "is-primary": b.kind === primary }]}
+          href={b.href}
+          aria-label={b.aria}
+          target={b.external ? "_blank" : undefined}
+          rel={b.external ? "noopener" : undefined}
+          {...cmsProfile(b.path)}
+        >
+          {b.kind === "call" && (
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 4h3l1.3 3.2-1.9 1.2a11 11 0 0 0 4.5 4.5l1.2-1.9L18 12.5v3a1.5 1.5 0 0 1-1.6 1.5A12.5 12.5 0 0 1 5 5.6 1.5 1.5 0 0 1 6.5 4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+          )}
+          {b.kind === "whatsapp" && (
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Zm0 1.8a7.2 7.2 0 1 1-3.7 13.4l-.3-.2-2.4.6.6-2.3-.2-.3A7.2 7.2 0 0 1 12 4.8Zm-2.3 3c-.2 0-.5 0-.7.4-.2.4-.9.9-.9 2.1s.9 2.5 1 2.6c.1.2 1.7 2.8 4.3 3.8 2.1.8 2.5.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.6-.3c-.3-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1-.7-.3-1.4-.6-2.1-1.5-.5-.6-.8-1.3-.9-1.5-.1-.2 0-.4.1-.5l.4-.5.3-.5v-.4c0-.1-.5-1.3-.7-1.8-.2-.4-.4-.4-.5-.4h-.4Z"></path></svg>
+          )}
+          <span>{b.label}</span>
+        </a>
+      ))}
+    </div>
+  </>
+)}
+
+<style>
+  .teia-cbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    display: flex; gap: 8px;
+    padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: var(--paper, #fff);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+  }
+  .teia-cbar-spacer { height: calc(64px + env(safe-area-inset-bottom)); }
+  .teia-cbar-btn {
+    flex: 1 1 0; min-width: 0; min-height: 48px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border-radius: var(--radius-btn, 999px); border: 2px solid var(--teal, #0e5f55);
+    color: var(--teal, #0e5f55); background: transparent;
+    font-weight: 700; font-size: calc(0.9375rem * var(--fs-body, 1)); text-decoration: none;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .teia-cbar-btn.is-primary { background: var(--teal, #0e5f55); color: #fff; }
+  .teia-cbar-btn svg { width: 20px; height: 20px; flex: none; }
+  .teia-cbar-btn:focus-visible { outline: 3px solid var(--yellow, #f6c544); outline-offset: 2px; }
+  @media (min-width: 900px) {
+    .teia-cbar:not(.is-desktop), .teia-cbar-spacer:not(.is-desktop) { display: none; }
+  }
+  @media print { .teia-cbar, .teia-cbar-spacer { display: none; } }
+</style>

@@ -1,12 +1,12 @@
 ---
-import { cmsList, cmsItem, cms, cmsImg, cmsOn, HOME, serviceFile, SITE, TEXTOS } from "../../data/cms.js";
+import { cmsList, cmsItem, cms, cmsImg, cmsOn, cmsProfile, HOME, serviceFile, SITE, TEXTOS } from "../../data/cms.js";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/Header.astro";
 import Contact from "../../components/Contact.astro";
 import Footer from "../../components/Footer.astro";
 import Buttons from "../../components/Buttons.astro";
 import { services, site, testimonials, textos } from "../../data/site.js";
-import { breadcrumbList, business, graph, serviceNode, serviceUrl, webPage, website } from "../../data/schema.js";
+import { breadcrumbList, graph, serviceNode, serviceUrl, webPage, website } from "../../data/schema.js";
 
 export function getStaticPaths() {
   // One page per file in src/content/servicos/ (see site.js).
@@ -19,7 +19,6 @@ const others = services.filter((s) => s.slug !== service.slug);
 const quote = page.testimonial !== undefined ? testimonials[page.testimonial] : null;
 
 const jsonLd = graph(
-  business,
   website,
   webPage({
     url,
@@ -88,7 +87,7 @@ const jsonLd = graph(
         </div>
         <p class="svc-hero-meta">
           <span class="star" aria-hidden="true">★</span>
-          {cmsOn ? <span {...cms(SITE, "rating")}>{site.rating}</span> : site.rating} {cmsOn ? <span {...cms(TEXTOS, "rodape.noGoogle")}>{textos.rodape.noGoogle}</span> : textos.rodape.noGoogle} · {site.hours}
+          {cmsOn ? <span {...cms(SITE, "rating")}>{site.rating}</span> : site.rating} {cmsOn ? <span {...cms(TEXTOS, "rodape.noGoogle")}>{textos.rodape.noGoogle}</span> : textos.rodape.noGoogle} · {cmsOn ? <span {...cmsProfile("horarios.0")}>{site.hours}</span> : site.hours}
         </p>
       </div>
       <figure class="svc-hero-photo">

@@ -30,6 +30,16 @@ export const PAGES = new Map([
   ...posts.map((slug) => [`/blog/${slug}`, []]),
 ]);
 
+// The telefone, whatsapp and email destinations, and the number a button may show: from
+// the business profile (src/content/negocio.json, contactos; SITE-CONTRACT 2c), through
+// site.js. The kit's components (Buttons, the quote form) read them from here.
+export const contact = {
+  phoneHref: site.phoneHref,
+  phoneSpoken: site.phoneSpoken,
+  whatsapp: site.whatsapp,
+  email: site.email,
+};
+
 const clean = (path) => (String(path || "/").replace(/\.html$/, "").replace(/\/index$/, "").replace(/\/+$/, "") || "/");
 const warn = (where, message) => console.warn(`[destinos] ${where}: ${message}`);
 
@@ -78,11 +88,11 @@ export function resolveDestination(destino, currentPath, where = "button") {
       return { href: d.url, external: d.url.startsWith("https://") };
     }
     case "telefone":
-      return { href: site.phoneHref, external: false };
+      return { href: contact.phoneHref, external: false };
     case "whatsapp":
-      return { href: site.whatsapp, external: true };
+      return { href: contact.whatsapp, external: true };
     case "email":
-      return { href: `mailto:${site.email}`, external: false };
+      return { href: `mailto:${contact.email}`, external: false };
     default:
       warn(where, `unknown destination ${JSON.stringify(destino)}`);
       return { href: here, external: false };

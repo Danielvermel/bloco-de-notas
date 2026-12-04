@@ -36,3 +36,8 @@ export const cmsImg = (file, src, alt) =>
 // placeholder the editor shows as "click to add".
 export const cmsOptional = (placeholder) => (cmsOn ? { "data-cms-optional": "", "data-cms-placeholder": placeholder } : {});
 export const EMPTY_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'/%3E";
+// The business profile (SITE-CONTRACT.md, 2c): an element drawn from src/content/negocio.json
+// is not edited in place (the CMS's "O meu negócio" page is its source), so it gets no
+// data-cms tag. Preview builds mark it with the profile path it shows instead, so the editor
+// can send a click on it to that page. Live builds carry nothing.
+export const cmsProfile = (path) => (cmsOn ? { "data-cms-profile": path } : {});

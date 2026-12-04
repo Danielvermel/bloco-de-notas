@@ -1,0 +1,73 @@
+{
+  "versao": 1,
+  "negocio": {
+    "familia": "educacao",
+    "tipos": ["explicacoes"],
+    "schemaType": "EducationalOrganization"
+  },
+  "identidade": {
+    "nome": "Bloco de Notas · Centro de Estudos",
+    "formaJuridica": "",
+    "descricao": "Centro de estudos em Vila Nova de Gaia com apoio ao estudo e explicações para alunos do 1.º ao 9.º ano (Ensino Básico), em grupos pequenos, com transporte e refeições.",
+    "diferenciais": [
+      "Professores experientes",
+      "Ambiente de estudo positivo",
+      "Estratégias de estudo práticas",
+      "Foco em resultados reais",
+      "Comunicação com os pais"
+    ],
+    "pais": "PT"
+  },
+  "contactos": {
+    "telefone": "+351 910 533 646",
+    "whatsapp": "+351 910 533 646",
+    "email": "blocodnotas@gmail.com"
+  },
+  "moradas": [
+    {
+      "rua": "Rua de Laborim, 70",
+      "codigoPostal": "4400",
+      "localidade": "Vila Nova de Gaia",
+      "publica": true,
+      "lat": 41.1065368,
+      "lng": -8.6017534
+    }
+  ],
+  "areas": ["Vila Nova de Gaia"],
+  "horarios": [
+    {
+      "nome": "Horário",
+      "dias": {
+        "seg": [["07:30", "19:00"]],
+        "ter": [["07:30", "19:00"]],
+        "qua": [["07:30", "19:00"]],
+        "qui": [["07:30", "19:00"]],
+        "sex": [["07:30", "19:00"]],
+        "sab": [],
+        "dom": []
+      }
+    }
+  ],
+  "fechos": [],
+  "redes": {
+    "facebook": "https://www.facebook.com/CentrodeEstudosBlocodeNotas",
+    "instagram": "https://www.instagram.com/centrodeestudos_blocodenotas/",
+    "google": "https://maps.app.goo.gl/eHxkJRCQUrFBP4hZ9"
+  },
+  "objetivo": { "principal": "contacto", "secundario": "ligar" },
+  "pagamentos": [],
+  "marca": { "idiomas": ["pt"] },
+  "servicos": [
+    { "nome": "Apoio ao Estudo", "descricao": "Acompanhamento pedagógico para alunos do 1.º ao 9.º ano, nas mais diversas disciplinas do Ensino Básico." },
+    { "nome": "Explicações Individuais", "descricao": "Apoio específico do 1.º ao 9.º ano, por professores qualificados e ajustado às dificuldades de cada aluno." },
+    { "nome": "Transporte e Refeições", "descricao": "Transporte entre a escola e o centro, com refeições e lanches assegurados, em conforto e segurança." },
+    { "nome": "Atividades de Verão", "descricao": "Praia, passeios, piqueniques e muito mais: lazer e convívio que criam memórias inesquecíveis." }
+  ],
+  "legal": { "nif": "", "livroReclamacoes": true, "identificadores": {} },
+  "respostas": {
+    "idadesNiveis": ["ciclo1", "ciclo2e3"],
+    "formatoAulas": ["individual", "grupo", "presencial"],
+    "cursosFerias": true,
+    "transporteRefeicoes": ["transporte", "refeicoes"]
+  }
+}

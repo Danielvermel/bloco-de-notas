@@ -1,0 +1,24 @@
+---
+/**
+ * The business's LocalBusiness JSON-LD, built from src/content/negocio.json
+ * (SITE-CONTRACT.md, 2c). Put it once in the layout's <head>: a page must carry exactly one
+ * LocalBusiness block, so remove any hand-written one when adopting this.
+ *
+ *   <JsonLd negocio={negocio} url={Astro.site} logo="https://example.pt/img/logo.png" />
+ *
+ * Props:
+ *   negocio      the parsed negocio.json (required)
+ *   url          the site's address (Astro.site)
+ *   schemaType   optional: a schema.org type, or a list (["Dentist", "MedicalClinic"]).
+ *                Without it the type is negocio.schemaType, which the CMS keeps up to
+ *                date from the chosen trade, else "LocalBusiness".
+ *   logo, image  optional absolute URLs
+ *   id           optional "@id" of the node, for other JSON-LD on the page to point at
+ */
+import { jsonLd } from "../data/negocio.js";
+
+const { negocio, url, schemaType, logo, image, id } = Astro.props;
+const json = jsonLd(negocio, { url, schemaType, logo, image, id });
+---
+
+<script type="application/ld+json" is:inline set:html={json} />

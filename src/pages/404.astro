@@ -6,6 +6,9 @@ import aparencia from "../content/aparencia.json";
 import { FONTS, colorVars, resolveAppearance } from "../data/appearance.js";
 import textos from "../content/textos.json";
 import { cms, TEXTOS } from "../data/cms.js";
+import JsonLd from "../components/JsonLd.astro";
+import { negocio, site } from "../data/site.js";
+import { ids } from "../data/schema.js";
 
 const c = colorVars(aparencia.cores);
 const head = FONTS[resolveAppearance(aparencia).titulos];
@@ -23,6 +26,8 @@ const page404 =
     <meta name="robots" content="noindex" />
     <link rel="icon" href="/img/favicon.ico" sizes="any" />
     <style is:inline set:html={page404}></style>
+    {/* Every page carries the business's one LocalBusiness block (SITE-CONTRACT 2c). */}
+    <JsonLd negocio={negocio} url={`${site.url}/`} id={ids.business} logo={{ "@type": "ImageObject", url: `${site.url}/img/logo.png` }} image={site.url + site.ogImage} />
   </head>
   <body>
     <div class="wrap">

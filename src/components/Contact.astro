@@ -1,11 +1,15 @@
 ---
-import { cms, cmsImg, cmsOn, HOME, serviceFile, SITE, TEXTOS } from "../data/cms.js";
+import { cms, cmsImg, cmsOn, cmsProfile, HOME, serviceFile, SITE, TEXTOS } from "../data/cms.js";
 import StreetMap from "./StreetMap.astro";
 import Buttons from "./Buttons.astro";
-import { formEndpoint, home, interesses, site, textos } from "../data/site.js";
+import { formEndpoint, home, interesses, negocio, site, textos } from "../data/site.js";
+import { closureLabel, todayIn, upcomingClosures } from "../data/negocio.js";
 
 /** `interesse` preselects the form's "Interesse" option (service pages). */
 const { interesse } = Astro.props;
+// Days the centre is closed (the profile's `fechos`, set in "O meu negócio") that have
+// not ended at build time; none today, so nothing is shown.
+const closures = upcomingClosures(negocio.fechos, todayIn("Europe/Lisbon"));
 ---
 
 <section class="section" id="contactos">
@@ -36,7 +40,7 @@ const { interesse } = Astro.props;
             <div class="contact-text">
               <span class="contact-label" {...cms(TEXTOS, "contacto.morada")}>{textos.contacto.morada}</span><span class="contact-value"
                 ><a href={site.mapsLink} rel="noopener" target="_blank"
-                  >{cmsOn ? <span {...cms(SITE, "street")}>{site.street}</span> : site.street}, {cmsOn ? <span {...cms(SITE, "locality")}>{site.locality}</span> : site.locality}</a
+                  >{cmsOn ? <span {...cmsProfile("moradas.0.rua")}>{site.street}</span> : site.street}, {cmsOn ? <span {...cmsProfile("moradas.0.localidade")}>{site.locality}</span> : site.locality}</a
                 ></span
               >
             </div>
@@ -53,7 +57,7 @@ const { interesse } = Astro.props;
             </span>
             <div class="contact-text">
               <span class="contact-label" {...cms(TEXTOS, "contacto.telemovel")}>{textos.contacto.telemovel}</span><span
-                class="contact-value"><a href={site.phoneHref} {...cms(SITE, "phone")}>{site.phone}</a></span
+                class="contact-value"><a href={site.phoneHref} {...cmsProfile("contactos.telefone")}>{site.phone}</a></span
               >
             </div>
           </li>
@@ -76,7 +80,7 @@ const { interesse } = Astro.props;
             </span>
             <div class="contact-text">
               <span class="contact-label" {...cms(TEXTOS, "contacto.email")}>{textos.contacto.email}</span><span class="contact-value"
-                ><a href={`mailto:${site.email}`} {...cms(SITE, "email")}>{site.email}</a></span
+                ><a href={`mailto:${site.email}`} {...cmsProfile("contactos.email")}>{site.email}</a></span
               >
             </div>
           </li>
@@ -94,8 +98,14 @@ const { interesse } = Astro.props;
             </span>
             <div class="contact-text">
               <span class="contact-label" {...cms(TEXTOS, "contacto.horario")}>{textos.contacto.horario}</span><span class="contact-value"
-                >{site.hours}</span
-              >
+                >{cmsOn ? <span {...cmsProfile("horarios.0")}>{site.hours}</span> : site.hours}</span
+              >{
+                closures.length > 0 && (
+                  <span class="contact-value contact-closures" {...cmsProfile("fechos")}>
+                    Encerrado: {closures.map((f) => closureLabel(f)).join("; ")}
+                  </span>
+                )
+              }
             </div>
           </li>
         </ul>

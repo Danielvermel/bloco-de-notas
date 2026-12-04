@@ -1,0 +1,102 @@
+---
+/**
+ * The business's contact details from src/content/negocio.json (SITE-CONTRACT.md, 2c), for
+ * a contact section or the footer: the address (only when it is public; a business that
+ * works from home shows its service areas instead), service areas, phone, email, social
+ * links (https only) and a short summary of the first hours set.
+ *
+ *   <ContactDetails negocio={negocio} />
+ *
+ * Props:
+ *   negocio     the parsed negocio.json (required)
+ *   lang        "pt" (default) or "en"
+ *   hours       false leaves out the hours summary (default true); use Hours.astro for the
+ *               full table with closures and "Aberto agora"
+ *   areas       false leaves out the service areas (default true)
+ *   social      false leaves out the social links (default true)
+ *   class       optional extra class on the wrapper
+ *
+ * Not editable in place: preview builds mark each item with data-cms-profile.
+ */
+import { cmsProfile } from "../data/cms.js";
+import { hoursRows, mapsHref, publicAddress, socialLinks, telHref } from "../data/negocio.js";
+
+const { negocio, lang = "pt", hours = true, areas = true, social = true, class: extraClass } = Astro.props;
+const en = lang === "en";
+const c = negocio?.contactos || {};
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const street = addr ? [addr.rua, [addr.codigoPostal, addr.localidade].map((s) => String(s || "").trim()).filter(Boolean).join(" ")].map((s) => String(s || "").trim()).filter(Boolean) : [];
+const map = mapsHref(addr);
+const areaList = areas ? (negocio?.areas || []).map((a) => String(a || "").trim()).filter(Boolean) : [];
+const phone = String(c.telefone || "").trim();
+const call = telHref(phone);
+const email = String(c.email || "").trim();
+const mail = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email) ? email : "";
+const links = social ? socialLinks(negocio) : [];
+const rows = hours ? hoursRows((negocio?.horarios || [])[0], lang) : [];
+const L = en
+  ? { address: "Address", map: "See on the map", areas: "Areas we serve", phone: "Phone", email: "Email", social: "Find us on", hours: "Opening hours", closed: "Closed" }
+  : { address: "Morada", map: "Ver no mapa", areas: "Zonas onde trabalhamos", phone: "Telefone", email: "Email", social: "Siga-nos", hours: "Horário", closed: "Encerrado" };
+const any = Boolean(street.length || areaList.length || call || mail || links.length || rows.length);
+---
+
+{any && (
+  <dl class:list={["teia-contact", extraClass]}>
+    {street.length > 0 && (
+      <div class="teia-contact-item is-address" {...cmsProfile(`moradas.${addrIndex}`)}>
+        <dt>{L.address}</dt>
+        <dd>
+          <address>{street.map((line, i) => (i ? <><br />{line}</> : line))}</address>
+          {map && <a class="teia-contact-map" href={map} target="_blank" rel="noopener">{L.map}</a>}
+        </dd>
+      </div>
+    )}
+    {areaList.length > 0 && (
+      <div class="teia-contact-item is-areas" {...cmsProfile("areas")}>
+        <dt>{L.areas}</dt>
+        <dd>{areaList.join(", ")}</dd>
+      </div>
+    )}
+    {call && (
+      <div class="teia-contact-item is-phone" {...cmsProfile("contactos.telefone")}>
+        <dt>{L.phone}</dt>
+        <dd><a href={call}>{phone}</a></dd>
+      </div>
+    )}
+    {mail && (
+      <div class="teia-contact-item is-email" {...cmsProfile("contactos.email")}>
+        <dt>{L.email}</dt>
+        <dd><a href={`mailto:${mail}`}>{mail}</a></dd>
+      </div>
+    )}
+    {links.length > 0 && (
+      <div class="teia-contact-item is-social" {...cmsProfile("redes")}>
+        <dt>{L.social}</dt>
+        <dd>
+          <ul class="teia-contact-social">
+            {links.map((l) => <li><a href={l.url} target="_blank" rel="noopener me">{l.label}</a></li>)}
+          </ul>
+        </dd>
+      </div>
+    )}
+    {rows.length > 0 && (
+      <div class="teia-contact-item is-hours" {...cmsProfile("horarios.0")}>
+        <dt>{L.hours}</dt>
+        <dd>
+          {rows.map((r, i) => (i ? <><br />{r.label}: {r.times || L.closed}</> : <>{r.label}: {r.times || L.closed}</>))}
+        </dd>
+      </div>
+    )}
+  </dl>
+)}
+
+<style>
+  .teia-contact { margin: 0; display: grid; gap: 1em; }
+  .teia-contact dt { font-weight: 700; color: var(--ink, inherit); }
+  .teia-contact dd { margin: 0.15em 0 0; }
+  .teia-contact address { font-style: normal; }
+  .teia-contact a { color: inherit; }
+  .teia-contact-map { display: inline-block; margin-top: 0.25em; }
+  .teia-contact-social { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25em 1em; }
+</style>

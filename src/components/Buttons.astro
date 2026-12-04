@@ -8,8 +8,7 @@
  * phone / WhatsApp / email icon before the label, as the contact section does.
  */
 import { cms, cmsOn } from "../data/cms.js";
-import { resolveDestination } from "../data/destinations.js";
-import { site } from "../data/site.js";
+import { contact, resolveDestination } from "../data/destinations.js";
 
 const { file, path, items = [], extraClass = "", icons = false } = Astro.props;
 const current = Astro.url.pathname;
@@ -51,7 +50,7 @@ const buttons = items.map((b, i) => {
       </a>
     ) : b.mostrarNumero ? (
       <a class={cls} href={href} rel={external ? "noopener" : undefined} target={external ? "_blank" : undefined} {...group}>
-        {cmsOn ? <span {...cms(file, `${path}.${i}.texto`)}>{b.texto}</span> : b.texto} {site.phoneSpoken}
+        {cmsOn ? <span {...cms(file, `${path}.${i}.texto`)}>{b.texto}</span> : b.texto} {contact.phoneSpoken}
       </a>
     ) : (
       <a class={cls} href={href} rel={external ? "noopener" : undefined} target={external ? "_blank" : undefined} {...group} {...cms(file, `${path}.${i}.texto`)}>{b.texto}</a>

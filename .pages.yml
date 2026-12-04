@@ -283,7 +283,7 @@ content:
                   - { name: texto, label: Ponto, type: string, required: true }
       - name: contact
         label: Secção Contactos
-        description: Telefone, email, morada e horário editam-se em Contactos e dados.
+        description: Telefone, email, morada e horário editam-se em «O meu negócio».
         type: object
         fields:
           - { name: eyebrow, label: Texto acima do título, type: string, required: true }
@@ -376,42 +376,17 @@ content:
           - { name: a, label: Resposta, type: text, required: true }
 
   - name: contactos
-    label: Contactos e dados
+    label: Dados do site
+    description: O nome, o telefone, o email, a morada, o horário e as redes sociais editam-se em «O meu negócio».
     type: file
     path: src/content/site.json
     format: json
     fields:
-      - { name: name, label: Nome completo, type: string, required: true }
-      - { name: shortName, label: Nome curto, type: string, required: true }
+      - { name: shortName, label: Nome curto, description: O nome ao lado do logótipo, no topo e no rodapé., type: string, required: true }
       - { name: tagline, label: Texto por baixo do logótipo, type: string, required: true }
-      - name: phone
-        label: Telemóvel
-        description: Com o indicativo, por exemplo +351 910 533 646. Os botões de ligar e de WhatsApp usam este número.
-        type: string
-        required: true
-        pattern:
-          regex: '^\+351 ?\d{3} ?\d{3} ?\d{3}$'
-          message: Escreva o número com +351, por exemplo +351 910 533 646.
-      - { name: email, label: Email, type: string, required: true }
-      - { name: street, label: Morada, type: string, required: true }
-      - { name: locality, label: Localidade, type: string, required: true }
-      - { name: postalCode, label: Código postal, type: string, required: true }
-      - name: opens
-        label: Abre às (de segunda a sexta)
-        type: string
-        required: true
-        pattern: { regex: '^([01]\d|2[0-3]):[0-5]\d$', message: "Use o formato 07:30." }
-      - name: closes
-        label: Fecha às (de segunda a sexta)
-        type: string
-        required: true
-        pattern: { regex: '^([01]\d|2[0-3]):[0-5]\d$', message: "Use o formato 19:00." }
-      - { name: mapsLink, label: Link do Google Maps, type: string, required: true }
-      - { name: reviewsLink, label: Link das avaliações no Google, type: string, required: true }
+      - { name: mapsLink, label: Link do Google Maps, description: Abre a localização a partir da morada e do mapa da secção Contactos., type: string, required: true }
       - { name: rating, label: "Avaliação no Google (por exemplo 4,9)", type: string, required: true }
       - { name: reviewCount, label: Número de avaliações no Google, type: number, required: true }
-      - { name: instagram, label: Link do Instagram, type: string, required: true }
-      - { name: facebook, label: Link do Facebook, type: string, required: true }
       - { name: footerText, label: Texto do rodapé, type: text, required: true }
 
   - name: textos

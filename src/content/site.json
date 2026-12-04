@@ -1,19 +1,8 @@
 {
-  "name": "Bloco de Notas · Centro de Estudos",
   "shortName": "Bloco de Notas",
   "tagline": "CENTRO DE ESTUDOS",
-  "phone": "+351 910 533 646",
-  "email": "blocodnotas@gmail.com",
-  "street": "Rua de Laborim, 70",
-  "locality": "Vila Nova de Gaia",
-  "postalCode": "4400",
-  "opens": "07:30",
-  "closes": "19:00",
   "mapsLink": "https://maps.app.goo.gl/eHxkJRCQUrFBP4hZ9",
-  "reviewsLink": "https://maps.app.goo.gl/eHxkJRCQUrFBP4hZ9",
   "rating": "4,9",
   "reviewCount": 12,
-  "instagram": "https://www.instagram.com/centrodeestudos_blocodenotas/",
-  "facebook": "https://www.facebook.com/CentrodeEstudosBlocodeNotas",
   "footerText": "O nosso compromisso é simples: ajudar os seus filhos a estudar melhor, com confiança e sem pressão desnecessária."
 }

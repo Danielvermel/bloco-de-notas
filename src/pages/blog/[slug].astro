@@ -4,7 +4,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
 import { site } from "../../data/site.js";
-import { breadcrumbList, business, graph, ids, webPage, website } from "../../data/schema.js";
+import { breadcrumbList, graph, ids, webPage, website } from "../../data/schema.js";
 import { formatDate, getPublishedPosts, readingTime } from "../../data/blog.js";
 
 export async function getStaticPaths() {
@@ -24,7 +24,6 @@ const url = `${site.url}/blog/${post.id}`;
 const title = `${d.title} — Blog do Bloco de Notas`;
 
 const jsonLd = graph(
-  business,
   website,
   webPage({ url, name: title, description: d.description, breadcrumb: true, extra: {
     primaryImageOfPage: { "@type": "ImageObject", url: site.url + d.image },

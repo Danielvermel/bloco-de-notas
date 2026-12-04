@@ -1,0 +1,67 @@
+---
+/**
+ * The legal lines of the footer from src/content/negocio.json (SITE-CONTRACT.md, 2c):
+ * legal name and form, registered office, NIF, registration, share capital, VAT, licence
+ * numbers, authorising body and the dispute-resolution body, in the order the law lists
+ * them. For Portuguese businesses it adds the Livro de Reclamações Eletrónico link, which
+ * the law wants visible (Decreto-Lei 156/2005 as amended by DL 74/2017, art. 5-B(2)).
+ *
+ *   <LegalFooter negocio={negocio} privacyHref="/privacidade" livroIcon="/img/livro-reclamacoes.png" />
+ *
+ * Props:
+ *   negocio        the parsed negocio.json (required)
+ *   lang           "pt" (default) or "en", for the link labels
+ *   privacyHref    optional link to the privacy policy; privacyLabel overrides its label
+ *   cookiesHref    optional link to the cookie policy; cookiesLabel overrides its label
+ *   livroIcon      optional path of the official Livro de Reclamações image, saved in the
+ *                  site's public/ folder (see SITE-CONTRACT.md, 2c). Without it the link
+ *                  is the text "Livro de Reclamações".
+ *   class          optional extra class on the wrapper
+ *
+ * Not editable in place: preview builds mark it with data-cms-profile so the editor can
+ * open "O meu negócio".
+ */
+import { cmsProfile } from "../data/cms.js";
+import { legalLines } from "../data/negocio.js";
+
+const { negocio, lang = "pt", privacyHref, privacyLabel, cookiesHref, cookiesLabel, livroIcon, class: extraClass } = Astro.props;
+const en = lang === "en";
+const { lines, livroReclamacoes } = legalLines(negocio);
+const LIVRO_URL = "https://www.livroreclamacoes.pt";
+const links = [
+  privacyHref && { href: privacyHref, label: privacyLabel || (en ? "Privacy policy" : "Política de privacidade") },
+  cookiesHref && { href: cookiesHref, label: cookiesLabel || (en ? "Cookie policy" : "Política de cookies") },
+].filter(Boolean);
+const linesPath = negocio?.legal ? "legal" : "identidade";
+---
+
+{(lines.length > 0 || links.length > 0 || livroReclamacoes) && (
+  <div class:list={["teia-legal", extraClass]}>
+    {lines.length > 0 && (
+      <ul class="teia-legal-lines" {...cmsProfile(linesPath)}>
+        {lines.map((line) => <li>{line}</li>)}
+      </ul>
+    )}
+    {(links.length > 0 || livroReclamacoes) && (
+      <ul class="teia-legal-links">
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        {livroReclamacoes && (
+          <li>
+            <a class="teia-legal-livro" href={LIVRO_URL} target="_blank" rel="noopener" {...cmsProfile("legal.livroReclamacoes")}>
+              {livroIcon ? <img src={livroIcon} alt="Livro de Reclamações" height="50" loading="lazy" decoding="async" /> : "Livro de Reclamações"}
+            </a>
+          </li>
+        )}
+      </ul>
+    )}
+  </div>
+)}
+
+<style>
+  .teia-legal { font-size: calc(0.8125rem * var(--fs-body, 1)); line-height: 1.5; }
+  .teia-legal ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25em 1.25em; }
+  .teia-legal .teia-legal-lines + .teia-legal-links { margin-top: 0.75em; }
+  .teia-legal-links { align-items: center; }
+  .teia-legal a { color: inherit; }
+  .teia-legal-livro img { display: block; height: 50px; width: auto; }
+</style>
