@@ -1,0 +1,43 @@
+---
+/** Moderno numbers: a white card pulled up over the hero's edge, big bold figures. */
+import { cms, cmsItem, cmsList, cmsOn, HOME } from "../../../data/cms.js";
+import { stats } from "../../../data/site.js";
+---
+
+<section class="mo-stats" aria-label="Bloco de Notas em números">
+  <div class="mo-wrap">
+    <ul class="mo-stats-card" {...cmsList(HOME, "stats")}>
+      {
+        stats.map((s, i) => (
+          <li {...cmsItem(i)}>
+            <span class="mo-stat-num">
+              {cmsOn ? <span {...cms(HOME, `stats.${i}.value`)}>{s.value}</span> : s.value}
+              {s.suffix && <span class="mo-stat-suffix" {...cms(HOME, `stats.${i}.suffix`)}>{s.suffix}</span>}
+            </span>
+            <span class="mo-stat-label" {...cms(HOME, `stats.${i}.label`)}>{s.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  :where(html[data-template="moderno"]) {
+    & .mo-stats { position: relative; z-index: 2; margin-top: clamp(-56px, -4vw, -32px); }
+    & .mo-stats-card {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px;
+      background: #fff; border-radius: var(--radius-card); padding: 10px;
+      box-shadow: 0 24px 50px -28px rgba(var(--shade-rgb), 0.45);
+    }
+    & .mo-stats-card li { padding: clamp(18px, 2.4vw, 28px); border-radius: calc(var(--radius-card) - 8px); display: flex; flex-direction: column; gap: 6px; }
+    & .mo-stats-card li:nth-child(4n + 1) { background: var(--mint); }
+    & .mo-stats-card li:nth-child(4n + 3) { background: var(--yellow-soft); }
+    & .mo-stat-num { font-family: var(--font-head); font-weight: 800; letter-spacing: -0.04em; line-height: 1; color: var(--ink); font-size: calc(clamp(30px, 3.4vw, 46px) * var(--fs-head, 1)); }
+    & .mo-stat-suffix { color: var(--teal); margin-left: 0.1em; }
+    & .mo-stat-label { font-weight: 700; color: var(--body); font-size: calc(14.5px * var(--fs-body, 1)); }
+    @media (max-width: 640px) {
+      & .mo-stats-card { grid-template-columns: 1fr 1fr; }
+    }
+  }
+</style>

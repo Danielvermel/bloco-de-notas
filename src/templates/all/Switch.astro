@@ -1,0 +1,17 @@
+---
+/**
+ * CMS preview builds only: the rule that shows the template <html data-template> names
+ * and hides the others. Each template's markup sits in <div data-cms-template="<id>">
+ * (display: contents, so it adds no box). Rendered once per page, by Home or Header.
+ */
+import { TEMPLATES } from "../registry.js";
+
+const css =
+  "[data-cms-template]{display:contents}" +
+  TEMPLATES.map(({ id }) => `html:not([data-template="${id}"]) [data-cms-template="${id}"]{display:none}`).join("");
+const locals = Astro.locals as Record<string, unknown>;
+const first = !locals.teiaTemplateSwitch;
+locals.teiaTemplateSwitch = true;
+---
+
+{first && <style is:inline set:html={css} />}

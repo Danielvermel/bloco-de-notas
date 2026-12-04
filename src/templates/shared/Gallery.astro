@@ -1,0 +1,54 @@
+---
+/**
+ * The photos of "O espaço" (home.json gallery.photos) for a template: each photo a
+ * <figure class="shot"> with a button that opens the viewer and, when `captions` is set,
+ * its short caption (gallery.photos.N.short, the text the viewer shows). `class` goes on
+ * the grid; the first `visible` photos show until "Ver mais fotos" (textos.json) is
+ * pressed. `id` is the grid's id, one per template. Behaviour: ./gallery.js.
+ */
+import { cms, cmsImg, cmsItem, cmsList, HOME, TEXTOS } from "../../data/cms.js";
+import { gallery, textos } from "../../data/site.js";
+
+const { id, class: cls, captions = false, moreClass = "" } = Astro.props;
+---
+
+<div class="tpl-gallery" data-gallery-root>
+
+<div class:list={[cls, "is-collapsed"]} id={id} data-gallery {...cmsList(HOME, "gallery.photos")}>
+  {
+    gallery.map((photo, i) => (
+      <figure class:list={["shot", { feature: photo.feature }]} {...cmsItem(i)}>
+        <button type="button" data-src={photo.src} data-alt={photo.short}>
+          <img
+            src={photo.src}
+            {...cmsImg(HOME, `gallery.photos.${i}.src`, `gallery.photos.${i}.alt`)}
+            width={photo.w}
+            height={photo.h}
+            alt={photo.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        </button>
+        {captions && <figcaption {...cms(HOME, `gallery.photos.${i}.short`)}>{photo.short}</figcaption>}
+      </figure>
+    ))
+  }
+</div>
+<button
+  type="button"
+  class:list={["btn btn-outline", moreClass]}
+  data-gallery-more
+  aria-expanded="false"
+  aria-controls={id}
+  {...cms(TEXTOS, "botoes.verMaisFotos")}>{textos.botoes.verMaisFotos}</button
+>
+
+<dialog class="tpl-lightbox" data-lightbox closedby="any">
+  <button type="button" class="tpl-lightbox-close" data-lightbox-close aria-label="Fechar imagem">&times;</button>
+  <img data-lightbox-img src="" alt="" width="1100" height="825" />
+</dialog>
+</div>
+
+<script>
+  import "./gallery.js";
+</script>

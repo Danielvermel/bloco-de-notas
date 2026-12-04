@@ -1,0 +1,46 @@
+---
+/** Editorial questions: heading on the left, the questions as a ruled list of <details>. */
+import aparencia from "../../../content/aparencia.json";
+import { sectionAttrs } from "../../../data/appearance.js";
+import { cms, HOME } from "../../../data/cms.js";
+import { home } from "../../../data/site.js";
+import Faq from "../../shared/Faq.astro";
+---
+
+<section class="section ed-faq" id="faq" {...sectionAttrs(aparencia, "faq")}>
+  <div class="ed-wrap ed-faq-grid">
+    <div class="ed-faq-head">
+      <span class="eyebrow ed-kicker" {...cms(HOME, "faq.eyebrow")}>{home.faq.eyebrow}</span>
+      <h2 {...cms(HOME, "faq.heading")}>{home.faq.heading}</h2>
+    </div>
+    <Faq class="ed-faq-list" />
+  </div>
+</section>
+
+<style is:global>
+  :where(html[data-template="editorial"]) {
+    & .ed-faq-grid {
+      display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px);
+      padding-top: 28px; border-top: 1px solid var(--ed-rule-strong);
+    }
+    & .ed-faq-head { align-self: start; position: sticky; top: calc(var(--header-h) + 32px); }
+    & .ed-faq-head h2 { max-width: 12ch; }
+    & .ed-faq-list .faq-d { border-bottom: 1px solid var(--ed-rule); }
+    & .ed-faq-list .faq-d:first-child { border-top: 1px solid var(--ed-rule); }
+    & .ed-faq-list summary {
+      list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 24px; align-items: baseline;
+      padding: 22px 0; font-family: var(--font-head); font-weight: 500; color: var(--ink); letter-spacing: -0.015em;
+      font-size: calc(clamp(18px, 1.6vw, 22px) * var(--fs-head, 1));
+    }
+    & .ed-faq-list summary::-webkit-details-marker { display: none; }
+    & .faq-d-icon { position: relative; flex: none; width: 14px; height: 14px; }
+    & .faq-d-icon::before, & .faq-d-icon::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 1.5px; background: currentColor; transition: transform 0.25s var(--ease-out); }
+    & .faq-d-icon::after { transform: rotate(90deg); }
+    & .faq-d[open] .faq-d-icon::after { transform: rotate(0deg); }
+    & .ed-faq-list .faq-d p { margin: 0; padding: 0 40px 26px 0; max-width: 62ch; }
+    @media (max-width: 860px) {
+      & .ed-faq-grid { grid-template-columns: 1fr; }
+      & .ed-faq-head { position: static; }
+    }
+  }
+</style>

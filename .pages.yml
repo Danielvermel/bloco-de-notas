@@ -799,18 +799,10 @@ content:
           - { name: testemunhos, label: Testemunhos, type: object, fields: [{ name: esquema, label: Cores, type: string }] }
           - { name: faq, label: Perguntas, type: object, fields: [{ name: esquema, label: Cores, type: string }] }
       - { name: look, label: Estilo aplicado, type: string, hidden: true }
-      # Templates (src/templates/registry.js): the whole design of the site, over the same
-      # content. Unlike a look it changes the page's structure, so it shows after the next
-      # build. Empty or unknown means Clássico.
-      - name: template
-        label: Modelo do site
-        description: O desenho do site inteiro, com o mesmo conteúdo. Uma mudança de modelo aparece depois de publicar.
-        type: select
-        options:
-          values:
-            - { value: classico, label: Clássico (o atual) }
-            - { value: editorial, label: Editorial (calmo e tipográfico) }
-            - { value: moderno, label: Moderno (forte e acolhedor) }
+      # Templates (src/templates/registry.js): the whole design of the site over the same
+      # content (classico, editorial, moderno; empty or unknown means classico). An admin
+      # change, made from the CMS; hidden here so a save of this form keeps it.
+      - { name: template, label: Modelo do site, type: string, hidden: true }
   - name: blog
     label: Blog
     type: collection

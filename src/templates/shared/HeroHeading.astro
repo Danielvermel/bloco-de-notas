@@ -1,0 +1,13 @@
+---
+/**
+ * The homepage headline's words (home.json hero.headingBefore, headingHighlight,
+ * headingAfter), tagged for the visual editor, for a template's <h1>. `markClass` styles
+ * the highlighted word.
+ */
+import { cms, cmsOn, HOME } from "../../data/cms.js";
+import { hero } from "../../data/site.js";
+
+const { markClass = "hl" } = Astro.props;
+---
+
+{cmsOn ? <span {...cms(HOME, "hero.headingBefore")}>{hero.headingBefore}</span> : hero.headingBefore} <mark class={markClass} {...cms(HOME, "hero.headingHighlight")}>{hero.headingHighlight}</mark>{cmsOn && hero.headingAfter ? <span {...cms(HOME, "hero.headingAfter")}>{hero.headingAfter}</span> : hero.headingAfter}

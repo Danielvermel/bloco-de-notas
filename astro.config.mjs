@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 import { templateOf, unknownTemplate } from "./src/templates/registry.js";
 
 // The site's template (src/templates/registry.js): aparencia.json `template`, read once
-// per build. `@template` points at its folder, so only its components are built.
+// per build. `@template` points at its folder, so only its components are built; a CMS
+// preview build (CMS_PREVIEW=1) gets src/templates/all, every template, switched by CSS.
 const aparencia = JSON.parse(readFileSync(new URL("./src/content/aparencia.json", import.meta.url), "utf8"));
 const template = templateOf(aparencia);
 if (unknownTemplate(aparencia)) console.warn(`[templates] aparencia.json names an unknown template "${unknownTemplate(aparencia)}"; building "${template}".`);
@@ -30,12 +31,12 @@ export default defineConfig({
   },
   vite: {
     resolve: {
-      alias: { "@template": fileURLToPath(new URL(`./src/templates/${template}`, import.meta.url)) },
+      alias: { "@template": fileURLToPath(new URL(`./src/templates/${process.env.CMS_PREVIEW === "1" ? "all" : template}`, import.meta.url)) },
     },
     // Lightning CSS rewrites `backdrop-filter` down to the -webkit- alias
     // alone, which loses the sticky header's blur on Firefox. esbuild keeps
     // both declarations, for a few hundred bytes more before gzip.
     css: { transformer: "postcss" },
-    build: { cssMinify: "esbuild" },
+    build: { cssMinify: "esbuild", cssTarget: ["chrome100", "safari15", "firefox100", "edge100"] },
   },
 });

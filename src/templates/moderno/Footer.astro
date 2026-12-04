@@ -1,0 +1,112 @@
+---
+/**
+ * Moderno: a dark footer with rounded top corners. The wordmark set big with the footer
+ * text and the Google rating as a pill, then the menu, contacts and social links as
+ * columns, then the fine print and the legal lines. Same texts and tags as the original.
+ */
+import { cms, cmsOn, cmsProfile, SITE, TEXTOS } from "../../data/cms.js";
+import { footerNav, negocio, site, textos } from "../../data/site.js";
+import LegalFooter from "../../components/LegalFooter.astro";
+
+const { prefix = "", homeHref = "#topo", rating = false } = Astro.props;
+const buildYear = new Date().getFullYear();
+const href = (item) => (item.href.startsWith("/") ? item.href : prefix + item.href);
+---
+
+<footer class="mo-footer mo-dark">
+  <div class="mo-wrap">
+    <div class="mo-footer-grid">
+      <div class="mo-footer-brand">
+        <a class="mo-footer-name" href={homeHref} aria-label="Bloco de Notas, página inicial">
+          <img src="/img/logo.png" width="56" height="56" alt="" loading="lazy" />
+          <span><strong {...cms(SITE, "shortName")}>{site.shortName}</strong><span {...cms(SITE, "tagline")}>{site.tagline}</span></span>
+        </a>
+        <p {...cms(SITE, "footerText")}>{site.footerText}</p>
+        {
+          rating && (
+            <span class="mo-footer-rating">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.3l5.9-.9L12 3Z" /></svg>
+              {cmsOn ? <span {...cms(SITE, "rating")}>{site.rating}</span> : site.rating} {cmsOn ? <span {...cms(TEXTOS, "rodape.noGoogle")}>{textos.rodape.noGoogle}</span> : textos.rodape.noGoogle}
+            </span>
+          )
+        }
+      </div>
+      <nav aria-label="Navegação do rodapé">
+        <h2 {...cms(TEXTOS, "rodape.navegacao")}>{textos.rodape.navegacao}</h2>
+        <ul>
+          {footerNav.map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+      <div>
+        <h2 {...cms(TEXTOS, "rodape.contactos")}>{textos.rodape.contactos}</h2>
+        <address>
+          {cmsOn ? <span {...cmsProfile("moradas.0.rua")}>{site.street}</span> : site.street}<br />
+          {cmsOn ? <span {...cmsProfile("moradas.0.localidade")}>{site.locality}</span> : site.locality}<br />
+          <a href={site.phoneHref} {...cmsProfile("contactos.telefone")}>{site.phone}</a><br />
+          <a href={`mailto:${site.email}`} {...cmsProfile("contactos.email")}>{site.email}</a>
+        </address>
+      </div>
+      <div>
+        <h2 {...cms(TEXTOS, "rodape.redes")}>{textos.rodape.redes}</h2>
+        <ul>
+          <li><a href={site.instagram} rel="noopener" target="_blank" {...cms(TEXTOS, "rodape.instagram")}>{textos.rodape.instagram}</a></li>
+          <li><a href={site.facebook} rel="noopener" target="_blank" {...cms(TEXTOS, "rodape.facebook")}>{textos.rodape.facebook}</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="mo-footer-bottom">
+      <p>&copy; {buildYear} {cmsOn ? <span {...cms(TEXTOS, "rodape.direitos")}>{textos.rodape.direitos}</span> : textos.rodape.direitos}</p>
+      <p>{cmsOn ? <span {...cms(TEXTOS, "rodape.desenvolvidoPor")}>{textos.rodape.desenvolvidoPor}</span> : textos.rodape.desenvolvidoPor} <a href={site.developer.url} target="_blank" rel="noopener">{site.developer.name}</a></p>
+      <p><a href="/privacidade" {...cms(TEXTOS, "rodape.privacidade")}>{textos.rodape.privacidade}</a></p>
+    </div>
+    <LegalFooter negocio={negocio} class="mo-footer-legal" />
+  </div>
+</footer>
+
+<style is:global>
+  :where(html[data-template="moderno"]) {
+    & .mo-footer {
+      background: var(--teal-900); color: var(--footer-text); margin-top: clamp(24px, 4vw, 56px);
+      border-radius: clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px) 0 0; padding: clamp(56px, 7vw, 96px) 0 36px;
+      font-size: calc(15px * var(--fs-body, 1));
+    }
+    & .mo-footer-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 40px; }
+    & .mo-footer-name { display: flex; align-items: center; gap: 14px; text-decoration: none; color: #fff; margin-bottom: 18px; }
+    & .mo-footer-name img { width: 56px; height: 56px; border-radius: 16px; }
+    & .mo-footer-name > span { display: flex; flex-direction: column; line-height: 1.05; }
+    & .mo-footer-name strong { font-family: var(--font-head); font-weight: 800; letter-spacing: -0.03em; font-size: calc(clamp(26px, 2.6vw, 34px) * var(--fs-head, 1)); }
+    & .mo-footer-name > span > span { font-size: 11px; letter-spacing: 0.14em; color: var(--yellow); font-weight: 800; margin-top: 4px; }
+    & .mo-footer-brand p { max-width: 36ch; }
+    & .mo-footer-rating {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+      background: var(--yellow); color: var(--teal-900); font-weight: 800;
+    }
+    & .mo-footer-rating svg { width: 16px; height: 16px; }
+    & .mo-footer h2 {
+      font-family: var(--font-body); font-size: calc(13px * var(--fs-body, 1)); font-weight: 800; letter-spacing: 0.1em;
+      text-transform: uppercase; color: #fff; margin: 8px 0 16px;
+    }
+    & .mo-footer li + li { margin-top: 8px; }
+    & .mo-footer a { color: var(--footer-text); text-decoration: none; }
+    & .mo-footer a:hover { color: var(--yellow); }
+    & .mo-footer address { font-style: normal; line-height: 1.85; }
+    & .mo-footer-bottom {
+      display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 56px; padding-top: 22px;
+      border-top: 1px solid rgba(var(--footer-muted-rgb), 0.3); font-size: calc(13.5px * var(--fs-body, 1)); color: var(--footer-soft);
+    }
+    & .mo-footer-bottom p { margin: 0; }
+    & .mo-footer-bottom p:first-child { margin-right: auto; }
+    & .mo-footer-bottom a { color: var(--footer-soft); }
+    & .mo-footer-legal { margin-top: 14px; font-size: calc(12.5px * var(--fs-body, 1)); color: var(--footer-muted); }
+    & .mo-footer-legal a { color: var(--footer-soft); }
+    & .mo-footer-legal p { margin: 0 0 4px; }
+    @media (max-width: 900px) {
+      & .mo-footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      & .mo-footer-brand { grid-column: 1 / -1; }
+    }
+    @media (max-width: 560px) {
+      & .mo-footer-grid { grid-template-columns: 1fr 1fr; }
+      & .mo-footer-bottom p:first-child { flex-basis: 100%; }
+    }
+  }
+</style>

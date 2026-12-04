@@ -1,0 +1,46 @@
+---
+/** Editorial "O espaço": a photo essay with captions, wide and tall frames on a 12-column grid. */
+import aparencia from "../../../content/aparencia.json";
+import { sectionAttrs } from "../../../data/appearance.js";
+import { cms, HOME } from "../../../data/cms.js";
+import { home } from "../../../data/site.js";
+import Gallery from "../../shared/Gallery.astro";
+---
+
+<section class="section ed-gallery" id="espaco" {...sectionAttrs(aparencia, "espaco")}>
+  <div class="ed-wrap">
+    <div class="ed-head">
+      <div>
+        <span class="eyebrow ed-kicker" {...cms(HOME, "gallery.eyebrow")}>{home.gallery.eyebrow}</span>
+        <h2 {...cms(HOME, "gallery.heading")}>{home.gallery.heading}</h2>
+      </div>
+      <div class="ed-head-aside">
+        <p class="lede" {...cms(HOME, "gallery.lede")}>{home.gallery.lede}</p>
+      </div>
+    </div>
+    <Gallery id="ed-gallery" class="ed-shots" captions moreClass="ed-shots-more" />
+  </div>
+</section>
+
+<style is:global>
+  :where(html[data-template="editorial"]) {
+    & .ed-shots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px) clamp(16px, 2vw, 28px); grid-auto-flow: dense; }
+    & .ed-shots .shot { grid-column: span 4; margin: 0; }
+    & .ed-shots .shot.feature { grid-column: span 8; }
+    & .ed-shots .shot button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; overflow: hidden; border-radius: var(--radius-img); }
+    & .ed-shots .shot img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.8s var(--ease-out); }
+    & .ed-shots .shot.feature img { aspect-ratio: 16 / 10; }
+    & .ed-shots .shot button:hover img { transform: scale(1.02); }
+    & .ed-shots figcaption {
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ed-rule);
+      font-size: calc(13.5px * var(--fs-body, 1)); color: var(--body);
+    }
+    & .ed-shots.is-collapsed .shot:nth-child(n + 6) { display: none; }
+    & .ed-shots-more { margin-top: clamp(32px, 4vw, 48px); }
+    @media (max-width: 760px) {
+      & .ed-shots .shot { grid-column: span 6; }
+      & .ed-shots .shot.feature { grid-column: span 12; }
+      & .ed-shots .shot img { aspect-ratio: 1; }
+    }
+  }
+</style>

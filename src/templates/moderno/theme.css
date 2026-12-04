@@ -1,0 +1,83 @@
+/* Moderno: bold and friendly. Big rounded shapes, strong colour blocks, chunky type.
+   The site's primitives restyled for every page that uses this template, scoped under
+   html[data-template="moderno"] (with :where, so shape options and section schemes still
+   win) because a CMS preview build carries all templates on one page. Colours and fonts
+   are the client's (Aparência) variables. Text sits only on pairs the looks engine checks
+   (white on --teal/--teal-dark/--teal-900, --ink on --yellow/--yellow-soft/--mint,
+   --yellow on --teal-900, footer text on --teal-900). */
+
+html[data-template="moderno"] {
+  --radius-card: 28px;
+  --radius-img: 22px;
+  --radius-input: 14px;
+  --header-h: 84px;
+  --mo-maxw: 1260px;
+  --maxw: var(--mo-maxw);
+  --mo-bar-h: 0px;
+}
+
+:where(html[data-template="moderno"]) {
+  & :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+  & .mo-dark :focus-visible, & .mo-hero :focus-visible, & #contactos :focus-visible, & .mo-footer :focus-visible { outline-color: var(--yellow); }
+
+  & h1, & h2 { font-weight: 800; letter-spacing: -0.035em; }
+  & h2 { font-size: calc(clamp(32px, 4.4vw, 58px) * var(--fs-head, 1)); line-height: 1.02; }
+  & h3 { font-weight: 800; letter-spacing: -0.02em; }
+
+  & .eyebrow {
+    display: inline-flex; padding: 7px 14px; border-radius: 999px;
+    background: var(--yellow); color: var(--ink); letter-spacing: 0.08em; font-weight: 800;
+  }
+  & .eyebrow::before { display: none; }
+
+  & .btn { padding: 16px 26px; font-weight: 800; min-height: 52px; }
+  & .btn-primary:hover { transform: translateY(-2px); }
+  & .btn-outline { border-width: 2px; }
+
+  & .mo-why-list { list-style: none; margin: 0; padding: 0; }
+  & .mo-wrap { width: 100%; max-width: var(--mo-maxw); margin-inline: auto; padding-inline: var(--pad-x); }
+  & .mo-head { max-width: 760px; margin: 0 auto clamp(40px, 5vw, 64px); text-align: center; }
+  & .mo-head h2 { margin-bottom: 16px; text-wrap: balance; }
+  & .mo-head .lede { margin-inline: auto; }
+
+  /* The original's section library and service pages keep their markup; round them up. */
+  & .section-head h2 { text-wrap: balance; }
+  & .xs-cta-box { border-radius: var(--radius-card); }
+
+  /* Contact (the shared Contact.astro) as a dark rounded band. */
+  & #contactos > .container {
+    max-width: var(--mo-maxw); background: var(--teal-900); color: var(--footer-text);
+    border-radius: calc(var(--radius-card) * 1.4); padding: clamp(32px, 6vw, 80px) clamp(20px, 5vw, 72px);
+  }
+  & #contactos h2, & #contactos .contact-label { color: #fff; }
+  & #contactos .lede, & #contactos .contact-value { color: var(--footer-text); }
+  & #contactos .contact-row { border-color: rgba(255, 255, 255, 0.14); }
+  & #contactos .contact-row a { color: var(--yellow); }
+  & #contactos .contact-icon { background: var(--teal-dark); color: #fff; border-radius: 50%; }
+  & #contactos .contact-actions .btn-primary { background: var(--yellow); color: var(--teal-900); }
+  & #contactos .contact-actions .btn-primary:hover { background: var(--yellow-soft); }
+  & #contactos .social-btn { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+  & #contactos .social-btn:hover { background: var(--yellow); color: var(--teal-900); }
+  & #contactos .contact-form { border: 0; box-shadow: none; color: var(--body); }
+  & #contactos .map-embed { border: 0; }
+  @media (max-width: 640px) {
+    & #contactos > .container { width: auto; margin-inline: 10px; padding-inline: 18px; }
+  }
+
+  /* The photo viewer of ../shared/Gallery.astro. */
+  & .tpl-lightbox { border: 0; padding: 0; background: #fff; max-width: min(1100px, 94vw); border-radius: var(--radius-img); overflow: hidden; }
+  & .tpl-lightbox::backdrop { background: rgba(var(--teal-900-rgb), 0.86); }
+  & .tpl-lightbox img { width: 100%; height: auto; max-height: 86vh; object-fit: contain; }
+  & .tpl-lightbox-close {
+    position: absolute; top: 12px; right: 12px; width: 46px; height: 46px; border: 0; border-radius: 50%;
+    background: var(--yellow); color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer;
+  }
+
+  /* Phones: room for the contact bar fixed to the bottom (Header.astro). */
+  @media (max-width: 720px) {
+    & body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  }
+}
+
+@keyframes mo-rise { from { opacity: 0; transform: translateY(22px); } }
+@keyframes mo-zoom { from { transform: scale(1.06); } }

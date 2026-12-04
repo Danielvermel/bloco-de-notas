@@ -1,0 +1,108 @@
+---
+/**
+ * Moderno services: a bento grid. The first service is a large tile with its photo (the
+ * service page's own, servicos/<slug>.json image), every fourth a wide one; a service
+ * marked "yellow" is a yellow tile. The cards' layout variants do not apply here.
+ */
+import aparencia from "../../../content/aparencia.json";
+import { sectionAttrs } from "../../../data/appearance.js";
+import { cms, cmsCollection, cmsEntry, cmsImg, cmsOn, cmsOptional, HOME, serviceFile, TEXTOS } from "../../../data/cms.js";
+import { home, services, textos } from "../../../data/site.js";
+
+const kind = (s, i) => (i === 0 ? "is-big" : i % 4 === 3 ? "is-wide" : s.yellow ? "is-yellow" : "is-mint");
+---
+
+<section class="section mo-services" id="servicos" {...sectionAttrs(aparencia, "servicos")}>
+  <div class="mo-wrap">
+    <div class="mo-head">
+      <span class="eyebrow" {...cms(HOME, "services.eyebrow")}>{home.services.eyebrow}</span>
+      <h2 {...cms(HOME, "services.heading")}>{home.services.heading}</h2>
+      <p class="lede" {...cms(HOME, "services.lede")}>{home.services.lede}</p>
+      {(home.services.intro || cmsOn) && <p class="mo-svc-intro" {...cms(HOME, "services.intro")} {...(home.services.intro ? {} : cmsOptional("Adicionar uma introdução aos serviços"))}>{home.services.intro}</p>}
+    </div>
+    <div class="mo-bento" {...cmsCollection("src/content/servicos")}>
+      {
+        services.map((s, i) => (
+          <article class:list={["mo-tile", kind(s, i)]} {...cmsEntry(serviceFile(s.slug))}>
+            {(i === 0 || i % 4 === 3) && (
+              <img
+                class="mo-tile-img"
+                src={s.page.image.src}
+                {...cmsImg(serviceFile(s.slug), "image.src", "image.alt")}
+                width={s.page.image.w}
+                height={s.page.image.h}
+                alt={s.page.image.alt}
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+            <div class="mo-tile-body">
+              <span class="mo-tile-icon" aria-hidden="true">
+                <svg viewBox="0 0 256 256" fill="currentColor" set:html={s.icon} />
+              </span>
+              <h3>
+                <a class="mo-tile-link" href={`/servicos/${s.slug}`} {...cms(serviceFile(s.slug), "title")}>{s.title}</a>
+              </h3>
+              <p {...cms(serviceFile(s.slug), "text")}>{s.text}</p>
+              <span class="mo-tile-more" aria-hidden="true" {...cms(TEXTOS, "botoes.saberMais")}>{textos.botoes.saberMais}</span>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  :where(html[data-template="moderno"]) {
+    & .mo-svc-intro { white-space: pre-line; max-width: 60ch; margin: 12px auto 0; }
+    & .mo-bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(240px, auto); gap: 16px; grid-auto-flow: dense; }
+    & .mo-tile {
+      position: relative; overflow: hidden; border-radius: var(--radius-card); display: flex; flex-direction: column;
+      transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+    }
+    & .mo-tile:hover { transform: translateY(-4px); box-shadow: 0 24px 40px -26px rgba(var(--shade-rgb), 0.55); }
+    & .mo-tile-body { padding: clamp(22px, 2.4vw, 32px); display: flex; flex-direction: column; flex: 1; }
+    & .mo-tile h3 { font-size: calc(clamp(21px, 1.9vw, 26px) * var(--fs-head, 1)); margin: 18px 0 10px; }
+    & .mo-tile p { margin: 0 0 18px; }
+    & .mo-tile-link { color: inherit; text-decoration: none; }
+    & .mo-tile-link::after { content: ""; position: absolute; inset: 0; }
+    & .mo-tile-more { margin-top: auto; align-self: flex-start; font-weight: 800; padding: 8px 14px; border-radius: 999px; font-size: calc(14px * var(--fs-body, 1)); }
+    & .mo-tile-icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; flex: none; }
+    & .mo-tile-icon svg { width: 28px; height: 28px; }
+    & .mo-tile-img { width: 100%; height: auto; object-fit: cover; }
+
+    & .mo-tile.is-big { grid-column: span 2; grid-row: span 2; background: var(--teal); color: #fff; }
+    & .mo-tile.is-big .mo-tile-img { aspect-ratio: 16 / 10; flex: 1 1 auto; min-height: 0; }
+    & .mo-tile.is-big h3 { color: #fff; font-size: calc(clamp(26px, 2.6vw, 36px) * var(--fs-head, 1)); }
+    & .mo-tile.is-big .mo-tile-icon { background: var(--yellow); color: var(--ink); margin-top: -52px; position: relative; box-shadow: 0 0 0 6px var(--teal); }
+    & .mo-tile.is-big .mo-tile-more { background: #fff; color: var(--teal); }
+
+    & .mo-tile.is-yellow { background: var(--yellow); color: var(--ink); }
+    & .mo-tile.is-yellow h3 { color: var(--ink); }
+    & .mo-tile.is-yellow .mo-tile-icon { background: var(--paper); color: var(--ink); }
+    & .mo-tile.is-yellow .mo-tile-more { background: var(--ink); color: var(--yellow); }
+
+    & .mo-tile.is-mint { background: var(--mint); color: var(--body); }
+    & .mo-tile.is-mint .mo-tile-icon { background: var(--teal); color: #fff; }
+    & .mo-tile.is-mint .mo-tile-more { background: var(--teal); color: #fff; }
+
+    & .mo-tile.is-wide { grid-column: span 2; flex-direction: row; background: #fff; color: var(--body); box-shadow: 0 0 0 1px rgba(var(--shade-rgb), 0.1); }
+    & .mo-tile.is-wide .mo-tile-img { width: 42%; flex: none; aspect-ratio: auto; }
+    & .mo-tile.is-wide .mo-tile-icon { background: var(--mint); color: var(--teal); }
+    & .mo-tile.is-wide .mo-tile-more { background: var(--mint); color: var(--teal); }
+
+    /* A dark section scheme recolours the section, not the tiles. */
+    & [data-esquema="escura"] .mo-tile { --paper: var(--paper-base); --mint: var(--mint-base); --ink: var(--ink-base); --body: var(--body-base); --teal: var(--teal-base); }
+
+    @media (max-width: 960px) {
+      & .mo-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      & .mo-bento { grid-template-columns: 1fr; grid-auto-rows: auto; }
+      & .mo-tile.is-big, & .mo-tile.is-wide { grid-column: auto; grid-row: auto; }
+      & .mo-tile.is-wide { flex-direction: column; }
+      & .mo-tile.is-wide .mo-tile-img { width: 100%; aspect-ratio: 16 / 10; }
+    }
+  }
+</style>

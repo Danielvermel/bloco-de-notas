@@ -1,0 +1,50 @@
+---
+/** Moderno questions: heading on the left, the questions as rounded <details> on the right. */
+import aparencia from "../../../content/aparencia.json";
+import { sectionAttrs } from "../../../data/appearance.js";
+import { cms, HOME } from "../../../data/cms.js";
+import { home } from "../../../data/site.js";
+import Faq from "../../shared/Faq.astro";
+---
+
+<section class="section mo-faq" id="faq" {...sectionAttrs(aparencia, "faq")}>
+  <div class="mo-wrap mo-faq-grid">
+    <div class="mo-faq-head">
+      <span class="eyebrow" {...cms(HOME, "faq.eyebrow")}>{home.faq.eyebrow}</span>
+      <h2 {...cms(HOME, "faq.heading")}>{home.faq.heading}</h2>
+    </div>
+    <Faq class="mo-faq-list" />
+  </div>
+</section>
+
+<style is:global>
+  :where(html[data-template="moderno"]) {
+    & .mo-faq-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+    & .mo-faq-head { position: sticky; top: calc(var(--header-h) + 36px); }
+    & .mo-faq-head h2 { max-width: 12ch; }
+    & .mo-faq-list { display: grid; gap: 10px; }
+    & .mo-faq-list .faq-d { background: var(--mint); border-radius: calc(var(--radius-card) * 0.75); padding: 0 clamp(18px, 2vw, 26px); }
+    & .mo-faq-list .faq-d[open] { background: #fff; box-shadow: 0 0 0 2px var(--teal); }
+    & .mo-faq-list summary {
+      list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      padding: 20px 0; font-family: var(--font-head); font-weight: 800; color: var(--ink); letter-spacing: -0.015em;
+      font-size: calc(clamp(17px, 1.5vw, 19px) * var(--fs-head, 1));
+    }
+    & .mo-faq-list summary::-webkit-details-marker { display: none; }
+    & .mo-faq-list .faq-d-icon { position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--teal); }
+    & .mo-faq-list .faq-d-icon::before, & .mo-faq-list .faq-d-icon::after {
+      content: ""; position: absolute; left: 11px; top: 17px; width: 14px; height: 2.5px; border-radius: 2px; background: #fff;
+      transition: transform 0.25s var(--ease-out);
+    }
+    & .mo-faq-list .faq-d-icon::after { transform: rotate(90deg); }
+    & .mo-faq-list .faq-d[open] .faq-d-icon { background: var(--yellow); }
+    & .mo-faq-list .faq-d[open] .faq-d-icon::before, & .mo-faq-list .faq-d[open] .faq-d-icon::after { background: var(--ink); }
+    & .mo-faq-list .faq-d[open] .faq-d-icon::after { transform: rotate(0deg); }
+    & .mo-faq-list .faq-d p { margin: 0; padding: 0 0 22px; max-width: 62ch; }
+    & [data-esquema="escura"] .mo-faq-list .faq-d { --paper: var(--paper-base); --mint: var(--mint-base); --ink: var(--ink-base); --body: var(--body-base); --teal: var(--teal-base); }
+    @media (max-width: 860px) {
+      & .mo-faq-grid { grid-template-columns: 1fr; }
+      & .mo-faq-head { position: static; }
+    }
+  }
+</style>

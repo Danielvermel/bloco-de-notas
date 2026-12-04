@@ -1,0 +1,101 @@
+---
+/**
+ * Editorial: a quiet footer on the page's own background. One ruled block: the
+ * wordmark and the footer text, then the menu, the contacts and the social links as
+ * small columns, then the fine print and the legal lines. Same texts and tags as the
+ * original footer.
+ */
+import { cms, cmsOn, cmsProfile, SITE, TEXTOS } from "../../data/cms.js";
+import { footerNav, negocio, site, textos } from "../../data/site.js";
+import LegalFooter from "../../components/LegalFooter.astro";
+
+const { prefix = "", homeHref = "#topo", rating = false } = Astro.props;
+const buildYear = new Date().getFullYear();
+const href = (item) => (item.href.startsWith("/") ? item.href : prefix + item.href);
+---
+
+<footer class="ed-footer">
+  <div class="ed-wrap">
+    <div class="ed-footer-top">
+      <div class="ed-footer-brand">
+        <a class="ed-footer-name" href={homeHref} aria-label="Bloco de Notas, página inicial">
+          <strong {...cms(SITE, "shortName")}>{site.shortName}</strong>
+          <span {...cms(SITE, "tagline")}>{site.tagline}</span>
+        </a>
+        <p {...cms(SITE, "footerText")}>{site.footerText}</p>
+        {
+          rating && (
+            <p class="ed-footer-rating">
+              <span aria-hidden="true">★</span> {cmsOn ? <span {...cms(SITE, "rating")}>{site.rating}</span> : site.rating} {cmsOn ? <span {...cms(TEXTOS, "rodape.noGoogle")}>{textos.rodape.noGoogle}</span> : textos.rodape.noGoogle}
+            </p>
+          )
+        }
+      </div>
+      <nav class="ed-footer-col" aria-label="Navegação do rodapé">
+        <h2 {...cms(TEXTOS, "rodape.navegacao")}>{textos.rodape.navegacao}</h2>
+        <ul>
+          {footerNav.map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+      <div class="ed-footer-col">
+        <h2 {...cms(TEXTOS, "rodape.contactos")}>{textos.rodape.contactos}</h2>
+        <address>
+          {cmsOn ? <span {...cmsProfile("moradas.0.rua")}>{site.street}</span> : site.street}<br />
+          {cmsOn ? <span {...cmsProfile("moradas.0.localidade")}>{site.locality}</span> : site.locality}<br />
+          <a href={site.phoneHref} {...cmsProfile("contactos.telefone")}>{site.phone}</a><br />
+          <a href={`mailto:${site.email}`} {...cmsProfile("contactos.email")}>{site.email}</a>
+        </address>
+      </div>
+      <div class="ed-footer-col">
+        <h2 {...cms(TEXTOS, "rodape.redes")}>{textos.rodape.redes}</h2>
+        <ul>
+          <li><a href={site.instagram} rel="noopener" target="_blank" {...cms(TEXTOS, "rodape.instagram")}>{textos.rodape.instagram}</a></li>
+          <li><a href={site.facebook} rel="noopener" target="_blank" {...cms(TEXTOS, "rodape.facebook")}>{textos.rodape.facebook}</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ed-footer-bottom">
+      <p>&copy; {buildYear} {cmsOn ? <span {...cms(TEXTOS, "rodape.direitos")}>{textos.rodape.direitos}</span> : textos.rodape.direitos}</p>
+      <p><a href="/privacidade" {...cms(TEXTOS, "rodape.privacidade")}>{textos.rodape.privacidade}</a></p>
+      <p>{cmsOn ? <span {...cms(TEXTOS, "rodape.desenvolvidoPor")}>{textos.rodape.desenvolvidoPor}</span> : textos.rodape.desenvolvidoPor} <a href={site.developer.url} target="_blank" rel="noopener">{site.developer.name}</a></p>
+    </div>
+    <LegalFooter negocio={negocio} class="ed-footer-legal" />
+  </div>
+</footer>
+
+<style is:global>
+  :where(html[data-template="editorial"]) {
+    & .ed-footer { padding: clamp(56px, 8vw, 104px) 0 40px; font-size: calc(14.5px * var(--fs-body, 1)); color: var(--body); }
+    & .ed-footer > .ed-wrap { border-top: 1px solid var(--ed-rule-strong); padding-top: 36px; }
+    & .ed-footer-top { display: grid; grid-template-columns: minmax(0, 5fr) repeat(3, minmax(0, 2fr)); gap: 40px; }
+    & .ed-footer-name { display: inline-flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--ink); margin-bottom: 16px; }
+    & .ed-footer-name strong { font-family: var(--font-head); font-weight: 600; font-size: calc(clamp(26px, 3vw, 36px) * var(--fs-head, 1)); letter-spacing: -0.03em; line-height: 1; }
+    & .ed-footer-name span { font-size: calc(11px * var(--fs-body, 1)); letter-spacing: 0.16em; text-transform: uppercase; color: var(--teal); }
+    & .ed-footer-brand p { max-width: 38ch; }
+    & .ed-footer-rating { color: var(--ink); font-weight: 600; }
+    & .ed-footer-col h2 {
+      font-family: var(--font-body); font-size: calc(11.5px * var(--fs-body, 1)); font-weight: 600;
+      letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); margin: 6px 0 14px;
+    }
+    & .ed-footer-col li + li { margin-top: 6px; }
+    & .ed-footer a { color: var(--body); text-decoration: none; }
+    & .ed-footer a:hover { color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
+    & .ed-footer address { font-style: normal; line-height: 1.8; }
+    & .ed-footer-bottom {
+      display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 48px; padding-top: 20px;
+      border-top: 1px solid var(--ed-rule); font-size: calc(13px * var(--fs-body, 1));
+    }
+    & .ed-footer-bottom p { margin: 0; }
+    & .ed-footer-bottom p:first-child { margin-right: auto; }
+    & .ed-footer-legal { margin-top: 14px; font-size: calc(12.5px * var(--fs-body, 1)); }
+    & .ed-footer-legal p { margin: 0 0 4px; }
+    @media (max-width: 900px) {
+      & .ed-footer-top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      & .ed-footer-brand { grid-column: 1 / -1; }
+    }
+    @media (max-width: 560px) {
+      & .ed-footer-top { grid-template-columns: 1fr 1fr; }
+      & .ed-footer-bottom p:first-child { flex-basis: 100%; }
+    }
+  }
+</style>

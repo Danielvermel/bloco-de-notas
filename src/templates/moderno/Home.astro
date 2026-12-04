@@ -1,0 +1,48 @@
+---
+/**
+ * Moderno homepage: the same sections, in the same order, as the original (the section
+ * library's anchors follow it), with their own markup. Contact is the shared component,
+ * turned into a dark band in theme.css.
+ */
+import Header from "./Header.astro";
+import Footer from "./Footer.astro";
+import Hero from "./sections/Hero.astro";
+import Stats from "./sections/Stats.astro";
+import Services from "./sections/Services.astro";
+import WhyUs from "./sections/WhyUs.astro";
+import Gallery from "./sections/Gallery.astro";
+import Testimonials from "./sections/Testimonials.astro";
+import Posts from "./sections/Posts.astro";
+import Faq from "./sections/Faq.astro";
+import Contact from "../../components/Contact.astro";
+import ExtraSections from "../../components/ExtraSections.astro";
+---
+
+<Header mobileCta />
+<main id="conteudo">
+  <Hero />
+  <ExtraSections after="topo" />
+  <Stats />
+  <ExtraSections after="numeros" />
+  <Services />
+  <ExtraSections after="servicos" />
+  <WhyUs />
+  <ExtraSections after="porque-nos" />
+  <Gallery />
+  <ExtraSections after="espaco" />
+  <Testimonials />
+  <ExtraSections after="testemunhos" />
+  <Posts />
+  <ExtraSections after="blog" />
+  <Faq />
+  <ExtraSections after="faq" />
+  <Contact />
+  <ExtraSections after="contactos" />
+</main>
+<slot />
+<Footer rating />
+
+<script>
+  import { reveal } from "../shared/reveal.js";
+  reveal([".mo-head", ".mo-tile", ".mo-why-list > li", ".mo-band", ".mo-mosaic > .shot", ".mo-testi-card", ".mo-post-grid > li", ".mo-faq-list > .faq-d"]);
+</script>

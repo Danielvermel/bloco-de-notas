@@ -1,0 +1,25 @@
+---
+/**
+ * The homepage questions (home.json faq.items) as native <details>, for a template to
+ * lay out: no JavaScript, the first one open. `class` goes on the list; each item is a
+ * <details class="faq-d">. The FAQPage JSON-LD comes from the same array (index.astro).
+ */
+import { cms, cmsItem, cmsList, cmsOn, HOME } from "../../data/cms.js";
+import { faq } from "../../data/site.js";
+
+const { class: cls } = Astro.props;
+---
+
+<div class={cls} {...cmsList(HOME, "faq.items")}>
+  {
+    faq.map((item, i) => (
+      <details class="faq-d" open={i === 0} {...cmsItem(i)}>
+        <summary>
+          {cmsOn ? <span {...cms(HOME, `faq.items.${i}.q`)}>{item.q}</span> : <span>{item.q}</span>}
+          <span class="faq-d-icon" aria-hidden="true" />
+        </summary>
+        <p {...cms(HOME, `faq.items.${i}.a`)}>{item.a}</p>
+      </details>
+    ))
+  }
+</div>

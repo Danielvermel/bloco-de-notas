@@ -1,0 +1,80 @@
+---
+/**
+ * Moderno testimonials: bold quote cards with initials avatars; a row on wide screens,
+ * a swipeable strip on phones.
+ */
+import aparencia from "../../../content/aparencia.json";
+import { sectionAttrs } from "../../../data/appearance.js";
+import { cms, cmsItem, cmsList, HOME, TEXTOS } from "../../../data/cms.js";
+import { home, testimonials, textos } from "../../../data/site.js";
+import Rating from "../../shared/Rating.astro";
+---
+
+<section class="section mo-testi" id="testemunhos" {...sectionAttrs(aparencia, "testemunhos")}>
+  <div class="mo-wrap">
+    <div class="mo-testi-head">
+      <h2 {...cms(HOME, "testimonials.heading")}>{home.testimonials.heading}</h2>
+      <Rating class="mo-rating" />
+    </div>
+    <div class="mo-testi-strip" {...cmsList(HOME, "testimonials.items")}>
+      {
+        testimonials.map((t, i) => (
+          <figure class="mo-testi-card" {...cmsItem(i)}>
+            <span class="mo-testi-mark" aria-hidden="true">“</span>
+            <blockquote>
+              <p {...cms(HOME, `testimonials.items.${i}.quote`)}>{t.quote}</p>
+            </blockquote>
+            <figcaption>
+              <span class:list={["mo-avatar", { "is-yellow": t.yellow }]} aria-hidden="true">{t.initials}</span>
+              <span>
+                <cite {...cms(HOME, `testimonials.items.${i}.name`)}>{t.name}</cite>
+                <span class="mo-testi-source" {...cms(TEXTOS, "testemunhos.fonte")}>{textos.testemunhos.fonte}</span>
+              </span>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  :where(html[data-template="moderno"]) {
+    & .mo-testi-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: clamp(32px, 4vw, 48px); }
+    & .mo-testi-head h2 { margin: 0; max-width: 14ch; }
+    & .mo-rating {
+      display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px;
+      background: var(--ink); color: #fff; text-decoration: none; font-weight: 700;
+    }
+    & .mo-rating .rating-value { font-family: var(--font-head); font-weight: 800; font-size: calc(22px * var(--fs-head, 1)); }
+    & .mo-rating .star { width: 18px; height: 18px; color: var(--yellow); }
+    & .mo-rating:hover { background: var(--teal); }
+    & .mo-testi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    & .mo-testi-card {
+      margin: 0; background: #fff; border-radius: var(--radius-card); padding: clamp(24px, 2.6vw, 34px);
+      display: flex; flex-direction: column; box-shadow: 0 0 0 1px rgba(var(--shade-rgb), 0.08);
+    }
+    & .mo-testi-card:nth-child(3n + 2) { background: var(--teal); color: #fff; }
+    & .mo-testi-card:nth-child(3n + 2) p, & .mo-testi-card:nth-child(3n + 2) cite, & .mo-testi-card:nth-child(3n + 2) .mo-testi-source { color: #fff; }
+    & .mo-testi-mark { font-family: var(--font-head); font-weight: 800; font-size: 72px; line-height: 0.7; color: var(--yellow); height: 34px; }
+    & .mo-testi-card:not(:nth-child(3n + 2)) .mo-testi-mark { color: var(--teal); }
+    & .mo-testi-card blockquote { margin: 0 0 24px; flex: 1; }
+    & .mo-testi-card p { margin: 0; color: var(--body); font-size: calc(16.5px * var(--fs-body, 1)); line-height: 1.6; }
+    & .mo-testi-card figcaption { display: flex; align-items: center; gap: 12px; }
+    & .mo-avatar {
+      flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+      background: var(--mint); color: var(--ink); font-weight: 800;
+    }
+    & .mo-avatar.is-yellow { background: var(--yellow); }
+    & .mo-testi-card cite { display: block; font-style: normal; font-weight: 800; color: var(--ink); }
+    & .mo-testi-source { font-size: calc(13px * var(--fs-body, 1)); color: var(--body); }
+    & [data-esquema="escura"] .mo-testi-card { --paper: var(--paper-base); --mint: var(--mint-base); --ink: var(--ink-base); --body: var(--body-base); --teal: var(--teal-base); }
+    @media (max-width: 700px) {
+      & .mo-testi-strip {
+        display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px;
+        margin-inline: calc(-1 * var(--pad-x)); padding: 4px var(--pad-x) 12px; scroll-padding-inline: var(--pad-x);
+      }
+      & .mo-testi-card { flex: 0 0 86%; scroll-snap-align: start; }
+    }
+  }
+</style>

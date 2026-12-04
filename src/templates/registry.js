@@ -13,6 +13,13 @@
  * chosen template's components (and their CSS) end up in the build. Changing the
  * template therefore needs a rebuild, in the preview as on the live site.
  *
+ * CMS preview builds (CMS_PREVIEW=1) are different: the CMS switches templates live by
+ * setting `data-template` on <html>, so `@template` points at src/templates/all/, which
+ * renders every template, each inside <div data-cms-template="<id>">, and shows only the
+ * one <html data-template> names. Template CSS is scoped under html[data-template="<id>"]
+ * so the three can share a page. The live build carries only the chosen template, and
+ * `data-template` only when it is not classico (so the classico build is unchanged).
+ *
  * Each template folder provides:
  *   Home.astro     the homepage between <body> and the section library: header, main, footer
  *   Header.astro   the header of every other page (props: prefix, homeHref, mobileCta)
@@ -64,14 +71,25 @@ export const unknownTemplate = (aparencia) => {
   return value !== "" && !IDS.has(value) ? value : null;
 };
 
+/** Spread on <html>: data-template in preview builds, and in live builds when not classico. */
+export const templateAttrs = (aparencia, preview = process.env.CMS_PREVIEW === "1") => {
+  const id = templateOf(aparencia);
+  return preview || id !== DEFAULT_TEMPLATE ? { "data-template": id } : {};
+};
+
 /**
  * Adds the templates to a #cms-appearance manifest (preview builds only), beside the
  * looks: `looks.templates` (the choice), `looks.template.original` (the design as built,
- * for "Repor original") and, when aparencia.json has the key, `values.template`.
+ * for "Repor original") and, when aparencia.json has the key, `values.template` and
+ * `defaults.template`.
  * Publishing changes existing keys only, so the key must be in the file to be offered.
  */
 export const withTemplates = (manifest, aparencia) => ({
   ...manifest,
+  defaults: {
+    ...manifest.defaults,
+    ...(typeof aparencia?.template === "string" ? { template: DEFAULT_TEMPLATE } : {}),
+  },
   values: {
     ...manifest.values,
     ...(typeof aparencia?.template === "string" ? { template: aparencia.template } : {}),

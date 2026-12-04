@@ -1,0 +1,64 @@
+---
+/** Editorial testimonials: the first as a large pull quote, the others in columns below. */
+import aparencia from "../../../content/aparencia.json";
+import { sectionAttrs } from "../../../data/appearance.js";
+import { cms, cmsItem, cmsList, HOME, TEXTOS } from "../../../data/cms.js";
+import { home, testimonials, textos } from "../../../data/site.js";
+import Rating from "../../shared/Rating.astro";
+---
+
+<section class="section ed-testi" id="testemunhos" {...sectionAttrs(aparencia, "testemunhos")}>
+  <div class="ed-wrap">
+    <div class="ed-head">
+      <div>
+        <h2 {...cms(HOME, "testimonials.heading")}>{home.testimonials.heading}</h2>
+      </div>
+      <div class="ed-head-aside">
+        <Rating class="ed-rating" />
+      </div>
+    </div>
+    <div class="ed-quotes" {...cmsList(HOME, "testimonials.items")}>
+      {
+        testimonials.map((t, i) => (
+          <figure class="ed-quote" {...cmsItem(i)}>
+            <blockquote>
+              <p {...cms(HOME, `testimonials.items.${i}.quote`)}>{t.quote}</p>
+            </blockquote>
+            <figcaption>
+              <cite {...cms(HOME, `testimonials.items.${i}.name`)}>{t.name}</cite>
+              <span {...cms(TEXTOS, "testemunhos.fonte")}>{textos.testemunhos.fonte}</span>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  :where(html[data-template="editorial"]) {
+    & .ed-rating {
+      display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none;
+      font-weight: 600; border-bottom: 1px solid var(--ed-rule-strong); padding-bottom: 4px;
+    }
+    & .ed-rating .star { width: 16px; height: 16px; color: var(--teal); }
+    & .ed-rating .rating-value { font-family: var(--font-head); font-size: calc(22px * var(--fs-head, 1)); }
+    & .ed-rating .rating-count { font-weight: 400; color: var(--body); }
+    & .ed-rating:hover { border-bottom-color: var(--ink); }
+    & .ed-quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 5vw, 72px) clamp(28px, 5vw, 80px); }
+    & .ed-quote { margin: 0; }
+    & .ed-quote blockquote { margin: 0 0 20px; }
+    & .ed-quote p { margin: 0; font-size: calc(clamp(17px, 1.4vw, 19px) * var(--fs-body, 1)); line-height: 1.65; color: var(--body); }
+    & .ed-quote:first-child { grid-column: 1 / -1; }
+    & .ed-quote:first-child p {
+      font-family: var(--font-head); font-weight: 500; color: var(--ink); letter-spacing: -0.02em; line-height: 1.25;
+      font-size: calc(clamp(24px, 2.8vw, 38px) * var(--fs-head, 1)); max-width: 34ch;
+    }
+    & .ed-quote figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+    & .ed-quote cite { font-style: normal; font-weight: 600; color: var(--ink); }
+    & .ed-quote figcaption span { font-size: calc(12px * var(--fs-body, 1)); letter-spacing: 0.14em; text-transform: uppercase; color: var(--body); }
+    @media (max-width: 760px) {
+      & .ed-quotes { grid-template-columns: 1fr; }
+    }
+  }
+</style>

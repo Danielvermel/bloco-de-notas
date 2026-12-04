@@ -1,0 +1,36 @@
+---
+/** Moderno "O espaço": a bento mosaic of rounded photos, the featured ones larger. */
+import aparencia from "../../../content/aparencia.json";
+import { sectionAttrs } from "../../../data/appearance.js";
+import { cms, HOME } from "../../../data/cms.js";
+import { home } from "../../../data/site.js";
+import Gallery from "../../shared/Gallery.astro";
+---
+
+<section class="section mo-gallery" id="espaco" {...sectionAttrs(aparencia, "espaco")}>
+  <div class="mo-wrap">
+    <div class="mo-head">
+      <span class="eyebrow" {...cms(HOME, "gallery.eyebrow")}>{home.gallery.eyebrow}</span>
+      <h2 {...cms(HOME, "gallery.heading")}>{home.gallery.heading}</h2>
+      <p class="lede" {...cms(HOME, "gallery.lede")}>{home.gallery.lede}</p>
+    </div>
+    <Gallery id="mo-gallery" class="mo-mosaic" moreClass="mo-mosaic-more" />
+  </div>
+</section>
+
+<style is:global>
+  :where(html[data-template="moderno"]) {
+    & .mo-gallery .tpl-gallery { text-align: center; }
+    & .mo-mosaic { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(150px, 16vw, 230px); gap: 14px; grid-auto-flow: dense; text-align: left; }
+    & .mo-mosaic .shot { margin: 0; }
+    & .mo-mosaic .shot.feature { grid-column: span 2; grid-row: span 2; }
+    & .mo-mosaic .shot button { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: var(--mint); cursor: zoom-in; overflow: hidden; border-radius: var(--radius-img); }
+    & .mo-mosaic .shot img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s var(--ease-out); }
+    & .mo-mosaic .shot button:hover img { transform: scale(1.05); }
+    & .mo-mosaic.is-collapsed .shot:nth-child(n + 6) { display: none; }
+    & .mo-mosaic-more { margin-top: 28px; }
+    @media (max-width: 700px) {
+      & .mo-mosaic { grid-template-columns: 1fr 1fr; grid-auto-rows: 150px; gap: 10px; }
+    }
+  }
+</style>

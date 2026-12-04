@@ -1,0 +1,89 @@
+---
+/**
+ * Editorial "Porquê nós": the reasons as a ruled, numbered three-column index, then
+ * the pledge as a large pull quote (beside the optional photo).
+ */
+import aparencia from "../../../content/aparencia.json";
+import { sectionAttrs } from "../../../data/appearance.js";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional, EMPTY_IMAGE, HOME } from "../../../data/cms.js";
+import { home, whyUs } from "../../../data/site.js";
+
+const withImage = Boolean(home.whyUs.imagem) || cmsOn;
+---
+
+<section class="section ed-why" id="porque-nos" {...sectionAttrs(aparencia, "porque-nos")}>
+  <div class="ed-wrap">
+    <div class="ed-head">
+      <div>
+        <span class="eyebrow ed-kicker" {...cms(HOME, "whyUs.eyebrow")}>{home.whyUs.eyebrow}</span>
+        <h2 {...cms(HOME, "whyUs.heading")}>{home.whyUs.heading}</h2>
+      </div>
+      <div class="ed-head-aside">
+        <p class="lede" {...cms(HOME, "whyUs.lede")}>{home.whyUs.lede}</p>
+      </div>
+    </div>
+    <ol class="ed-why-list" {...cmsList(HOME, "whyUs.items")}>
+      {
+        whyUs.map((item, i) => (
+          <li {...cmsItem(i)}>
+            <span class="ed-why-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            <h3 {...cms(HOME, `whyUs.items.${i}.title`)}>{item.title}</h3>
+            <p {...cms(HOME, `whyUs.items.${i}.text`)}>{item.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <div class:list={["ed-pledge", { "has-img": withImage }]}>
+      <figure class="ed-pledge-quote">
+        <figcaption {...cms(HOME, "whyUs.pledgeLabel")}>{home.whyUs.pledgeLabel}</figcaption>
+        <blockquote><p {...cms(HOME, "whyUs.pledge")}>{home.whyUs.pledge}</p></blockquote>
+      </figure>
+      {withImage && (
+        <img
+          class="ed-pledge-img"
+          src={home.whyUs.imagem || EMPTY_IMAGE}
+          alt={home.whyUs.imagemAlt || ""}
+          loading="lazy"
+          decoding="async"
+          {...cmsImg(HOME, "whyUs.imagem", "whyUs.imagemAlt")}
+          {...(home.whyUs.imagem ? {} : cmsOptional("Adicionar uma fotografia"))}
+        />
+      )}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  :where(html[data-template="editorial"]) {
+    & .ed-why-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); }
+    & .ed-why-list li { padding: 26px 0 40px; border-top: 1px solid var(--ed-rule); }
+    & .ed-why-num { display: block; font-family: var(--font-head); color: var(--teal); font-size: calc(14px * var(--fs-body, 1)); letter-spacing: 0.1em; margin-bottom: 18px; }
+    & .ed-why-list p { margin: 0; }
+    & .ed-pledge { margin-top: clamp(48px, 7vw, 104px); display: grid; gap: clamp(28px, 5vw, 72px); align-items: center; }
+    & .ed-pledge.has-img { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    & .ed-pledge-quote { margin: 0; }
+    & .ed-pledge-quote figcaption {
+      font-size: calc(12px * var(--fs-body, 1)); letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--teal); font-weight: 600; margin-bottom: 20px;
+    }
+    & .ed-pledge-quote blockquote { margin: 0; position: relative; }
+    & .ed-pledge-quote blockquote::before {
+      content: "“"; position: absolute; left: -0.5em; top: -0.12em; color: var(--yellow);
+      font-family: var(--font-head); font-size: calc(clamp(36px, 4.2vw, 58px) * var(--fs-head, 1)); line-height: 1;
+    }
+    & .ed-pledge-quote p {
+      margin: 0; font-family: var(--font-head); color: var(--ink); font-weight: 500; letter-spacing: -0.025em;
+      font-size: calc(clamp(26px, 3.4vw, 46px) * var(--fs-head, 1)); line-height: 1.15; max-width: 26ch; text-wrap: balance;
+    }
+    & .ed-pledge-img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-img); }
+    @media (max-width: 900px) {
+      & .ed-why-list { grid-template-columns: 1fr 1fr; }
+      & .ed-pledge.has-img { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      & .ed-why-list { grid-template-columns: 1fr; }
+      & .ed-why-list li { padding: 22px 0 28px; }
+      & .ed-pledge-quote blockquote::before { position: static; display: block; height: 0.5em; }
+    }
+  }
+</style>

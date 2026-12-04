@@ -1,0 +1,87 @@
+---
+/**
+ * Editorial services: alternating rows of text and photo, one per service, numbered.
+ * The photo is the service page's own (servicos/<slug>.json image), so it is edited
+ * once for both. The cards' layout variants (looks.config.js) do not apply here.
+ */
+import aparencia from "../../../content/aparencia.json";
+import { sectionAttrs } from "../../../data/appearance.js";
+import { cms, cmsCollection, cmsEntry, cmsImg, cmsOn, cmsOptional, HOME, serviceFile, TEXTOS } from "../../../data/cms.js";
+import { home, services, textos } from "../../../data/site.js";
+---
+
+<section class="section ed-services" id="servicos" {...sectionAttrs(aparencia, "servicos")}>
+  <div class="ed-wrap">
+    <div class="ed-head">
+      <div>
+        <span class="eyebrow ed-kicker" {...cms(HOME, "services.eyebrow")}>{home.services.eyebrow}</span>
+        <h2 {...cms(HOME, "services.heading")}>{home.services.heading}</h2>
+      </div>
+      <div class="ed-head-aside">
+        <p class="lede" {...cms(HOME, "services.lede")}>{home.services.lede}</p>
+        {(home.services.intro || cmsOn) && <p class="ed-svc-intro" {...cms(HOME, "services.intro")} {...(home.services.intro ? {} : cmsOptional("Adicionar uma introdução aos serviços"))}>{home.services.intro}</p>}
+      </div>
+    </div>
+    <ol class="ed-svc-list" {...cmsCollection("src/content/servicos")}>
+      {
+        services.map((s, i) => (
+          <li class="ed-svc" {...cmsEntry(serviceFile(s.slug))}>
+            <figure class="ed-svc-media">
+              <img
+                src={s.page.image.src}
+                {...cmsImg(serviceFile(s.slug), "image.src", "image.alt")}
+                width={s.page.image.w}
+                height={s.page.image.h}
+                alt={s.page.image.alt}
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <div class="ed-svc-body">
+              <span class="ed-svc-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              <h3>
+                <a class="ed-svc-link" href={`/servicos/${s.slug}`} {...cms(serviceFile(s.slug), "title")}>{s.title}</a>
+              </h3>
+              <p {...cms(serviceFile(s.slug), "text")}>{s.text}</p>
+              <span class="ed-svc-more" aria-hidden="true" {...cms(TEXTOS, "botoes.saberMais")}>{textos.botoes.saberMais}</span>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style is:global>
+  :where(html[data-template="editorial"]) {
+    & .ed-svc-intro { white-space: pre-line; }
+    & .ed-svc-list { display: grid; gap: clamp(56px, 8vw, 120px); }
+    & .ed-svc {
+      position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(28px, 6vw, 96px); align-items: center;
+    }
+    & .ed-svc:nth-child(even) .ed-svc-media { order: 2; }
+    & .ed-svc-media { margin: 0; overflow: hidden; border-radius: var(--radius-img); }
+    & .ed-svc-media img {
+      width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover;
+      transition: transform 0.8s var(--ease-out);
+    }
+    & .ed-svc:hover .ed-svc-media img { transform: scale(1.025); }
+    & .ed-svc-num {
+      display: block; font-family: var(--font-head); font-size: calc(14px * var(--fs-body, 1));
+      color: var(--teal); letter-spacing: 0.1em; padding-bottom: 14px; margin-bottom: 22px;
+      border-bottom: 1px solid var(--ed-rule);
+    }
+    & .ed-svc h3 { font-size: calc(clamp(26px, 2.8vw, 38px) * var(--fs-head, 1)); margin-bottom: 16px; }
+    & .ed-svc-link { color: var(--ink); text-decoration: none; }
+    /* The whole row opens the service page. */
+    & .ed-svc-link::after { content: ""; position: absolute; inset: 0; }
+    & .ed-svc-body p { max-width: 42ch; }
+    & .ed-svc-more { display: inline-block; margin-top: 6px; color: var(--teal); font-weight: 600; border-bottom: 1px solid currentColor; }
+    & .ed-svc:hover .ed-svc-more { color: var(--ink); }
+    @media (max-width: 760px) {
+      & .ed-svc { grid-template-columns: 1fr; }
+      & .ed-svc:nth-child(even) .ed-svc-media { order: 0; }
+    }
+  }
+</style>

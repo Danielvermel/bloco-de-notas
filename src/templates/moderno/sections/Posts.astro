@@ -1,0 +1,55 @@
+---
+/** Moderno blog: the latest three articles as rounded cards with the date as a pill. */
+import { cms, HOME, TEXTOS } from "../../../data/cms.js";
+import { formatDate, getPublishedPosts } from "../../../data/blog.js";
+import { home, textos } from "../../../data/site.js";
+
+const posts = (await getPublishedPosts()).slice(0, 3);
+---
+
+{
+  posts.length > 0 && (
+    <section class="section mo-posts" id="blog">
+      <div class="mo-wrap">
+        <div class="mo-head">
+          <span class="eyebrow" {...cms(HOME, "blog.eyebrow")}>{home.blog.eyebrow}</span>
+          <h2 {...cms(HOME, "blog.heading")}>{home.blog.heading}</h2>
+          <p class="lede" {...cms(HOME, "blog.lede")}>{home.blog.lede}</p>
+        </div>
+        <ul class="mo-post-grid">
+          {posts.map((post) => (
+            <li>
+              <a class="mo-post" href={`/blog/${post.id}`}>
+                <span class="mo-post-img"><img src={post.data.image} alt="" width="1200" height="675" loading="lazy" decoding="async" /></span>
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                <h3>{post.data.title}</h3>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="mo-posts-all">
+          <a class="btn btn-outline" href="/blog" {...cms(TEXTOS, "botoes.verTodosArtigos")}>{textos.botoes.verTodosArtigos}</a>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style is:global>
+  :where(html[data-template="moderno"]) {
+    & .mo-post-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    & .mo-post { display: flex; flex-direction: column; height: 100%; text-decoration: none; color: var(--ink); background: #fff; border-radius: var(--radius-card); padding: 10px 10px 24px; box-shadow: 0 0 0 1px rgba(var(--shade-rgb), 0.08); transition: transform 0.25s var(--ease-out); }
+    & .mo-post:hover { transform: translateY(-4px); }
+    & .mo-post-img { display: block; overflow: hidden; border-radius: calc(var(--radius-card) - 8px); }
+    & .mo-post-img img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+    & .mo-post time {
+      align-self: flex-start; margin: 18px 14px 10px; padding: 5px 12px; border-radius: 999px; background: var(--mint);
+      color: var(--ink); font-weight: 700; font-size: calc(13px * var(--fs-body, 1));
+    }
+    & .mo-post h3 { margin: 0 14px; font-size: calc(clamp(18px, 1.6vw, 21px) * var(--fs-head, 1)); }
+    & .mo-posts-all { text-align: center; margin-top: 32px; }
+    @media (max-width: 860px) {
+      & .mo-post-grid { grid-template-columns: 1fr; }
+    }
+  }
+</style>

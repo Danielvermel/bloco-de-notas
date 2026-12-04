@@ -1,0 +1,60 @@
+---
+/** Editorial blog: the latest three articles as a ruled list, date, title and a small photo. */
+import { cms, HOME, TEXTOS } from "../../../data/cms.js";
+import { formatDate, getPublishedPosts } from "../../../data/blog.js";
+import { home, textos } from "../../../data/site.js";
+
+const posts = (await getPublishedPosts()).slice(0, 3);
+---
+
+{
+  posts.length > 0 && (
+    <section class="section ed-posts" id="blog">
+      <div class="ed-wrap">
+        <div class="ed-head">
+          <div>
+            <span class="eyebrow ed-kicker" {...cms(HOME, "blog.eyebrow")}>{home.blog.eyebrow}</span>
+            <h2 {...cms(HOME, "blog.heading")}>{home.blog.heading}</h2>
+          </div>
+          <div class="ed-head-aside">
+            <p class="lede" {...cms(HOME, "blog.lede")}>{home.blog.lede}</p>
+          </div>
+        </div>
+        <ul class="ed-post-list">
+          {posts.map((post) => (
+            <li>
+              <a class="ed-post" href={`/blog/${post.id}`}>
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                <h3>{post.data.title}</h3>
+                <img src={post.data.image} alt="" width="1200" height="675" loading="lazy" decoding="async" />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a class="ed-posts-all" href="/blog" {...cms(TEXTOS, "botoes.verTodosArtigos")}>{textos.botoes.verTodosArtigos}</a>
+      </div>
+    </section>
+  )
+}
+
+<style is:global>
+  :where(html[data-template="editorial"]) {
+    & .ed-post-list { border-bottom: 1px solid var(--ed-rule); }
+    & .ed-post {
+      display: grid; grid-template-columns: minmax(140px, 2fr) minmax(0, 7fr) minmax(120px, 2fr);
+      gap: clamp(16px, 3vw, 48px); align-items: center; padding: 24px 0;
+      border-top: 1px solid var(--ed-rule); text-decoration: none; color: var(--ink);
+    }
+    & .ed-post time { font-size: calc(13px * var(--fs-body, 1)); letter-spacing: 0.1em; text-transform: uppercase; color: var(--body); }
+    & .ed-post h3 { margin: 0; font-size: calc(clamp(20px, 2vw, 28px) * var(--fs-head, 1)); transition: color 0.2s ease; }
+    & .ed-post img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius-img); }
+    & .ed-post:hover h3 { color: var(--teal); }
+    & .ed-posts-all { display: inline-block; margin-top: 28px; font-weight: 600; color: var(--teal); text-decoration: none; border-bottom: 1px solid currentColor; }
+    @media (max-width: 700px) {
+      & .ed-post { grid-template-columns: minmax(0, 1fr) 96px; }
+      & .ed-post time { grid-column: 1 / -1; }
+      & .ed-post h3 { grid-column: 1; }
+      & .ed-post img { grid-column: 2; grid-row: 2; }
+    }
+  }
+</style>

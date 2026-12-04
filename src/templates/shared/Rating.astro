@@ -1,0 +1,22 @@
+---
+/**
+ * The Google rating link of the testimonials ("4,9 ★ · 37 avaliações no Google"), the
+ * same text and tags as the original, for a template to style (`class`).
+ */
+import { cms, cmsOn, TEXTOS } from "../../data/cms.js";
+import { site, textos } from "../../data/site.js";
+
+const { class: cls } = Astro.props;
+---
+
+<a
+  class={cls}
+  href={site.reviewsLink}
+  rel="noopener"
+  target="_blank"
+  aria-label={`Ver as ${site.reviewCount} avaliações do Bloco de Notas no Google. Classificação média de ${site.rating} em 5.`}
+>
+  <span class="rating-value">{site.rating}</span>
+  <svg class="star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.3l5.9-.9L12 3Z"></path></svg>
+  <span class="rating-count">{site.reviewCount} {cmsOn ? <span {...cms(TEXTOS, "testemunhos.avaliacoesNoGoogle")}>{textos.testemunhos.avaliacoesNoGoogle}</span> : textos.testemunhos.avaliacoesNoGoogle}</span>
+</a>

@@ -1,0 +1,110 @@
+---
+/**
+ * Editorial: a quiet header. Wordmark left, the menu as plain text links, the
+ * "Contacte-nos" button set small; on phones a two-line button opens a full-height
+ * panel with the links in large type. Same texts and tags as the original header.
+ */
+import "./theme.css";
+import { nav, site, textos } from "../../data/site.js";
+import { cms, SITE, TEXTOS } from "../../data/cms.js";
+import Buttons from "../../components/Buttons.astro";
+
+const { prefix = "", homeHref = "#topo", mobileCta = false } = Astro.props;
+const href = (item) => (item.href.startsWith("/") ? item.href : prefix + item.href);
+---
+
+<header class="ed-header">
+  <div class="ed-wrap ed-header-row">
+    <a class="ed-brand" href={homeHref} aria-label="Bloco de Notas, página inicial">
+      <img src="/img/logo.png" width="34" height="34" alt="" loading="eager" />
+      <strong {...cms(SITE, "shortName")}>{site.shortName}</strong>
+      <span class="ed-brand-tag" {...cms(SITE, "tagline")}>{site.tagline}</span>
+    </a>
+    <nav class="ed-nav" aria-label="Navegação principal">
+      <ul>
+        {nav.map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="ed-header-cta">
+      <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} />
+    </div>
+    <button class="ed-menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="ed-menu" aria-label="Abrir menu de navegação">
+      <span></span>
+    </button>
+  </div>
+</header>
+<div class="ed-menu" id="ed-menu">
+  <ul>
+    {nav.map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
+  </ul>
+  {mobileCta && <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} extraClass="btn-block" />}
+</div>
+
+<script>
+  import "../shared/menu.js";
+</script>
+
+<style is:global>
+  :where(html[data-template="editorial"]) {
+    & .ed-header {
+      position: sticky; top: 0; z-index: 100;
+      height: var(--header-h);
+      background: var(--paper);
+      border-bottom: 1px solid var(--ed-rule);
+    }
+    & .ed-header-row { height: 100%; display: flex; align-items: center; gap: 32px; }
+    & .ed-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); margin-right: auto; }
+    & .ed-brand img { width: 34px; height: 34px; border-radius: var(--radius-card); }
+    & .ed-brand strong { font-family: var(--font-head); font-weight: 600; font-size: calc(19px * var(--fs-head, 1)); letter-spacing: -0.02em; }
+    & .ed-brand-tag {
+      font-size: calc(11px * var(--fs-body, 1)); letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--body); padding-left: 12px; border-left: 1px solid var(--ed-rule);
+    }
+    & .ed-nav ul { display: flex; gap: 28px; }
+    & .ed-nav a {
+      color: var(--ink); text-decoration: none; font-size: calc(15px * var(--fs-body, 1));
+      padding: 6px 0; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+      transition: background-size 0.25s var(--ease-out);
+    }
+    & .ed-nav a:hover { background-size: 100% 1px; }
+    & .ed-header-cta .btn { min-height: 42px; padding: 11px 18px; font-size: calc(14px * var(--fs-body, 1)); }
+
+    & .ed-menu-btn {
+      display: none; width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer;
+      align-items: center; justify-content: center; margin-right: -10px;
+    }
+    & .ed-menu-btn span, & .ed-menu-btn span::before {
+      content: ""; display: block; width: 26px; height: 1.5px; background: var(--ink);
+      transition: transform 0.2s var(--ease-out);
+    }
+    & .ed-menu-btn span { position: relative; transform: translateY(-4px); }
+    & .ed-menu-btn span::before { position: absolute; top: 8px; }
+    & .ed-menu-btn[aria-expanded="true"] span { transform: rotate(45deg); }
+    & .ed-menu-btn[aria-expanded="true"] span::before { transform: translateY(-8px) rotate(-90deg); }
+
+    & .ed-menu {
+      display: none; position: fixed; inset: var(--header-h) 0 0 0; z-index: 99;
+      background: var(--paper); padding: 24px var(--pad-x) 32px; overflow-y: auto;
+    }
+    & .ed-menu[data-open] { display: flex; flex-direction: column; }
+    & .ed-menu li { border-bottom: 1px solid var(--ed-rule); }
+    & .ed-menu li a {
+      display: block; padding: 18px 0; color: var(--ink); text-decoration: none;
+      font-family: var(--font-head); font-weight: 600; letter-spacing: -0.02em;
+      font-size: calc(clamp(28px, 8vw, 40px) * var(--fs-head, 1));
+    }
+    & .ed-menu .btn { margin-top: 28px; }
+    &[data-menu-open] body { overflow: hidden; }
+
+    @media (max-width: 1020px) {
+      & .ed-nav { display: none; }
+      & .ed-menu-btn { display: inline-flex; }
+    }
+    @media (max-width: 720px) {
+      & .ed-brand-tag { display: none; }
+    }
+    @media (max-width: 600px) {
+      & .ed-header-cta { display: none; }
+    }
+  }
+</style>

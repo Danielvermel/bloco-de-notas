@@ -1,0 +1,18 @@
+---
+/**
+ * CMS preview builds only (astro.config.mjs points @template here when CMS_PREVIEW=1):
+ * every template's Home, each in its own <div data-cms-template>, so the CMS can switch
+ * templates live with <html data-template>. The section library (the slot) comes once,
+ * after them. See ../registry.js.
+ */
+import Switch from "./Switch.astro";
+import Classico from "../classico/Home.astro";
+import Editorial from "../editorial/Home.astro";
+import Moderno from "../moderno/Home.astro";
+---
+
+<Switch />
+<div data-cms-template="classico"><Classico {...Astro.props} /></div>
+<div data-cms-template="editorial"><Editorial {...Astro.props} /></div>
+<div data-cms-template="moderno"><Moderno {...Astro.props} /></div>
+<slot />

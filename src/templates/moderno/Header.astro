@@ -1,0 +1,124 @@
+---
+/**
+ * Moderno: a floating rounded bar with the logo in the centre and the menu split either
+ * side; on phones the logo, a menu button and, fixed to the bottom of the screen, the
+ * contact buttons (textos.json contacto.botoes: call and WhatsApp). Same texts and tags
+ * as the original header.
+ */
+import "./theme.css";
+import { nav, site, textos } from "../../data/site.js";
+import { cms, SITE, TEXTOS } from "../../data/cms.js";
+import Buttons from "../../components/Buttons.astro";
+
+const { prefix = "", homeHref = "#topo", mobileCta = false } = Astro.props;
+const href = (item) => (item.href.startsWith("/") ? item.href : prefix + item.href);
+const half = Math.ceil(nav.length / 2);
+---
+
+<header class="mo-header">
+  <nav class="mo-bar" aria-label="Navegação principal">
+    <ul class="mo-nav mo-nav-l">
+      {nav.slice(0, half).map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
+    </ul>
+    <a class="mo-brand" href={homeHref} aria-label="Bloco de Notas, página inicial">
+      <img src="/img/logo.png" width="44" height="44" alt="" loading="eager" />
+      <span class="mo-brand-word"><strong {...cms(SITE, "shortName")}>{site.shortName}</strong><span {...cms(SITE, "tagline")}>{site.tagline}</span></span>
+    </a>
+    <div class="mo-bar-r">
+      <ul class="mo-nav">
+        {nav.slice(half).map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
+      </ul>
+      <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} extraClass="mo-cta" />
+      <button class="mo-menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="mo-menu" aria-label="Abrir menu de navegação">
+        <span></span>
+      </button>
+    </div>
+  </nav>
+  <div class="mo-menu" id="mo-menu">
+    <ul>
+      {nav.map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
+    </ul>
+    {mobileCta && <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} extraClass="btn-block" />}
+  </div>
+</header>
+<div class="mo-callbar">
+  <Buttons file={TEXTOS} path="contacto.botoes" items={textos.contacto.botoes} icons />
+</div>
+
+<script>
+  import "../shared/menu.js";
+</script>
+
+<style is:global>
+  :where(html[data-template="moderno"]) {
+    & .mo-header { position: sticky; top: 0; z-index: 100; padding: 12px var(--pad-x) 0; height: calc(var(--header-h) + 12px); margin-bottom: -12px; }
+    & .mo-bar {
+      max-width: var(--mo-maxw); margin-inline: auto; height: var(--header-h);
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
+      padding: 0 12px 0 22px; background: var(--paper); border-radius: 999px;
+      box-shadow: 0 10px 34px -16px rgba(var(--shade-rgb), 0.38), 0 0 0 1px rgba(var(--shade-rgb), 0.06);
+    }
+    & .mo-nav { display: flex; gap: 4px; }
+    & .mo-nav a {
+      display: inline-block; padding: 10px 16px; border-radius: 999px; text-decoration: none;
+      color: var(--ink); font-weight: 700; font-size: calc(15px * var(--fs-body, 1));
+      transition: background-color 0.16s ease;
+    }
+    & .mo-nav a:hover { background: var(--mint); }
+    & .mo-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+    & .mo-brand img { width: 44px; height: 44px; border-radius: 12px; }
+    & .mo-brand-word { display: flex; flex-direction: column; line-height: 1.1; }
+    & .mo-brand-word strong { font-family: var(--font-head); font-weight: 800; font-size: calc(18px * var(--fs-head, 1)); letter-spacing: -0.02em; }
+    & .mo-brand-word span { font-size: 10px; letter-spacing: 0.14em; color: var(--teal); font-weight: 800; }
+    & .mo-bar-r { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+    & .btn.mo-cta { min-height: 52px; margin-left: 6px; }
+
+    & .mo-menu-btn {
+      display: none; width: 52px; height: 52px; border: 0; border-radius: 50%; background: var(--mint);
+      align-items: center; justify-content: center; cursor: pointer;
+    }
+    & .mo-menu-btn span, & .mo-menu-btn span::before, & .mo-menu-btn span::after {
+      content: ""; display: block; width: 20px; height: 2.5px; border-radius: 2px; background: var(--ink); position: relative;
+      transition: transform 0.2s var(--ease-out), opacity 0.2s ease;
+    }
+    & .mo-menu-btn span::before { position: absolute; top: -7px; }
+    & .mo-menu-btn span::after { position: absolute; top: 7px; }
+    & .mo-menu-btn[aria-expanded="true"] span { background: transparent; }
+    & .mo-menu-btn[aria-expanded="true"] span::before { transform: translateY(7px) rotate(45deg); }
+    & .mo-menu-btn[aria-expanded="true"] span::after { transform: translateY(-7px) rotate(-45deg); }
+
+    & .mo-menu {
+      display: none; max-width: var(--mo-maxw); margin: 10px auto 0; padding: 12px 18px 18px;
+      background: var(--paper); border-radius: var(--radius-card);
+      box-shadow: 0 24px 48px -20px rgba(var(--shade-rgb), 0.45);
+    }
+    & .mo-menu[data-open] { display: block; }
+    & .mo-menu li a {
+      display: block; padding: 14px 10px; color: var(--ink); text-decoration: none; font-family: var(--font-head);
+      font-weight: 800; font-size: calc(24px * var(--fs-head, 1)); letter-spacing: -0.02em; border-radius: 14px;
+    }
+    & .mo-menu li a:hover { background: var(--mint); }
+    & .mo-menu .btn { margin-top: 10px; }
+
+    & .mo-callbar { display: none; }
+
+    @media (max-width: 1020px) {
+      & .mo-bar { grid-template-columns: auto 1fr; padding-left: 14px; }
+      & .mo-nav { display: none; }
+      & .mo-menu-btn { display: inline-flex; }
+    }
+    @media (max-width: 720px) {
+      & .btn.mo-cta { display: none; }
+      & .mo-callbar {
+        display: flex; gap: 8px; position: fixed; z-index: 98; left: 0; right: 0; bottom: 0;
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+        background: var(--paper); box-shadow: 0 -10px 30px -18px rgba(var(--shade-rgb), 0.5);
+      }
+      & .mo-callbar .btn { flex: 1; min-height: 52px; padding: 12px 10px; }
+      & .mo-callbar .btn-outline { border-color: var(--teal); color: var(--teal); }
+    }
+    @media (max-width: 380px) {
+      & .mo-brand-word span { display: none; }
+    }
+  }
+</style>
