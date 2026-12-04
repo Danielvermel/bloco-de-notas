@@ -1,0 +1,92 @@
+---
+/**
+ * Hero, layout "consulta" (Sereno): the text and the booking buttons on the left; on the
+ * right one calm photo in a softly rounded frame over a pale tinted panel, with the labels
+ * (chips) as a short checklist card resting on the photo's lower edge. On phones the photo
+ * follows the text and the card sits under it.
+ * Same fields and keys as Hero.astro: antetitulo?, titulo, destaque?, texto?, chips[] { texto },
+ * botoes, imagem, alt.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const showMark = destaque || (cmsOn && has("destaque"));
+const img = { src: item.imagem, alt: item.alt || "", ...cmsImg(file, at("imagem"), at("alt")) };
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, "k-hc", { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-hc-grid">
+    <div class="k-hc-copy">
+      {has("antetitulo") && <Opt as="span" class="eyebrow k-rise" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" />}
+      <h1 class="k-hero-title k-rise" id={`${id}-titulo`}>
+        {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+        {showMark && " "}
+        {showMark && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+      </h1>
+      {has("texto") && <Opt class="lede k-hc-text k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+      <div class="btn-row k-hc-cta k-rise">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+      </div>
+    </div>
+    <div class="k-hc-visual">
+      <figure class="k-hc-media">
+        <img {...img} fetchpriority="high" decoding="async" />
+      </figure>
+      {(chips.length > 0 || cmsOn) && (
+        <ul class="k-hc-card" {...cmsList(file, at("chips"))}>
+          {chips.map((c, i) => (
+            <li {...cmsItem(i)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12.5l3.6 3.6 7.4-8.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              <span {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-hc { isolation: isolate; padding-block: clamp(36px, 6vw, 96px) calc(var(--pad-y) * .55 * var(--space-scale, 1)); }
+  /* the pale panel behind the photo, from the right edge of the page */
+  .k-hc::before {
+    content: ""; position: absolute; z-index: -1; top: 0; right: 0; bottom: clamp(48px, 9vw, 140px); width: min(44%, 640px);
+    background: var(--mint); border-bottom-left-radius: calc(var(--radius-card) * 2);
+  }
+  .k-hc-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
+  .k-hc-copy { max-width: 600px; }
+  .k-hc .k-hero-title { margin-bottom: .45em; }
+  .k-hc .k-hero-title mark.hl { background: none; padding: 0; color: var(--teal); }
+  .k-hc-text { margin-bottom: 0; }
+  .k-hc-cta { margin-top: clamp(28px, 3vw, 40px); }
+  .k-hc-cta .btn { min-height: 52px; padding-inline: 28px; }
+  .k-hc-visual { position: relative; padding-bottom: 40px; }
+  .k-hc-media { margin: 0; }
+  .k-hc-media img {
+    width: 100%; height: auto; aspect-ratio: 4 / 5; max-height: 640px; object-fit: cover;
+    border-radius: calc(var(--radius-img) * 1.5); box-shadow: 0 30px 60px -40px rgba(var(--shade-rgb), .45);
+  }
+  .k-hc-card {
+    position: absolute; left: clamp(-56px, -4vw, -16px); bottom: 0; display: grid; gap: 12px; min-width: min(300px, 80%); max-width: 360px;
+    padding: 22px 26px; background: var(--card); border-radius: var(--radius-card); box-shadow: 0 24px 48px -28px rgba(var(--shade-rgb), .5), 0 0 0 1px var(--hairline);
+  }
+  .k-hc-card li { display: flex; align-items: flex-start; gap: 12px; color: var(--ink); font-weight: 600; font-size: calc(15px * var(--fs-body, 1)); line-height: 1.4; }
+  .k-hc-card svg { flex: none; width: 24px; height: 24px; padding: 3px; border-radius: 50%; background: var(--mint); color: var(--teal); }
+
+  @media (max-width: 900px) {
+    .k-hc-grid { grid-template-columns: 1fr; }
+    .k-hc::before { top: auto; bottom: 0; height: 46%; width: 100%; border-radius: calc(var(--radius-card) * 2) calc(var(--radius-card) * 2) 0 0; }
+    .k-hc-visual { max-width: 560px; padding-bottom: 0; }
+    .k-hc-media img { aspect-ratio: 4 / 3; }
+    .k-hc-card { position: relative; left: auto; bottom: auto; max-width: none; margin: -40px 16px 0; }
+  }
+  @media (max-width: 520px) {
+    .k-hc-cta .btn { flex: 1 1 auto; }
+    .k-hc-card { margin-inline: 10px; padding: 18px 20px; }
+  }
+</style>

@@ -1,0 +1,40 @@
+/* Numbers, layout "metricas" (src/components/sections/Numeros.astro, one markup): a large
+   metrics strip. The figures very big and tight between two rules, split by hairlines,
+   each with a small monospaced index (01, 02…) over it and its label under it; the suffix
+   in the main colour. Pixel. */
+
+.k-numeros--metricas { padding-block: calc(var(--pad-y) * .6 * var(--space-scale, 1)); }
+.k-numeros--metricas .k-numeros-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); counter-reset: k-metric;
+  border-block: 1px solid rgba(var(--shade-rgb), .3);
+}
+.k-numeros--metricas .k-numeros-item {
+  counter-increment: k-metric; gap: 14px; justify-content: space-between; min-height: clamp(180px, 18vw, 250px);
+  padding: clamp(20px, 2.4vw, 30px) clamp(16px, 2vw, 28px) clamp(22px, 2.6vw, 32px);
+}
+.k-numeros--metricas .k-numeros-item + .k-numeros-item { border-left: 1px solid rgba(var(--shade-rgb), .3); }
+.k-numeros--metricas .k-numeros-item::before {
+  content: counter(k-metric, decimal-leading-zero); font-family: var(--font-mono, ui-monospace, Menlo, Consolas, monospace);
+  font-size: calc(12px * var(--fs-body, 1)); letter-spacing: .08em; color: var(--body);
+}
+.k-numeros--metricas .k-numeros-value {
+  font-weight: 800; letter-spacing: -.055em; line-height: .86; white-space: nowrap;
+  font-size: calc(clamp(52px, 6.4vw, 100px) * var(--fs-head, 1));
+}
+.k-numeros--metricas .k-numeros-suffix { color: var(--teal); font-size: .5em; vertical-align: .62em; margin-left: .06em; }
+.k-numeros--metricas .k-numeros-label {
+  max-width: 24ch; font-family: var(--font-mono, ui-monospace, Menlo, Consolas, monospace);
+  font-size: calc(13px * var(--fs-body, 1)); letter-spacing: .02em; line-height: 1.45; color: var(--body);
+}
+
+@media (max-width: 900px) {
+  .k-numeros--metricas .k-numeros-list { grid-template-columns: 1fr 1fr; }
+  .k-numeros--metricas .k-numeros-item + .k-numeros-item { border-left: 0; }
+  .k-numeros--metricas .k-numeros-item:nth-child(even) { border-left: 1px solid rgba(var(--shade-rgb), .3); }
+  .k-numeros--metricas .k-numeros-item:nth-child(n + 3) { border-top: 1px solid rgba(var(--shade-rgb), .3); }
+  .k-numeros--metricas .k-numeros-value { font-size: calc(clamp(44px, 11vw, 80px) * var(--fs-head, 1)); }
+}
+@media (max-width: 420px) {
+  .k-numeros--metricas .k-numeros-item { padding-inline: 12px; min-height: 150px; }
+  .k-numeros--metricas .k-numeros-item:nth-child(odd) { padding-left: 0; }
+}

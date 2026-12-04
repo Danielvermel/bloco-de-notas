@@ -65,7 +65,11 @@ export const LAYOUT_COMPONENTS = {
 /** Trade and library kinds (one layout each). */
 export const EXTRA = "src/components/ExtraSection.astro";
 
-/** The layout a section is drawn with (as page.js layoutOf, over LAYOUT_COMPONENTS). */
+/**
+ * The layout a section is drawn with (as page.js layoutOf, over LAYOUT_COMPONENTS): its own
+ * when this site draws it, else the design's, else the kind's first. A layout only the kit's
+ * designs draw (src/designs/kit/) thus falls back to the design's own in this site's designs.
+ */
 export const layoutFor = (item, designLayouts = {}) => {
   const ids = Object.keys(LAYOUT_COMPONENTS[item?.tipo] ?? {});
   if (!ids.length) return null;

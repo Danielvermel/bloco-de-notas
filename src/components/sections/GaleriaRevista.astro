@@ -1,0 +1,73 @@
+---
+/**
+ * Galeria (kind "galeria"), layout "revista" (Pousada): like a travel magazine's photo
+ * story. One row of captioned photos that scrolls sideways, the first one large and the
+ * others smaller prints beside it, running off the page's right edge (snap points, no JavaScript; the strip takes focus, so it
+ * scrolls by keyboard too). Each caption is the photo's number and its description (the
+ * alt text, shown to sighted visitors and hidden from screen readers, which already read
+ * it on the photo). One photo alone is just the large one.
+ * Same fields and keys as Galeria.astro: antetitulo?, titulo, intro?, fotos[] { src, alt }.
+ */
+import SectionHead from "./SectionHead.astro";
+import { cmsImg, cmsItem, cmsList } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const fotos = Array.isArray(item.fotos) ? item.fotos : [];
+const total = String(fotos.length).padStart(2, "0");
+const label = typeof item.titulo === "string" ? item.titulo : "";
+---
+
+<section class:list={["section", "k-galeria", `k-galeria--${layout}`, "k-gr", { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+  </div>
+  <div class="k-gr-wrap" tabindex="0" role="region" aria-label={label}>
+    <ul class="k-gr-list" {...cmsList(file, at("fotos"))}>
+      {fotos.map((f, i) => (
+        <li class="k-gr-item" {...cmsItem(i)}>
+          <figure>
+            <div class="k-gr-frame">
+              <img src={f.src} alt={f.alt || ""} loading={i === 0 ? "eager" : "lazy"} decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`))} />
+            </div>
+            <figcaption aria-hidden="true">
+              <span class="k-gr-num">{String(i + 1).padStart(2, "0")}<span class="k-gr-total"> / {total}</span></span>
+              {f.alt && <span class="k-gr-cap">{f.alt}</span>}
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  /* One row that scrolls sideways: the first photo large (whichever photo is first, so a
+     reordered list keeps the shape), the others as smaller prints beside it, every
+     caption on one baseline. The row starts at the page's left margin and runs off the
+     right edge, so the next print always peeks in. */
+  .k-gr-wrap {
+    --edge: max(var(--pad-x), calc((100% - var(--maxw)) / 2 + var(--pad-x)));
+    overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scroll-padding-inline: var(--edge);
+    scrollbar-width: thin; scrollbar-color: var(--teal) transparent;
+  }
+  .k-gr-wrap:focus-visible { outline: 3px solid var(--teal); outline-offset: -3px; }
+  .k-gr-list { display: flex; align-items: flex-end; gap: clamp(16px, 2vw, 28px); width: max-content; padding: 0 var(--edge) 22px; }
+  .k-gr-item { flex: 0 0 clamp(220px, 23vw, 300px); margin: 0; scroll-snap-align: start; }
+  .k-gr-item:first-child { flex-basis: min(760px, calc(100vw - 2 * var(--pad-x))); }
+  .k-gr-item figure { margin: 0; }
+  .k-gr-frame { overflow: hidden; border-radius: var(--radius-img); background: var(--mint); }
+  .k-gr-frame img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform .8s var(--ease-out); }
+  .k-gr-item:first-child .k-gr-frame img { aspect-ratio: 3 / 2; }
+  .k-gr-item:hover .k-gr-frame img { transform: scale(1.03); }
+  .k-gr-item figcaption { display: flex; gap: 12px; align-items: baseline; min-height: calc(1.45em * 2 + 12px); padding-top: 12px; color: var(--body); font-size: calc(14px * var(--fs-body, 1)); line-height: 1.45; }
+  .k-gr-num { flex: none; font-family: var(--font-head); font-weight: 600; font-size: calc(18px * var(--fs-head, 1)); color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+  .k-gr-total { color: var(--body); font-weight: 400; }
+  .k-gr-item:not(:first-child) .k-gr-total { display: none; }
+  .k-gr-cap { font-style: italic; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  @media (max-width: 760px) {
+    .k-gr-item { flex-basis: 64vw; }
+    .k-gr-item:first-child { flex-basis: calc(100vw - 2 * var(--pad-x)); }
+    .k-gr-item:first-child .k-gr-frame img { aspect-ratio: 4 / 5; }
+  }
+</style>

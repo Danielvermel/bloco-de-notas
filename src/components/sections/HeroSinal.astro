@@ -1,0 +1,99 @@
+---
+/**
+ * Hero, layout "sinal" (Oficina): a dark panel, the headline large on the left with the
+ * eyebrow drawn as a status line (a steady dot, for "24 horas" or "Almada e Seixal"), the
+ * buttons and the labels as a ticked list; the photo on the right, cut on a slant to the
+ * edge of the screen, with a hazard-striped foot. On phones the photo follows the text, so
+ * the call button is on the first screen.
+ * Same fields and keys as Hero.astro: antetitulo?, titulo, destaque?, texto?, chips[],
+ * botoes, imagem, alt.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const img = { src: item.imagem, alt: item.alt || "", ...cmsImg(file, at("imagem"), at("alt")) };
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="k-hs-grid">
+    <div class="k-hs-copy">
+      {has("antetitulo") && <Opt as="p" class="k-hs-status k-rise" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Estado ou zona, por exemplo «24 horas · Almada» (opcional)" />}
+      <h1 class="k-hero-title k-rise" id={`${id}-titulo`}>
+        {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+        {(destaque || (cmsOn && has("destaque"))) && " "}
+        {(destaque || (cmsOn && has("destaque"))) && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+      </h1>
+      {has("texto") && <Opt class="lede k-hero-text k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+      <div class="btn-row k-hero-cta k-rise">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+      {(chips.length > 0 || cmsOn) && (
+        <ul class="k-hs-chips k-rise" {...cmsList(file, at("chips"))}>
+          {chips.map((c, i) => <li {...cmsItem(i)}><span {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span></li>)}
+        </ul>
+      )}
+    </div>
+    <figure class="k-hs-media">
+      <img {...img} fetchpriority="high" decoding="async" />
+    </figure>
+  </div>
+</section>
+
+<style is:global>
+  .k-hero--sinal { position: relative; isolation: isolate; background: var(--teal-900); color: var(--footer-text); overflow: hidden; }
+  .k-hs-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); min-height: min(calc(100svh - 112px), 760px); }
+  .k-hs-copy {
+    display: flex; flex-direction: column; justify-content: center; min-width: 0;
+    padding: clamp(48px, 7vw, 104px) clamp(24px, 4vw, 64px) clamp(48px, 7vw, 104px) max(var(--pad-x), calc((100vw - var(--maxw)) / 2 + var(--pad-x)));
+  }
+  .k-hero--sinal .k-hero-title { color: #fff; margin-bottom: .4em; font-size: calc(clamp(36px, 4.6vw, 70px) * var(--fs-head, 1)); }
+  .k-hero--sinal .k-hero-text { color: var(--footer-text); max-width: 46ch; }
+
+  /* The eyebrow as a status line: a square dot and the words in capitals. */
+  .k-hs-status {
+    display: inline-flex; align-items: center; gap: 12px; align-self: flex-start; margin: 0 0 26px; padding: 8px 14px 8px 12px;
+    border: 2px solid var(--yellow); color: var(--yellow); font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+    font-size: calc(13px * var(--fs-body, 1)); line-height: 1.2;
+  }
+  .k-hs-status::before { content: ""; flex: none; width: 10px; height: 10px; background: var(--yellow); box-shadow: 0 0 0 4px rgba(255, 255, 255, .12); animation: k-hs-blink 2.4s steps(1) infinite; }
+  @keyframes k-hs-blink { 50% { opacity: .35; } }
+
+  .k-hero--sinal .k-hero-cta { margin-top: 32px; }
+  .k-hero--sinal .btn-primary { background: var(--yellow); color: var(--ink); }
+  .k-hero--sinal .btn-primary:hover { background: var(--yellow-soft); }
+  .k-hero--sinal .btn-outline { color: #fff; border-color: rgba(255, 255, 255, .7); }
+  .k-hero--sinal .btn-outline:hover { background: #fff; color: var(--ink); border-color: #fff; }
+  .k-hero--sinal :focus-visible { outline-color: var(--yellow); }
+
+  .k-hs-chips { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 30px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .16); }
+  .k-hs-chips li { display: inline-flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: calc(15px * var(--fs-body, 1)); }
+  .k-hs-chips li::before {
+    content: ""; flex: none; width: 20px; height: 20px; background: var(--yellow)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.5 12.5l4 4 9-9.5' fill='none' stroke='%23000' stroke-width='3.2'/%3E%3C/svg%3E") center / 14px no-repeat;
+  }
+
+  .k-hs-media { position: relative; margin: 0; min-height: 100%; clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); }
+  .k-hs-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .k-hs-media::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18px;
+    background: repeating-linear-gradient(-45deg, var(--yellow) 0 14px, var(--ink) 14px 28px);
+  }
+
+  @media (max-width: 900px) {
+    .k-hs-grid { grid-template-columns: 1fr; min-height: 0; }
+    .k-hs-copy { padding: 40px var(--pad-x) 40px; }
+    .k-hs-media { min-height: 0; aspect-ratio: 4 / 3; clip-path: polygon(0 9%, 100% 0, 100% 100%, 0 100%); }
+  }
+  @media (max-width: 640px) {
+    .k-hero--sinal .k-hero-cta .btn { flex: 1 1 auto; }
+    .k-hs-chips { gap: 10px 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .k-hs-status::before { animation: none; }
+  }
+</style>

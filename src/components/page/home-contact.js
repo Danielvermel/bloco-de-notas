@@ -3,7 +3,7 @@
  * one, else a hidden one (its texts), else none (empty texts), and the layout the home page
  * draws it with in a design (the section's own `layout`, else the design's).
  */
-import { layoutOf } from "../../data/page.js";
+import { layoutFor as layoutOf } from "../../designs/layouts.js";
 
 export function homeContact(seccoes, designLayouts) {
   const list = Array.isArray(seccoes) ? seccoes : [];

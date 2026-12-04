@@ -1,0 +1,58 @@
+---
+/**
+ * The "mare" header style (Maré): Header.astro draws this chip, hanging under the bar, when the
+ * design's `cabecalho` is "mare". A sea-foam chip with today's hours and "Aberto agora"
+ * (Today.astro, the business profile's first hours set), linking to the contact section,
+ * so a visitor planning a lesson or a game sees at once whether today works. The bar itself
+ * (the styles below): light and sticky over the page, a thin wave for its bottom edge, a
+ * round brand mark and the menu links as soft pills.
+ * Props: contactHref (the contact section's link, "#contactos" by default).
+ */
+import Today from "../Today.astro";
+import negocio from "../../content/negocio.json";
+
+const { contactHref = "#contactos" } = Astro.props;
+---
+
+<a class="hm-today" href={contactHref}>
+  <Today negocio={negocio} />
+</a>
+
+<style is:global>
+  .site-header--mare {
+    position: sticky; top: 0; background: rgba(var(--paper-rgb), .9); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  }
+  .site-header--mare::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; background: var(--teal); opacity: .35; pointer-events: none;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 8'%3E%3Cpath d='M0 2c6 0 6 4 12 4s6-4 12-4 6 4 12 4 6-4 12-4' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") 0 0 / 48px 8px repeat-x;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 8'%3E%3Cpath d='M0 2c6 0 6 4 12 4s6-4 12-4 6 4 12 4 6-4 12-4' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") 0 0 / 48px 8px repeat-x;
+  }
+  .site-header--mare .brand-mark { border-radius: 50%; }
+  .site-header--mare .brand { flex: none; }
+  .site-header--mare .brand-name { font-size: calc(clamp(18px, 1.7vw, 22px) * var(--fs-head, 1)); white-space: nowrap; }
+  .site-header--mare .site-nav { margin-left: auto; }
+  .site-header--mare .site-nav-links { gap: 2px; }
+  .site-header--mare .site-nav-links li { white-space: nowrap; }
+  .site-header--mare .site-nav-links a { display: inline-block; padding: 8px 12px; border-radius: 999px; font-weight: 700; }
+  .site-header--mare .site-nav-links a:hover { background: var(--mint); color: var(--ink); text-decoration: none; }
+
+  /* The chip hangs under the bar, from its wave edge, so it takes no room in the row. */
+  .site-header--mare .site-header-inner { position: relative; }
+  .hm-today { position: absolute; left: var(--pad-x); top: calc(100% + 6px); display: inline-flex; text-decoration: none; color: var(--ink); border-radius: 999px; box-shadow: 0 10px 24px -14px rgba(var(--shade-rgb), .6); }
+  .hm-today .teia-today {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 12px; border-radius: 999px; background: var(--mint);
+    font-size: calc(13.5px * var(--fs-body, 1)); line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .hm-today .teia-today::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--body); opacity: .5; flex: none; }
+  .hm-today .teia-today.is-open::before { background: var(--teal); opacity: 1; box-shadow: 0 0 0 3px color-mix(in oklab, var(--teal) 25%, transparent); }
+  .hm-today .teia-today-label { font-weight: 800; color: var(--teal); }
+  .hm-today .teia-today-times { color: var(--ink); font-weight: 600; }
+  .hm-today .teia-today-open { color: var(--body); }
+  .hm-today .teia-today-open::before { content: "· "; }
+  .hm-today:hover .teia-today { box-shadow: inset 0 0 0 1.5px var(--teal); }
+
+  /* Phones: the hero's booking pill (hero "onda") or the contact section has the hours. */
+  @media (max-width: 640px) {
+    .hm-today { display: none; }
+  }
+</style>

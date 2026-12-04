@@ -1,0 +1,129 @@
+---
+/**
+ * Hero (kind "hero"): the page's <h1>, a short text, buttons, labels and a photo.
+ * Layouts (one markup, arranged by CSS):
+ *   dividido    text left, framed photo right (Clássico)
+ *   fotografia  the photo across the full width, the text over a dark wash (Moderno)
+ *   titulo      the headline very large across the page, text and photo below (Editorial)
+ *   cartao      the photo across the full width, the text in a card over it
+ * Fields: antetitulo?, titulo, destaque? (drawn highlighted after the title), texto?,
+ * chips[] { texto }, botoes, imagem, alt.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const overPhoto = layout === "fotografia" || layout === "cartao";
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const img = { src: item.imagem, alt: item.alt || "", ...cmsImg(file, at("imagem"), at("alt")) };
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  {overPhoto && <img class="k-hero-bg" {...img} fetchpriority="high" decoding="async" />}
+  <div class="container k-hero-grid">
+    <div class="k-hero-copy">
+      {has("antetitulo") && <Opt as="span" class="eyebrow k-rise" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" />}
+      <h1 class="k-hero-title k-rise" id={`${id}-titulo`}>
+        {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+        {(destaque || (cmsOn && has("destaque"))) && " "}
+        {(destaque || (cmsOn && has("destaque"))) && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+      </h1>
+      {has("texto") && <Opt class="lede k-hero-text k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+      <div class="btn-row k-hero-cta k-rise">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+      </div>
+      {(chips.length > 0 || cmsOn) && (
+        <ul class="k-hero-chips k-rise" {...cmsList(file, at("chips"))}>
+          {chips.map((c, i) => <li {...cmsItem(i)}><span {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span></li>)}
+        </ul>
+      )}
+    </div>
+    {!overPhoto && (
+      <figure class="k-hero-media">
+        <img {...img} fetchpriority="high" decoding="async" />
+      </figure>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  .k-hero { position: relative; }
+  .k-hero-title { margin-bottom: .35em; }
+  .k-hero-text { margin-bottom: 0; }
+  .k-hero-cta { margin-top: 28px; }
+  .k-hero-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .k-hero-chips li {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--hairline); color: var(--ink); font-weight: 600; font-size: calc(14px * var(--fs-body, 1));
+  }
+  .k-hero-chips li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+  .k-hero-media { margin: 0; }
+  .k-hero-media img { width: 100%; height: auto; object-fit: cover; border-radius: var(--radius-img); }
+
+  /* dividido: text left, framed photo right */
+  .k-hero--dividido { padding-block: clamp(40px, 6vw, 88px) calc(var(--pad-y) * .8 * var(--space-scale, 1)); }
+  .k-hero--dividido .k-hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .k-hero--dividido .k-hero-media { position: relative; }
+  .k-hero--dividido .k-hero-media::before { content: ""; position: absolute; inset: 18px -18px -18px 18px; border-radius: var(--radius-img); background: var(--mint); z-index: -1; }
+  .k-hero--dividido .k-hero-media img { aspect-ratio: 5 / 4; box-shadow: var(--shadow-card); }
+
+  /* titulo: the headline across the page */
+  .k-hero--titulo { padding-block: clamp(48px, 8vw, 120px) calc(var(--pad-y) * var(--space-scale, 1)); }
+  .k-hero--titulo .k-hero-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .k-hero--titulo .k-hero-copy { display: contents; }
+  .k-hero--titulo .eyebrow, .k-hero--titulo .k-hero-title { grid-column: 1 / -1; }
+  .k-hero--titulo .k-hero-title { max-width: 16ch; margin-bottom: clamp(36px, 5vw, 72px); }
+  .k-hero--titulo .k-hero-title mark.hl { background-size: 100% .14em; background-position: 0 90%; }
+  .k-hero--titulo .k-hero-text { grid-column: 1; padding-top: 28px; border-top: 1px solid rgba(var(--shade-rgb), .6); }
+  .k-hero--titulo .k-hero-cta, .k-hero--titulo .k-hero-chips { grid-column: 1; }
+  .k-hero--titulo .k-hero-media { grid-column: 2; grid-row: 3 / span 3; }
+  .k-hero--titulo .k-hero-media img { aspect-ratio: 4 / 5; }
+  .k-hero--titulo .k-hero-chips li { background: none; border: 0; border-radius: 0; padding: 4px 14px 4px 0; text-transform: uppercase; letter-spacing: .08em; font-weight: 500; font-size: calc(13px * var(--fs-body, 1)); }
+  .k-hero--titulo .k-hero-chips li::before { display: none; }
+  .k-hero--titulo .k-hero-chips li + li { padding-left: 14px; border-left: 1px solid rgba(var(--shade-rgb), .3); }
+
+  /* fotografia and cartao: the photo across the full width */
+  .k-hero--fotografia, .k-hero--cartao { isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; min-height: min(88svh, 860px); background: var(--teal-900); }
+  .k-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .k-hero--fotografia { margin: 0 clamp(0px, 1.2vw, 16px); border-radius: 0 0 var(--radius-card) var(--radius-card); color: #fff; }
+  .k-hero--fotografia::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(to top, rgba(var(--teal-900-rgb), .95) 0%, rgba(var(--teal-900-rgb), .8) 40%, rgba(var(--teal-900-rgb), .3) 75%, rgba(var(--teal-900-rgb), .4) 100%),
+      linear-gradient(to right, rgba(var(--teal-900-rgb), .6), transparent 70%);
+  }
+  .k-hero--fotografia .k-hero-grid { padding-block: calc(var(--header-h) + 96px) clamp(40px, 6vw, 80px); }
+  .k-hero--fotografia .k-hero-copy { max-width: 760px; }
+  .k-hero--fotografia :is(.k-hero-title, .k-hero-text) { color: #fff; }
+  .k-hero--fotografia .k-hero-title mark.hl { background: none; color: var(--yellow); padding: 0; }
+  .k-hero--fotografia .eyebrow { color: var(--ink); background: var(--yellow); padding: 7px 14px; border-radius: 999px; letter-spacing: .06em; }
+  .k-hero--fotografia .eyebrow::before { display: none; }
+  .k-hero--fotografia .btn-primary { background: var(--yellow); color: var(--ink); }
+  .k-hero--fotografia .btn-primary:hover { background: var(--yellow-soft); }
+  .k-hero--fotografia .btn-outline { color: #fff; border-color: rgba(255, 255, 255, .75); }
+  .k-hero--fotografia .btn-outline:hover { background: #fff; color: var(--ink); }
+  .k-hero--fotografia .k-hero-chips li { background: rgba(var(--teal-900-rgb), .7); border-color: rgba(255, 255, 255, .35); color: #fff; }
+  .k-hero--fotografia .k-hero-chips li::before { background: var(--yellow); }
+  .k-hero--fotografia :focus-visible { outline-color: var(--yellow); }
+
+  .k-hero--cartao { align-items: center; }
+  .k-hero--cartao .k-hero-grid { padding-block: clamp(48px, 8vw, 120px); }
+  .k-hero--cartao .k-hero-copy { max-width: 620px; padding: clamp(28px, 4vw, 52px); background: var(--paper); border-radius: var(--radius-card); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .45); }
+
+  @media (max-width: 900px) {
+    .k-hero--dividido .k-hero-grid, .k-hero--titulo .k-hero-grid { grid-template-columns: 1fr; }
+    .k-hero--dividido .k-hero-media::before { inset: 12px -10px -12px 10px; }
+    .k-hero--titulo .k-hero-media { grid-column: 1; grid-row: auto; margin-top: 36px; }
+    .k-hero--titulo .k-hero-media img { aspect-ratio: 4 / 3; }
+  }
+  @media (max-width: 640px) {
+    .k-hero--fotografia { margin-inline: 0; min-height: 0; }
+    .k-hero--fotografia .k-hero-grid { padding-top: calc(var(--header-h) + 160px); }
+    .k-hero--cartao { min-height: 0; padding-top: 220px; align-items: flex-end; }
+    .k-hero--cartao .k-hero-grid { padding: 0 0 0; }
+    .k-hero--cartao .k-hero-copy { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+    .k-hero-cta .btn { flex: 1 1 auto; }
+  }
+</style>

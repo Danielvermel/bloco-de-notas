@@ -6,18 +6,24 @@
  * design sets them under html[data-template="<id>"], and a choice the client makes on the
  * Style page (:root[data-forma-…]) wins over the design's.
  *
- * Pure, no imports.
+ * Bloco de Notas: the styles below are this site's own designs' (Clássico, Editorial,
+ * Moderno). The kit's designs bring theirs (src/designs/kit/tokens.js, copied by the kit's
+ * sync-designs script): the lists below are the union, this site's entries first, and a
+ * heading style of the same id keeps this site's version.
  */
+import { KIT_CABECALHOS, KIT_DESIGN_CHECKS, KIT_RODAPES, KIT_TITULOS } from "./kit/index.js";
+
+const union = (own, kit, key = (x) => x.id) => [...own, ...kit.filter((k) => !own.some((o) => key(o) === key(k)))];
 
 // Header styles (src/components/page/Header.astro).
-export const CABECALHOS = [
+const OWN_CABECALHOS = [
   { id: "classico", nome: { pt: "Barra com menu", en: "Bar with menu" } },
   { id: "centrado", nome: { pt: "Nome ao centro", en: "Centred name" } },
   { id: "flutuante", nome: { pt: "Barra flutuante", en: "Floating bar" } },
 ];
 
 // Footer styles (src/components/page/Footer.astro).
-export const RODAPES = [
+const OWN_RODAPES = [
   { id: "colunas", nome: { pt: "Colunas escuras", en: "Dark columns" } },
   { id: "discreto", nome: { pt: "Discreto", en: "Quiet" } },
   { id: "banda", nome: { pt: "Faixa de contacto", en: "Contact band" } },
@@ -25,7 +31,7 @@ export const RODAPES = [
 
 // Heading styles: weight, tracking and sizes as variables the base CSS reads, and the
 // small label over headings (.eyebrow). In `css`, `&` is the design's root.
-export const TITULOS = {
+const OWN_TITULOS = {
   forte: {
     nome: { pt: "Fortes", en: "Strong" },
     vars: { "--head-weight": "800", "--head-tracking": "-0.02em" },
@@ -50,9 +56,14 @@ export const TITULOS = {
 
 // Text pairs every design's palette is checked for at build, on top of the site's
 // LOOK_CHECKS and CONTRAST_CHECKS: the pairs the layouts use that those lists do not cover.
-export const DESIGN_CHECKS = [
+const OWN_DESIGN_CHECKS = [
   { fg: "--ink", bg: "--yellow", min: 4.5, fgLabel: "Os títulos", bgLabel: "a cor secundária" },
   { fg: "#FFFFFF", bg: "--teal-900", min: 4.5, fgLabel: "O texto branco", bgLabel: "o fundo escuro" },
   { fg: "--yellow", bg: "--teal-900", min: 4.5, fgLabel: "A cor secundária", bgLabel: "o fundo escuro" },
   { fg: "#FFFFFF", bg: "--ink", min: 4.5, fgLabel: "O texto branco", bgLabel: "a cor dos títulos" },
 ];
+
+export const CABECALHOS = union(OWN_CABECALHOS, KIT_CABECALHOS);
+export const RODAPES = union(OWN_RODAPES, KIT_RODAPES);
+export const TITULOS = { ...KIT_TITULOS, ...OWN_TITULOS };
+export const DESIGN_CHECKS = union(OWN_DESIGN_CHECKS, KIT_DESIGN_CHECKS, (c) => `${c.fg}|${c.bg}`);

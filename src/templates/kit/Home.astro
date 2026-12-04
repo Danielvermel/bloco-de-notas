@@ -1,0 +1,11 @@
+---
+/**
+ * The kit's designs (src/designs/kit/): the homepage in the design aparencia.json names,
+ * drawn with the kit's components (KitPage). The slot (the page manifest) follows it.
+ * See ../registry.js.
+ */
+import KitPage from "./KitPage.astro";
+---
+
+<KitPage {...Astro.props} />
+<slot />

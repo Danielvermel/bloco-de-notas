@@ -17,7 +17,13 @@
     "porqueNos": "Porquê Nós",
     "espaco": "O Espaço",
     "blog": "Blog",
-    "faq": "FAQ"
+    "faq": "FAQ",
+    "porque-nos": "Porquê Nós",
+    "galeria": "O Espaço",
+    "testemunhos": "Testemunhos",
+    "perguntas": "FAQ",
+    "contactos": "Contactos",
+    "abrir": "Menu"
   },
   "botoes": {
     "saberMais": "Saber mais →",
@@ -34,7 +40,9 @@
     "facebook": "Facebook",
     "direitos": "Bloco de Notas · Centro de Estudos · Vila Nova de Gaia",
     "desenvolvidoPor": "Site desenvolvido por",
-    "privacidade": "Política de Privacidade"
+    "privacidade": "Política de Privacidade",
+    "chamada": "Venha conhecer o centro. Ligue-nos hoje.",
+    "horario": "Horário"
   },
   "testemunhos": {
     "avaliacoesNoGoogle": "avaliações no Google",

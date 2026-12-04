@@ -1,0 +1,137 @@
+---
+/**
+ * Hero (kind "hero"), layout "onda" (Maré): the photo from edge to edge, the headline low on
+ * the left over a sea-coloured wash, two waves for the photo's bottom edge, and a booking
+ * pill riding on them: today's hours with "Aberto agora" (Today.astro), the place, and the
+ * hero's buttons. Same fields and keys as Hero.astro: antetitulo?, titulo, destaque?,
+ * texto?, chips[] { texto } (small labels over the photo), botoes, imagem, alt.
+ *
+ * Today's hours and the place are the business profile's (negocio.json, SITE-CONTRACT 2c),
+ * edited in "O meu negócio". Without hours or a public address the pill holds the buttons
+ * only. On phones the pill is a card under the photo.
+ */
+import Buttons from "../Buttons.astro";
+import Today from "../Today.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional, cmsProfile } from "../../data/cms.js";
+import { hoursRows, publicAddress } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const withHours = hoursRows((negocio?.horarios || [])[0]).some((r) => r.times);
+const addr = publicAddress(negocio);
+const town = String(addr?.localidade || "").trim();
+const area = String(addr?.nome || "").trim();
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="k-onda-stage">
+    <img class="k-onda-bg" src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+    <div class="container k-onda-copy">
+      {has("antetitulo") && <Opt as="span" class="eyebrow k-rise" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" />}
+      <h1 class="k-hero-title k-onda-title k-rise" id={`${id}-titulo`}>
+        {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+        {(destaque || (cmsOn && has("destaque"))) && " "}
+        {(destaque || (cmsOn && has("destaque"))) && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+      </h1>
+      {has("texto") && <Opt class="lede k-onda-text k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+      {(chips.length > 0 || cmsOn) && (
+        <ul class="k-onda-chips k-rise" {...cmsList(file, at("chips"))}>
+          {chips.map((c, i) => <li {...cmsItem(i)}><span {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span></li>)}
+        </ul>
+      )}
+    </div>
+    <svg class="k-onda-waves" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true">
+      <path class="k-onda-wave-back" d="M0 70c120-34 240-44 360-22s240 62 360 52 240-58 360-62 240 26 360 40v62H0z" />
+      <path class="k-onda-wave-front" d="M0 98c160-30 300-34 440-10s260 46 400 34 260-54 400-56 160 14 200 22v52H0z" />
+    </svg>
+  </div>
+  <div class="container k-onda-pill-wrap">
+    <div class="k-onda-pill k-rise">
+      {withHours && (
+        <div class="k-onda-seg k-onda-seg--today">
+          <Today negocio={negocio} />
+        </div>
+      )}
+      {town && (
+        <div class="k-onda-seg k-onda-seg--place" {...cmsProfile(`moradas.${(negocio.moradas || []).indexOf(addr)}`)}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><circle cx="12" cy="9.5" r="2.5" fill="currentColor" /></svg>
+          <span class="k-onda-seg-text">
+            {area && area.toLowerCase() !== town.toLowerCase() && <span class="k-onda-seg-label">{area}</span>}
+            <span class="k-onda-seg-value">{town}</span>
+          </span>
+        </div>
+      )}
+      <div class="btn-row k-onda-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-hero--onda { position: relative; padding-bottom: clamp(36px, 5vw, 64px); }
+  .k-onda-stage {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end;
+    min-height: min(74svh, 720px); background: var(--teal-900); color: #fff;
+  }
+  .k-onda-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .k-onda-stage::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background:
+      linear-gradient(to top, rgba(var(--teal-900-rgb), .92) 0%, rgba(var(--teal-900-rgb), .66) 34%, rgba(var(--teal-900-rgb), .12) 70%, rgba(var(--teal-900-rgb), .25) 100%),
+      linear-gradient(to right, rgba(var(--teal-900-rgb), .55), transparent 65%);
+  }
+  .k-onda-copy { position: relative; padding-top: clamp(96px, 12vw, 160px); padding-bottom: clamp(112px, 11vw, 160px); }
+  .k-onda-copy > * { max-width: 720px; }
+  .k-onda-title { color: #fff; margin-bottom: .3em; }
+  .k-onda-title mark.hl { color: var(--yellow); }
+  .k-hero--onda .k-onda-text { color: #fff; margin: 0; max-width: 54ch; }
+  .k-hero--onda .eyebrow { color: #fff; }
+  .k-hero.k-hero--onda .eyebrow::before { background: var(--yellow); }
+  .k-onda-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .k-onda-chips li {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: calc(14px * var(--fs-body, 1));
+    background: rgba(var(--teal-900-rgb), .55); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .k-onda-chips li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--yellow); }
+  .k-hero--onda .k-onda-stage :focus-visible { outline-color: var(--yellow); }
+
+  .k-onda-waves { position: absolute; left: 0; bottom: -1px; width: 100%; height: clamp(64px, 9vw, 140px); z-index: 0; }
+  .k-onda-wave-back { fill: var(--mint); opacity: .75; }
+  .k-onda-wave-front { fill: var(--paper); }
+
+  .k-onda-pill-wrap { position: relative; z-index: 1; margin-top: clamp(-96px, -6vw, -56px); }
+  .k-onda-pill {
+    display: flex; align-items: center; gap: 0; width: fit-content; max-width: 100%; margin-inline: auto; padding: 10px 10px 10px 28px;
+    background: var(--card); color: var(--body); border-radius: 999px; box-shadow: 0 26px 50px -24px rgba(var(--shade-rgb), .55), 0 0 0 1px var(--hairline);
+  }
+  .k-onda-seg { display: flex; align-items: center; gap: 12px; padding-right: 24px; margin-right: 24px; border-right: 1px solid var(--hairline); min-height: 48px; }
+  .k-onda-seg--place svg { color: var(--teal); flex: none; }
+  .k-onda-seg-text, .k-onda-seg--today .teia-today { display: grid; line-height: 1.25; }
+  .k-onda-seg--today .teia-today { grid-template-columns: auto auto; column-gap: 10px; align-items: center; }
+  .k-onda-seg-label, .k-onda-seg--today .teia-today-label { font-size: calc(12px * var(--fs-body, 1)); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--teal); }
+  .k-onda-seg-value, .k-onda-seg--today .teia-today-times { color: var(--ink); font-weight: 700; font-size: calc(16px * var(--fs-body, 1)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .k-onda-seg--today .teia-today-label { grid-column: 1 / -1; }
+  .k-onda-seg--today .teia-today-open { padding: 2px 9px; border-radius: 999px; background: var(--mint); color: var(--ink); font-weight: 700; font-size: calc(12.5px * var(--fs-body, 1)); white-space: nowrap; }
+  .k-onda-cta { flex-wrap: nowrap; gap: 8px; }
+  .k-onda-cta .btn { min-height: 52px; padding-inline: 24px; }
+
+  @media (max-width: 900px) {
+    .k-onda-pill { border-radius: var(--radius-card); flex-wrap: wrap; padding: 18px; gap: 16px 0; width: 100%; }
+    .k-onda-seg { flex: 1 1 200px; }
+    .k-onda-seg:last-of-type { border-right: 0; margin-right: 0; padding-right: 0; }
+    .k-onda-cta { flex: 1 1 100%; flex-wrap: wrap; }
+    .k-onda-cta .btn { flex: 1 1 auto; }
+  }
+  @media (max-width: 640px) {
+    .k-onda-stage { min-height: 0; }
+    .k-onda-copy { padding-top: 140px; padding-bottom: 92px; }
+    .k-onda-pill-wrap { margin-top: -44px; }
+    .k-onda-seg { flex-basis: 100%; border-right: 0; margin-right: 0; padding-right: 0; min-height: 0; }
+    .k-onda-seg + .k-onda-seg { padding-top: 14px; border-top: 1px solid var(--hairline); }
+  }
+</style>

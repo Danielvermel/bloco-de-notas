@@ -1219,6 +1219,13 @@ content:
           - { name: espaco, label: "O Espaço", type: string, required: true }
           - { name: blog, label: "Blog", type: string, required: true }
           - { name: faq, label: "Perguntas frequentes (só no rodapé)", type: string, required: true }
+          # The menu of the kit's designs (Sereno, Recreio, Oficina, Atelier, Tasca): one label per section kind.
+          - { name: porque-nos, label: "Porquê Nós (designs da biblioteca)", type: string }
+          - { name: galeria, label: "Galeria (designs da biblioteca)", type: string }
+          - { name: testemunhos, label: "Testemunhos (designs da biblioteca)", type: string }
+          - { name: perguntas, label: "Perguntas (designs da biblioteca)", type: string }
+          - { name: contactos, label: "Contactos (designs da biblioteca)", type: string }
+          - { name: abrir, label: "Botão do menu no telemóvel (designs da biblioteca)", type: string }
       - name: botoes
         label: Botões
         type: object
@@ -1240,6 +1247,8 @@ content:
           - { name: direitos, label: "Linha de direitos (depois do ano)", type: string, required: true }
           - { name: desenvolvidoPor, label: "Crédito do site", type: string, required: true }
           - { name: privacidade, label: "Link da política de privacidade", type: string, required: true }
+          - { name: chamada, label: "Frase da faixa de contacto (designs da biblioteca)", type: string }
+          - { name: horario, label: "Título da coluna do horário (designs da biblioteca)", type: string }
       - name: testemunhos
         label: Testemunhos
         type: object
@@ -1385,6 +1394,11 @@ content:
                 - { value: inter, label: Inter (neutra) }
                 - { value: nunito, label: Nunito (arredondada) }
                 - { value: lora, label: Lora (com serifa) }
+                - { value: bodoni, label: Bodoni Moda (serifa de contraste) }
+                - { value: fraunces, label: Fraunces (serifa suave) }
+                - { value: sourceserif, label: Source Serif 4 (serifa de leitura) }
+                - { value: cormorant, label: Cormorant Garamond (serifa clássica) }
+                - { value: fredoka, label: Fredoka (arredondada, divertida) }
           - name: corpo
             label: Letra do texto
             type: select
@@ -1396,6 +1410,11 @@ content:
                 - { value: inter, label: Inter (neutra) }
                 - { value: nunito, label: Nunito (arredondada) }
                 - { value: lora, label: Lora (com serifa) }
+                - { value: bodoni, label: Bodoni Moda (serifa de contraste) }
+                - { value: fraunces, label: Fraunces (serifa suave) }
+                - { value: sourceserif, label: Source Serif 4 (serifa de leitura) }
+                - { value: cormorant, label: Cormorant Garamond (serifa clássica) }
+                - { value: fredoka, label: Fredoka (arredondada, divertida) }
           - name: tamanhoCorpo
             label: Tamanho do texto
             type: select

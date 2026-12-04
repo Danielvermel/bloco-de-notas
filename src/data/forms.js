@@ -18,3 +18,6 @@ import { formEndpoint } from "./site.js";
 // formEndpoint), so every request reaches the same inbox; `formulario` and `seccao` tell
 // them apart.
 export const FORM_ACTION = formEndpoint;
+
+// The privacy policy the kit's designs link to from their footer and the quote form.
+export const PRIVACY_URL = "/privacidade";

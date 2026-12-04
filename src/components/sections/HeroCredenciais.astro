@@ -1,0 +1,116 @@
+---
+/**
+ * Hero (kind "hero"), layout "credenciais" (Balcão): a split statement. The headline,
+ * text and buttons on the left on a strong grid, the photo on the right in a plain
+ * rectangle with a brass frame set off its corner, and under both a ruled credentials
+ * bar: each professional registration of the business profile (`legal.identificadores`,
+ * with the authorising body), the year the business started ("Em atividade desde") and
+ * the hero's chips as further credentials ("Português, inglês e francês"). Same fields
+ * and keys as Hero.astro: antetitulo?, titulo, destaque?, texto?, chips[] { texto },
+ * botoes, imagem, alt.
+ *
+ * The registration and the year are the business profile's (negocio.json, SITE-CONTRACT
+ * 2c), edited in "O meu negócio", not in place. Without them and without chips, no bar.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional, cmsProfile } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const clean = (v) => (typeof v === "string" ? v.trim() : "");
+const legal = negocio?.legal || {};
+const body = clean(legal.entidadeAutorizadora);
+const ids = Object.entries(legal.identificadores || {})
+  .map(([key, v]) => ({ key, label: clean(v?.rotulo) || "Registo n.º", numero: clean(v?.numero) }))
+  .filter((r) => r.numero);
+const since = Number(negocio?.identidade?.anoInicio) || 0;
+const bar = ids.length > 0 || since > 0 || chips.length > 0 || cmsOn;
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <div class="k-cred-grid">
+      <div class="k-cred-copy">
+        {has("antetitulo") && <Opt as="span" class="eyebrow k-rise" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" />}
+        <h1 class="k-hero-title k-cred-title k-rise" id={`${id}-titulo`}>
+          {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+          {(destaque || (cmsOn && has("destaque"))) && " "}
+          {(destaque || (cmsOn && has("destaque"))) && <span class="k-cred-destaque" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</span>}
+        </h1>
+        {has("texto") && <Opt class="lede k-cred-text k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+        <div class="btn-row k-cred-cta k-rise">
+          <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+        </div>
+      </div>
+      <figure class="k-cred-media">
+        <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+      </figure>
+    </div>
+    {bar && (
+      <div class="k-cred-bar">
+        {ids.map((r) => (
+          <div class="k-cred-item" {...cmsProfile(`legal.identificadores.${r.key}`)}>
+            <span class="k-cred-label">{r.label}</span>
+            <span class="k-cred-value">{r.numero}</span>
+            {body && <span class="k-cred-note">{body}</span>}
+          </div>
+        ))}
+        {since > 0 && (
+          <div class="k-cred-item" {...cmsProfile("identidade.anoInicio")}>
+            <span class="k-cred-label">Em atividade desde</span>
+            <span class="k-cred-value">{since}</span>
+          </div>
+        )}
+        {(chips.length > 0 || cmsOn) && (
+          <ul class="k-cred-chips" {...cmsList(file, at("chips"))}>
+            {chips.map((c, i) => <li {...cmsItem(i)}><span {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span></li>)}
+          </ul>
+        )}
+      </div>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  .k-hero--credenciais { padding-block: clamp(40px, 5vw, 76px) clamp(48px, 6vw, 88px); }
+  .k-cred-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
+  .k-cred-title { margin-bottom: .45em; max-width: 19ch; font-size: calc(clamp(36px, 4.3vw, 60px) * var(--fs-head, 1)); }
+  .k-cred-destaque { display: block; color: var(--teal); font-style: italic; font-weight: 400; }
+  .k-cred-text { margin: 0; max-width: 54ch; }
+  .k-cred-cta { margin-top: 36px; }
+
+  .k-cred-media { position: relative; margin: 0 18px 18px 0; }
+  .k-cred-media::before { content: ""; position: absolute; inset: 18px -18px -18px 18px; border: 1px solid var(--yellow); }
+  .k-cred-media img { position: relative; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 0; filter: saturate(.85); }
+
+  .k-cred-bar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 0;
+    margin-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hairline);
+  }
+  .k-cred-item, .k-cred-chips { padding: 22px 28px 24px 0; }
+  .k-cred-item + .k-cred-item, .k-cred-item + .k-cred-chips { padding-left: 28px; border-left: 1px solid var(--hairline); }
+  .k-cred-label { display: block; color: var(--body); font-size: calc(11.5px * var(--fs-body, 1)); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+  .k-cred-value { display: block; margin-top: 6px; color: var(--ink); font-family: var(--font-head); font-size: calc(clamp(24px, 2.4vw, 32px) * var(--fs-head, 1)); font-weight: var(--head-weight); line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
+  .k-cred-note { display: block; margin-top: 4px; color: var(--body); font-size: calc(14px * var(--fs-body, 1)); }
+  .k-cred-chips { grid-column: span 2; display: grid; align-content: center; gap: 8px; color: var(--ink); font-size: calc(15px * var(--fs-body, 1)); font-weight: 500; }
+  .k-cred-chips li { display: flex; align-items: baseline; gap: 12px; }
+  .k-cred-chips li::before { content: ""; flex: none; width: 6px; height: 6px; border: 1.5px solid var(--yellow); transform: translateY(-2px) rotate(45deg); }
+
+  @media (max-width: 900px) {
+    .k-cred-grid { grid-template-columns: 1fr; }
+    .k-cred-media { max-width: 520px; }
+    .k-cred-media img { aspect-ratio: 3 / 2; }
+    .k-cred-chips { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) {
+    .k-cred-bar { grid-template-columns: 1fr 1fr; }
+    .k-cred-item, .k-cred-chips { padding: 18px 14px 18px 0; }
+    .k-cred-item + .k-cred-item { padding-left: 14px; }
+    .k-cred-item + .k-cred-chips { padding-left: 0; border-left: 0; border-top: 1px solid var(--hairline); }
+    .k-cred-cta .btn { flex: 1 1 auto; }
+  }
+</style>

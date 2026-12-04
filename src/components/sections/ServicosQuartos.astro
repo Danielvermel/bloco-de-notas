@@ -1,0 +1,93 @@
+---
+/**
+ * Serviços (kind "servicos"), layout "quartos" (Pousada): the services as room cards, the
+ * way a guesthouse shows its rooms. Each card: the photo with the price on it ("Desde
+ * 75 €"), the name in the heading font, the description, and a row of small icons with
+ * what the room has, picked from words in its description and then in the section's
+ * introduction, which speaks for every room (amenidades.js: "pátio", "varanda", "ar
+ * condicionado", "kitchenette"…); a text that names none gets no row. A service without a
+ * photo is a plain card, its price over the name. Two or four cards go two by two, the
+ * rest three by three; on phones one by one.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import { amenitiesIn, iconSvg } from "./amenidades.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const cols = servicos.length === 2 || servicos.length === 4 ? 2 : 3;
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ul class="k-sq-list" style={`--cols:${cols}`} {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => {
+        const photo = filled(s.imagem);
+        const icons = amenitiesIn([s.texto, s.titulo, item.intro], 5);
+        const price = showPrice(s) && (
+          <p class="k-sq-price">
+            {showFrom && <Opt as="span" class="k-sq-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+            <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+          </p>
+        );
+        return (
+          <li class:list={["k-sq-card", { "has-photo": photo }]} {...cmsItem(i)}>
+            {photo && (
+              <figure class="k-sq-media">
+                <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />
+                {price}
+              </figure>
+            )}
+            <div class="k-sq-body">
+              {!photo && price}
+              {showUrgent(s) && <p class="k-sq-badge"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+              <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+              {typeof s.texto === "string" && <Opt class="k-sq-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o quarto ou o serviço (opcional)" />}
+              {icons.length > 0 && (
+                <ul class="k-sq-icons" aria-label="Inclui">
+                  {icons.map((a) => <li title={a.label}><Fragment set:html={iconSvg(a.icon)} /><span>{a.label}</span></li>)}
+                </ul>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-sq-list { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: clamp(20px, 2.6vw, 36px); }
+  .k-sq-card { display: flex; flex-direction: column; min-width: 0; background: var(--card); border-radius: var(--radius-card); overflow: hidden; box-shadow: 0 0 0 1px var(--hairline); transition: box-shadow .3s var(--ease-out), transform .3s var(--ease-out); }
+  .k-sq-card:hover { transform: translateY(-3px); box-shadow: 0 26px 50px -34px rgba(var(--shade-rgb), .5), 0 0 0 1px var(--hairline); }
+  .k-sq-media { position: relative; margin: 0; overflow: hidden; background: var(--mint); }
+  .k-sq-media img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .8s var(--ease-out); }
+  .k-sq-card:hover .k-sq-media img { transform: scale(1.03); }
+  .k-sq-media .k-sq-price { position: absolute; left: 14px; bottom: 14px; margin: 0; padding: 8px 14px; border-radius: 999px; background: var(--card); box-shadow: 0 10px 24px -14px rgba(var(--shade-rgb), .6); }
+  .k-sq-price { display: flex; align-items: baseline; gap: 6px; margin: 0 0 14px; color: var(--ink); line-height: 1.1; }
+  .k-sq-from { color: var(--body); font-size: calc(12px * var(--fs-body, 1)); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+  .k-sq-price strong { font-family: var(--font-head); font-weight: 600; font-size: calc(22px * var(--fs-head, 1)); }
+  .k-sq-body { display: flex; flex-direction: column; flex: 1; padding: clamp(22px, 2.4vw, 30px); }
+  .k-sq-body h3 { margin: 0 0 10px; }
+  .k-sq-text { margin: 0 0 22px; }
+  .k-sq-badge { margin: 0 0 10px; }
+  .k-sq-badge span { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--yellow); color: var(--ink); font-weight: 700; font-size: calc(13px * var(--fs-body, 1)); }
+  .k-sq-icons { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: auto; padding-top: 18px; border-top: 1px solid var(--hairline); }
+  .k-sq-icons li { display: inline-flex; align-items: center; gap: 7px; color: var(--body); font-size: calc(13px * var(--fs-body, 1)); line-height: 1.2; }
+  .k-sq-icons svg { width: 20px; height: 20px; flex: none; color: var(--teal); }
+
+  @media (max-width: 960px) {
+    .k-sq-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .k-sq-list { grid-template-columns: 1fr; }
+  }
+</style>

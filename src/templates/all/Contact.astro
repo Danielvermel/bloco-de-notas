@@ -8,9 +8,12 @@ import Switch from "./Switch.astro";
 import Classico from "../classico/Contact.astro";
 import Editorial from "../editorial/Contact.astro";
 import Moderno from "../moderno/Contact.astro";
+import Kit from "../kit/Contact.astro";
+import { KIT } from "../../designs/index.js";
 ---
 
 <Switch />
 <div data-cms-template="classico"><Classico {...Astro.props} /></div>
 <div data-cms-template="editorial"><Editorial {...Astro.props} /></div>
 <div data-cms-template="moderno"><Moderno {...Astro.props} /></div>
+{KIT.map((design) => <div data-cms-template={design.id}><Kit design={design} /></div>)}

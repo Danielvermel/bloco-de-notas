@@ -4,6 +4,8 @@
  * worked example.
  */
 
+import { KIT_FONTS } from "../designs/kit/index.js";
+
 export const APPEARANCE_FILE = "src/content/aparencia.json";
 
 // Today's brand, which the derivation is anchored to. Do not edit these to restyle
@@ -51,13 +53,15 @@ export const DERIVED_TARGETS = [
 ];
 
 
-export const FONTS = {
+const OWN_FONTS = {
   bricolage: { family: "Bricolage Grotesque", file: "/fonts/BricolageGrotesque-var.woff2", weight: "200 800", fallback: 'system-ui,-apple-system,"Segoe UI",sans-serif' },
   hanken: { family: "Hanken Grotesk", file: "/fonts/HankenGrotesk-var.woff2", weight: "100 900", fallback: 'system-ui,-apple-system,"Segoe UI",sans-serif' },
   inter: { family: "Inter", file: "/fonts/Inter-var.woff2", weight: "100 900", fallback: 'system-ui,-apple-system,"Segoe UI",sans-serif' },
   nunito: { family: "Nunito", file: "/fonts/Nunito-var.woff2", weight: "200 1000", fallback: 'system-ui,-apple-system,"Segoe UI",sans-serif' },
   lora: { family: "Lora", file: "/fonts/Lora-var.woff2", weight: "400 700", fallback: 'Georgia,"Times New Roman",serif' },
 };
+// With the fonts the kit's designs use that this site did not have (src/designs/kit/index.js).
+export const FONTS = { ...OWN_FONTS, ...Object.fromEntries(Object.entries(KIT_FONTS).filter(([id]) => !OWN_FONTS[id])) };
 
 export const DEFAULT_FONTS = { titulos: "bricolage", corpo: "hanken" };
 

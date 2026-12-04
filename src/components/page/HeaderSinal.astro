@@ -1,0 +1,100 @@
+---
+/**
+ * The extra parts of the "sinal" header style (Oficina), drawn inside Header.astro's
+ * <header> before its bar:
+ *   - a service strip in the accent colour: the areas served and the phone (negocio.json
+ *     `areas` and `contactos.telefone`, SITE-CONTRACT 2c). On wide screens the whole
+ *     header is sticky; on phones it scrolls away;
+ *   - on phones, the call / WhatsApp / goal bar fixed to the bottom of the screen
+ *     (ContactBar.astro), its goal button leading to the page's quote form when there is one.
+ * The bar itself (dark, the accent button) is styled here too, under .site-header--sinal.
+ * Not editable in place: the profile parts carry data-cms-profile.
+ *
+ * Props: sections (pageSections of the home page), home (true on the home page).
+ */
+import ContactBar from "../ContactBar.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { telHref } from "../../data/negocio.js";
+
+const { sections = [], home = true } = Astro.props;
+const en = negocio?.marca?.idiomas?.[0] === "en";
+const lang = en ? "en" : "pt";
+const phone = String(negocio?.contactos?.telefone || "").trim();
+const call = telHref(phone);
+const areas = (Array.isArray(negocio?.areas) ? negocio.areas : []).map((a) => String(a || "").trim()).filter(Boolean);
+const quote = sections.find((s) => s.kind?.tipo === "pedido-orcamento");
+const goalHref = quote ? `${home ? "" : "/"}#${quote.id}` : undefined;
+const L = en ? { areas: "Areas", call: "Call" } : { areas: "Zonas", call: "Ligue" };
+---
+
+{(areas.length > 0 || call) && (
+  <div class="hs-strip">
+    <div class="container hs-strip-inner">
+      {areas.length > 0 && (
+        <p class="hs-areas" {...cmsProfile("areas")}>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="2.2" /><circle cx="12" cy="9.8" r="2.2" fill="currentColor" /></svg>
+          <strong>{L.areas}:</strong> <span>{areas.join(" · ")}</span>
+        </p>
+      )}
+      {call && (
+        <a class="hs-phone" href={call} {...cmsProfile("contactos.telefone")}>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6.5 4h3l1.3 3.2-1.9 1.2a11 11 0 0 0 4.5 4.5l1.2-1.9L18 12.5v3a1.5 1.5 0 0 1-1.6 1.5A12.5 12.5 0 0 1 5 5.6 1.5 1.5 0 0 1 6.5 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" /></svg>
+          <span>{L.call}</span> <strong>{phone}</strong>
+        </a>
+      )}
+    </div>
+  </div>
+)}
+<ContactBar negocio={negocio} lang={lang} goalHref={goalHref} />
+
+<style is:global>
+  /* Sticky on wide screens, strip included (the phone stays in view); on phones it scrolls
+     away and the call bar at the bottom takes over. */
+  .site-header--sinal { --hs-strip: 40px; background: var(--teal-900); color: #fff; }
+  @media (min-width: 900px) {
+    .site-header--sinal { position: sticky; top: 0; }
+    html:has(.site-header--sinal) { scroll-padding-top: calc(var(--header-h) + 60px); }
+  }
+  .site-header--sinal .site-header-inner { min-height: var(--header-h); }
+  .site-header--sinal .brand, .site-header--sinal .site-nav-links a { color: #fff; }
+  .site-header--sinal .brand-mark { background: var(--yellow); color: var(--ink); border-radius: var(--radius); }
+  .site-header--sinal .brand-name { text-transform: uppercase; letter-spacing: .01em; }
+  @media (min-width: 521px) { .site-header--sinal .brand-name { white-space: nowrap; } }
+  .site-header--sinal .brand { min-width: 0; }
+  .site-header--sinal .site-nav-links { gap: clamp(12px, 1.6vw, 24px); }
+  .site-header--sinal .site-nav-links a { font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; font-size: calc(13.5px * var(--fs-body, 1)); }
+  .site-header--sinal .site-nav-links a:hover { color: var(--yellow); text-decoration-thickness: 3px; }
+  .site-header--sinal .site-header-cta .btn-primary { background: var(--yellow); color: var(--ink); }
+  .site-header--sinal .site-header-cta .btn-primary:hover { background: var(--yellow-soft); }
+  .site-header--sinal .site-header-cta .btn-outline { color: #fff; border-color: rgba(255, 255, 255, .6); }
+  .site-header--sinal .site-nav-menu summary { color: #fff; border-color: rgba(255, 255, 255, .5); }
+  .site-header--sinal :focus-visible { outline-color: var(--yellow); }
+  .site-header--sinal .site-nav-menu nav { color: var(--ink); }
+
+  /* The strip: the areas and the phone, on the accent colour. */
+  .hs-strip { height: var(--hs-strip); background: var(--yellow); color: var(--ink); font-size: calc(14px * var(--fs-body, 1)); }
+  .hs-strip-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 100%; }
+  .hs-areas { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; }
+  .hs-areas svg { flex: none; }
+  .hs-areas strong { flex: none; text-transform: uppercase; letter-spacing: .08em; font-size: .92em; }
+  .hs-areas span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .hs-phone { display: inline-flex; align-items: center; gap: 8px; flex: none; color: var(--ink); text-decoration: none; font-weight: 600; }
+  .hs-phone strong { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .hs-phone:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+  .hs-strip :focus-visible { outline-color: var(--ink); outline-offset: -3px; }
+
+  /* The phone bar: dark, the main button in the accent colour. Its own spacer would sit in
+     the header, so it is hidden and the footer leaves the room instead. */
+  .site-header--sinal .teia-cbar-spacer { display: none; }
+  .site-header.site-header--sinal .teia-cbar { background: var(--teal-900); box-shadow: 0 -3px 0 var(--yellow); }
+  .site-header.site-header--sinal .teia-cbar-btn { color: #fff; border-color: rgba(255, 255, 255, .6); border-radius: var(--radius); text-transform: uppercase; letter-spacing: .04em; }
+  .site-header.site-header--sinal .teia-cbar-btn.is-primary { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+  @media (max-width: 899px) {
+    .site-header--sinal ~ .site-footer { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  }
+  @media (max-width: 640px) {
+    .hs-phone { display: none; }
+  }
+  @media print { .hs-strip { display: none; } }
+</style>

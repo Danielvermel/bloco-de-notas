@@ -1,0 +1,88 @@
+---
+/**
+ * Services, layout "tabela" (Oficina): a price board. The heading split (title left,
+ * introduction right), then one ruled row per service: its number, title and text, the
+ * "urgent" label and the price, large, on the right. A service with a photo shows it as a
+ * small square before the text, so the board stays a board with or without photos.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const anyPhoto = servicos.some((s) => filled(s.imagem));
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ol class:list={["k-st-list", { "has-photos": anyPhoto }]} {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => (
+        <li class:list={["k-st-row", { "is-urgent": s.urgente === true }]} {...cmsItem(i)}>
+          <span class="k-st-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+          {anyPhoto && (
+            <span class="k-st-thumb">
+              {filled(s.imagem) && <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />}
+            </span>
+          )}
+          <div class="k-st-body">
+            <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+            {typeof s.texto === "string" && <Opt class="k-st-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />}
+          </div>
+          <div class="k-st-side">
+            {showUrgent(s) && <p class="k-st-badge"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+            {showPrice(s) && (
+              <p class="k-st-price">
+                {showFrom && <Opt as="span" class="k-st-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+              </p>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style is:global>
+  .k-st-list { border-top: 4px solid var(--ink); counter-reset: none; }
+  .k-st-row {
+    position: relative; display: grid; grid-template-columns: 4.5ch minmax(0, 1fr) minmax(150px, auto); gap: 8px clamp(16px, 3vw, 40px);
+    align-items: center; padding: clamp(20px, 2.4vw, 28px) clamp(8px, 1.4vw, 18px); border-bottom: 1px solid rgba(var(--shade-rgb), .28);
+    transition: background-color .18s ease;
+  }
+  .k-st-list.has-photos .k-st-row { grid-template-columns: 4.5ch 72px minmax(0, 1fr) minmax(150px, auto); }
+  .k-st-row::before { content: ""; position: absolute; left: 0; top: -1px; bottom: -1px; width: 0; background: var(--yellow); transition: width .18s var(--ease-out); }
+  .k-st-row:hover { background: rgba(var(--shade-rgb), .05); }
+  .k-st-row:hover::before, .k-st-row:focus-within::before { width: 6px; }
+  .k-st-num { align-self: start; padding-top: .25em; font-family: var(--font-head); font-weight: 800; font-size: calc(15px * var(--fs-body, 1)); letter-spacing: .06em; color: var(--teal); font-variant-numeric: tabular-nums; }
+  .k-st-thumb { align-self: start; width: 72px; height: 72px; background: rgba(var(--shade-rgb), .08); border-radius: var(--radius); overflow: hidden; }
+  .k-st-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .k-st-body h3 { margin: 0 0 6px; font-size: calc(clamp(19px, 1.8vw, 24px) * var(--fs-head, 1)); }
+  .k-st-text { margin: 0; max-width: 62ch; color: var(--body); }
+  .k-st-side { display: grid; justify-items: end; gap: 8px; text-align: right; }
+  .k-st-badge { margin: 0; }
+  .k-st-badge span {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--ink); color: #fff;
+    font-weight: 700; font-size: calc(12.5px * var(--fs-body, 1)); letter-spacing: .06em; text-transform: uppercase; border-radius: var(--radius);
+  }
+  .k-st-badge span::before { content: ""; width: 8px; height: 8px; background: var(--yellow); flex: none; }
+  .k-st-price { margin: 0; display: grid; justify-items: end; line-height: 1.1; }
+  .k-st-from { font-size: calc(13px * var(--fs-body, 1)); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--body); }
+  .k-st-price strong { font-family: var(--font-head); font-weight: var(--head-weight); font-size: calc(clamp(24px, 2.4vw, 32px) * var(--fs-head, 1)); color: var(--ink); white-space: nowrap; }
+
+  @media (max-width: 700px) {
+    .k-st-row, .k-st-list.has-photos .k-st-row { grid-template-columns: 3.4ch minmax(0, 1fr); padding-inline: 4px; }
+    .k-st-thumb { display: none; }
+    .k-st-side { grid-column: 2; justify-items: start; text-align: left; grid-auto-flow: column; justify-content: space-between; align-items: end; margin-top: 6px; }
+    .k-st-price { justify-items: start; }
+    .k-st-price strong { white-space: normal; }
+  }
+</style>

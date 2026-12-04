@@ -7,14 +7,17 @@ import JsonLd from "../components/JsonLd.astro";
 import { negocio, site } from "../data/site.js";
 import { ids } from "../data/schema.js";
 import { templateAttrs } from "../templates/registry.js";
-import { validateDesigns, withTemplates } from "../designs/index.js";
+import { kitDesignCss, validateDesigns, withTemplates } from "../designs/index.js";
 
 // The designs (src/designs, SITE-CONTRACT 8 "Designs as recipes"): every recipe is checked
 // at build, its palette contrast-checked like a look; a failing one stops the build.
 validateDesigns(colorVars, CONTRAST_CHECKS);
 
 // Aparência (src/content/aparencia.json): fonts, brand colours and text sizes.
-const appearance = appearanceCss(aparencia);
+// The kit's designs (src/designs/kit/) also carry their shape and heading CSS, scoped by
+// html[data-template]: a preview build all of them, a live build the chosen one if it is
+// one of them (empty for this site's own designs, whose look is in their templates' CSS).
+const appearance = appearanceCss(aparencia) + kitDesignCss(aparencia);
 const preloads = fontPreloads(aparencia);
 const themeColor = colorVars(aparencia.cores)["--teal"];
 

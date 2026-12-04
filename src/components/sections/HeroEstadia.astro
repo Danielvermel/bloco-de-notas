@@ -1,0 +1,99 @@
+---
+/**
+ * Hero (kind "hero"), layout "estadia" (Pousada): the headline centred on warm white like
+ * a magazine's opening spread, then one wide photo with a stay bar resting on its lower
+ * edge: the labels (chips: "Check-in 15h00", "Até 8 hóspedes", "Mínimo 2 noites"), each
+ * with a small icon picked from its words (amenidades.js), and the buttons at the end of
+ * the bar, the first of them the booking one. On phones the bar sits under the photo, the
+ * labels two by two and the buttons full width.
+ * Same fields and keys as Hero.astro: antetitulo?, titulo, destaque?, texto?, chips[] { texto },
+ * botoes, imagem, alt.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional } from "../../data/cms.js";
+import { iconFor, iconSvg } from "./amenidades.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const showMark = destaque || (cmsOn && has("destaque"));
+const showChips = chips.length > 0 || cmsOn;
+// The labels in one row up to three, else two rows (four: two by two).
+const factCols = chips.length <= 3 ? Math.max(chips.length, 1) : Math.ceil(chips.length / 2);
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, "k-he", { "k-first": first, "no-chips": !showChips }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-he-head">
+    {has("antetitulo") && <Opt as="span" class="eyebrow k-rise" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o lugar (opcional)" />}
+    <h1 class="k-hero-title k-he-title k-rise" id={`${id}-titulo`}>
+      {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+      {showMark && " "}
+      {showMark && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+    </h1>
+    {has("texto") && <Opt class="lede k-he-text k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+  </div>
+  <div class="k-he-stage">
+    <figure class="k-he-media">
+      <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+    </figure>
+    <div class="k-he-bar k-rise">
+      {showChips && (
+        <ul class="k-he-facts" style={`--fact-cols:${factCols}`} {...cmsList(file, at("chips"))}>
+          {chips.map((c, i) => (
+            <li {...cmsItem(i)}>
+              <Fragment set:html={iconSvg(iconFor(c.texto), "k-he-icon")} />
+              <span {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div class="btn-row k-he-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-he { padding-top: clamp(32px, 4.4vw, 64px); padding-bottom: calc(var(--pad-y) * .5 * var(--space-scale, 1)); }
+  .k-he-head { text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .k-he-head .eyebrow { margin-bottom: 18px; }
+  .k-he-title { max-width: 21ch; margin: 0 auto .3em; font-size: calc(clamp(40px, 5.2vw, 78px) * var(--fs-head, 1)); text-wrap: balance; }
+  .k-he-text { max-width: 58ch; margin: 0 auto; text-wrap: pretty; }
+
+  .k-he-stage { position: relative; width: min(100% - 2 * var(--pad-x), 1400px); margin: clamp(32px, 4vw, 56px) auto 0; padding-bottom: 44px; }
+  .k-he-media { margin: 0; overflow: hidden; border-radius: var(--radius-img); background: var(--mint); }
+  .k-he-media img { display: block; width: 100%; height: auto; aspect-ratio: 21 / 9; max-height: 660px; object-fit: cover; }
+  .k-first .k-he-media img { animation: k-he-settle 1.6s var(--ease-out) both; }
+  @keyframes k-he-settle { from { transform: scale(1.04); } }
+
+  .k-he-bar {
+    position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(100% - 48px, 1040px);
+    display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; padding: 14px 14px 14px clamp(20px, 2.4vw, 32px);
+    background: var(--card); border-radius: calc(var(--radius-card) * .8); box-shadow: 0 28px 60px -34px rgba(var(--shade-rgb), .55), 0 0 0 1px var(--hairline);
+  }
+  .k-he.no-chips .k-he-bar { width: auto; padding-left: 14px; }
+  .k-he-facts { display: grid; grid-template-columns: repeat(var(--fact-cols, 2), auto); align-items: center; gap: 12px clamp(20px, 2.6vw, 40px); min-width: 0; }
+  .k-he-facts li { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; font-size: calc(14.5px * var(--fs-body, 1)); line-height: 1.3; }
+  .k-he-icon { flex: none; width: 22px; height: 22px; color: var(--teal); }
+  .k-he-cta { flex: none; flex-wrap: nowrap; gap: 8px; }
+  .k-he-cta .btn { min-height: 50px; padding-inline: 24px; }
+
+  @media (max-width: 1000px) {
+    .k-he-bar { flex-direction: column; align-items: stretch; }
+    .k-he-facts { justify-content: center; }
+    .k-he-cta { justify-content: center; }
+  }
+  @media (max-width: 760px) {
+    .k-he-stage { width: 100%; padding-bottom: 0; }
+    .k-he-media { border-radius: 0; }
+    .k-he-media img { aspect-ratio: 4 / 3; }
+    .k-he-bar { position: relative; left: auto; bottom: auto; transform: none; width: auto; margin: -36px var(--pad-x) 0; padding: 18px; }
+    .k-he-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+    .k-he-facts li { font-size: calc(14px * var(--fs-body, 1)); }
+    .k-he-cta { flex-wrap: wrap; }
+    .k-he-cta .btn { flex: 1 1 auto; }
+  }
+</style>

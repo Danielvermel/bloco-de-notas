@@ -1,0 +1,143 @@
+---
+/**
+ * The site header in the design's style (src/designs/<id>.js `cabecalho`):
+ *   classico   a sticky bar: name left, menu and button right
+ *   centrado   the name large in the middle, the menu under it between two rules
+ *   flutuante  a rounded bar floating over the page
+ *   consultorio  a contact strip over a light sticky bar (HeaderStrip.astro)
+ *   sinal      a service bar with the areas served and the phone (HeaderSinal.astro)
+ *   elegante   the name centred, the menu behind a "Menu" disclosure (CSS only,
+ *              styles/layouts/header-elegante.css)
+ *   horario    a dark strip with the hours and phone over a paper bar (HeaderHorario.astro)
+ *   assinatura the name as a wordmark, text links, the button as an underlined link (CSS
+ *              only, styles/layouts/header-assinatura.css)
+ *   balcao     a thin dark strip with the registration and phone over a white bar
+ *              ruled in ink (HeaderBalcao.astro)
+ *   pousada    the name with the town under it, the menu centred, the button right (CSS
+ *              in styles/layouts/header-pousada.css; the town line shows in this style only)
+ *   indice     a slim sticky bar, the menu links numbered 01, 02… in a monospaced face (CSS
+ *              only, styles/layouts/header-indice.css)
+ *   mare       a light sticky bar with a wave edge and a chip with today's hours
+ *              (HeaderMare.astro)
+ *
+ * The menu links to the first section of each kind marked `menu` in src/data/page.js, in
+ * page order, labelled by textos.json `menu.<tipo>` (a kind without a label is left out).
+ * On phones the menu is a disclosure (<details>), so it works without JavaScript.
+ *
+ * Props: design, sections (pageSections of the home page), home (true on the home page).
+ */
+import Buttons from "../Buttons.astro";
+import HeaderStrip from "./HeaderStrip.astro";
+import HeaderSinal from "./HeaderSinal.astro";
+import HeaderHorario from "./HeaderHorario.astro";
+import HeaderBalcao from "./HeaderBalcao.astro";
+import HeaderMare from "./HeaderMare.astro";
+import textos from "../../content/textos.json";
+import negocio from "../../content/negocio.json";
+import { cms, cmsProfile, TEXTOS } from "../../data/cms.js";
+import { initials } from "../../data/blocks.js";
+import { publicAddress } from "../../data/negocio.js";
+
+const { design, sections = [], home = true } = Astro.props;
+const style = design.cabecalho;
+const nome = String(negocio?.identidade?.nome || "").trim();
+const logo = typeof negocio?.marca?.logo === "string" && negocio.marca.logo.trim() ? negocio.marca.logo.trim() : "";
+const menu = (textos.menu || {}) as Record<string, string>;
+const seen = new Set();
+const links = sections
+  .filter(({ kind }) => kind.menu && typeof menu[kind.tipo] === "string" && menu[kind.tipo].trim())
+  .filter(({ kind }) => (seen.has(kind.tipo) ? false : (seen.add(kind.tipo), true)))
+  .map(({ kind, id }) => ({ tipo: kind.tipo, href: `${home ? "" : "/"}#${id}`, label: menu[kind.tipo] }));
+const buttons = textos.cabecalho?.botoes || [];
+const place = style === "pousada" ? publicAddress(negocio) : null;
+const contactId = sections.find(({ kind }) => kind.tipo === "contactos")?.id ?? "contactos";
+---
+
+<header class:list={["site-header", `site-header--${style}`]}>
+  {style === "consultorio" && <HeaderStrip />}
+  {style === "sinal" && <HeaderSinal sections={sections} home={home} />}
+  {style === "horario" && <HeaderHorario />}
+  {style === "balcao" && <HeaderBalcao />}
+  <div class="container site-header-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">{logo ? <img src={logo} alt="" /> : initials(nome)}</span>
+      {place
+        ? <span class="brand-text"><span class="brand-name" {...cmsProfile("identidade.nome")}>{nome}</span><span class="brand-place" {...cmsProfile(`moradas.${(negocio.moradas || []).indexOf(place)}`)}>{place.localidade}</span></span>
+        : <span class="brand-name" {...cmsProfile("identidade.nome")}>{nome}</span>}
+    </a>
+    {style === "mare" && <HeaderMare contactHref={`${home ? "" : "/"}#${contactId}`} />}
+    {links.length > 0 && (
+      <nav class="site-nav" aria-label="Principal">
+        <ul class="site-nav-links">
+          {links.map((l) => <li><a href={l.href} {...cms(TEXTOS, `menu.${l.tipo}`)}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+    )}
+    <div class="site-header-cta">
+      <Buttons file={TEXTOS} path="cabecalho.botoes" items={buttons} />
+    </div>
+    {links.length > 0 && (
+      <details class="site-nav-menu">
+        <summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg><span {...cms(TEXTOS, "menu.abrir")}>{menu.abrir}</span></summary>
+        <nav aria-label="Principal (telemóvel)">
+          <ul>
+            {links.map((l) => <li><a href={l.href} {...cms(TEXTOS, `menu.${l.tipo}`)}>{l.label}</a></li>)}
+          </ul>
+        </nav>
+      </details>
+    )}
+  </div>
+</header>
+
+<style is:global>
+  .site-header { position: relative; z-index: 50; }
+  .site-header-inner { display: flex; align-items: center; gap: clamp(16px, 3vw, 36px); min-height: var(--header-h); }
+  .site-nav { margin-left: auto; }
+  .site-nav-links { display: flex; gap: clamp(14px, 2vw, 28px); }
+  .site-nav-links a, .site-nav-menu a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: calc(15px * var(--fs-body, 1)); }
+  .site-nav-links a:hover { color: var(--teal); text-decoration: underline; text-underline-offset: 6px; }
+  .site-header-cta .btn { min-height: 44px; padding: 11px 20px; }
+  .site-nav-menu { display: none; position: relative; }
+  .site-nav-menu summary {
+    list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
+    border: 1.5px solid rgba(var(--shade-rgb), .3); border-radius: var(--btn-radius, var(--radius)); color: var(--ink); font-weight: 700;
+  }
+  .site-nav-menu summary::-webkit-details-marker { display: none; }
+  .site-nav-menu nav { position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; padding: 10px; background: var(--card); border: 1px solid var(--hairline); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+  .site-nav-menu nav a { display: block; padding: 10px 12px; border-radius: var(--radius); }
+  .site-nav-menu nav a:hover { background: var(--mint); }
+
+  /* classico: a sticky bar */
+  .site-header--classico { position: sticky; top: 0; background: rgba(var(--paper-rgb), .92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--hairline); }
+
+  /* centrado: the name in the middle, the menu between rules */
+  .site-header--centrado .site-header-inner { flex-wrap: wrap; justify-content: center; padding-block: 22px 0; }
+  .site-header--centrado .brand { flex: 1 0 100%; justify-content: center; }
+  .site-header--centrado .brand-mark { display: none; }
+  .site-header--centrado .brand-name { font-size: calc(clamp(26px, 3vw, 38px) * var(--fs-head, 1)); }
+  .site-header--centrado .site-nav { margin: 0; flex: 1; border-block: 1px solid rgba(var(--shade-rgb), .25); }
+  .site-header--centrado .site-nav-links { justify-content: center; padding-block: 14px; }
+  .site-header--centrado .site-nav-links a { font-weight: 500; letter-spacing: .08em; text-transform: uppercase; font-size: calc(13px * var(--fs-body, 1)); }
+  .site-header--centrado .site-header-cta { display: none; }
+
+  /* flutuante: a rounded bar over the page */
+  .site-header--flutuante { position: sticky; top: 12px; padding-inline: 12px; margin-top: 12px; }
+  .site-header--flutuante .site-header-inner {
+    max-width: calc(var(--maxw) - 24px); background: var(--card); border-radius: 999px; padding-inline: 12px 10px;
+    box-shadow: 0 16px 40px -22px rgba(var(--shade-rgb), .5), 0 0 0 1px var(--hairline);
+  }
+  .site-header--flutuante .brand-mark { border-radius: 50%; }
+
+  @media (max-width: 900px) {
+    .site-nav { display: none; }
+    .site-nav-menu { display: block; }
+    .site-header-cta { margin-left: auto; }
+    .site-header--centrado .site-header-inner { padding-bottom: 14px; }
+    .site-header--centrado .site-nav-menu { margin-inline: auto; }
+  }
+  @media (max-width: 520px) {
+    .site-header-cta { display: none; }
+    .site-nav-menu { margin-left: auto; }
+    .brand-name { font-size: calc(16px * var(--fs-head, 1)); }
+  }
+</style>

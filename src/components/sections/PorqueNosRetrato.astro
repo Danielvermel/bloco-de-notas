@@ -1,0 +1,85 @@
+---
+/**
+ * Porquê nós, layout "retrato" (Sereno): a tall photo in a softly rounded frame on the
+ * left, the pledge in a card resting on its lower edge; the heading and the reasons on
+ * the right, each reason with a quiet tick in a tinted circle. Without a photo the heading
+ * goes on top, the reasons in two columns and the pledge in a band under them.
+ * Same fields and keys as PorqueNos.astro: antetitulo?, titulo, intro?, razoes[] { titulo,
+ * texto }, compromissoTitulo?, compromisso?, imagem?, alt?.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const razoes = Array.isArray(item.razoes) ? item.razoes : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const pledge = filled(item.compromisso) || filled(item.compromissoTitulo) || (cmsOn && typeof item.compromisso === "string");
+const photo = filled(item.imagem);
+---
+
+<section class:list={["section", "k-porque-nos", `k-porque-nos--${layout}`, { "k-first": first, "has-photo": photo }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-pr-grid">
+    {(photo || pledge) && (
+      <div class="k-pr-aside">
+        {photo && (
+          <figure class="k-pr-media">
+            <img src={item.imagem} alt={item.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+          </figure>
+        )}
+        {pledge && (
+          <div class="k-pr-pledge">
+            {typeof item.compromissoTitulo === "string" && <Opt class="k-pr-pledge-title" file={file} path={at("compromissoTitulo")} value={item.compromissoTitulo} placeholder="O nosso compromisso (opcional)" />}
+            {typeof item.compromisso === "string" && <Opt class="k-pr-pledge-text" file={file} path={at("compromisso")} value={item.compromisso} placeholder="Uma promessa em destaque (opcional)" />}
+          </div>
+        )}
+      </div>
+    )}
+    <div class="k-pr-main">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" />
+      <ol class="k-pr-list" {...cmsList(file, at("razoes"))}>
+        {razoes.map((r, i) => (
+          <li class="k-pr-item" {...cmsItem(i)}>
+            <span class="k-pr-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+            <h3 {...cms(file, at(`razoes.${i}.titulo`))}>{r.titulo}</h3>
+            <p {...cms(file, at(`razoes.${i}.texto`))}>{r.texto}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-pr-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(40px, 7vw, 112px); align-items: center; }
+  .k-porque-nos--retrato.has-photo .k-pr-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .k-pr-aside { position: relative; }
+  .k-porque-nos--retrato.has-photo .k-pr-aside { padding-bottom: 56px; }
+  .k-pr-media { margin: 0; }
+  .k-pr-media img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: calc(var(--radius-img) * 1.5); }
+  .k-pr-pledge { padding: clamp(22px, 2.6vw, 32px); border-radius: var(--radius-card); background: var(--teal); color: #fff; }
+  .k-porque-nos--retrato.has-photo .k-pr-pledge { position: absolute; right: clamp(-48px, -3vw, -12px); bottom: 0; max-width: min(340px, 86%); box-shadow: 0 24px 48px -28px rgba(var(--shade-rgb), .6); }
+  .k-pr-pledge-title { margin: 0 0 6px; font-weight: 600; font-size: calc(14px * var(--fs-body, 1)); color: #fff; opacity: .9; }
+  .k-pr-pledge-text { margin: 0; font-family: var(--font-head); font-weight: var(--head-weight); font-size: calc(clamp(18px, 1.6vw, 21px) * var(--fs-head, 1)); line-height: 1.35; color: #fff; }
+  .k-pr-pledge :focus-visible, .k-pr-pledge:focus-within { outline-color: #fff; }
+  .k-pr-main .section-head { margin-bottom: clamp(28px, 4vw, 44px); }
+  .k-pr-list { display: grid; gap: clamp(22px, 2.6vw, 30px); }
+  .k-pr-item { display: grid; grid-template-columns: auto 1fr; column-gap: 18px; }
+  .k-pr-item > :not(.k-pr-mark) { grid-column: 2; }
+  .k-pr-mark { grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--mint); color: var(--teal); }
+  .k-pr-mark svg { width: 22px; height: 22px; }
+  .k-pr-item h3 { margin: 6px 0 6px; font-size: calc(clamp(18px, 1.5vw, 20px) * var(--fs-head, 1)); }
+  .k-pr-item p { margin: 0; max-width: 52ch; }
+
+  /* no photo: heading on top, reasons in two columns, the pledge as a band under them */
+  .k-porque-nos--retrato:not(.has-photo) .k-pr-aside { order: 2; }
+  .k-porque-nos--retrato:not(.has-photo) .k-pr-grid { gap: clamp(32px, 4vw, 48px); }
+  .k-porque-nos--retrato:not(.has-photo) .k-pr-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); column-gap: clamp(32px, 5vw, 72px); }
+
+  @media (max-width: 900px) {
+    .k-porque-nos--retrato.has-photo .k-pr-grid { grid-template-columns: 1fr; }
+    .k-porque-nos--retrato.has-photo .k-pr-aside { max-width: 520px; padding-bottom: 0; }
+    .k-pr-media img { aspect-ratio: 4 / 3; }
+    .k-porque-nos--retrato.has-photo .k-pr-pledge { position: relative; right: auto; max-width: none; margin: -36px 16px 0; }
+  }
+</style>

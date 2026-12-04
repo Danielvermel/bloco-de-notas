@@ -16,17 +16,26 @@
  * what the CMS offers to apply when the admin switches design (the manifest's
  * `templates[].look`). The client's colours and fonts stay in aparencia.json and win.
  *
- * To add a design: write src/designs/<id>.js and list it in DESIGNS below.
+ * Bloco de Notas: its own three designs (Clássico, Editorial, Moderno) are drawn by its own
+ * templates (src/templates/<id>/). The kit's other designs (src/designs/kit/, copied by
+ * the kit's sync script, site-kit/scripts/sync-designs.mjs, which also brings the
+ * components that draw them) follow, drawn by the kit's DesignPage (src/templates/kit/).
+ * Their shape options are the kit's (KIT_FORMA), which the kit's CSS is written for.
  */
 import classico from "./classico.js";
 import editorial from "./editorial.js";
 import moderno from "./moderno.js";
+import { KIT_DESIGNS, KIT_FORMA, KIT_LOOKS } from "./kit/index.js";
 import { CABECALHOS, DESIGN_CHECKS, RODAPES, TITULOS } from "./tokens.js";
 import { KINDS, kindsManifest } from "../data/page.js";
 import * as LOOKS_CONFIG from "../data/looks.config.js";
 import { looksProblems } from "../data/looks.js";
 
-export const DESIGNS = [classico, editorial, moderno];
+export const OWN = [classico, editorial, moderno];
+export const KIT = KIT_DESIGNS.filter((d) => !OWN.some((o) => o.id === d.id));
+export const DESIGNS = [...OWN, ...KIT];
+/** True for a design the kit's components draw (not one of this site's own templates). */
+export const isKitDesign = (d) => KIT.includes(d);
 export const DEFAULT_DESIGN = DESIGNS[0].id;
 export { CABECALHOS, RODAPES, TITULOS };
 
@@ -71,6 +80,13 @@ export const designCss = (aparencia, { preview = isPreview(), designs = DESIGNS,
       return `${vars ? `${root}{${vars}}` : ""}${css}`;
     })
     .join("");
+
+/**
+ * The kit's designs' shape and heading CSS (designCss with the kit's shape options), for
+ * the designs this build draws. Empty when it draws only this site's own designs, so their
+ * builds are unchanged (their look is in their templates' CSS).
+ */
+export const kitDesignCss = (aparencia, preview = isPreview()) => designCss(aparencia, { preview, designs: KIT, forma: KIT_FORMA });
 
 /** Preview builds only: show the design <html data-template> names, hide the others. */
 export const switchCss = (designs = DESIGNS) =>
@@ -123,7 +139,10 @@ let checked = false;
 /** Throws at build when a design fails a check. Runs once. */
 export function validateDesigns(colorVars, contrastChecks) {
   if (checked) return;
-  const problems = designProblems(DESIGNS, colorVars, contrastChecks);
+  const problems = [
+    ...designProblems(OWN, colorVars, contrastChecks),
+    ...designProblems(KIT, colorVars, contrastChecks, { ...LOOKS_CONFIG, ...KIT_LOOKS }),
+  ];
   if (problems.length) throw new Error(`Designs (src/designs):\n- ${problems.join("\n- ")}`);
   checked = true;
 }

@@ -27,19 +27,32 @@
  *   Header.astro   the header of every other page (props: prefix, homeHref, mobileCta)
  *   Footer.astro   the footer of every other page (props: prefix, homeHref, rating)
  *
+ * The kit's designs (src/designs/kit/, copied from the Teialoom site kit by its
+ * sync-designs script) have no folder of their own: they share src/templates/kit/, which
+ * draws the page with the kit's components (DesignPage) in the design aparencia.json names.
+ *
  * No Astro or Vite import here: astro.config.mjs loads this file (and the recipes) directly.
  */
 
 import classico from "../designs/classico.js";
 import editorial from "../designs/editorial.js";
 import moderno from "../designs/moderno.js";
+import { KIT_DESIGNS } from "../designs/kit/index.js";
 
 export const DEFAULT_TEMPLATE = "classico";
 
 // The designs as recipes (src/designs/<id>.js, SITE-CONTRACT 8 "Designs as recipes"): their
-// ids, names and descriptions, and each one's layout per section kind.
-export const RECIPES = [classico, editorial, moderno];
+// ids, names and descriptions, and each one's layout per section kind. This site's own
+// first, then the kit's.
+const OWN_RECIPES = [classico, editorial, moderno];
+export const KIT_RECIPES = KIT_DESIGNS.filter((d) => !OWN_RECIPES.some((o) => o.id === d.id));
+export const RECIPES = [...OWN_RECIPES, ...KIT_RECIPES];
 export const TEMPLATES = RECIPES.map(({ id, nome, descricao }) => ({ id, nome, descricao }));
+/** The ids of the kit's designs (drawn by src/templates/kit/). */
+export const KIT_TEMPLATE_IDS = KIT_RECIPES.map((d) => d.id);
+
+/** The folder of src/templates/ a design's pages come from: its own, or the kit's. */
+export const templateFolder = (id) => (KIT_TEMPLATE_IDS.includes(id) ? "kit" : id);
 
 const IDS = new Set(TEMPLATES.map((t) => t.id));
 

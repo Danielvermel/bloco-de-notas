@@ -4,7 +4,8 @@ import { satteri } from "@astrojs/markdown-satteri";
 import { safeMarkdown } from "./src/lib/safe-markdown.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { recipeOf, templateOf, unknownTemplate } from "./src/templates/registry.js";
+import { KIT_TEMPLATE_IDS, recipeOf, templateFolder, templateOf, unknownTemplate } from "./src/templates/registry.js";
+import { KIT_FILES } from "./src/designs/kit/index.js";
 import { contactModule, layoutFor, layoutsModule } from "./src/designs/layouts.js";
 
 // The site's template (src/templates/registry.js): aparencia.json `template`, read once
@@ -54,6 +55,36 @@ function teiaLayouts() {
   };
 }
 
+// The kit's designs' stylesheets (src/designs/kit/index.js KIT_FILES: the components and
+// styles the kit's sync-designs script copied) apply only while <html data-template> names
+// one of the kit's designs. A preview build carries every design's CSS on one page, and the
+// kit's base styles (body, .btn, .site-header, ...) would otherwise restyle this site's own
+// designs. The guard is :where(), so it adds no specificity and the kit's CSS cascades as in
+// the kit. A build of this site's own design imports none of these files, so it is unchanged.
+function kitScope() {
+  const files = new Set(KIT_FILES.filter((f) => /\.(css|astro)$/.test(f)).map((f) => `${root}/${f}`));
+  const on = KIT_TEMPLATE_IDS.map((id) => `[data-template="${id}"]`).join(",");
+  const scope = (sel) => {
+    const s = sel.trim();
+    // Idempotent: Vite may run the plugin over a stylesheet more than once.
+    if (s.includes(`:where(${on})`) || s.includes(`:where(html:is(${on}))`)) return s;
+    if (/^(html|:root)(?![\w-])/.test(s)) return s.replace(/^(html|:root)/, `$1:where(${on})`);
+    return `:where(html:is(${on})) ${s}`;
+  };
+  return {
+    postcssPlugin: "teia-kit-scope",
+    Once(css) {
+      const from = String(css.source?.input?.file || "").split("?")[0];
+      if (!files.has(from) || !on) return;
+      css.walkRules((rule) => {
+        if (rule.parent?.type === "atrule" && /keyframes$/i.test(rule.parent.name)) return;
+        rule.selectors = rule.selectors.map(scope);
+      });
+    },
+  };
+}
+kitScope.postcss = true;
+
 export default defineConfig({
   // Client-edited Markdown is made safe (src/lib/safe-markdown.js): no raw HTML, no
   // javascript: links. The processor is Astro's default (Sätteri) with that one plugin.
@@ -73,12 +104,12 @@ export default defineConfig({
   vite: {
     plugins: [teiaLayouts()],
     resolve: {
-      alias: { "@template": fileURLToPath(new URL(`./src/templates/${process.env.CMS_PREVIEW === "1" ? "all" : template}`, import.meta.url)) },
+      alias: { "@template": fileURLToPath(new URL(`./src/templates/${process.env.CMS_PREVIEW === "1" ? "all" : templateFolder(template)}`, import.meta.url)) },
     },
     // Lightning CSS rewrites `backdrop-filter` down to the -webkit- alias
     // alone, which loses the sticky header's blur on Firefox. esbuild keeps
     // both declarations, for a few hundred bytes more before gzip.
-    css: { transformer: "postcss" },
+    css: { transformer: "postcss", postcss: { plugins: [kitScope()] } },
     build: { cssMinify: "esbuild", cssTarget: ["chrome100", "safari15", "firefox100", "edge100"] },
   },
 });

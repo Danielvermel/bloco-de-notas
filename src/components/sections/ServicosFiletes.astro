@@ -1,0 +1,80 @@
+---
+/**
+ * Serviços, layout "filetes" (Linha): the services as one plain ruled list across the
+ * page, like a typed sheet. Each row: a small number, the name, the description, and the
+ * price at the right edge (the "A partir de" label in small text before it); a thin rule
+ * between rows and an ink rule closing the list. A same-day label is a word in the accent
+ * colour, not a badge. No photos, no cards. On phones the description and the price go
+ * under the name.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const num = (i) => String(i + 1).padStart(2, "0");
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ol class="k-sf-list" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => (
+        <li class="k-sf-item" {...cmsItem(i)}>
+          <span class="k-sf-num" aria-hidden="true">{num(i)}</span>
+          <div class="k-sf-name">
+            <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+            {showUrgent(s) && <p class="k-sf-flag"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+          </div>
+          {typeof s.texto === "string" ? <Opt class="k-sf-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" /> : <span class="k-sf-text" />}
+          {showPrice(s) && (
+            <p class="k-sf-price">
+              {showFrom && <Opt as="span" class="k-sf-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+              <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+            </p>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style is:global>
+  .k-servicos--filetes .k-head--split { max-width: none; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 12px clamp(32px, 6vw, 96px); align-items: end; }
+  .k-servicos--filetes .k-head--split h2 { margin-bottom: 0; }
+  .k-servicos--filetes .k-head--split .lede { margin: 0; }
+  .k-sf-list { border-bottom: 1px solid var(--ink); }
+  .k-sf-item {
+    display: grid; grid-template-columns: 2em minmax(0, 4fr) minmax(0, 5fr) minmax(7.5em, auto); gap: 6px clamp(16px, 3vw, 48px);
+    align-items: baseline; padding-block: clamp(20px, 2.4vw, 30px); border-top: 1px solid var(--hairline);
+  }
+  .k-sf-item:first-child { border-top-color: rgba(var(--shade-rgb), .4); }
+  .k-sf-num { color: var(--body); font-size: calc(14px * var(--fs-body, 1)); font-variant-numeric: tabular-nums; }
+  .k-sf-name h3 { margin: 0; font-size: calc(clamp(19px, 1.7vw, 23px) * var(--fs-head, 1)); }
+  .k-sf-flag { margin: 6px 0 0; color: var(--teal); font-size: calc(14px * var(--fs-body, 1)); }
+  .k-sf-text { margin: 0; max-width: 52ch; color: var(--body); }
+  .k-sf-price { margin: 0; display: flex; align-items: baseline; justify-content: flex-end; gap: 10px; text-align: right; white-space: nowrap; }
+  .k-sf-from { color: var(--body); font-size: calc(14px * var(--fs-body, 1)); }
+  .k-sf-price strong { font-family: var(--font-head); font-weight: 500; color: var(--ink); font-size: calc(clamp(18px, 1.6vw, 21px) * var(--fs-head, 1)); font-variant-numeric: tabular-nums; }
+  .k-sf-item:hover .k-sf-num { color: var(--teal); }
+
+  @media (max-width: 860px) {
+    .k-servicos--filetes .k-head--split { grid-template-columns: 1fr; }
+    .k-sf-item { grid-template-columns: 2em minmax(0, 1fr) auto; }
+    .k-sf-text { grid-column: 2 / -1; grid-row: 2; }
+    .k-sf-price { grid-column: 3; grid-row: 1; }
+  }
+  @media (max-width: 480px) {
+    .k-sf-item { grid-template-columns: minmax(0, 1fr) auto; }
+    .k-sf-num { display: none; }
+    .k-sf-text { grid-column: 1 / -1; }
+    .k-sf-price { grid-column: 2; }
+  }
+</style>

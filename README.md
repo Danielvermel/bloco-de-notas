@@ -32,8 +32,12 @@ src/
   components/      cabeçalho, rodapé e as secções da página inicial
                    (components/page/Sections.astro desenha a lista de secções)
   data/page.js     os tipos de secção da página inicial (campos, disposições)
-  designs/         os três desenhos (classico, editorial, moderno): a disposição
-                   de cada tipo de secção; designs/layouts.js liga-as aos componentes
+  designs/         os três desenhos próprios (classico, editorial, moderno): a disposição
+                   de cada tipo de secção; designs/layouts.js liga-as aos componentes.
+                   designs/kit/: os desenhos do kit Teialoom (sereno, tasca, pixel, ...),
+                   desenhados pelos componentes do kit (components/page, components/sections,
+                   templates/kit). Copiados com: node <teia-cms>/site-kit/scripts/sync-designs.mjs .
+                   (não editar à mão; voltar a correr quando o kit tiver desenhos novos)
   pages/           index.astro · privacidade.astro · 404.astro · blog.astro ·
                    blog/[slug].astro · servicos/[slug].astro · sitemap.xml.js e llms.txt.js
                    (gerados, incluem os artigos publicados)

@@ -1,0 +1,118 @@
+---
+/**
+ * Porquê nós (kind "porque-nos"): the reasons to choose the business and a pledge.
+ * Layouts:
+ *   cartoes  cards with a tick on a tinted band, the pledge in a coloured box (Clássico)
+ *   lista    heading beside, numbered reasons in two ruled columns (Editorial)
+ *   painel   everything in one large dark panel, yellow numbers (Moderno)
+ * Fields: antetitulo?, titulo, intro?, razoes[] { titulo, texto }, compromissoTitulo?,
+ * compromisso?, imagem? and alt? (an optional photo, shown when set).
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const razoes = Array.isArray(item.razoes) ? item.razoes : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const pledge = filled(item.compromisso) || filled(item.compromissoTitulo) || (cmsOn && typeof item.compromisso === "string");
+const photo = filled(item.imagem);
+const align = layout === "lista" ? "split" : layout === "cartoes" ? "center" : "left";
+// Columns for the panel's reasons: threes stay in threes, even counts go two by two.
+const cols = razoes.length % 3 === 0 ? 3 : razoes.length % 2 === 0 ? 2 : 3;
+---
+
+<section class:list={["section", "k-porque-nos", `k-porque-nos--${layout}`, { "k-first": first, "has-photo": photo }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <div class="k-porque-nos-frame">
+      <SectionHead item={item} id={id} at={at} file={file} align={align} />
+      <div class="k-porque-nos-body">
+        <ol class="k-porque-nos-list" style={`--cols:${cols}`} {...cmsList(file, at("razoes"))}>
+          {razoes.map((r, i) => (
+            <li class="k-porque-nos-item" {...cmsItem(i)}>
+              {layout === "cartoes"
+                ? <span class="k-porque-nos-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                : <span class="k-porque-nos-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>}
+              <h3 {...cms(file, at(`razoes.${i}.titulo`))}>{r.titulo}</h3>
+              <p {...cms(file, at(`razoes.${i}.texto`))}>{r.texto}</p>
+            </li>
+          ))}
+        </ol>
+        {(pledge || photo) && (
+          <div class="k-porque-nos-aside">
+            {photo && (
+              <figure class="k-porque-nos-media">
+                <img src={item.imagem} alt={item.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+              </figure>
+            )}
+            {pledge && (
+              <div class="k-porque-nos-pledge">
+                {typeof item.compromissoTitulo === "string" && <Opt class="k-porque-nos-pledge-title" file={file} path={at("compromissoTitulo")} value={item.compromissoTitulo} placeholder="O nosso compromisso (opcional)" />}
+                {typeof item.compromisso === "string" && <Opt class="k-porque-nos-pledge-text" file={file} path={at("compromisso")} value={item.compromisso} placeholder="Uma promessa em destaque (opcional)" />}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-porque-nos-list { counter-reset: none; }
+  .k-porque-nos-item h3 { margin-bottom: 8px; }
+  .k-porque-nos-item p { margin: 0; }
+  .k-porque-nos-media { margin: 0; }
+  .k-porque-nos-media img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-img); }
+  .k-porque-nos-pledge-title { margin: 0 0 6px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: calc(12.5px * var(--fs-body, 1)); }
+  .k-porque-nos-pledge-text { margin: 0; font-family: var(--font-head); font-weight: var(--head-weight); letter-spacing: var(--head-tracking); font-size: calc(clamp(19px, 1.8vw, 24px) * var(--fs-head, 1)); line-height: 1.3; }
+
+  /* cartoes: cards on a tinted band */
+  .k-porque-nos--cartoes { background: var(--mint); }
+  .k-porque-nos--cartoes .k-porque-nos-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .k-porque-nos--cartoes .k-porque-nos-item { background: var(--card); border: 1px solid var(--hairline); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: clamp(22px, 2.4vw, 30px); }
+  .k-porque-nos-mark { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 16px; border-radius: 50%; background: var(--yellow-soft); color: var(--ink); }
+  .k-porque-nos-mark svg { width: 22px; height: 22px; }
+  .k-porque-nos--cartoes .k-porque-nos-aside { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 18px; align-items: stretch; }
+  .k-porque-nos--cartoes .k-porque-nos-pledge { display: flex; flex-direction: column; justify-content: center; padding: clamp(26px, 3vw, 40px); border-radius: var(--radius-card); background: var(--teal); color: #fff; }
+  .k-porque-nos--cartoes .k-porque-nos-pledge :is(.k-porque-nos-pledge-title, .k-porque-nos-pledge-text) { color: #fff; }
+  .k-porque-nos--cartoes .k-porque-nos-media img { height: 100%; min-height: 220px; }
+
+  /* lista: numbered reasons in ruled columns */
+  .k-porque-nos--lista .k-porque-nos-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(40px, 6vw, 80px); }
+  .k-porque-nos--lista.has-photo .k-porque-nos-body { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+  .k-porque-nos--lista .k-porque-nos-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 5vw, 72px); }
+  .k-porque-nos--lista .k-porque-nos-item { display: grid; grid-template-columns: auto 1fr; column-gap: 20px; padding: 26px 0 30px; border-top: 1px solid var(--hairline); }
+  .k-porque-nos--lista .k-porque-nos-item > :not(.k-porque-nos-num) { grid-column: 2; }
+  .k-porque-nos-num { grid-row: span 2; font-family: var(--font-head); font-size: calc(15px * var(--fs-body, 1)); letter-spacing: .08em; color: var(--teal); padding-top: .2em; font-variant-numeric: tabular-nums; }
+  .k-porque-nos--lista .k-porque-nos-aside { display: grid; gap: 28px; align-content: start; }
+  .k-porque-nos--lista .k-porque-nos-pledge { padding: 24px 0 0 24px; border-left: 2px solid var(--teal); }
+  .k-porque-nos--lista .k-porque-nos-pledge-title { color: var(--teal); }
+  .k-porque-nos--lista .k-porque-nos-pledge-text { color: var(--ink); font-style: italic; }
+  .k-porque-nos--lista:not(.has-photo) .k-porque-nos-pledge { max-width: 720px; }
+
+  /* painel: one large dark panel */
+  .k-porque-nos--painel .k-porque-nos-frame { background: var(--teal-900); color: var(--footer-text); border-radius: calc(var(--radius-card) * 1.4); padding: clamp(32px, 6vw, 80px) clamp(22px, 5vw, 72px); }
+  .k-porque-nos--painel :is(h2, h3) { color: #fff; }
+  .k-porque-nos--painel :is(.lede, .k-porque-nos-item p) { color: var(--footer-text); }
+  .k-porque-nos--painel .eyebrow { color: var(--yellow); }
+  .k-porque-nos--painel .k-porque-nos-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .k-porque-nos--painel.has-photo .k-porque-nos-body { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .k-porque-nos--painel .k-porque-nos-list { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 30px clamp(28px, 4vw, 56px); }
+  .k-porque-nos--painel.has-photo .k-porque-nos-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .k-porque-nos--painel .k-porque-nos-num { display: block; margin-bottom: 12px; color: var(--yellow); font-size: calc(clamp(30px, 3vw, 42px) * var(--fs-head, 1)); font-weight: var(--head-weight); letter-spacing: -.02em; line-height: 1; }
+  .k-porque-nos--painel .k-porque-nos-aside { display: grid; gap: 18px; align-content: start; }
+  .k-porque-nos--painel .k-porque-nos-pledge { padding: clamp(22px, 3vw, 34px); border-radius: var(--radius-card); background: var(--yellow); color: var(--ink); }
+  .k-porque-nos--painel .k-porque-nos-pledge :is(.k-porque-nos-pledge-title, .k-porque-nos-pledge-text) { color: var(--ink); }
+  .k-porque-nos--painel :focus-visible { outline-color: var(--yellow); }
+
+  @media (max-width: 900px) {
+    .k-porque-nos--lista.has-photo .k-porque-nos-body, .k-porque-nos--painel.has-photo .k-porque-nos-body { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 900px) {
+    .k-porque-nos--painel .k-porque-nos-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 700px) {
+    .k-porque-nos--lista .k-porque-nos-list, .k-porque-nos--painel .k-porque-nos-list, .k-porque-nos--painel.has-photo .k-porque-nos-list { grid-template-columns: 1fr; }
+  }
+</style>

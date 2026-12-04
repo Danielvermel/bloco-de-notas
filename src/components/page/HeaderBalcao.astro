@@ -1,0 +1,93 @@
+---
+/**
+ * The "balcao" header style's top strip (Header.astro draws it first when the design's
+ * `cabecalho` is "balcao"; Balcão): a thin dark strip with the professional registration
+ * on the left (the authorising body, each registration number of `legal.identificadores`,
+ * "Desde <anoInicio>") and the email and phone on the right, the way a firm's letterhead
+ * carries them. Under it, Header.astro's bar: the name, the menu and the button, on white
+ * over an ink rule. The strip scrolls away; the bar stays at the top.
+ * Everything here is the business profile's (negocio.json), edited in "O meu negócio".
+ */
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+
+const clean = (v) => (typeof v === "string" ? v.trim() : "");
+const legal = negocio?.legal || {};
+const body = clean(legal.entidadeAutorizadora);
+const ids = Object.entries(legal.identificadores || {})
+  .map(([key, v]) => ({ key, label: clean(v?.rotulo) || "Registo n.º", numero: clean(v?.numero) }))
+  .filter((r) => r.numero);
+const since = Number(negocio?.identidade?.anoInicio) || 0;
+const phone = clean(negocio?.contactos?.telefone);
+const email = clean(negocio?.contactos?.email);
+const mail = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email) ? email : "";
+const left = Boolean(body || ids.length || since);
+---
+
+{(left || phone || mail) && (
+  <div class="hb-strip">
+    <div class="container hb-strip-inner">
+      {left && (
+        <p class="hb-reg">
+          {body && <span class="hb-body" {...cmsProfile("legal.entidadeAutorizadora")}>{body}</span>}
+          {ids.map((r) => <span class="hb-item" {...cmsProfile(`legal.identificadores.${r.key}`)}>{r.label} <b>{r.numero}</b></span>)}
+          {since > 0 && <span class="hb-item" {...cmsProfile("identidade.anoInicio")}>Desde <b>{since}</b></span>}
+        </p>
+      )}
+      <p class="hb-contact">
+        {mail && <a class="hb-mail" href={`mailto:${mail}`} {...cmsProfile("contactos.email")}>{mail}</a>}
+        {phone && contact.phoneHref && <a href={contact.phoneHref} {...cmsProfile("contactos.telefone")}>{phone}</a>}
+      </p>
+    </div>
+  </div>
+)}
+
+<style is:global>
+  .site-header.site-header--balcao { --hb-h: 38px; position: sticky; top: calc(-1 * var(--hb-h)); background: var(--card); border-bottom: 1px solid var(--ink); }
+  .site-header--balcao:not(:has(.hb-strip)) { top: 0; }
+  .hb-strip { min-height: var(--hb-h); background: var(--teal-900); color: var(--footer-text); font-size: calc(13px * var(--fs-body, 1)); line-height: 1.35; letter-spacing: .01em; }
+  .hb-strip-inner { display: flex; align-items: center; justify-content: space-between; gap: 4px 28px; min-height: var(--hb-h); padding-block: 6px; }
+  .hb-reg, .hb-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; margin: 0; }
+  .hb-reg > span { white-space: nowrap; }
+  .hb-reg > span + span::before { content: ""; display: inline-block; width: 1px; height: 11px; margin-inline: 14px; vertical-align: -1px; background: color-mix(in oklab, var(--footer-text) 45%, transparent); }
+  .hb-body { color: #fff; font-weight: 600; }
+  .hb-item b { color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .hb-contact { gap: 2px 22px; justify-content: flex-end; }
+  .hb-contact a { color: #fff; font-weight: 600; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .hb-contact a:hover { color: var(--yellow); }
+  .hb-strip :focus-visible { outline-color: var(--yellow); }
+
+  /* The bar: the name in the heading serif with a brass hairline under the mark, the menu in
+     small tracked capitals. */
+  .site-header--balcao .site-header-inner { min-height: 78px; }
+  .site-header--balcao .brand-mark { border-radius: 0; background: var(--ink); box-shadow: inset 0 -3px 0 var(--yellow); font-weight: 600; }
+  .site-header--balcao .brand-name { font-size: calc(clamp(19px, 1.7vw, 22px) * var(--fs-head, 1)); font-weight: 600; }
+  .site-header--balcao .site-nav-links a { font-weight: 600; font-size: calc(12px * var(--fs-body, 1)); letter-spacing: .09em; text-transform: uppercase; }
+  .site-header--balcao .site-nav-links a:hover { color: var(--teal); text-decoration-color: var(--yellow); text-decoration-thickness: 2px; }
+  .site-header--balcao .site-nav-menu summary { border-radius: 2px; }
+  .site-header--balcao .site-nav-links { gap: clamp(14px, 1.5vw, 22px); }
+  .site-header--balcao .site-nav-links a { white-space: nowrap; }
+  /* Small capitals take room: the menu folds into its disclosure earlier than other headers. */
+  @media (min-width: 901px) and (max-width: 1180px) {
+    .site-header--balcao .site-nav { display: none; }
+    .site-header--balcao .site-nav-menu { display: block; margin-left: auto; }
+  }
+  @media (min-width: 901px) { .site-header--balcao .brand-name { white-space: nowrap; } }
+
+  @media (max-width: 900px) {
+    .hb-strip-inner { justify-content: center; }
+    .hb-reg { justify-content: center; }
+    .hb-contact { display: none; }
+  }
+  @media (max-width: 520px) {
+    .site-header.site-header--balcao { --hb-h: 34px; }
+    .hb-strip { font-size: calc(12px * var(--fs-body, 1)); }
+    .hb-strip-inner { height: var(--hb-h); overflow: hidden; }
+    .hb-reg { flex-wrap: nowrap; }
+    .hb-reg > span + span::before { margin-inline: 10px; }
+    .hb-body { display: none; }
+    .hb-reg > .hb-body + span::before { content: none; }
+    .site-header--balcao .site-header-inner { min-height: 66px; }
+  }
+</style>

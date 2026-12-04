@@ -1,0 +1,117 @@
+---
+/**
+ * Services, layout "modulos" (Pixel): numbered modules on a grid drawn with hairlines,
+ * like a spec sheet. Each module has its number and price on a top line, the title large,
+ * the text, and an arrow at its foot. On hover (or when something inside has focus) the
+ * module lights up: an accent line runs across its top, a soft glow fills it, the number
+ * turns to the accent and the arrow moves; a photo, when the service has one, goes from
+ * grey to colour. Nothing is hidden until hover: every text is always there.
+ * A short last row stretches, so the grid never ends in a hole.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ol class="k-md-grid" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => (
+        <li class:list={["k-md-item", { "is-urgent": s.urgente === true, "has-photo": filled(s.imagem) }]} {...cmsItem(i)}>
+          <div class="k-md-top">
+            <span class="k-md-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            {showPrice(s) && (
+              <p class="k-md-price">
+                {showFrom && <Opt as="span" class="k-md-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+              </p>
+            )}
+          </div>
+          {filled(s.imagem) && (
+            <img class="k-md-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />
+          )}
+          <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+          {typeof s.texto === "string" && <Opt class="k-md-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />}
+          <div class="k-md-foot">
+            {showUrgent(s) && <p class="k-md-badge"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+            <svg class="k-md-arrow" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" /></svg>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style is:global>
+  .k-md-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px;
+    background: rgba(var(--shade-rgb), .22); border: 1px solid rgba(var(--shade-rgb), .22); border-radius: var(--radius-card); overflow: hidden;
+  }
+  .k-md-item {
+    position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 14px; min-height: 280px;
+    padding: clamp(22px, 2.6vw, 36px); background: var(--paper); transition: background-color .25s ease;
+  }
+  /* The light: an accent line across the top and a glow from the top-left corner. */
+  .k-md-item::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--teal);
+    transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease-out);
+  }
+  .k-md-item::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .35s ease;
+    background: radial-gradient(90% 70% at 0% 0%, color-mix(in oklab, var(--teal) 14%, transparent), transparent 70%);
+  }
+  .k-md-item:is(:hover, :focus-within)::before { transform: scaleX(1); }
+  .k-md-item:is(:hover, :focus-within)::after { opacity: 1; }
+  .k-md-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .k-md-num {
+    font-family: var(--font-mono, ui-monospace, Menlo, Consolas, monospace); font-size: calc(13px * var(--fs-body, 1)); letter-spacing: .06em;
+    color: var(--body); font-variant-numeric: tabular-nums; transition: color .2s ease;
+  }
+  .k-md-num::before { content: "["; } .k-md-num::after { content: "]"; }
+  .k-md-item:is(:hover, :focus-within) .k-md-num { color: var(--teal); }
+  .k-md-price { margin: 0; display: flex; align-items: baseline; gap: 6px; text-align: right; line-height: 1.1; }
+  .k-md-from { font-size: calc(12.5px * var(--fs-body, 1)); color: var(--body); }
+  .k-md-price strong { font-family: var(--font-head); font-weight: 700; font-size: calc(clamp(17px, 1.5vw, 20px) * var(--fs-head, 1)); color: var(--ink); white-space: nowrap; letter-spacing: -.01em; }
+  .k-md-photo { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-img); filter: grayscale(1) contrast(1.05); transition: filter .4s ease; }
+  .k-md-item:is(:hover, :focus-within) .k-md-photo { filter: none; }
+  .k-md-item h3 {
+    margin: 0; padding-top: clamp(20px, 3vw, 44px); color: var(--ink);
+    font-size: calc(clamp(24px, 2.4vw, 34px) * var(--fs-head, 1)); line-height: 1.02; letter-spacing: -.035em;
+  }
+  .k-md-item.has-photo h3 { margin-top: 0; padding-top: 6px; }
+  .k-md-text { margin: 0; color: var(--body); max-width: 48ch; }
+  .k-md-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 6px; color: var(--ink); }
+  .k-md-arrow { margin-left: auto; transition: transform .3s var(--ease-out), color .2s ease; }
+  .k-md-item:is(:hover, :focus-within) .k-md-arrow { transform: translateX(6px); color: var(--teal); }
+  .k-md-badge { margin: 0; }
+  .k-md-badge span {
+    display: inline-flex; padding: 4px 10px; border: 1px solid currentColor; border-radius: 999px; color: var(--teal);
+    font-family: var(--font-mono, ui-monospace, Menlo, Consolas, monospace); font-size: calc(12px * var(--fs-body, 1)); letter-spacing: .04em;
+  }
+
+  /* A short last row stretches across. */
+  @media (min-width: 981px) {
+    .k-md-item:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+    .k-md-item:last-child:nth-child(3n + 2) { grid-column: span 2; }
+    .k-md-item:last-child:is(:nth-child(3n + 1), :nth-child(3n + 2)) { min-height: 220px; }
+  }
+  @media (max-width: 980px) {
+    .k-md-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .k-md-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  @media (max-width: 600px) {
+    .k-md-grid { grid-template-columns: 1fr; }
+    .k-md-item { min-height: 0; }
+    .k-md-item h3 { padding-top: 12px; }
+  }
+</style>

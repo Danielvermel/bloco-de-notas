@@ -1,0 +1,105 @@
+---
+/**
+ * Números (kind "numeros"): three to six figures that build trust.
+ * Layouts:
+ *   faixa   white cards in a row on a tinted band (Clássico)
+ *   filete  a ruled row of facts, set like a table (Editorial)
+ *   blocos  bold colour blocks, big figures (Moderno)
+ * Fields: titulo? (the section's name: visible in filete, for screen readers in the
+ * others), stats[] { valor, sufixo?, rotulo }.
+ */
+import { cms, cmsItem, cmsList, cmsOn, cmsOptional } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const stats = Array.isArray(item.stats) ? item.stats : [];
+const titulo = typeof item.titulo === "string" ? item.titulo.trim() : "";
+const withTitle = Boolean(titulo) || (cmsOn && typeof item.titulo === "string");
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+---
+
+<section
+  class:list={["section", "k-numeros", `k-numeros--${layout}`, { "k-first": first }]}
+  id={id}
+  aria-labelledby={withTitle ? `${id}-titulo` : undefined}
+  {...extra}
+>
+  <div class="container">
+    {withTitle && (
+      <h2
+        class:list={["k-numeros-title", { "sr-only": layout !== "filete" }]}
+        id={`${id}-titulo`}
+        {...cms(file, at("titulo"))}
+        {...(titulo ? {} : cmsOptional("Nome desta faixa (opcional)"))}
+      >{item.titulo}</h2>
+    )}
+    <ul class="k-numeros-list" {...cmsList(file, at("stats"))}>
+      {stats.map((s, i) => (
+        <li class="k-numeros-item" {...cmsItem(i)}>
+          <span class="k-numeros-value">
+            {cmsOn ? <span {...cms(file, at(`stats.${i}.valor`))}>{s.valor}</span> : s.valor}
+            {(filled(s.sufixo) || (cmsOn && typeof s.sufixo === "string")) && (
+              <span class="k-numeros-suffix" {...cms(file, at(`stats.${i}.sufixo`))} {...(filled(s.sufixo) ? {} : cmsOptional("+"))}>{s.sufixo}</span>
+            )}
+          </span>
+          <span class="k-numeros-label" {...cms(file, at(`stats.${i}.rotulo`))}>{s.rotulo}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-numeros-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .k-numeros-item { display: flex; flex-direction: column; gap: 8px; }
+  .k-numeros-value { font-family: var(--font-head); font-weight: var(--head-weight); letter-spacing: var(--head-tracking); line-height: 1; color: var(--ink); }
+  .k-numeros-suffix { margin-left: .14em; font-size: .6em; vertical-align: .3em; }
+  .k-numeros-label { font-size: calc(14.5px * var(--fs-body, 1)); line-height: 1.35; }
+
+  /* faixa: white cards on a tinted band */
+  .k-numeros--faixa { background: var(--mint); padding-block: calc(var(--pad-y) * .55 * var(--space-scale, 1)); }
+  .k-numeros--faixa .k-numeros-list { gap: 16px; }
+  .k-numeros--faixa .k-numeros-item {
+    background: var(--card); border: 1px solid var(--hairline); border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card); padding: clamp(20px, 2.4vw, 28px); text-align: center; align-items: center;
+  }
+  .k-numeros--faixa .k-numeros-value { color: var(--teal); font-size: calc(clamp(32px, 3.4vw, 44px) * var(--fs-head, 1)); }
+  .k-numeros--faixa .k-numeros-suffix { color: var(--ink); }
+  .k-numeros--faixa .k-numeros-label { color: var(--body); font-weight: 600; }
+
+  /* filete: a ruled row of facts */
+  .k-numeros--filete { padding-block: calc(var(--pad-y) * .5 * var(--space-scale, 1)); }
+  .k-numeros--filete .k-numeros-title {
+    font-family: var(--font-body); font-size: calc(12.5px * var(--fs-body, 1)); font-weight: 600; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--teal); margin-bottom: 18px;
+  }
+  .k-numeros--filete .k-numeros-list { border-top: 1px solid rgba(var(--shade-rgb), .6); border-bottom: 1px solid var(--hairline); }
+  .k-numeros--filete .k-numeros-item { padding: 26px 24px 28px 0; gap: 12px; }
+  .k-numeros--filete .k-numeros-item + .k-numeros-item { padding-left: 24px; border-left: 1px solid var(--hairline); }
+  .k-numeros--filete .k-numeros-value { font-weight: 500; font-size: calc(clamp(32px, 3.6vw, 50px) * var(--fs-head, 1)); }
+  .k-numeros--filete .k-numeros-suffix { color: var(--teal); }
+  .k-numeros--filete .k-numeros-label { font-size: calc(12.5px * var(--fs-body, 1)); letter-spacing: .12em; text-transform: uppercase; color: var(--body); }
+
+  /* blocos: bold colour blocks */
+  .k-numeros--blocos { padding-block: calc(var(--pad-y) * .55 * var(--space-scale, 1)); }
+  .k-numeros--blocos .k-numeros-list { gap: 14px; }
+  .k-numeros--blocos .k-numeros-item { min-height: 180px; justify-content: space-between; padding: clamp(22px, 2.6vw, 32px); border-radius: var(--radius-card); background: var(--teal-900); color: var(--footer-text); }
+  .k-numeros--blocos .k-numeros-value { font-size: calc(clamp(40px, 4.6vw, 64px) * var(--fs-head, 1)); color: var(--yellow); }
+  .k-numeros--blocos .k-numeros-label { font-weight: 700; font-size: calc(15.5px * var(--fs-body, 1)); }
+  .k-numeros--blocos .k-numeros-item:nth-child(4n + 2) { background: var(--yellow); color: var(--ink); }
+  .k-numeros--blocos .k-numeros-item:nth-child(4n + 2) .k-numeros-value { color: var(--ink); }
+  .k-numeros--blocos .k-numeros-item:nth-child(4n + 3) { background: var(--teal); color: #fff; }
+  .k-numeros--blocos .k-numeros-item:nth-child(4n + 3) .k-numeros-value { color: #fff; }
+  .k-numeros--blocos .k-numeros-item:nth-child(4n) { background: var(--mint); color: var(--body); }
+  .k-numeros--blocos .k-numeros-item:nth-child(4n) .k-numeros-value { color: var(--ink); }
+
+  @media (max-width: 900px) {
+    .k-numeros-list { grid-template-columns: 1fr 1fr; }
+    .k-numeros--filete .k-numeros-item, .k-numeros--filete .k-numeros-item + .k-numeros-item { padding: 22px 16px 24px 0; border-left: 0; }
+    .k-numeros--filete .k-numeros-item:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--hairline); }
+    .k-numeros--filete .k-numeros-item:nth-child(n + 3) { border-top: 1px solid var(--hairline); }
+    .k-numeros--blocos .k-numeros-item { min-height: 150px; }
+  }
+  @media (max-width: 400px) {
+    .k-numeros--faixa .k-numeros-list, .k-numeros--blocos .k-numeros-list { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+/**
+ * The "horario" header style's top strip (Header.astro draws it first when the design's
+ * `cabecalho` is "horario"; Tasca): on a dark band, the first hours set in short form
+ * ("Ter a Qui 12:00–15:30, 19:00–23:00 · Seg encerrado"), the town and the phone, so the
+ * opening hours are the first thing a visitor reads. Under it, Header.astro's bar: the
+ * name, the menu and the booking button, on paper above a double rule.
+ * Everything here is the business profile's (negocio.json), edited in "O meu negócio".
+ */
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+import { hoursRows, publicAddress } from "../../data/negocio.js";
+import "../../styles/textures.css";
+
+const SHORT = { seg: "Seg", ter: "Ter", qua: "Qua", qui: "Qui", sex: "Sex", sab: "Sáb", dom: "Dom" };
+const rows = hoursRows((negocio?.horarios || [])[0]).map((r) => ({
+  days: r.days.length === 1 ? SHORT[r.days[0]] : `${SHORT[r.days[0]]} a ${SHORT[r.days[r.days.length - 1]]}`,
+  times: r.times,
+}));
+const open = rows.filter((r) => r.times);
+const closed = rows.filter((r) => !r.times);
+const phone = String(negocio?.contactos?.telefone || "").trim();
+const addr = publicAddress(negocio);
+const town = String(addr?.localidade || "").trim();
+---
+
+{(rows.length > 0 || phone || town) && (
+  <div class="hh-strip">
+    <div class="container hh-strip-inner">
+      {rows.length > 0 && (
+        <p class="hh-hours" {...cmsProfile("horarios.0")}>
+          <span class="hh-label">Horário</span>
+          {open.map((r) => <span class="hh-row"><b>{r.days}</b> {r.times}</span>)}
+          {closed.map((r) => <span class="hh-row"><b>{r.days}</b> encerrado</span>)}
+        </p>
+      )}
+      <p class="hh-contact">
+        {town && <span {...cmsProfile(`moradas.${(negocio.moradas || []).indexOf(addr)}`)}>{town}</span>}
+        {phone && contact.phoneHref && <a href={contact.phoneHref} {...cmsProfile("contactos.telefone")}>{phone}</a>}
+      </p>
+    </div>
+  </div>
+)}
+
+<style is:global>
+  .hh-strip { background: var(--teal-900); color: var(--footer-text); font-size: calc(13.5px * var(--fs-body, 1)); line-height: 1.4; }
+  .hh-strip-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; min-height: 40px; padding-block: 8px; }
+  .hh-hours, .hh-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 0; }
+  .hh-label { color: var(--yellow); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: calc(11.5px * var(--fs-body, 1)); }
+  .hh-row { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .hh-row b { color: #fff; font-weight: 600; }
+  .hh-row + .hh-row::before { content: "·"; margin-right: 16px; color: var(--yellow); }
+  .hh-contact a { color: #fff; font-weight: 700; text-decoration: none; }
+  .hh-contact a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .hh-strip :focus-visible { outline-color: var(--yellow); }
+
+  /* The bar under the strip (Header.astro's .site-header-inner): paper over a double rule.
+     Not sticky: the strip, the name and the booking button are at the top of the page. */
+  .site-header--horario { background: var(--paper); border-bottom: 3px double color-mix(in oklab, var(--ink) 40%, transparent); }
+  .site-header--horario .brand-mark { border-radius: 999px 999px 4px 4px; }
+  .site-header--horario .brand-name { font-size: calc(clamp(19px, 1.8vw, 23px) * var(--fs-head, 1)); }
+  .site-header--horario .site-nav-links a { font-weight: 500; }
+
+  @media (max-width: 900px) {
+    .hh-strip { font-size: calc(13px * var(--fs-body, 1)); }
+  }
+  /* Phones: one line per group of days, the days in a column, no separators. */
+  @media (max-width: 640px) {
+    .hh-strip-inner { gap: 6px 16px; padding-block: 10px; }
+    .hh-hours { display: grid; grid-template-columns: auto 1fr; gap: 1px 12px; }
+    .hh-label { grid-column: 1 / -1; margin-bottom: 2px; }
+    .hh-row { display: contents; }
+    .hh-row + .hh-row::before { content: none; }
+  }
+</style>

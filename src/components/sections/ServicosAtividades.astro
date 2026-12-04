@@ -1,0 +1,94 @@
+---
+/**
+ * Serviços (kind "servicos"), layout "atividades" (Maré): each service an activity card. The
+ * card's top is its photo, or a sea-coloured panel with the card's number over drawn waves
+ * when it has none, cut along the bottom by a wave; under it the name, the text and the
+ * price as a sand badge ("Desde 15 €"), with the urgent label as a second badge. Works for
+ * lessons, classes, courts, tours or garden jobs. Same fields and keys as Servicos.astro:
+ * titulo, intro?, rotuloPreco?, rotuloUrgente?, servicos[] { titulo, texto?, preco?,
+ * urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const num = (i) => String(i + 1).padStart(2, "0");
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="left" />
+    <ul class="k-ativ-list" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => (
+        <li class:list={["k-ativ-card", { "has-photo": filled(s.imagem) }]} {...cmsItem(i)}>
+          <div class="k-ativ-top">
+            {filled(s.imagem)
+              ? <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />
+              : <span class="k-ativ-num" aria-hidden="true">{num(i)}</span>}
+            <svg class="k-ativ-edge" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14c50-16 100-16 150 0s100 16 150 0 70-12 100-6v20H0z" /></svg>
+          </div>
+          <div class="k-ativ-body">
+            <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+            {typeof s.texto === "string" && <Opt class="k-ativ-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />}
+            {(showPrice(s) || showUrgent(s)) && (
+              <p class="k-ativ-badges">
+                {showPrice(s) && (
+                  <span class="k-ativ-price">
+                    {showFrom && <Opt as="span" class="k-ativ-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                    <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+                  </span>
+                )}
+                {showUrgent(s) && <span class="k-ativ-urgent" {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span>}
+              </p>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-ativ-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(16px, 2vw, 26px); }
+  .k-ativ-card {
+    display: flex; flex-direction: column; overflow: hidden; background: var(--card); border-radius: var(--radius-card);
+    box-shadow: 0 22px 44px -30px rgba(var(--shade-rgb), .5), 0 0 0 1px var(--hairline);
+    transition: transform .3s var(--ease-out), box-shadow .3s var(--ease-out);
+  }
+  .k-ativ-card:hover { transform: translateY(-4px); box-shadow: 0 30px 50px -30px rgba(var(--shade-rgb), .6), 0 0 0 1px var(--hairline); }
+  .k-ativ-top { position: relative; aspect-ratio: 16 / 9; background: var(--teal); overflow: hidden; }
+  .k-ativ-top img { width: 100%; height: 100%; object-fit: cover; }
+  .k-ativ-card:not(.has-photo) .k-ativ-top::before {
+    content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, .16);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 24'%3E%3Cpath d='M0 12c10-8 30-8 40 0s30 8 40 0' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 80px 24px;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 24'%3E%3Cpath d='M0 12c10-8 30-8 40 0s30 8 40 0' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 80px 24px;
+  }
+  .k-ativ-card:nth-child(3n + 2):not(.has-photo) .k-ativ-top { background: var(--teal-dark); }
+  .k-ativ-card:nth-child(3n + 3):not(.has-photo) .k-ativ-top { background: var(--teal-900); }
+  .k-ativ-num {
+    position: absolute; left: 22px; bottom: 26px; font-family: var(--font-head); font-weight: var(--head-weight); line-height: 1; color: #fff;
+    font-size: calc(clamp(48px, 5vw, 68px) * var(--fs-head, 1)); letter-spacing: -.02em;
+  }
+  .k-ativ-edge { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 22px; fill: var(--card); }
+  .k-ativ-body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 8px clamp(20px, 2vw, 26px) clamp(22px, 2.2vw, 28px); }
+  .k-ativ-body h3 { margin: 0; font-size: calc(clamp(20px, 1.8vw, 24px) * var(--fs-head, 1)); }
+  .k-ativ-text { margin: 0; color: var(--body); }
+  .k-ativ-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: auto 0 0; padding-top: 10px; }
+  .k-ativ-price, .k-ativ-urgent {
+    display: inline-flex; align-items: baseline; gap: 6px; padding: 7px 14px; border-radius: 999px; font-size: calc(14px * var(--fs-body, 1)); line-height: 1.2;
+  }
+  .k-ativ-price { background: var(--yellow); color: var(--ink); }
+  .k-ativ-price strong { font-weight: 800; }
+  .k-ativ-from { font-weight: 600; }
+  .k-ativ-urgent { background: var(--mint); color: var(--ink); font-weight: 700; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .k-ativ-card, .k-ativ-card:hover { transition: none; transform: none; }
+  }
+</style>

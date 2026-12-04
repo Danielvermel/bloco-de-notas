@@ -1,0 +1,15 @@
+/* The page model's shared pieces (src/components/page, src/components/sections): section
+   heads and the hidden-section mark of preview builds. Each kind's layouts carry their own
+   CSS in their component (classes k-<kind>--<layout>). */
+
+.k-head-main > .eyebrow { display: inline-flex; }
+.k-head--split {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 5vw, 80px); align-items: end;
+  max-width: none; padding-top: 28px; border-top: 1px solid rgba(var(--shade-rgb), .6); margin-bottom: clamp(44px, 6vw, 80px);
+}
+.k-head--split h2 { margin: 0; max-width: 18ch; }
+.k-head--split .lede { margin: 0; }
+@media (max-width: 860px) { .k-head--split { grid-template-columns: 1fr; align-items: start; } }
+
+/* A section on a tinted band. */
+.k-band { background: var(--mint); }

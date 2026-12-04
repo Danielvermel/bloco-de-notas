@@ -1,0 +1,28 @@
+/* Header style "indice" (src/components/page/Header.astro, one markup): a slim sticky bar,
+   translucent over the page, the menu links numbered 01, 02… in a monospaced face like an
+   index, a square initials mark and a compact button. On phones the menu panel keeps the
+   numbers. Pixel. */
+
+.site-header--indice {
+  position: sticky; top: 0; background: rgba(var(--paper-rgb), .78);
+  backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid var(--hairline);
+}
+.site-header--indice .site-header-inner { min-height: 64px; }
+.site-header--indice .brand-mark { width: 36px; height: 36px; border-radius: 4px; font-size: 14px; }
+.site-header--indice .brand-name { font-size: calc(17px * var(--fs-head, 1)); letter-spacing: -.03em; }
+.site-header--indice :is(.site-nav-links, .site-nav-menu ul) { counter-reset: k-nav; }
+.site-header--indice .site-nav-links { gap: clamp(14px, 2.2vw, 30px); }
+.site-header--indice :is(.site-nav-links, .site-nav-menu nav) a {
+  counter-increment: k-nav; display: inline-flex; align-items: baseline; gap: 7px; font-weight: 500; font-size: calc(14.5px * var(--fs-body, 1));
+}
+.site-header--indice :is(.site-nav-links, .site-nav-menu nav) a::before {
+  content: counter(k-nav, decimal-leading-zero); font-family: var(--font-mono, ui-monospace, Menlo, Consolas, monospace);
+  font-size: .76em; letter-spacing: .04em; color: var(--teal); font-weight: 500;
+}
+.site-header--indice .site-nav-links a:hover { text-decoration: none; color: var(--teal); }
+.site-header--indice .site-header-cta .btn { min-height: 40px; padding: 10px 18px; }
+.site-header--indice .site-nav-menu summary { min-height: 40px; border-radius: 4px; font-weight: 600; }
+.site-header--indice .site-nav-menu nav { border-radius: 6px; }
+.site-header--indice .site-nav-menu nav li + li { border-top: 1px solid var(--hairline); }
+.site-header--indice .site-nav-menu nav a { display: flex; padding: 12px; border-radius: 0; }

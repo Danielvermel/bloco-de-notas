@@ -1,0 +1,110 @@
+---
+/**
+ * The site footer in the design's style (src/designs/<id>.js `rodape`):
+ *   colunas   dark, in columns: the business, its contacts, its hours
+ *   discreto  light and quiet: one ruled block with the name, contacts and legal lines
+ *   banda     a contact band (textos.json rodape.chamada and a call button), then a
+ *             compact dark footer
+ * Every style ends with the legal lines and the Livro de Reclamações link (LegalFooter),
+ * all from the business profile (negocio.json, SITE-CONTRACT 2c).
+ *
+ * Props: design.
+ */
+import textos from "../../content/textos.json";
+import negocio from "../../content/negocio.json";
+import ContactDetails from "../ContactDetails.astro";
+import Hours from "../Hours.astro";
+import LegalFooter from "../LegalFooter.astro";
+import { cms, cmsProfile, TEXTOS } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+import { PRIVACY_URL } from "../../data/forms.js";
+
+const { design } = Astro.props;
+const style = design.rodape;
+const nome = String(negocio?.identidade?.nome || "").trim();
+const descricao = String(negocio?.identidade?.descricao || "").trim();
+const rodape = (textos.rodape || {}) as Record<string, string>;
+const phone = String(negocio?.contactos?.telefone || "").trim();
+const privacy = /^(https:\/\/|\/(?!\/))/.test(PRIVACY_URL) ? PRIVACY_URL : undefined;
+---
+
+<footer class:list={["site-footer", `site-footer--${style}`]}>
+  {style === "banda" && (
+    <div class="site-footer-band">
+      <div class="container site-footer-band-inner">
+        <p class="site-footer-call" {...cms(TEXTOS, "rodape.chamada")}>{rodape.chamada}</p>
+        {phone && <a class="btn btn-primary site-footer-phone" href={contact.phoneHref} {...cmsProfile("contactos.telefone")}>{phone}</a>}
+      </div>
+    </div>
+  )}
+  <div class="container site-footer-inner">
+    <div class="site-footer-about">
+      <p class="site-footer-name" {...cmsProfile("identidade.nome")}>{nome}</p>
+      {descricao && style !== "banda" && <p class="site-footer-desc" {...cmsProfile("identidade.descricao")}>{descricao}</p>}
+    </div>
+    {style !== "discreto" && (
+      <div class="site-footer-col">
+        <p class="site-footer-title" {...cms(TEXTOS, "rodape.contactos")}>{rodape.contactos}</p>
+        <ContactDetails negocio={negocio} hours={false} social={style === "colunas"} />
+      </div>
+    )}
+    {style === "colunas" && (
+      <div class="site-footer-col">
+        <p class="site-footer-title" {...cms(TEXTOS, "rodape.horario")}>{rodape.horario}</p>
+        <Hours negocio={negocio} closures={false} />
+      </div>
+    )}
+    {style === "discreto" && <ContactDetails negocio={negocio} hours={false} areas={false} class="site-footer-inline" />}
+  </div>
+  <div class="container site-footer-legal">
+    <LegalFooter negocio={negocio} privacyHref={privacy} privacyLabel={rodape.privacidade} />
+    <p class="site-footer-rights" {...cms(TEXTOS, "rodape.direitos")}>{rodape.direitos}</p>
+  </div>
+</footer>
+
+<style is:global>
+  .site-footer { font-size: calc(15px * var(--fs-body, 1)); }
+  .site-footer-inner { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: clamp(28px, 5vw, 64px); padding-block: clamp(48px, 6vw, 80px) 32px; }
+  .site-footer-name { font-family: var(--font-head); font-weight: var(--head-weight); font-size: calc(22px * var(--fs-head, 1)); margin-bottom: .4em; }
+  .site-footer-desc { max-width: 38ch; }
+  .site-footer-title { font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: calc(12.5px * var(--fs-body, 1)); margin-bottom: 1em; }
+  .site-footer-legal { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 32px; padding-block: 24px 36px; }
+  .site-footer-rights { margin: 0; font-size: calc(13px * var(--fs-body, 1)); }
+  .site-footer a { color: inherit; }
+
+  /* colunas and banda: dark */
+  .site-footer--colunas, .site-footer--banda .site-footer-inner, .site-footer--banda .site-footer-legal { background: var(--teal-900); color: var(--footer-text); }
+  .site-footer--banda .site-footer-inner, .site-footer--banda .site-footer-legal { max-width: none; padding-inline: max(var(--pad-x), calc((100% - var(--maxw)) / 2 + var(--pad-x))); }
+  :is(.site-footer--colunas, .site-footer--banda) :is(.site-footer-name, .site-footer-title) { color: #fff; }
+  /* ContactDetails and Hours colour their labels with --ink in scoped rules (which outweigh
+     a class here), so the dark footer sets --ink to white for them. */
+  .site-footer--colunas .site-footer-inner, .site-footer--banda .site-footer-inner { --ink: #fff; }
+  :is(.site-footer--colunas, .site-footer--banda .site-footer-inner, .site-footer--banda .site-footer-legal) :focus-visible { outline-color: var(--yellow); }
+  :is(.site-footer--colunas, .site-footer--banda) .site-footer-legal { border-top: 1px solid rgba(255, 255, 255, .14); }
+  .site-footer--banda .site-footer-legal { border-top-color: rgba(255, 255, 255, .14); }
+
+  /* banda: the contact band */
+  .site-footer-band { padding-block: clamp(40px, 6vw, 72px); background: var(--yellow); color: var(--ink); }
+  .site-footer-band-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; }
+  .site-footer-call { margin: 0; max-width: 22ch; font-family: var(--font-head); font-weight: var(--head-weight); letter-spacing: var(--head-tracking); font-size: calc(clamp(28px, 4vw, 52px) * var(--fs-head, 1)); line-height: 1.05; }
+  .site-footer-band .site-footer-phone { background: var(--ink); color: #fff; font-size: calc(18px * var(--fs-body, 1)); min-height: 56px; padding-inline: 28px; }
+  .site-footer-band .site-footer-phone:hover { background: var(--teal-900); }
+  .site-footer--banda .site-footer-inner { grid-template-columns: 1.4fr 2fr; }
+
+  /* discreto: light, ruled */
+  .site-footer--discreto { color: var(--body); }
+  .site-footer--discreto .site-footer-inner { grid-template-columns: minmax(0, 1fr) auto; border-top: 1px solid rgba(var(--shade-rgb), .5); align-items: start; }
+  .site-footer--discreto .site-footer-name { color: var(--ink); }
+  .site-footer--discreto .site-footer-inline { display: grid; grid-template-columns: repeat(3, auto); gap: 12px 40px; justify-content: end; }
+  .site-footer--discreto .site-footer-inline a[href^="tel:"], .site-footer--discreto .site-footer-inline a[href^="mailto:"] { white-space: nowrap; }
+  .site-footer--discreto .site-footer-legal { border-top: 1px solid var(--hairline); color: var(--body); }
+
+  @media (max-width: 1040px) {
+    .site-footer--discreto .site-footer-inner { grid-template-columns: 1fr; }
+    .site-footer--discreto .site-footer-inline { justify-content: start; }
+  }
+  @media (max-width: 820px) {
+    .site-footer-inner, .site-footer--banda .site-footer-inner, .site-footer--discreto .site-footer-inner { grid-template-columns: 1fr; }
+    .site-footer--discreto .site-footer-inline { grid-template-columns: 1fr; justify-content: start; }
+  }
+</style>

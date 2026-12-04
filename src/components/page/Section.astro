@@ -1,0 +1,125 @@
+---
+/**
+ * One section of the page's list (src/data/page.js), drawn with its layout: the item's
+ * own `layout`, else the design's choice for its kind, else the kind's first layout.
+ *
+ * Every component gets the same props:
+ *   item     the section's data              id       its id (anchor and key)
+ *   layout   the layout id                   file     the page's content file
+ *   at       at("titulo") -> "seccoes.@<id>.titulo", the key of a field
+ *   extra    the root's attributes: id-scoped looks attributes (sectionAttrs) and, in
+ *            preview builds only, data-cms-section="<id>", data-cms-section-type,
+ *            data-cms-layout, data-cms-required (a kind the CMS may not remove) and
+ *            data-cms-hidden (a hidden section, drawn but not shown)
+ *   first    true for the first section on the page (it takes the entrance motion)
+ *   sections the page's drawn sections (the quote form lists the services)
+ */
+import aparencia from "../../content/aparencia.json";
+import { cmsOn } from "../../data/cms.js";
+import { sectionAttrs } from "../../data/appearance.js";
+import { layoutOf, sectionPath } from "../../data/page.js";
+import ExtraSection from "../ExtraSection.astro";
+import Hero from "../sections/Hero.astro";
+import Numeros from "../sections/Numeros.astro";
+import Servicos from "../sections/Servicos.astro";
+import PorqueNos from "../sections/PorqueNos.astro";
+import Galeria from "../sections/Galeria.astro";
+import Testemunhos from "../sections/Testemunhos.astro";
+import Blog from "../sections/Blog.astro";
+import Perguntas from "../sections/Perguntas.astro";
+import Contactos from "../sections/Contactos.astro";
+import HeroConsulta from "../sections/HeroConsulta.astro";
+import ServicosIndice from "../sections/ServicosIndice.astro";
+import PorqueNosRetrato from "../sections/PorqueNosRetrato.astro";
+import TestemunhosNotas from "../sections/TestemunhosNotas.astro";
+import HeroSinal from "../sections/HeroSinal.astro";
+import ServicosTabela from "../sections/ServicosTabela.astro";
+import ContactosLinha from "../sections/ContactosLinha.astro";
+import HeroArco from "../sections/HeroArco.astro";
+import ServicosEmenta from "../sections/ServicosEmenta.astro";
+import ContactosReservas from "../sections/ContactosReservas.astro";
+import HeroApresentacao from "../sections/HeroApresentacao.astro";
+import ServicosFiletes from "../sections/ServicosFiletes.astro";
+import PorqueNosAbordagem from "../sections/PorqueNosAbordagem.astro";
+import TestemunhosCitacoes from "../sections/TestemunhosCitacoes.astro";
+import ContactosFrase from "../sections/ContactosFrase.astro";
+import HeroCredenciais from "../sections/HeroCredenciais.astro";
+import ServicosAreas from "../sections/ServicosAreas.astro";
+import ContactosGabinete from "../sections/ContactosGabinete.astro";
+import HeroEstadia from "../sections/HeroEstadia.astro";
+import ServicosQuartos from "../sections/ServicosQuartos.astro";
+import PorqueNosRoteiro from "../sections/PorqueNosRoteiro.astro";
+import GaleriaRevista from "../sections/GaleriaRevista.astro";
+import TestemunhosPostais from "../sections/TestemunhosPostais.astro";
+import HeroLetreiro from "../sections/HeroLetreiro.astro";
+import ServicosModulos from "../sections/ServicosModulos.astro";
+import ContactosConversa from "../sections/ContactosConversa.astro";
+import HeroOnda from "../sections/HeroOnda.astro";
+import ServicosAtividades from "../sections/ServicosAtividades.astro";
+import GaleriaPelicula from "../sections/GaleriaPelicula.astro";
+import ContactosMapa from "../sections/ContactosMapa.astro";
+
+// Each kind's own component: it draws every layout of the kind that has no component of its
+// own, with CSS keyed on `layout` (a CSS-only layout, such as hero "bolha", needs nothing here).
+const CORE = { hero: Hero, numeros: Numeros, servicos: Servicos, "porque-nos": PorqueNos, galeria: Galeria, testemunhos: Testemunhos, blog: Blog, perguntas: Perguntas, contactos: Contactos };
+// Layouts drawn by a component of their own, by "<kind>:<layout>", with the same props as the
+// kind's component. Like every layout, they work in any design.
+const OWN = {
+  "hero:consulta": HeroConsulta,
+  "servicos:indice": ServicosIndice,
+  "porque-nos:retrato": PorqueNosRetrato,
+  "testemunhos:notas": TestemunhosNotas,
+  "hero:sinal": HeroSinal,
+  "servicos:tabela": ServicosTabela,
+  "contactos:linha": ContactosLinha,
+  "hero:arco": HeroArco,
+  "servicos:ementa": ServicosEmenta,
+  "contactos:reservas": ContactosReservas,
+  "hero:apresentacao": HeroApresentacao,
+  "servicos:filetes": ServicosFiletes,
+  "porque-nos:abordagem": PorqueNosAbordagem,
+  "testemunhos:citacoes": TestemunhosCitacoes,
+  "contactos:frase": ContactosFrase,
+  "hero:credenciais": HeroCredenciais,
+  "servicos:areas": ServicosAreas,
+  "contactos:gabinete": ContactosGabinete,
+  "hero:estadia": HeroEstadia,
+  "servicos:quartos": ServicosQuartos,
+  "porque-nos:roteiro": PorqueNosRoteiro,
+  "galeria:revista": GaleriaRevista,
+  "testemunhos:postais": TestemunhosPostais,
+  "hero:letreiro": HeroLetreiro,
+  "servicos:modulos": ServicosModulos,
+  "contactos:conversa": ContactosConversa,
+  "hero:onda": HeroOnda,
+  "servicos:atividades": ServicosAtividades,
+  "galeria:pelicula": GaleriaPelicula,
+  "contactos:mapa": ContactosMapa,
+};
+
+const { item, kind, design, file, first = false, sections = [] } = Astro.props;
+const id = item.id;
+const layout = layoutOf(item, design?.layouts);
+const at = (rest) => sectionPath(id, rest);
+const extra = {
+  ...sectionAttrs(aparencia, id),
+  ...(cmsOn
+    ? {
+        "data-cms-section": id,
+        "data-cms-section-type": item.tipo,
+        "data-cms-layout": layout,
+        ...(kind.required ? { "data-cms-required": "" } : {}),
+        ...(item.oculta === true ? { "data-cms-hidden": "", hidden: true } : {}),
+      }
+    : {}),
+};
+// The layout's own component, else the kind's. The services kind's "cartoes" layout is the
+// trade block itself, drawn like the kinds with no component (ExtraSection, blocks/).
+const key = `${item.tipo}:${layout}`;
+const Drawn = key === "servicos:cartoes" ? null : (OWN[key] ?? CORE[item.tipo]);
+const items = sections.map((s) => s.item);
+---
+
+{Drawn
+  ? <Drawn item={item} id={id} layout={layout} file={file} at={at} extra={extra} first={first} />
+  : <ExtraSection item={item} file={file} at={at} id={id} extra={extra} sections={items} />}

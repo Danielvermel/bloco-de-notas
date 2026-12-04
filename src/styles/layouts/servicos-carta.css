@@ -1,0 +1,38 @@
+/* Serviços, layout "carta" (src/components/sections/Servicos.astro): a price menu, as in a
+   spa's or a restaurant's card. The heading in a narrow column on the left (it stays in
+   view), the services on the right as numbered ruled rows: the name, a dotted leader and
+   the price on one line, the description under it. Photos are not drawn: a menu reads by
+   its words. Atelier. */
+
+.k-servicos--carta > .container { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 6vw, 112px); align-items: start; }
+.k-servicos--carta .section-head { position: sticky; top: calc(var(--header-h) + 32px); margin: 0; text-align: left; }
+.k-servicos--carta .section-head .lede { margin-inline: 0; }
+.k-servicos--carta .k-servicos-list { counter-reset: k-carta; border-top: 1px solid rgba(var(--shade-rgb), .55); }
+.k-servicos--carta .k-servico { counter-increment: k-carta; border-bottom: 1px solid var(--hairline); }
+.k-servicos--carta .k-servico-body {
+  display: grid; grid-template-columns: 3em minmax(0, max-content) minmax(28px, 1fr) auto; column-gap: 14px;
+  align-items: baseline; padding-block: clamp(22px, 2.6vw, 34px);
+}
+.k-servicos--carta .k-servico-body::before {
+  content: counter(k-carta, decimal-leading-zero); grid-column: 1; grid-row: 1;
+  font-size: calc(12px * var(--fs-body, 1)); letter-spacing: .16em; color: var(--teal); font-variant-numeric: tabular-nums;
+}
+.k-servicos--carta .k-servico-body::after { content: ""; grid-column: 3; grid-row: 1; align-self: baseline; height: 1px; border-bottom: 1px dotted rgba(var(--shade-rgb), .5); }
+.k-servicos--carta .k-servico h3 { grid-column: 2; grid-row: 1; margin: 0; font-size: calc(clamp(20px, 1.9vw, 27px) * var(--fs-head, 1)); }
+.k-servicos--carta .k-servico-price { grid-column: 4; grid-row: 1; margin: 0; text-align: right; white-space: nowrap; color: var(--ink); }
+.k-servicos--carta .k-servico-from { font-size: calc(13px * var(--fs-body, 1)); color: var(--body); }
+.k-servicos--carta .k-servico-price strong { font-weight: 400; font-size: calc(clamp(19px, 1.6vw, 24px) * var(--fs-head, 1)); }
+.k-servicos--carta .k-servico-text { grid-column: 2 / 4; grid-row: 2; max-width: 58ch; margin: 10px 0 0; color: var(--body); }
+.k-servicos--carta .k-servico-badge { grid-column: 2 / -1; grid-row: 3; margin: 12px 0 0; }
+.k-servicos--carta .k-servico-badge span { border-radius: 0; padding: 3px 10px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; font-size: calc(11.5px * var(--fs-body, 1)); }
+
+@media (max-width: 900px) {
+  .k-servicos--carta > .container { grid-template-columns: 1fr; }
+  .k-servicos--carta .section-head { position: static; }
+}
+@media (max-width: 600px) {
+  .k-servicos--carta .k-servico-body { grid-template-columns: 2.4em minmax(0, 1fr) auto; column-gap: 12px; }
+  .k-servicos--carta .k-servico-body::after { display: none; }
+  .k-servicos--carta .k-servico-price { grid-column: 3; }
+  .k-servicos--carta .k-servico-text { grid-column: 2 / -1; }
+}

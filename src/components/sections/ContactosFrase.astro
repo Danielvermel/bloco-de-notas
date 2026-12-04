@@ -1,0 +1,82 @@
+---
+/**
+ * Contacts, layout "frase" (Linha): contact as one short sentence. The heading, then a
+ * large line in the heading font built from the business profile, "Escreva para <email>
+ * ou ligue para o <telefone>.", the email and the number as underlined links; the text and
+ * the buttons (a booking link, say) under it. Last, a thin ruled row with the address (or
+ * the areas served) and the hours. The email, number, address and hours come from
+ * negocio.json (SITE-CONTRACT 2c) and are marked data-cms-profile, edited in "O meu negócio".
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes.
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import ContactDetails from "../ContactDetails.astro";
+import Hours from "../Hours.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { telHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const c = negocio?.contactos || {};
+const phone = String(c.telefone || "").trim();
+const call = telHref(phone);
+const shown = phone.replace(/^\+351\s*/, "");
+const emailRaw = String(c.email || "").trim();
+const email = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(emailRaw) ? emailRaw : "";
+const en = negocio?.marca?.idiomas?.[0] === "en";
+const L = en
+  ? { write: "Write to", or: "or call", call: "Call" }
+  : { write: "Escreva para", or: "ou ligue para o", call: "Ligue para o" };
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="" />
+    {(email || call) && (
+      <p class="k-cf-line">
+        {email && <>{L.write} <a href={`mailto:${email}`} {...cmsProfile("contactos.email")}>{email}</a></>}
+        {email && call && <> {L.or} </>}
+        {!email && call && <>{L.call} </>}
+        {call && <a href={call} {...cmsProfile("contactos.telefone")}>{shown}</a>}.
+      </p>
+    )}
+    {typeof item.texto === "string" && <Opt class="lede k-cf-text" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+    <div class="btn-row k-cf-cta">
+      <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+    </div>
+    <div class="k-cf-details">
+      <ContactDetails negocio={negocio} hours={false} social={true} class="k-cf-dl" />
+      <Hours negocio={negocio} title badge />
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-contactos--frase .section-head { max-width: none; margin-bottom: clamp(20px, 2.4vw, 32px); }
+  .k-cf-line {
+    margin: 0; max-width: 24em; color: var(--ink); font-family: var(--font-head); font-weight: 300; letter-spacing: -.025em;
+    font-size: calc(clamp(26px, 3.6vw, 52px) * var(--fs-head, 1)); line-height: 1.22; text-wrap: balance;
+  }
+  .k-cf-line a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; overflow-wrap: anywhere; }
+  .k-cf-line a:hover { color: var(--teal); }
+  .k-cf-text { margin: clamp(22px, 2.6vw, 32px) 0 0; }
+  .k-cf-cta { margin-top: clamp(26px, 3vw, 38px); }
+  .k-cf-details {
+    display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px clamp(32px, 5vw, 72px);
+    margin-top: clamp(48px, 6vw, 88px); padding-top: clamp(22px, 2.6vw, 32px); border-top: 1px solid var(--ink);
+  }
+  .k-cf-details .teia-contact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; }
+  /* the sentence above already gives the phone and email */
+  .k-cf-details :is(.is-phone, .is-email) { display: none; }
+  .k-contactos--frase .k-cf-details .teia-contact dt, .k-contactos--frase .k-cf-details .teia-hours-title { font-weight: 400; color: var(--body); font-size: calc(14px * var(--fs-body, 1)); }
+  .k-contactos--frase .k-cf-details .teia-contact a[href] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+  @media (max-width: 860px) {
+    .k-cf-details { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .k-cf-details .teia-contact { grid-template-columns: 1fr; }
+    .k-cf-cta .btn { flex: 1 1 auto; }
+  }
+</style>

@@ -1,0 +1,50 @@
+---
+/**
+ * A page drawn in one design: its header, the page's sections in list order, its footer.
+ * The <main> carries data-cms-sections="<file>#seccoes" in preview builds: the list the
+ * CMS reorders, adds to and removes from.
+ *
+ * Props: design (a recipe from src/designs), file (the page's content file), seccoes (its
+ * section list), menuFrom (the list the header's menu links to, by default seccoes: other
+ * pages pass the home page's), home (true on the home page; menu links are then #id, else
+ * /#id). Content in the slot follows the sections (a blog post's article).
+ */
+import Header from "./Header.astro";
+import Footer from "./Footer.astro";
+import Section from "./Section.astro";
+import { cmsOn } from "../../data/cms.js";
+import { PAGE_PATH, pageProblems, pageSections } from "../../data/page.js";
+import "../../styles/base.css";
+import "../../styles/page.css";
+import "../../styles/sections.css";
+import "../../styles/blocks.css";
+import "../../styles/layouts-recreio.css";
+import "../../styles/layouts/hero-assimetrico.css";
+import "../../styles/layouts/servicos-carta.css";
+import "../../styles/layouts/galeria-escalonada.css";
+import "../../styles/layouts/header-elegante.css";
+import "../../styles/layouts/header-assinatura.css";
+import "../../styles/layouts/header-pousada.css";
+import "../../styles/layouts/numeros-metricas.css";
+import "../../styles/layouts/header-indice.css";
+import "../../styles/designs/pixel.css";
+import "../../styles/layouts/numeros-ondulacao.css";
+
+const { design, file, seccoes = [], menuFrom = seccoes, home = true } = Astro.props;
+const sections = pageSections(seccoes, { preview: cmsOn });
+const menu = menuFrom === seccoes ? sections : pageSections(menuFrom);
+// Like a broken button destination: a warning in the build log, once per page, never a
+// failed build. A section with a problem the page cannot draw is left out.
+const locals = Astro.locals as Record<string, unknown>;
+if (file && !locals.teiaPageChecked) {
+  locals.teiaPageChecked = true;
+  for (const p of pageProblems(seccoes, `${file}#${PAGE_PATH}`)) console.warn(`[seccoes] ${p}`);
+}
+---
+
+<Header design={design} sections={menu} home={home} />
+<main id="conteudo" {...(cmsOn && file ? { "data-cms-sections": `${file}#${PAGE_PATH}` } : {})}>
+  {sections.map((s, i) => <Section item={s.item} kind={s.kind} design={design} file={file} first={i === 0} sections={sections} />)}
+  <slot />
+</main>
+<Footer design={design} />

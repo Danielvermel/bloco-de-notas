@@ -1,0 +1,69 @@
+---
+/**
+ * Serviços, layout "indice" (Sereno): the services as a calm price list in two columns,
+ * like a clinic's leaflet. Each row: the name, the price on the right ("A partir de" over
+ * it), the description under them, a hairline between rows; a same-day badge in the soft
+ * accent. Photos are left out on purpose, so the list stays quiet.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ul class="k-si-list" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => (
+        <li class="k-si-item" {...cmsItem(i)}>
+          <div class="k-si-top">
+            <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+            {showPrice(s) && (
+              <p class="k-si-price">
+                {showFrom && <Opt as="span" class="k-si-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+              </p>
+            )}
+          </div>
+          {showUrgent(s) && <p class="k-si-badge"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+          {typeof s.texto === "string" && <Opt class="k-si-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-servicos--indice .k-head--split { max-width: none; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 12px clamp(32px, 6vw, 96px); align-items: end; }
+  .k-servicos--indice .k-head--split h2 { margin-bottom: 0; }
+  .k-servicos--indice .k-head--split .lede { margin: 0; }
+  .k-si-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 6vw, 96px); border-bottom: 1px solid var(--hairline); }
+  .k-si-item { display: flex; flex-direction: column; padding: clamp(24px, 2.6vw, 32px) 0; border-top: 1px solid var(--hairline); }
+  .k-si-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+  .k-si-item h3 { margin: 0; font-size: calc(clamp(19px, 1.7vw, 23px) * var(--fs-head, 1)); }
+  .k-si-price { flex: none; margin: 0; display: flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.2; }
+  .k-si-from { font-size: calc(13px * var(--fs-body, 1)); color: var(--body); }
+  .k-si-price strong { font-family: var(--font-head); font-weight: var(--head-weight); color: var(--teal); font-size: calc(20px * var(--fs-head, 1)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .k-si-badge { margin: 10px 0 0; }
+  .k-si-badge span { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--yellow-soft); color: var(--ink); font-weight: 600; font-size: calc(13px * var(--fs-body, 1)); }
+  .k-si-text { margin: 12px 0 0; max-width: 46ch; color: var(--body); }
+
+  @media (max-width: 860px) {
+    .k-servicos--indice .k-head--split { grid-template-columns: 1fr; }
+    .k-si-list { grid-template-columns: 1fr; }
+  }
+  /* two columns: the last row of each column closes with a rule of its own */
+  @media (min-width: 861px) {
+    .k-si-list { border-bottom: 0; }
+    .k-si-item:nth-last-child(-n + 2) { border-bottom: 1px solid var(--hairline); }
+  }
+</style>

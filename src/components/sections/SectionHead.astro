@@ -1,0 +1,29 @@
+---
+/**
+ * A core section's heading: the optional label over it (`antetitulo`), the title (the
+ * section's <h2>, which labels the section: id "<id>-titulo") and the optional
+ * introduction (`intro`, or another field named by `introKey`).
+ *
+ * Optional texts (SITE-CONTRACT 6c, optional slots) render nothing on the live site when
+ * empty, and a dashed placeholder in preview builds, but only when the section's data has
+ * the key (an empty string): the CMS edits existing keys and never creates them, so a
+ * placeholder for a missing key could not be filled. New sections get every key from
+ * their kind's defaults (src/data/page.js).
+ *
+ * Props: item, id, at, file, align ("left" | "center" | "split": title left, intro right),
+ *        introKey ("intro"), class.
+ */
+import Opt from "../blocks/Opt.astro";
+import { cms } from "../../data/cms.js";
+
+const { item, id, at, file, align = "left", introKey = "intro", class: cls } = Astro.props;
+const has = (k) => typeof item?.[k] === "string";
+---
+
+<div class:list={["section-head", "k-head", { "is-centered": align === "center", "k-head--split": align === "split" }, cls]}>
+  <div class="k-head-main">
+    {has("antetitulo") && <Opt as="span" class="eyebrow" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma palavra sobre a secção (opcional)" />}
+    <h2 id={`${id}-titulo`} {...cms(file, at("titulo"))}>{item.titulo}</h2>
+  </div>
+  {has(introKey) && <Opt class="lede" file={file} path={at(introKey)} value={item[introKey]} placeholder="Uma introdução curta (opcional)" />}
+</div>

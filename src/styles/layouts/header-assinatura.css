@@ -1,0 +1,42 @@
+/* Header style "assinatura" (src/components/page/Header.astro, one markup): the person's
+   name as the wordmark on the left, no initials mark (a logo, when the profile has one,
+   still shows), the menu as plain text links and the button drawn as an underlined text
+   link with an arrow. One thin rule under the bar, inside the page's margins. Not sticky:
+   the page scrolls like a sheet of paper. On phones the menu is a plain "Menu" word.
+   Linha. */
+
+.site-header--assinatura { background: var(--paper); }
+.site-header--assinatura .site-header-inner { min-height: calc(var(--header-h) + 20px); padding-block: 8px; gap: clamp(18px, 3vw, 40px); position: relative; }
+.site-header--assinatura .site-header-inner::after {
+  content: ""; position: absolute; left: var(--pad-x); right: var(--pad-x); bottom: 0; height: 1px; background: var(--ink); opacity: .9;
+}
+.site-header--assinatura .brand-mark:not(:has(img)) { display: none; }
+.site-header--assinatura .brand-name {
+  font-family: var(--font-head); font-weight: 500; letter-spacing: -.025em; color: var(--ink);
+  font-size: calc(clamp(19px, 1.8vw, 23px) * var(--fs-head, 1));
+}
+.site-header--assinatura .site-nav-links { gap: clamp(16px, 2.2vw, 32px); }
+.site-header--assinatura .site-nav-links a { font-weight: 400; color: var(--body); }
+.site-header--assinatura .site-nav-links a:hover { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+
+/* the button as a text link */
+.site-header--assinatura .site-header-cta .btn {
+  min-height: 44px; padding: 0 2px; gap: 8px; border: 0; border-radius: 0; background: none; color: var(--ink);
+  font-weight: 500; box-shadow: inset 0 -1px 0 var(--ink);
+}
+.site-header--assinatura .site-header-cta .btn::after { content: "→"; font-weight: 400; transition: transform .2s var(--ease-out); }
+.site-header--assinatura .site-header-cta .btn:hover { color: var(--teal); background: none; box-shadow: inset 0 -1px 0 var(--teal); }
+.site-header--assinatura .site-header-cta .btn:hover::after { transform: translateX(3px); }
+.site-header--assinatura .site-header-cta .btn + .btn { margin-left: 20px; }
+
+.site-header--assinatura .site-nav-menu summary { padding: 0 2px; border: 0; border-radius: 0; font-weight: 500; }
+.site-header--assinatura .site-nav-menu summary svg { display: none; }
+.site-header--assinatura .site-nav-menu summary span { box-shadow: inset 0 -1px 0 currentColor; padding-bottom: 2px; }
+.site-header--assinatura .site-nav-menu nav { border-radius: 0; border-color: var(--ink); box-shadow: none; background: var(--paper); padding: 8px 18px; }
+.site-header--assinatura .site-nav-menu nav li + li { border-top: 1px solid var(--hairline); }
+.site-header--assinatura .site-nav-menu nav a { padding: 12px 0; border-radius: 0; font-weight: 400; }
+.site-header--assinatura .site-nav-menu nav a:hover { background: none; color: var(--teal); }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header--assinatura .site-header-cta .btn::after { transition: none; }
+}

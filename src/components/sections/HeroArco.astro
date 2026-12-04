@@ -1,0 +1,106 @@
+---
+/**
+ * Hero (kind "hero"), layout "arco" (Tasca): the headline on paper, the photo beside it
+ * under a round arch like an Alentejo doorway, a hand-set hours plaque over the arch's
+ * foot and a strip of tiles along the bottom. Same fields and keys as Hero.astro:
+ * antetitulo?, titulo, destaque?, texto?, chips[] { texto }, botoes, imagem, alt.
+ *
+ * The plaque is the business profile's first hours set (negocio.json, SITE-CONTRACT 2c),
+ * with "Aberto agora" (Hours.astro): edited in "O meu negócio", not in place. A business
+ * without hours gets no plaque.
+ */
+import Buttons from "../Buttons.astro";
+import Hours from "../Hours.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional } from "../../data/cms.js";
+import { hoursRows } from "../../data/negocio.js";
+import "../../styles/textures.css";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, "k-papel", { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-arco-grid">
+    <div class="k-arco-copy">
+      {has("antetitulo") && <Opt as="span" class="eyebrow k-rise" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" />}
+      <h1 class="k-hero-title k-arco-title k-rise" id={`${id}-titulo`}>
+        {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+        {(destaque || (cmsOn && has("destaque"))) && " "}
+        {(destaque || (cmsOn && has("destaque"))) && <em class="k-arco-destaque" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</em>}
+      </h1>
+      {has("texto") && <Opt class="lede k-arco-text k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+      <div class="btn-row k-arco-cta k-rise">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+      </div>
+      {(chips.length > 0 || cmsOn) && (
+        <ul class="k-arco-chips k-rise" {...cmsList(file, at("chips"))}>
+          {chips.map((c, i) => <li {...cmsItem(i)}><span {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span></li>)}
+        </ul>
+      )}
+    </div>
+    <div class="k-arco-side">
+      <figure class="k-arco-media">
+        <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+      </figure>
+      {withHours && (
+        <div class="k-arco-plaque">
+          <Hours negocio={negocio} title badge closures={false} />
+        </div>
+      )}
+    </div>
+  </div>
+  <div class="k-arco-tiles k-azulejo" aria-hidden="true"></div>
+</section>
+
+<style is:global>
+  .k-hero--arco { position: relative; overflow: hidden; padding-top: clamp(36px, 5vw, 72px); }
+  .k-arco-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(32px, 5vw, 80px); align-items: center; padding-bottom: clamp(56px, 7vw, 104px); }
+  .k-arco-title { font-size: calc(clamp(36px, 4.4vw, 64px) * var(--fs-head, 1)); line-height: 1.04; margin-bottom: .4em; }
+  .k-arco-destaque { font-style: italic; color: var(--teal); font-weight: inherit; }
+  .k-arco-text { margin: 0; max-width: 50ch; }
+  .k-arco-cta { margin-top: 32px; }
+  .k-arco-cta .btn { min-height: 52px; padding-inline: 26px; }
+  .k-arco-chips { display: flex; flex-wrap: wrap; gap: 6px 0; margin-top: 30px; color: var(--ink); font-weight: 600; font-size: calc(14px * var(--fs-body, 1)); letter-spacing: .04em; }
+  .k-arco-chips li { display: inline-flex; align-items: center; }
+  .k-arco-chips li + li::before { content: ""; width: 5px; height: 5px; margin-inline: 14px; border-radius: 50%; background: var(--teal); }
+
+  .k-arco-side { position: relative; padding-bottom: 28px; }
+  .k-arco-media { margin: 0; position: relative; }
+  .k-arco-media::before {
+    content: ""; position: absolute; inset: -12px -12px 0; z-index: 0;
+    border: 1.5px solid color-mix(in oklab, var(--teal) 70%, transparent); border-bottom: 0; border-radius: 999px 999px 0 0;
+  }
+  .k-arco-media img { position: relative; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 999px 999px 0 0; box-shadow: 0 40px 60px -40px rgba(var(--shade-rgb), .55); }
+
+  .k-arco-plaque {
+    position: absolute; left: clamp(-56px, -4vw, -16px); bottom: 0; z-index: 1; width: min(350px, 92%);
+    padding: 20px 22px 18px; background: var(--paper); color: var(--body);
+    border: 1px solid color-mix(in oklab, var(--ink) 50%, transparent); outline: 1px solid color-mix(in oklab, var(--ink) 25%, transparent); outline-offset: -6px;
+    box-shadow: 0 24px 40px -26px rgba(var(--shade-rgb), .6); transform: rotate(-1.5deg);
+  }
+  .k-arco-plaque .teia-hours-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed color-mix(in oklab, var(--ink) 35%, transparent); }
+  .k-arco-plaque .teia-hours-title { margin: 0; font-size: calc(19px * var(--fs-head, 1)); font-style: italic; }
+  .k-arco-plaque .teia-hours-table { width: 100%; font-size: calc(14px * var(--fs-body, 1)); }
+  .k-arco-plaque .teia-hours-table th { font-weight: 600; white-space: nowrap; padding-right: 1em; }
+  .k-arco-plaque .teia-hours-table td { text-align: right; font-variant-numeric: tabular-nums; }
+  .k-arco-plaque .teia-hours-notes { margin: 8px 0 0; font-size: calc(13px * var(--fs-body, 1)); }
+
+  .k-arco-tiles { height: clamp(28px, 3vw, 40px); --tile: clamp(28px, 3vw, 40px); border-top: 1.5px solid var(--teal); }
+
+  @media (max-width: 900px) {
+    .k-arco-grid { grid-template-columns: 1fr; }
+    .k-arco-side { max-width: 520px; width: 100%; margin-inline: auto; }
+    .k-arco-plaque { left: -8px; }
+  }
+  @media (max-width: 520px) {
+    .k-arco-side { padding-bottom: 0; }
+    .k-arco-media img { aspect-ratio: 5 / 6; }
+    .k-arco-plaque { position: relative; left: auto; width: auto; margin: -36px 12px 0; transform: none; }
+    .k-arco-cta .btn { flex: 1 1 auto; }
+  }
+</style>

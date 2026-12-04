@@ -1,0 +1,16 @@
+---
+/**
+ * Preview builds only: its content without the tags of the services sections' cards, which
+ * come from the services collection (kit.js untagServices). A live build has no tags: the
+ * content is drawn as it is.
+ *
+ * Props: seccoes (the page's section list, as in its file).
+ */
+import { cmsOn } from "../../data/cms.js";
+import { untagServices } from "./kit.js";
+
+const { seccoes } = Astro.props;
+const html = cmsOn ? untagServices(await Astro.slots.render("default"), seccoes) : "";
+---
+
+{cmsOn ? <Fragment set:html={html} /> : <slot />}

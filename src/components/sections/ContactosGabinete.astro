@@ -1,0 +1,118 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "gabinete" (Balcão): an appointment desk.
+ * The heading and text on the left, the buttons on the right, over an office card ruled
+ * in ink with three columns: the office (the public address with a map link, or the areas
+ * served when the address is private), the direct lines (the phone set large, the email)
+ * and the hours (the first set, with "Aberto agora", its notes and the coming closures).
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The
+ * address, phone, email and hours are the business profile's (negocio.json,
+ * SITE-CONTRACT 2c), edited in "O meu negócio".
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import Hours from "../Hours.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { hoursRows, mapsHref, publicAddress, telHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const clean = (v) => (typeof v === "string" ? v.trim() : "");
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const street = addr ? [clean(addr.rua), [addr.codigoPostal, addr.localidade].map(clean).filter(Boolean).join(" ")].filter(Boolean) : [];
+const map = mapsHref(addr);
+const areas = (negocio?.areas || []).map(clean).filter(Boolean);
+const phone = clean(negocio?.contactos?.telefone);
+const call = telHref(phone);
+const email = clean(negocio?.contactos?.email);
+const mail = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email) ? email : "";
+const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
+const office = street.length > 0 || areas.length > 0;
+const lines = Boolean(call || mail);
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <div class="k-gab-top">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="btn-row k-gab-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+    </div>
+    {(office || lines || withHours) && (
+      <div class="k-gab-card">
+        {office && (
+          <div class="k-gab-cell">
+            <p class="k-gab-label">{street.length ? "Escritório" : "Onde trabalhamos"}</p>
+            {street.length > 0 ? (
+              <div {...cmsProfile(`moradas.${addrIndex}`)}>
+                <address class="k-gab-address">{street.map((line, i) => (i ? <><br />{line}</> : line))}</address>
+                {map && <a class="k-gab-link" href={map} target="_blank" rel="noopener">Ver no mapa</a>}
+              </div>
+            ) : (
+              <p class="k-gab-address" {...cmsProfile("areas")}>{areas.join(", ")}</p>
+            )}
+          </div>
+        )}
+        {lines && (
+          <div class="k-gab-cell">
+            <p class="k-gab-label">Contactos diretos</p>
+            {call && <a class="k-gab-phone" href={call} {...cmsProfile("contactos.telefone")}>{phone}</a>}
+            {mail && <a class="k-gab-link k-gab-mail" href={`mailto:${mail}`} {...cmsProfile("contactos.email")}>{mail}</a>}
+          </div>
+        )}
+        {withHours && (
+          <div class="k-gab-cell k-gab-hours">
+            <Hours negocio={negocio} title="Horário" badge />
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  .k-gab-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px clamp(32px, 5vw, 72px); align-items: end; }
+  .k-contactos--gabinete .section-head { margin-bottom: 0; }
+  .k-gab-cta { justify-content: flex-end; }
+
+  .k-gab-card {
+    display: flex;
+    margin-top: clamp(36px, 5vw, 56px); background: var(--card); border: 1px solid var(--hairline); border-top: 3px solid var(--ink);
+    box-shadow: 0 30px 60px -48px rgba(var(--shade-rgb), .5);
+  }
+  .k-gab-cell { flex: 1 1 0; min-width: 0; padding: clamp(24px, 3vw, 40px); }
+  .k-gab-hours { flex-grow: 1.5; }
+  .k-gab-cell + .k-gab-cell { border-left: 1px solid var(--hairline); }
+  .k-gab-label, .k-gab-hours .teia-hours-title {
+    margin: 0 0 14px; color: var(--teal); font-family: var(--font-body); font-size: calc(11.5px * var(--fs-body, 1)); font-weight: 600; letter-spacing: .18em; text-transform: uppercase;
+  }
+  .k-gab-address { margin: 0; color: var(--ink); font-family: var(--font-head); font-style: normal; font-size: calc(clamp(19px, 1.7vw, 22px) * var(--fs-head, 1)); line-height: 1.4; }
+  .k-gab-phone { display: inline-block; color: var(--ink); font-family: var(--font-head); font-size: calc(clamp(24px, 2.4vw, 32px) * var(--fs-head, 1)); font-weight: var(--head-weight); line-height: 1.15; text-decoration: none; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+  .k-gab-phone:hover { color: var(--teal); }
+  .k-gab-link { display: inline-block; margin-top: 14px; color: var(--teal); font-weight: 600; text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+  .k-gab-mail { display: block; width: fit-content; margin-top: 10px; overflow-wrap: anywhere; }
+  .k-gab-hours .teia-hours-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 14px; }
+  .k-gab-hours .teia-hours-head .teia-hours-title { margin: 0; }
+  .k-gab-hours .teia-hours-table { width: 100%; max-width: none; font-size: calc(15px * var(--fs-body, 1)); }
+  .k-gab-hours .teia-hours-table th { color: var(--ink); font-weight: 600; padding-right: 1em; white-space: nowrap; }
+  .k-gab-hours .teia-hours-table td { text-align: right; font-variant-numeric: tabular-nums; }
+  .k-gab-hours .teia-hours-table tr + tr :is(th, td) { border-top: 1px solid var(--hairline); }
+  .k-gab-hours .teia-hours-table :is(th, td) { padding-block: .45em; }
+  .k-gab-hours .teia-hours-badge { border-radius: 0; }
+  .k-gab-hours :is(.teia-hours-notes, .teia-hours-closures) { font-size: calc(14px * var(--fs-body, 1)); }
+
+  @media (max-width: 900px) {
+    .k-gab-top { grid-template-columns: 1fr; }
+    .k-gab-cta { justify-content: flex-start; }
+  }
+  @media (max-width: 860px) {
+    .k-gab-card { flex-direction: column; }
+    .k-gab-cell { flex: none; }
+    .k-gab-cell + .k-gab-cell { border-left: 0; border-top: 1px solid var(--hairline); }
+  }
+  @media (max-width: 560px) {
+    .k-gab-cta .btn { flex: 1 1 auto; }
+  }
+</style>

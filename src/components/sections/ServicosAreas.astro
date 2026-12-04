@@ -1,0 +1,107 @@
+---
+/**
+ * Serviços (kind "servicos"), layout "areas" (Balcão): numbered practice areas. The
+ * heading and introduction sit in a column on the left (sticky on wide screens); on the
+ * right each service is a ruled row with its number (01, 02…) in the heading serif, its
+ * name and price, that opens (<details>, no JavaScript) to the description, the badge and
+ * the photo. The first area starts open. In a preview build every area is drawn open and
+ * without the disclosure, so each text can be edited in place.
+ * Same fields and keys as Servicos.astro: antetitulo?, titulo, intro?, rotuloPreco?,
+ * rotuloUrgente?, servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const num = (i) => String(i + 1).padStart(2, "0");
+const Row = cmsOn ? "div" : "details";
+const Head = cmsOn ? "div" : "summary";
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-areas-grid">
+    <div class="k-areas-aside">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" />
+    </div>
+    <ol class="k-areas-list" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => (
+        <li class="k-areas-item" {...cmsItem(i)}>
+          <Row class:list={["k-areas-row", { "is-static": cmsOn }]} {...(!cmsOn && i === 0 ? { open: true } : {})}>
+            <Head class="k-areas-head">
+              <span class="k-areas-num" aria-hidden="true">{num(i)}</span>
+              <h3 class="k-areas-title" {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+              {showPrice(s) && (
+                <p class="k-areas-price">
+                  {showFrom && <Opt as="span" class="k-areas-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                  <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+                </p>
+              )}
+              {!cmsOn && <span class="k-areas-toggle" aria-hidden="true"></span>}
+            </Head>
+            <div class:list={["k-areas-body", { "has-photo": filled(s.imagem) }]}>
+              <div class="k-areas-copy">
+                {typeof s.texto === "string" && <Opt class="k-areas-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />}
+                {showUrgent(s) && <p class="k-areas-badge"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+              </div>
+              {filled(s.imagem) && <img class="k-areas-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />}
+            </div>
+          </Row>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style is:global>
+  .k-areas-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .k-areas-aside { position: sticky; top: calc(var(--header-h) + 40px); }
+  .k-areas-aside .section-head { margin-bottom: 0; }
+  .k-areas-list { counter-reset: none; border-bottom: 1px solid var(--hairline); }
+  .k-areas-item { border-top: 1px solid var(--hairline); }
+  .k-areas-item:first-child { border-top-color: var(--ink); }
+  .k-areas-head {
+    display: grid; grid-template-columns: 64px minmax(0, 1fr) auto auto; align-items: baseline; gap: 4px 20px;
+    padding-block: 26px; list-style: none; cursor: pointer;
+  }
+  .k-areas-head::-webkit-details-marker { display: none; }
+  .is-static .k-areas-head { cursor: auto; padding-bottom: 6px; }
+  .k-areas-num { color: var(--teal); font-family: var(--font-head); font-size: calc(clamp(20px, 1.8vw, 24px) * var(--fs-head, 1)); font-weight: 400; font-variant-numeric: lining-nums tabular-nums; letter-spacing: .02em; }
+  .k-areas-num::after { content: ""; display: block; width: 18px; height: 2px; margin-top: 8px; background: var(--yellow); }
+  .k-areas-title { margin: 0; font-size: calc(clamp(21px, 2vw, 27px) * var(--fs-head, 1)); font-weight: var(--head-weight); line-height: 1.2; }
+  .k-areas-price { margin: 0; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .k-areas-price strong { font-weight: 600; }
+  .k-areas-from { margin-right: 6px; color: var(--body); font-size: calc(13px * var(--fs-body, 1)); }
+  .k-areas-toggle { position: relative; width: 20px; height: 20px; align-self: center; }
+  .k-areas-toggle::before, .k-areas-toggle::after { content: ""; position: absolute; left: 3px; right: 3px; top: 9px; height: 1.5px; background: var(--ink); transition: transform .25s var(--ease-out); }
+  .k-areas-toggle::after { transform: rotate(90deg); }
+  details[open] > .k-areas-head .k-areas-toggle::after { transform: rotate(0deg); }
+  .k-areas-head:hover .k-areas-title { color: var(--teal); }
+  .k-areas-head:focus-visible { outline-offset: -3px; }
+
+  .k-areas-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 0 0 30px 84px; }
+  .k-areas-body.has-photo { grid-template-columns: minmax(0, 1fr) 180px; }
+  .k-areas-text { margin: 0; max-width: 60ch; }
+  .k-areas-badge { margin: 14px 0 0; }
+  .k-areas-badge span { display: inline-block; padding: 4px 10px; border: 1px solid var(--teal); color: var(--teal); font-weight: 600; font-size: calc(12px * var(--fs-body, 1)); letter-spacing: .1em; text-transform: uppercase; }
+  .k-areas-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  details[open] > .k-areas-body { animation: k-areas-open .35s var(--ease-out); }
+  @keyframes k-areas-open { from { opacity: 0; transform: translateY(-6px); } }
+
+  @media (max-width: 900px) {
+    .k-areas-grid { grid-template-columns: 1fr; }
+    .k-areas-aside { position: static; }
+  }
+  @media (max-width: 560px) {
+    .k-areas-head { grid-template-columns: 40px minmax(0, 1fr) auto; padding-block: 20px; }
+    .k-areas-price { grid-column: 2; grid-row: 2; }
+    .k-areas-toggle { grid-column: 3; grid-row: 1; }
+    .k-areas-body, .k-areas-body.has-photo { grid-template-columns: 1fr; padding-left: 60px; }
+    .k-areas-body { padding-left: 60px; }
+  }
+</style>

@@ -35,6 +35,7 @@
  */
 import { BLOCK_OF_KIND, BLOCK_SECTION_TYPES, PLACEHOLDER_PHOTO, list, shapeProblems } from "./blocks.js";
 import { LIBRARY_DEFAULTS, TRADE_KINDS } from "./sections.js";
+import { KIT_LAYOUTS } from "../designs/kit/index.js";
 
 export const PAGE_PATH = "seccoes";
 export const ID_PATTERN = /^[a-z][a-z0-9-]*$/;
@@ -259,6 +260,11 @@ const SITE_CORE = {
   },
 };
 for (const k of CORE) Object.assign(k, SITE_CORE[k.tipo] ?? {});
+// The layouts the kit's designs bring (src/designs/kit/index.js, copied by the kit's
+// sync-designs script), after this site's: every layout can be chosen in every design. This
+// site's own designs draw a layout they have no component for in their own layout for the
+// kind (src/designs/layouts.js layoutFor).
+for (const k of CORE) k.layouts = [...k.layouts, ...(KIT_LAYOUTS[k.tipo] ?? []).filter((l) => !k.layouts.some((m) => m.id === l.id))];
 // ------------------------------------------------------------------------------------------------
 
 // The library kinds (SITE-CONTRACT 6c) as page sections: one layout each.

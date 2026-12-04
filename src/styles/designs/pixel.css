@@ -1,0 +1,96 @@
+/* The Pixel design's own skin (src/designs/pixel.js): the whole page dark, under
+   html[data-template="pixel"] only, so it is drawn in that design and no other.
+
+   The page takes the variables of the "escura" section scheme (looks.config.js ESQUEMAS):
+   the background is the main colour's darkest shade (--teal-900), headings white, text the
+   footer-text shade, and the accent (--yellow, the client's "Cor de destaque") stands in
+   for the main colour wherever a layout draws text or a line in it. Every one of those pairs
+   is checked at build (DESIGN_CHECKS, CONTRAST_CHECKS), for this palette and any the client
+   picks. Text on the accent is the client's heading colour (--ink-on-accent), a pair the
+   build checks too ("--ink" on "--yellow").
+
+   The values before the swap are kept on <html> (--px-*), so the "clara" scheme can bring
+   back the light page (the client's "Fundo") for one section, and the layouts that fill a
+   shape with the main colour and write white on it get dark text on the accent instead.
+   Grid lines and the glow are CSS only; nothing here moves. */
+
+html[data-template="pixel"] {
+  --ink-on-accent: var(--ink);
+  --px-paper: var(--paper);
+  --px-paper-rgb: var(--paper-rgb);
+  --px-ink: var(--ink);
+  --px-body: var(--body);
+  --px-teal: var(--teal);
+  --px-shade-rgb: var(--shade-rgb);
+  background-color: var(--teal-900);
+  color-scheme: dark;
+}
+
+html[data-template="pixel"] body {
+  --paper: var(--teal-900);
+  --paper-rgb: var(--teal-900-rgb);
+  --ink: #fff;
+  --body: var(--footer-text);
+  --teal: var(--yellow);
+  --mint: color-mix(in oklab, var(--teal-900), #fff 4%);
+  --card: color-mix(in oklab, var(--teal-900), #fff 6%);
+  --shade-rgb: 255, 255, 255;
+  --hairline: rgba(255, 255, 255, .12);
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, .03), 0 24px 48px -28px rgba(0, 0, 0, .9);
+  /* A faint grid behind the whole page, fixed while the page scrolls. */
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .022) 1px, transparent 1px);
+  background-size: 88px 88px;
+  background-attachment: fixed;
+}
+html[data-template="pixel"] ::selection { background: var(--yellow); color: var(--ink-on-accent); }
+
+/* Filled with the accent: dark text, not white. */
+html[data-template="pixel"] :is(.btn-primary, .skip-link, .brand-mark, .xs-cta-box, .k-servicos-bento .is-big, .k-numeros--blocos .k-numeros-item:nth-child(4n + 3), .k-porque-nos--cartoes .k-porque-nos-pledge, .k-pr-pledge, .teia-cbar-btn.is-primary) {
+  --ink: var(--ink-on-accent); --body: var(--ink-on-accent); color: var(--ink-on-accent);
+}
+html[data-template="pixel"] :is(.k-numeros--blocos .k-numeros-item:nth-child(4n + 3) .k-numeros-value, .k-servicos-bento .is-big :is(h3, p)) { color: var(--ink-on-accent); }
+html[data-template="pixel"] .btn-primary { background: var(--yellow); }
+html[data-template="pixel"] .btn-primary:hover { background: var(--yellow-soft); box-shadow: 0 0 28px 2px color-mix(in oklab, var(--yellow) 34%, transparent); }
+html[data-template="pixel"] .btn-outline:hover { background: rgba(255, 255, 255, .04); }
+
+
+/* Footer: a shade darker than the page, under a hairline. */
+html[data-template="pixel"] .site-footer--colunas { background: color-mix(in oklab, var(--teal-900), #000 30%); border-top: 1px solid var(--hairline); }
+html[data-template="pixel"] .site-footer-name { letter-spacing: -.03em; }
+html[data-template="pixel"] .site-footer-title { font-family: var(--font-mono); font-weight: 500; letter-spacing: .08em; }
+
+/* Shared pieces drawn white or in pale tints for light pages. */
+html[data-template="pixel"] :is(.xs-card, .xs-form, .xs-project, .xs-cred, .xs-reg-box, .xs-partner-inner, .xs-course, .xs-faq-item) { background: var(--card); }
+html[data-template="pixel"] .xs-field :is(input, select, textarea) { background: var(--teal-900); color: #fff; border-color: rgba(255, 255, 255, .22); }
+html[data-template="pixel"] .xs-field :is(input, select, textarea):focus { border-color: var(--yellow); outline: 2px solid color-mix(in oklab, var(--yellow) 40%, transparent); outline-offset: 0; }
+html[data-template="pixel"] .teia-hours-badge { background: color-mix(in oklab, var(--yellow) 14%, var(--teal-900)); color: var(--yellow); }
+html[data-template="pixel"] .xs-guarantee { background: var(--mint); border: 1px solid var(--hairline); border-left: 3px solid var(--yellow); }
+html[data-template="pixel"] .k-head--split { border-top-color: rgba(255, 255, 255, .22); }
+
+/* "Como trabalhamos" (the process block) as a numbered timeline: one line across, each
+   step's number in a lit box on it; on phones the line runs down the side. */
+html[data-template="pixel"] .xs-steps { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 48px 0; margin-top: 14px; }
+html[data-template="pixel"] .xs-step { padding: 40px clamp(16px, 2vw, 28px) 4px 0; border-top: 1px solid rgba(255, 255, 255, .2); }
+html[data-template="pixel"] .xs-step::before {
+  content: counter(xs-step, decimal-leading-zero); top: -14px; width: auto; height: 28px; padding: 0 10px; border-radius: 4px;
+  background: var(--teal-900); border: 1px solid var(--yellow); color: var(--yellow); box-shadow: 0 0 18px color-mix(in oklab, var(--yellow) 30%, transparent);
+  font-family: var(--font-mono); font-weight: 500; font-size: calc(13px * var(--fs-body, 1)); letter-spacing: .06em;
+}
+html[data-template="pixel"] .xs-step h3 { font-size: calc(clamp(19px, 1.7vw, 23px) * var(--fs-head, 1)); }
+@media (max-width: 640px) {
+  html[data-template="pixel"] .xs-steps { margin: 0 0 0 14px; border-top: 0; border-left: 1px solid rgba(255, 255, 255, .2); gap: 30px; }
+  html[data-template="pixel"] .xs-step { padding: 0 0 0 32px; border-top: 0; }
+  html[data-template="pixel"] .xs-step::before { top: -2px; left: 0; transform: translateX(-50%); }
+}
+
+/* The "clara" scheme brings the light page back for a section; "destaque" (a pale tint of
+   the accent) takes dark text. */
+html[data-template="pixel"] [data-esquema="clara"] {
+  --paper: var(--px-paper); --paper-rgb: var(--px-paper-rgb); --ink: var(--px-ink); --body: var(--px-body); --teal: var(--px-teal);
+  --shade-rgb: var(--px-shade-rgb); --hairline: rgba(var(--px-shade-rgb), .14); --card: #fff; --mint: var(--px-paper);
+  color: var(--px-body);
+}
+html[data-template="pixel"] [data-esquema="clara"] .btn-primary { background: var(--px-teal); color: #fff; }
+html[data-template="pixel"] [data-esquema="destaque"] { --ink: var(--ink-on-accent); --body: var(--ink-on-accent); --teal: var(--ink-on-accent); color: var(--ink-on-accent); }

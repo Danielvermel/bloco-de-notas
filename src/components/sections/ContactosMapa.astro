@@ -1,0 +1,145 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "mapa" (Maré): the heading, the text, the
+ * buttons and the contact details on the left; on the right a map-style location card drawn
+ * in CSS and SVG (no map service, no tracking): contour lines, a stretch of coast with
+ * waves, a pin with the place's name and town, its coordinates when the address has them,
+ * and a link that opens the address in a map. A business with no public address gets the
+ * areas it serves as tags on the map instead of the pin.
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The address,
+ * coordinates, areas, phone and hours are the business profile's (negocio.json,
+ * SITE-CONTRACT 2c), edited in "O meu negócio".
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import ContactDetails from "../ContactDetails.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { mapsHref, publicAddress } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const town = String(addr?.localidade || "").trim();
+const place = String(addr?.nome || "").trim();
+const lat = Number(addr?.lat);
+const lng = Number(addr?.lng);
+const hasCoords = addr && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0);
+const deg = (v, pos, neg) => `${Math.abs(v).toFixed(4).replace(".", ",")}° ${v >= 0 ? pos : neg}`;
+const coords = hasCoords ? `${deg(lat, "N", "S")} · ${deg(lng, "E", "O")}` : "";
+const href = hasCoords ? `https://www.google.com/maps/search/?api=1&query=${lat},${lng}` : mapsHref(addr);
+const areas = addr ? [] : (negocio?.areas || []).map((a) => String(a || "").trim()).filter(Boolean).slice(0, 6);
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-mapa-grid">
+    <div class="k-mapa-main">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="btn-row k-mapa-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+      <ContactDetails negocio={negocio} class="k-mapa-dl" />
+    </div>
+    {(addr || areas.length > 0) && (
+      <div class="k-mapa-card" {...(addr ? cmsProfile(`moradas.${addrIndex}`) : cmsProfile("areas"))}>
+        <div class="k-mapa-land" aria-hidden="true">
+          <svg class="k-mapa-sea" viewBox="0 0 400 300" preserveAspectRatio="none">
+            <path class="k-mapa-sea-fill" d="M0 300V170c40 10 70 40 110 44s60-30 100-22 50 60 90 64 70-20 100-14v58z" />
+            <path class="k-mapa-sea-line" d="M0 196c40 10 70 40 110 44s60-30 100-22 50 60 90 64 70-20 100-14" />
+            <path class="k-mapa-sea-line" d="M0 226c40 10 70 40 110 44s60-30 100-22 50 60 90 64 70-20 100-14" />
+            <path class="k-mapa-road" d="M30 0c20 60 60 80 120 96s110 26 140 70 40 30 110 30" />
+          </svg>
+          <span class="k-mapa-compass">N</span>
+        </div>
+        {addr ? (
+          <div class="k-mapa-pin">
+            <svg viewBox="0 0 40 52" width="40" height="52" aria-hidden="true"><path d="M20 51S2 32.5 2 20a18 18 0 0 1 36 0c0 12.5-18 31-18 31z" /><circle cx="20" cy="20" r="7" /></svg>
+            <p class="k-mapa-label">
+              {place && <span class="k-mapa-place">{place}</span>}
+              {town && <strong>{town}</strong>}
+            </p>
+          </div>
+        ) : (
+          <ul class="k-mapa-areas">
+            {areas.map((a) => <li>{a}</li>)}
+          </ul>
+        )}
+        {addr && (coords || href) && (
+          <div class="k-mapa-foot">
+            {coords && <span class="k-mapa-coords">{coords}</span>}
+            {href && <a class="k-mapa-open" href={href} target="_blank" rel="noopener">Abrir no mapa</a>}
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  .k-mapa-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .k-mapa-main .section-head { margin-bottom: 0; }
+  .k-mapa-cta { margin-top: 28px; }
+  .k-contactos--mapa .k-mapa-dl {
+    margin-top: 32px; padding: 22px 24px; border-radius: var(--radius-card); background: var(--card); box-shadow: 0 0 0 1px var(--hairline);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px 28px;
+  }
+  .k-contactos--mapa .k-mapa-dl dt { font-size: calc(12px * var(--fs-body, 1)); letter-spacing: .1em; text-transform: uppercase; color: var(--teal); }
+  .k-contactos--mapa .k-mapa-dl a[href] { color: var(--teal); font-weight: 700; }
+
+  .k-mapa-card {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+    min-height: clamp(360px, 38vw, 500px); border-radius: var(--radius-card); background: var(--mint);
+    box-shadow: 0 34px 60px -36px rgba(var(--shade-rgb), .6), 0 0 0 1px var(--hairline);
+  }
+  .k-mapa-land {
+    position: absolute; inset: 0; z-index: -1;
+    background:
+      repeating-radial-gradient(ellipse 60% 48% at 74% 30%, transparent 0 22px, rgba(var(--shade-rgb), .13) 22px 23.5px),
+      repeating-radial-gradient(ellipse 40% 34% at 16% 18%, transparent 0 18px, rgba(var(--shade-rgb), .1) 18px 19.5px);
+  }
+  .k-mapa-sea { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .k-mapa-sea-fill { fill: var(--teal); opacity: .9; }
+  .k-mapa-sea-line { fill: none; stroke: rgba(255, 255, 255, .45); stroke-width: 2; stroke-dasharray: 10 8; vector-effect: non-scaling-stroke; }
+  .k-mapa-road { fill: none; stroke: var(--card); stroke-width: 7; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .9; }
+  .k-mapa-compass {
+    position: absolute; right: 18px; top: 18px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+    background: var(--card); color: var(--ink); font-family: var(--font-head); font-weight: 700; font-size: 14px; box-shadow: 0 6px 16px -8px rgba(var(--shade-rgb), .5);
+  }
+  .k-mapa-compass::before { content: ""; position: absolute; top: -7px; border: 5px solid transparent; border-bottom: 7px solid var(--card); border-top: 0; }
+
+  .k-mapa-pin { position: absolute; left: 52%; top: 46%; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -100%); }
+  .k-mapa-pin svg { order: 2; filter: drop-shadow(0 10px 10px rgba(var(--shade-rgb), .35)); }
+  .k-mapa-pin svg path { fill: var(--teal-900); }
+  .k-mapa-pin svg circle { fill: var(--yellow); }
+  .k-mapa-label {
+    order: 1; display: grid; justify-items: center; margin: 0 0 8px; padding: 10px 16px; border-radius: 16px; background: var(--card); color: var(--ink);
+    text-align: center; line-height: 1.25; white-space: nowrap; box-shadow: 0 14px 30px -16px rgba(var(--shade-rgb), .55);
+  }
+  .k-mapa-place { font-size: calc(12px * var(--fs-body, 1)); letter-spacing: .1em; text-transform: uppercase; font-weight: 800; color: var(--teal); }
+  .k-mapa-label strong { font-family: var(--font-head); font-weight: var(--head-weight); font-size: calc(20px * var(--fs-head, 1)); }
+
+  .k-mapa-areas { display: flex; flex-wrap: wrap; gap: 8px; padding: 24px; max-width: 80%; }
+  .k-mapa-areas li { padding: 7px 14px; border-radius: 999px; background: var(--card); color: var(--ink); font-weight: 700; box-shadow: 0 8px 18px -12px rgba(var(--shade-rgb), .5); }
+
+  .k-mapa-foot {
+    position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+    margin: auto 14px 14px; padding: 12px 12px 12px 20px; border-radius: 999px; background: var(--card); color: var(--body);
+  }
+  .k-mapa-coords { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); letter-spacing: .02em; font-size: calc(14.5px * var(--fs-body, 1)); }
+  .k-mapa-open {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--teal); color: #fff;
+    font-weight: 700; text-decoration: none; font-size: calc(14.5px * var(--fs-body, 1));
+  }
+  .k-mapa-open:hover { background: var(--teal-dark); }
+  .k-mapa-open::after { content: " ↗"; }
+
+  @media (max-width: 900px) {
+    .k-mapa-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .k-mapa-card { min-height: 340px; }
+    .k-mapa-foot { border-radius: var(--radius-card); padding: 14px 16px; }
+    .k-mapa-open { flex: 1 1 100%; justify-content: center; }
+    .k-mapa-cta .btn { flex: 1 1 auto; }
+  }
+</style>

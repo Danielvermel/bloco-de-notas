@@ -1,0 +1,71 @@
+---
+/**
+ * Galeria (kind "galeria"): photos of the work, the place or the team.
+ * Layouts:
+ *   grelha   an even grid of rounded photos (Clássico)
+ *   mosaico  the first photo large, the others around it (Editorial)
+ *   faixa    a strip that scrolls sideways, with snap points (Moderno); no JavaScript,
+ *            scrollable by keyboard (the strip takes focus)
+ * Fields: antetitulo?, titulo, intro?, fotos[] { src, alt }.
+ */
+import SectionHead from "./SectionHead.astro";
+import { cmsImg, cmsItem, cmsList } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const fotos = Array.isArray(item.fotos) ? item.fotos : [];
+const strip = layout === "faixa";
+const label = typeof item.titulo === "string" ? item.titulo : "";
+---
+
+<section class:list={["section", "k-galeria", `k-galeria--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align={layout === "mosaico" ? "split" : layout === "grelha" ? "center" : "left"} />
+  </div>
+  <div class:list={["k-galeria-wrap", { container: !strip }]} {...(strip ? { tabindex: "0", role: "region", "aria-label": label } : {})}>
+    <ul class="k-galeria-list" {...cmsList(file, at("fotos"))}>
+      {fotos.map((f, i) => (
+        <li class="k-galeria-item" {...cmsItem(i)}>
+          <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`))} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-galeria-item { margin: 0; overflow: hidden; border-radius: var(--radius-img); background: var(--mint); }
+  .k-galeria-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease-out); }
+  .k-galeria-item:hover img { transform: scale(1.03); }
+
+  /* grelha: an even grid */
+  .k-galeria--grelha .k-galeria-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .k-galeria--grelha .k-galeria-item img { aspect-ratio: 4 / 3; }
+
+  /* mosaico: in each group of six, one large, one tall and two wide, so six photos fill
+     three rows of four with no hole: [1 1 2 3] [1 1 4 3] [5 5 6 6] */
+  .k-galeria--mosaico .k-galeria-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(150px, 16vw, 230px); grid-auto-flow: dense; gap: clamp(10px, 1.4vw, 18px); }
+  .k-galeria--mosaico .k-galeria-item:nth-child(6n + 1) { grid-column: span 2; grid-row: span 2; }
+  .k-galeria--mosaico .k-galeria-item:nth-child(6n + 3) { grid-row: span 2; }
+  .k-galeria--mosaico .k-galeria-item:is(:nth-child(6n + 5), :nth-child(6n + 6)) { grid-column: span 2; }
+  .k-galeria--mosaico .k-galeria-item:nth-child(6n + 5):last-child { grid-column: 1 / -1; }
+
+  /* faixa: a strip that scrolls sideways */
+  .k-galeria--faixa .k-galeria-wrap {
+    --edge: max(var(--pad-x), calc((100% - var(--maxw)) / 2 + var(--pad-x)));
+    overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scroll-padding-inline: var(--edge);
+    scrollbar-width: thin; scrollbar-color: var(--teal) transparent;
+  }
+  .k-galeria--faixa .k-galeria-wrap:focus-visible { outline: 3px solid var(--teal); outline-offset: -3px; }
+  .k-galeria--faixa .k-galeria-list { display: flex; gap: 16px; width: max-content; padding: 4px var(--edge) 18px; }
+  .k-galeria--faixa .k-galeria-item { flex: 0 0 clamp(240px, 32vw, 400px); scroll-snap-align: start; border-radius: var(--radius-card); }
+  .k-galeria--faixa .k-galeria-item img { aspect-ratio: 4 / 5; }
+
+  @media (max-width: 760px) {
+    .k-galeria--grelha .k-galeria-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    /* two columns: [1 1] [1 1] [2 3] [4 5] [6 6] */
+    .k-galeria--mosaico .k-galeria-list { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 40vw; }
+    .k-galeria--mosaico .k-galeria-item:is(:nth-child(6n + 3), :nth-child(6n + 5)) { grid-column: auto; grid-row: auto; }
+    .k-galeria--mosaico .k-galeria-item:nth-child(6n + 5):last-child { grid-column: 1 / -1; }
+    .k-galeria--faixa .k-galeria-item { flex-basis: 78vw; }
+  }
+</style>

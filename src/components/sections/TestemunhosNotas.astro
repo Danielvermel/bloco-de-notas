@@ -1,0 +1,64 @@
+---
+/**
+ * Testimonials, layout "notas" (Sereno): a centred heading, then the quotes as quiet notes
+ * in one narrow column, ruled apart. Each note: who said it on the left (their initials in
+ * a tinted circle, the name, the detail), the quote on the right in the heading font. On
+ * phones the person goes under the quote.
+ * Same fields and keys as Testemunhos.astro: antetitulo?, titulo, testemunhos[] { texto,
+ * nome, detalhe? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsItem, cmsList } from "../../data/cms.js";
+import { initials } from "../../data/blocks.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const list = Array.isArray(item.testemunhos) ? item.testemunhos : [];
+const has = (o, k) => typeof o?.[k] === "string";
+---
+
+<section class:list={["section", "k-testemunhos", `k-testemunhos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="center" />
+    <div class="k-tn-list" {...cmsList(file, at("testemunhos"))}>
+      {list.map((t, i) => (
+        <figure class="k-tn-item" {...cmsItem(i)}>
+          <blockquote><p {...cms(file, at(`testemunhos.${i}.texto`))}>{t.texto}</p></blockquote>
+          <figcaption>
+            <span class="k-tn-avatar" aria-hidden="true">{initials(t.nome)}</span>
+            <span class="k-tn-who">
+              <span class="k-tn-nome" {...cms(file, at(`testemunhos.${i}.nome`))}>{t.nome}</span>
+              {has(t, "detalhe") && <Opt as="span" class="k-tn-detalhe" file={file} path={at(`testemunhos.${i}.detalhe`)} value={t.detalhe} placeholder="Localidade ou serviço (opcional)" />}
+            </span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-tn-list { max-width: 920px; margin-inline: auto; border-bottom: 1px solid var(--hairline); }
+  .k-tn-item { margin: 0; display: grid; grid-template-columns: minmax(180px, 2fr) minmax(0, 5fr); gap: 16px clamp(28px, 5vw, 64px); align-items: start; padding-block: clamp(28px, 3.6vw, 44px); border-top: 1px solid var(--hairline); }
+  .k-tn-item blockquote { grid-column: 2; grid-row: 1; margin: 0; }
+  .k-tn-item blockquote p {
+    position: relative; margin: 0; white-space: pre-line; color: var(--ink);
+    font-family: var(--font-head); font-weight: 500; letter-spacing: -.005em; font-size: calc(clamp(19px, 1.8vw, 24px) * var(--fs-head, 1)); line-height: 1.45;
+  }
+  .k-tn-item blockquote p::before { content: "“"; position: absolute; left: -.62em; top: -.04em; color: var(--teal); opacity: .5; }
+  .k-tn-item figcaption { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 14px; padding-top: 2px; }
+  .k-tn-avatar {
+    display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 50%;
+    background: var(--yellow); color: var(--ink); font-family: var(--font-head); font-weight: 700; font-size: 16px; letter-spacing: .02em;
+  }
+  .k-tn-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .k-tn-nome { font-weight: 700; color: var(--ink); }
+  .k-tn-detalhe { font-size: calc(14px * var(--fs-body, 1)); color: var(--body); }
+
+  @media (max-width: 720px) {
+    .k-tn-item { grid-template-columns: 1fr; }
+    .k-tn-item blockquote, .k-tn-item figcaption { grid-column: 1; grid-row: auto; }
+    .k-tn-item blockquote p { padding-left: .7em; }
+    .k-tn-item blockquote p::before { left: 0; }
+  }
+</style>

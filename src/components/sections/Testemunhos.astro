@@ -1,0 +1,93 @@
+---
+/**
+ * Testimonials (kind "testemunhos"): what clients say, with each one's name.
+ * Layouts (one list markup, arranged by CSS):
+ *   cartoes   three cards with a quote mark (Clássico)
+ *   destaque  the first quote set very large, the others small in ruled columns (Editorial)
+ *   faixa     colour tiles: the first large and dark, the others in the accent colours (Moderno)
+ * Fields: antetitulo?, titulo, testemunhos[] { texto, nome, detalhe? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsItem, cmsList } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const list = Array.isArray(item.testemunhos) ? item.testemunhos : [];
+const has = (o, k) => typeof o?.[k] === "string";
+---
+
+<section class:list={["section", "k-testemunhos", `k-testemunhos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align={layout === "destaque" ? "left" : "center"} />
+    <div class="k-testemunhos-list" {...cmsList(file, at("testemunhos"))}>
+      {list.map((t, i) => (
+        <figure class="k-testemunhos-item" {...cmsItem(i)}>
+          <blockquote><p {...cms(file, at(`testemunhos.${i}.texto`))}>{t.texto}</p></blockquote>
+          <figcaption>
+            <span class="k-testemunhos-nome" {...cms(file, at(`testemunhos.${i}.nome`))}>{t.nome}</span>
+            {has(t, "detalhe") && <Opt as="span" class="k-testemunhos-detalhe" file={file} path={at(`testemunhos.${i}.detalhe`)} value={t.detalhe} placeholder="Localidade ou serviço (opcional)" />}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-testemunhos-list { display: grid; gap: clamp(16px, 2vw, 24px); }
+  .k-testemunhos-item { margin: 0; display: flex; flex-direction: column; }
+  .k-testemunhos-item blockquote { margin: 0; flex: 1; }
+  .k-testemunhos-item blockquote p { margin: 0; white-space: pre-line; }
+  .k-testemunhos-item figcaption { display: flex; flex-direction: column; gap: 2px; margin-top: 22px; }
+  .k-testemunhos-nome { font-weight: 700; color: var(--ink); }
+  .k-testemunhos-detalhe { font-size: calc(14px * var(--fs-body, 1)); color: var(--body); }
+
+  /* cartoes: three cards with a quote mark */
+  .k-testemunhos--cartoes { background: var(--mint); }
+  .k-testemunhos--cartoes .k-testemunhos-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+  .k-testemunhos--cartoes .k-testemunhos-item {
+    position: relative; padding: clamp(26px, 3vw, 36px); padding-top: clamp(52px, 5vw, 64px);
+    background: var(--card); border: 1px solid var(--hairline); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+  }
+  .k-testemunhos--cartoes .k-testemunhos-item::before {
+    content: "“"; position: absolute; top: 14px; left: clamp(22px, 3vw, 32px); font-family: Georgia, serif; font-size: 64px; line-height: 1; color: var(--teal);
+  }
+  .k-testemunhos--cartoes figcaption { padding-top: 18px; border-top: 1px solid var(--hairline); }
+
+  /* destaque: the first quote very large, the rest in ruled columns */
+  .k-testemunhos--destaque .k-testemunhos-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 5vw, 72px); }
+  .k-testemunhos--destaque .k-testemunhos-item { padding-block: 28px 32px; border-top: 1px solid rgba(var(--shade-rgb), .25); }
+  .k-testemunhos--destaque .k-testemunhos-item:first-child { grid-column: 1 / -1; padding-block: clamp(32px, 5vw, 56px); border-top-color: rgba(var(--shade-rgb), .6); }
+  .k-testemunhos--destaque .k-testemunhos-item:first-child blockquote p {
+    font-family: var(--font-head); font-weight: var(--head-weight); letter-spacing: var(--head-tracking); color: var(--ink);
+    font-size: calc(clamp(26px, 3.4vw, 46px) * var(--fs-head, 1)); line-height: 1.18; max-width: 28ch; text-wrap: balance;
+  }
+  .k-testemunhos--destaque .k-testemunhos-item:first-child blockquote p::before { content: "“"; color: var(--teal); }
+  .k-testemunhos--destaque .k-testemunhos-item:first-child blockquote p::after { content: "”"; color: var(--teal); }
+  .k-testemunhos--destaque .k-testemunhos-item:not(:first-child) blockquote p { font-size: calc(17px * var(--fs-body, 1)); max-width: 52ch; }
+  .k-testemunhos--destaque figcaption { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .k-testemunhos--destaque .k-testemunhos-nome { letter-spacing: .08em; text-transform: uppercase; font-size: calc(13px * var(--fs-body, 1)); }
+
+  /* faixa: colour tiles */
+  .k-testemunhos--faixa .k-testemunhos-list { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; }
+  .k-testemunhos--faixa .k-testemunhos-item { padding: clamp(24px, 3vw, 36px); border-radius: var(--radius-card); background: var(--mint); color: var(--body); }
+  .k-testemunhos--faixa .k-testemunhos-item:nth-child(even) { background: var(--yellow); color: var(--ink); }
+  .k-testemunhos--faixa .k-testemunhos-item:nth-child(even) .k-testemunhos-detalhe { color: var(--ink); }
+  .k-testemunhos--faixa .k-testemunhos-item blockquote p { font-weight: 600; color: inherit; }
+  .k-testemunhos--faixa .k-testemunhos-item:first-child { grid-column: span 2; grid-row: span 2; background: var(--teal-900); color: #fff; }
+  .k-testemunhos--faixa .k-testemunhos-item:first-child blockquote p {
+    font-family: var(--font-head); font-weight: var(--head-weight); letter-spacing: var(--head-tracking);
+    font-size: calc(clamp(24px, 2.8vw, 38px) * var(--fs-head, 1)); line-height: 1.2;
+  }
+  .k-testemunhos--faixa .k-testemunhos-item:first-child .k-testemunhos-nome { color: var(--yellow); }
+  .k-testemunhos--faixa .k-testemunhos-item:first-child .k-testemunhos-detalhe { color: var(--footer-text); }
+  .k-testemunhos--faixa .k-testemunhos-item:first-child :focus-visible { outline-color: var(--yellow); }
+
+  @media (max-width: 900px) {
+    .k-testemunhos--faixa .k-testemunhos-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .k-testemunhos--destaque .k-testemunhos-list, .k-testemunhos--faixa .k-testemunhos-list { grid-template-columns: 1fr; }
+    .k-testemunhos--faixa .k-testemunhos-item:first-child { grid-column: auto; grid-row: auto; }
+  }
+</style>

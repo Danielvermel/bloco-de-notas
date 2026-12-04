@@ -1,0 +1,38 @@
+/* Header style "elegante" (src/components/page/Header.astro, one markup): a quiet sticky
+   bar in three parts, the menu behind a "Menu" disclosure on the left (at every width,
+   so the bar stays uncluttered), the business's name in the middle, the button on the
+   right. The open menu is a panel of large heading-font links. The initials mark is left
+   out (a logo, when the profile has one, still shows). Atelier. */
+
+.site-header--elegante { position: sticky; top: 0; background: rgba(var(--paper-rgb), .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--hairline); }
+.site-header--elegante .site-header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 16px; min-height: calc(var(--header-h) + 8px); }
+.site-header--elegante .site-nav { display: none; }
+.site-header--elegante .brand { grid-column: 2; grid-row: 1; justify-self: center; text-align: center; }
+.site-header--elegante .brand-mark:not(:has(img)) { display: none; }
+.site-header--elegante .brand-name { font-weight: 500; letter-spacing: .04em; font-size: calc(clamp(20px, 2vw, 27px) * var(--fs-head, 1)); }
+.site-header--elegante .site-header-cta { grid-column: 3; grid-row: 1; justify-self: end; margin: 0; }
+.site-header--elegante .site-header-cta .btn { min-height: 42px; padding: 11px 20px; }
+
+.site-header--elegante .site-nav-menu { display: block; grid-column: 1; grid-row: 1; justify-self: start; margin: 0; }
+.site-header--elegante .site-nav-menu summary {
+  gap: 12px; padding: 0 4px; border: 0; border-radius: 0; font-weight: 400;
+  letter-spacing: .2em; text-transform: uppercase; font-size: calc(12px * var(--fs-body, 1));
+}
+.site-header--elegante .site-nav-menu summary path { stroke-width: 1.25; }
+.site-header--elegante .site-nav-menu summary:hover { color: var(--teal); }
+.site-header--elegante .site-nav-menu nav {
+  left: 0; right: auto; top: calc(100% + 18px); min-width: min(340px, calc(100vw - 2 * var(--pad-x))); padding: 18px 28px 22px;
+  border-radius: var(--radius-card); border-color: var(--hairline); box-shadow: 0 30px 60px -36px rgba(var(--shade-rgb), .45);
+}
+.site-header--elegante .site-nav-menu nav li + li { border-top: 1px solid var(--hairline); }
+.site-header--elegante .site-nav-menu nav a {
+  padding: 12px 0; border-radius: 0; font-family: var(--font-head); font-weight: var(--head-weight);
+  font-size: calc(clamp(20px, 1.9vw, 24px) * var(--fs-head, 1)); letter-spacing: var(--head-tracking);
+}
+.site-header--elegante .site-nav-menu nav a:hover { background: none; color: var(--teal); }
+
+@media (max-width: 520px) {
+  .site-header--elegante .site-header-inner { grid-template-columns: auto minmax(0, 1fr); }
+  .site-header--elegante .brand { grid-column: 2; justify-self: end; text-align: right; }
+  .site-header--elegante .site-nav-menu { margin: 0; }
+}

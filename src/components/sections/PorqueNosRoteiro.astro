@@ -1,0 +1,110 @@
+---
+/**
+ * Porquê nós (kind "porque-nos"), layout "roteiro" (Pousada): the reasons as a walk
+ * around the place. On the left the heading, the introduction and the photo (when the
+ * section has one) with a small address card on it: the town and street from the business
+ * profile and a "Ver no mapa" link (negocio.json, edited in "O meu negócio"; a business
+ * with no public address gets no card). On the right the reasons as stops on a dotted
+ * path, each with a numbered ring; the pledge, when set, ends the path. On phones
+ * everything stacks.
+ * Same fields and keys as PorqueNos.astro: antetitulo?, titulo, intro?, razoes[] { titulo,
+ * texto }, compromissoTitulo?, compromisso?, imagem?, alt?.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsProfile } from "../../data/cms.js";
+import { mapsHref, publicAddress } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const razoes = Array.isArray(item.razoes) ? item.razoes : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const pledge = filled(item.compromisso) || filled(item.compromissoTitulo) || (cmsOn && typeof item.compromisso === "string");
+const photo = filled(item.imagem);
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const map = addr ? mapsHref(addr) : null;
+---
+
+<section class:list={["section", "k-porque-nos", `k-porque-nos--${layout}`, "k-pr", { "k-first": first, "has-photo": photo }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-pr-grid">
+    <div class="k-pr-side">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" />
+      {photo && (
+        <figure class="k-pr-media">
+          <img src={item.imagem} alt={item.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+          {addr && (
+            <figcaption class="k-pr-place" {...cmsProfile(`moradas.${addrIndex}`)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.5" /><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+              <span class="k-pr-place-text">
+                <strong>{addr.localidade}</strong>
+                {addr.rua && <span>{addr.rua}</span>}
+              </span>
+              {map && <a href={map} target="_blank" rel="noopener">Ver no mapa</a>}
+            </figcaption>
+          )}
+        </figure>
+      )}
+    </div>
+    <div class="k-pr-path">
+      <ol class="k-pr-list" {...cmsList(file, at("razoes"))}>
+        {razoes.map((r, i) => (
+          <li class="k-pr-stop" {...cmsItem(i)}>
+            <span class="k-pr-ring" aria-hidden="true">{i + 1}</span>
+            <h3 {...cms(file, at(`razoes.${i}.titulo`))}>{r.titulo}</h3>
+            <p {...cms(file, at(`razoes.${i}.texto`))}>{r.texto}</p>
+          </li>
+        ))}
+      </ol>
+      {pledge && (
+        <div class="k-pr-pledge">
+          {typeof item.compromissoTitulo === "string" && <Opt class="k-pr-pledge-title" file={file} path={at("compromissoTitulo")} value={item.compromissoTitulo} placeholder="O nosso compromisso (opcional)" />}
+          {typeof item.compromisso === "string" && <Opt class="k-pr-pledge-text" file={file} path={at("compromisso")} value={item.compromisso} placeholder="Uma promessa em destaque (opcional)" />}
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-pr { background: var(--mint); }
+  .k-pr-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 7vw, 112px); align-items: start; }
+  .k-pr:not(.has-photo) .k-pr-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); }
+  .k-pr-side { position: sticky; top: calc(var(--header-h) + 24px); }
+  .k-pr-side .section-head { margin-bottom: clamp(28px, 3vw, 40px); }
+  .k-pr-media { position: relative; margin: 0; }
+  .k-pr-media img { display: block; width: 100%; aspect-ratio: 4 / 5; max-height: 560px; object-fit: cover; border-radius: var(--radius-img); }
+  .k-pr-place {
+    position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 14px 16px; background: var(--card); border-radius: var(--radius-card); box-shadow: 0 18px 40px -24px rgba(var(--shade-rgb), .6);
+  }
+  .k-pr-place svg { width: 26px; height: 26px; flex: none; color: var(--teal); }
+  .k-pr-place-text { display: flex; flex-direction: column; flex: 1 1 140px; min-width: 0; line-height: 1.3; font-size: calc(14px * var(--fs-body, 1)); color: var(--body); }
+  .k-pr-place-text strong { font-family: var(--font-head); font-weight: 600; font-size: calc(20px * var(--fs-head, 1)); color: var(--ink); }
+  .k-pr-place a { color: var(--teal); font-weight: 600; font-size: calc(14px * var(--fs-body, 1)); text-underline-offset: 4px; }
+
+  .k-pr-list { position: relative; display: grid; gap: clamp(30px, 3.4vw, 46px); padding-top: 6px; }
+  /* the dotted path through the rings */
+  .k-pr-list::before { content: ""; position: absolute; left: 21px; top: 28px; bottom: 28px; border-left: 1.5px dashed color-mix(in oklab, var(--teal) 55%, transparent); }
+  .k-pr-stop { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: clamp(18px, 2.4vw, 28px); }
+  .k-pr-stop > :not(.k-pr-ring) { grid-column: 2; }
+  .k-pr-ring {
+    grid-row: span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--paper); box-shadow: 0 0 0 1.5px var(--teal); color: var(--teal);
+    font-family: var(--font-head); font-weight: 600; font-size: calc(20px * var(--fs-head, 1)); font-variant-numeric: lining-nums;
+  }
+  .k-pr-stop h3 { margin: 6px 0 8px; }
+  .k-pr-stop p { margin: 0; max-width: 52ch; }
+  .k-pr-pledge { margin: clamp(36px, 4vw, 52px) 0 0 calc(44px + clamp(18px, 2.4vw, 28px)); padding-top: 24px; border-top: 1px solid var(--hairline); }
+  .k-pr-pledge-title { margin: 0 0 6px; color: var(--teal); font-weight: 600; letter-spacing: .18em; text-transform: uppercase; font-size: calc(12px * var(--fs-body, 1)); }
+  .k-pr-pledge-text { margin: 0; color: var(--ink); font-family: var(--font-head); font-style: italic; font-weight: 500; font-size: calc(clamp(22px, 2.2vw, 28px) * var(--fs-head, 1)); line-height: 1.3; }
+
+  @media (max-width: 900px) {
+    .k-pr-grid, .k-pr:not(.has-photo) .k-pr-grid { grid-template-columns: 1fr; }
+    .k-pr-side { position: static; }
+    .k-pr-media img { aspect-ratio: 4 / 3; }
+  }
+  @media (max-width: 520px) {
+    .k-pr-pledge { margin-left: 0; }
+  }
+</style>

@@ -1,0 +1,99 @@
+---
+/**
+ * Contacts, layout "linha" (Oficina): a hotline. A dark block with the heading, the phone
+ * number very large (a tel: link), the buttons, then a side column with the areas served
+ * as tags, the hours with "Aberto agora", and the address and email. The number, areas,
+ * address and hours come from the business profile (negocio.json, SITE-CONTRACT 2c) and
+ * are marked data-cms-profile, edited in "O meu negócio".
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes.
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import ContactDetails from "../ContactDetails.astro";
+import Hours from "../Hours.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { telHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const phone = String(negocio?.contactos?.telefone || "").trim();
+const call = telHref(phone);
+const areas = (Array.isArray(negocio?.areas) ? negocio.areas : []).map((a) => String(a || "").trim()).filter(Boolean);
+const en = negocio?.marca?.idiomas?.[0] === "en";
+const L = en ? { call: "Call", areas: "Areas we serve" } : { call: "Ligue", areas: "Zonas onde trabalhamos" };
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <div class="k-cl-box">
+      <div class="k-cl-main">
+        <SectionHead item={item} id={id} at={at} file={file} introKey="texto" />
+        {call && (
+          <a class="k-cl-phone" href={call} {...cmsProfile("contactos.telefone")}>
+            <span class="k-cl-phone-label">{L.call}</span>
+            <span class="k-cl-phone-number">{phone}</span>
+          </a>
+        )}
+        <div class="btn-row k-cl-cta">
+          <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+        </div>
+      </div>
+      <div class="k-cl-side">
+        {areas.length > 0 && (
+          <div class="k-cl-areas" {...cmsProfile("areas")}>
+            <p class="k-cl-title">{L.areas}</p>
+            <ul>{areas.map((a) => <li>{a}</li>)}</ul>
+          </div>
+        )}
+        <Hours negocio={negocio} title badge />
+        <ContactDetails negocio={negocio} hours={false} areas={false} class="k-cl-dl" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-contactos--linha .k-cl-box {
+    display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 72px);
+    padding: clamp(32px, 5.5vw, 72px) clamp(22px, 5vw, 64px); background: var(--teal-900); color: var(--footer-text);
+    border-radius: var(--radius-card); border-top: 8px solid var(--yellow);
+    /* ContactDetails and Hours colour their labels with --ink in scoped rules. */
+    --ink: #fff;
+  }
+  .k-contactos--linha .section-head { margin-bottom: 0; }
+  .k-contactos--linha :is(h2, .teia-hours-title, .teia-hours-table th, .teia-hours-closures-title) { color: #fff; }
+  .k-contactos--linha .lede { color: var(--footer-text); }
+  .k-contactos--linha .eyebrow { color: var(--yellow); }
+
+  .k-cl-phone { display: inline-grid; gap: 4px; margin-top: clamp(26px, 3.4vw, 40px); color: var(--yellow); text-decoration: none; }
+  .k-cl-phone-label { font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: calc(13px * var(--fs-body, 1)); color: var(--footer-text); }
+  .k-cl-phone-number {
+    font-family: var(--font-head); font-weight: var(--head-weight); letter-spacing: -.01em; line-height: 1; white-space: nowrap;
+    font-size: calc(clamp(26px, 4.6vw, 60px) * var(--fs-head, 1)); font-variant-numeric: tabular-nums;
+  }
+  .k-cl-phone:hover .k-cl-phone-number { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .12em; }
+  .k-cl-cta { margin-top: 28px; }
+  .k-contactos--linha .btn-primary { background: var(--yellow); color: var(--ink); }
+  .k-contactos--linha .btn-primary:hover { background: var(--yellow-soft); }
+  .k-contactos--linha .btn-outline { color: #fff; border-color: rgba(255, 255, 255, .65); }
+  .k-contactos--linha .btn-outline:hover { background: #fff; color: var(--ink); border-color: #fff; }
+  .k-contactos--linha :focus-visible { outline-color: var(--yellow); }
+
+  .k-cl-side { display: grid; gap: 28px; align-content: start; padding-left: clamp(0px, 3vw, 40px); border-left: 1px solid rgba(255, 255, 255, .16); }
+  .k-cl-title { margin: 0 0 12px; color: #fff; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: calc(13px * var(--fs-body, 1)); }
+  .k-cl-areas ul { display: flex; flex-wrap: wrap; gap: 8px; }
+  .k-cl-areas li { padding: 6px 12px; border: 1.5px solid rgba(255, 255, 255, .4); border-radius: var(--radius); color: #fff; font-weight: 600; font-size: calc(14.5px * var(--fs-body, 1)); line-height: 1.3; }
+  .k-contactos--linha .teia-hours-title { font-size: calc(13px * var(--fs-body, 1)); letter-spacing: .12em; text-transform: uppercase; }
+  .k-contactos--linha .teia-hours-table td { white-space: nowrap; }
+  .k-contactos--linha .k-cl-dl a[href] { color: var(--yellow); font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .k-contactos--linha .k-cl-box { grid-template-columns: 1fr; }
+    .k-cl-side { padding-left: 0; padding-top: 28px; border-left: 0; border-top: 1px solid rgba(255, 255, 255, .16); }
+  }
+  @media (max-width: 640px) {
+    .k-contactos--linha .container { padding-inline: 0; }
+    .k-contactos--linha .k-cl-box { border-radius: 0; }
+    .k-cl-cta .btn { flex: 1 1 auto; }
+  }
+</style>

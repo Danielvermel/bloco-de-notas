@@ -1,0 +1,10 @@
+---
+/** The kit's designs: the footer of every other page, in the design aparencia.json names (or `design`). */
+import Footer from "../../components/page/Footer.astro";
+import aparencia from "../../content/aparencia.json";
+import { designOf } from "../../designs/index.js";
+
+const design = Astro.props.design ?? designOf(aparencia);
+---
+
+<Footer design={design} />

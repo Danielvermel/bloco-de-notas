@@ -1,0 +1,16 @@
+---
+/**
+ * The kit's designs: the header of every other page, in the design aparencia.json names
+ * (or `design`), with the home page's menu. The other templates' props (prefix, homeHref,
+ * mobileCta) are not needed: the kit's header links to /#<id>.
+ */
+import Header from "../../components/page/Header.astro";
+import aparencia from "../../content/aparencia.json";
+import home from "../../content/pages/home.json";
+import { pageSections } from "../../data/page.js";
+import { designOf } from "../../designs/index.js";
+
+const design = Astro.props.design ?? designOf(aparencia);
+---
+
+<Header design={design} sections={pageSections(home.seccoes)} home={false} />

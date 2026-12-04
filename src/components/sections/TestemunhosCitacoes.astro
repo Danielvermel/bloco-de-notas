@@ -1,0 +1,55 @@
+---
+/**
+ * Testimonials, layout "citacoes" (Linha): the quotes as plain large text, one under the
+ * other in a wide reading column, with a lot of air between them. Each quote in the
+ * heading font at a light weight with its opening mark hung in the margin, and under it
+ * one small line: a dash, the name and the detail. No avatars, no cards, no colour fields.
+ * Same fields and keys as Testemunhos.astro: antetitulo?, titulo, testemunhos[] { texto,
+ * nome, detalhe? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsItem, cmsList } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const list = Array.isArray(item.testemunhos) ? item.testemunhos : [];
+const has = (o, k) => typeof o?.[k] === "string";
+---
+
+<section class:list={["section", "k-testemunhos", `k-testemunhos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="left" />
+    <div class="k-tc-list" {...cmsList(file, at("testemunhos"))}>
+      {list.map((t, i) => (
+        <figure class="k-tc-item" {...cmsItem(i)}>
+          <blockquote><p {...cms(file, at(`testemunhos.${i}.texto`))}>{t.texto}</p></blockquote>
+          <figcaption>
+            <span class="k-tc-dash" aria-hidden="true">—</span>
+            <span class="k-tc-nome" {...cms(file, at(`testemunhos.${i}.nome`))}>{t.nome}</span>
+            {has(t, "detalhe") && <Opt as="span" class="k-tc-detalhe" file={file} path={at(`testemunhos.${i}.detalhe`)} value={t.detalhe} placeholder="Localidade ou serviço (opcional)" />}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-tc-list { display: grid; gap: clamp(48px, 7vw, 96px); max-width: 980px; margin-left: auto; padding-left: clamp(0px, 4vw, 64px); }
+  .k-tc-item { margin: 0; }
+  .k-tc-item blockquote { margin: 0; }
+  .k-tc-item blockquote p {
+    position: relative; margin: 0; white-space: pre-line; color: var(--ink); text-wrap: pretty;
+    font-family: var(--font-head); font-weight: 300; letter-spacing: -.02em; font-size: calc(clamp(23px, 2.7vw, 38px) * var(--fs-head, 1)); line-height: 1.3;
+  }
+  .k-tc-item blockquote p::before { content: "“"; position: absolute; right: 100%; padding-right: .12em; color: var(--teal); }
+  .k-tc-item figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-top: clamp(16px, 1.8vw, 22px); font-size: calc(15px * var(--fs-body, 1)); }
+  .k-tc-dash { color: var(--body); }
+  .k-tc-nome { color: var(--ink); font-weight: 500; }
+  .k-tc-detalhe { color: var(--body); }
+  .k-tc-detalhe::before { content: "·"; margin-right: 8px; }
+
+  @media (max-width: 720px) {
+    .k-tc-list { padding-left: .9em; }
+  }
+</style>

@@ -1,0 +1,47 @@
+---
+/**
+ * Today's hours from one hours set of src/content/negocio.json (SITE-CONTRACT.md, 2c), for a
+ * header chip or a booking pill (Maré): "Hoje · 09:00–19:00" and "Aberto agora", or "Hoje ·
+ * Encerrado" on a closed day or during a closure (`fechos`).
+ *
+ * The site is static, so today is worked out in the visitor's browser by a tiny inline
+ * script (once per page), on Lisbon time, or London time for UK businesses, like the
+ * "Aberto agora" badge of Hours.astro (it reuses negocio.js isOpenAt). Without JavaScript
+ * the element shows the set's first open row ("Segunda a Sexta · 09:00–19:00").
+ *
+ *   <Today negocio={negocio} />             the first set
+ *   <Today negocio={negocio} class="x" />   an extra class on the wrapper
+ *
+ * Markup: .teia-today > .teia-today-label ("Horário", then "Hoje"), .teia-today-times,
+ * .teia-today-open ("Aberto agora", hidden unless open); the wrapper gets .is-open and
+ * .is-closed. Renders nothing when the set has no hours. Not editable in place: preview
+ * builds mark it with data-cms-profile.
+ */
+import { cmsProfile } from "../data/cms.js";
+import { hoursRows, isOpenAt, timeZoneFor } from "../data/negocio.js";
+
+const { negocio, set = 0, class: cls } = Astro.props;
+const hours = (negocio?.horarios || [])[set];
+const rows = hoursRows(hours);
+const first = rows.find((r) => r.times);
+const tz = timeZoneFor(negocio);
+const locals = Astro.locals as Record<string, unknown>;
+const withScript = Boolean(first) && !locals.teiaToday;
+if (withScript) locals.teiaToday = true;
+// For each element: today's weekday key in its time zone, today's date, its ranges, a closure
+// covering today, then the text and the open state.
+const script = `(function(){var isOpenAt=${isOpenAt.toString()};function run(){var els=document.querySelectorAll("[data-teia-today]");for(var i=0;i<els.length;i++){try{var e=els[i];var tz=e.getAttribute("data-teia-tz");var dias=JSON.parse(e.getAttribute("data-teia-today"));var fechos=JSON.parse(e.getAttribute("data-teia-fechos")||"[]");var p={};var parts=new Intl.DateTimeFormat("en-GB",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit",weekday:"short"}).formatToParts(new Date());for(var k=0;k<parts.length;k++)p[parts[k].type]=parts[k].value;var key=["dom","seg","ter","qua","qui","sex","sab"][["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday)];var day=p.year+"-"+p.month+"-"+p.day;var shut=false;for(var f=0;f<fechos.length;f++){var c=fechos[f];if(c&&typeof c.de==="string"&&day>=c.de&&day<=(c.ate||c.de))shut=true}var r=shut?[]:(dias[key]||[]);var t=[];for(var n=0;n<r.length;n++)if(r[n]&&r[n][0]&&r[n][1])t.push(r[n][0]+"\\u2013"+r[n][1]);e.querySelector(".teia-today-label").textContent="Hoje";e.querySelector(".teia-today-times").textContent=t.length?t.join(", "):"Encerrado";var open=isOpenAt({dias:dias},fechos,Date.now(),tz);e.classList.toggle("is-open",open);e.classList.toggle("is-closed",!t.length);e.querySelector(".teia-today-open").hidden=!open}catch(x){}}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",run):run()})();`;
+---
+
+{first && (
+  <span class:list={["teia-today", cls]} data-teia-today={JSON.stringify(hours.dias)} data-teia-fechos={JSON.stringify(negocio?.fechos || [])} data-teia-tz={tz} {...cmsProfile(`horarios.${set}`)}>
+    <span class="teia-today-label">Horário</span>
+    <span class="teia-today-times">{first.label} · {first.times}</span>
+    <span class="teia-today-open" hidden>Aberto agora</span>
+  </span>
+)}
+{withScript && <script is:inline set:html={script} />}
+
+<style is:global>
+  .teia-today-open[hidden] { display: none; }
+</style>

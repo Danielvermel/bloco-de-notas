@@ -1,0 +1,42 @@
+/* Hero, layout "assimetrico" (src/components/sections/Hero.astro, one markup): the copy in
+   a narrow column on the left, the label at its top and the headline, text and buttons at
+   its foot; the photo tall on the right, running to the page's right edge. A fine accent
+   rule over the text. The first section unveils its photo once, slowly (no motion with
+   prefers-reduced-motion, base.css). Atelier. */
+
+.k-hero--assimetrico {
+  --edge: max(var(--pad-x), calc((100vw - var(--maxw)) / 2 + var(--pad-x)));
+  padding-block: clamp(20px, 3vw, 40px) calc(var(--pad-y) * .75 * var(--space-scale, 1));
+}
+.k-hero--assimetrico .k-hero-grid { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 13fr); column-gap: clamp(32px, 5vw, 80px); align-items: stretch; }
+.k-hero--assimetrico .k-hero-copy { display: flex; flex-direction: column; padding-block: clamp(16px, 3vw, 40px) 4px; }
+.k-hero--assimetrico .k-hero-copy > .eyebrow { align-self: flex-start; margin-bottom: auto; }
+.k-hero--assimetrico .k-hero-title {
+  margin: clamp(32px, 4vw, 64px) 0 clamp(22px, 2.4vw, 32px); max-width: 15ch;
+  font-size: calc(clamp(36px, 4vw, 62px) * var(--fs-head, 1)); line-height: 1.06;
+}
+.k-hero--assimetrico .k-hero-title mark.hl { background-size: 100% 1px; background-position: 0 92%; }
+.k-hero--assimetrico .k-hero-text { max-width: 42ch; padding-top: 22px; border-top: 1px solid var(--yellow); }
+.k-hero--assimetrico .k-hero-cta { margin-top: 28px; }
+.k-hero--assimetrico .k-hero-chips li {
+  background: none; border: 0; border-radius: 0; padding: 4px 14px 4px 0; font-weight: 400;
+  letter-spacing: .14em; text-transform: uppercase; font-size: calc(12px * var(--fs-body, 1)); color: var(--body);
+}
+.k-hero--assimetrico .k-hero-chips li::before { display: none; }
+.k-hero--assimetrico .k-hero-chips li + li { padding-left: 14px; border-left: 1px solid var(--yellow); }
+
+.k-hero--assimetrico .k-hero-media { position: relative; min-height: min(82svh, 860px); margin-right: calc(-1 * var(--edge)); overflow: hidden; background: var(--mint); }
+.k-hero--assimetrico .k-hero-media img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+@keyframes k-hero-unveil { from { clip-path: inset(0 0 0 18%); transform: scale(1.04); } }
+.k-first.k-hero--assimetrico .k-hero-media img { animation: k-hero-unveil 1.6s var(--ease-out) both; }
+
+@media (max-width: 900px) {
+  .k-hero--assimetrico .k-hero-grid { grid-template-columns: 1fr; }
+  .k-hero--assimetrico .k-hero-copy { padding-block: 8px 0; }
+  .k-hero--assimetrico .k-hero-copy > .eyebrow { margin-bottom: 0; }
+  .k-hero--assimetrico .k-hero-title { margin-top: 28px; font-size: calc(clamp(32px, 8vw, 54px) * var(--fs-head, 1)); }
+  .k-hero--assimetrico .k-hero-media { min-height: 0; aspect-ratio: 4 / 5; margin: 40px calc(-1 * var(--pad-x)) 0; }
+}
+@media (max-width: 640px) {
+  .k-hero--assimetrico .k-hero-cta .btn { flex: 1 1 auto; }
+}

@@ -1,0 +1,142 @@
+---
+/**
+ * Serviços (kind "servicos", the trade block's fields) in its photo layouts. Its first
+ * layout, "cartoes", is the trade block itself (blocks/Servicos.astro, through
+ * ExtraSection); this component draws the others:
+ *   linhas  one numbered row per service, text beside its photo, alternating sides (Editorial)
+ *   bento   a grid of colour tiles, the first one large with its photo (Moderno)
+ * Fields: titulo, intro?, rotuloPreco?, rotuloUrgente?, servicos[] { titulo, texto?,
+ * preco?, urgente?, imagem?, alt? }. A service without a photo is drawn without one.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+// Bento plan, on 4 columns: the first tile is large (2×2) and the next three fill the two
+// rows beside it (two small, one wide); after that, rows of three (small, small, wide).
+// A short last row stretches, so the grid never ends with a hole.
+const n = servicos.length;
+const tile = (i) => {
+  if (i === 0) return n === 1 ? "is-big is-full" : "is-big";
+  if (i <= 3) {
+    const beside = Math.min(n - 1, 3);
+    if (beside === 1) return "is-wide is-tall";
+    if (beside === 2) return "is-wide";
+    return i === 3 ? "is-wide" : i === 1 ? "is-mint" : "is-yellow";
+  }
+  const k = (i - 4) % 3;
+  const inRow = Math.min(n - (i - k), 3);
+  if (inRow === 1) return "is-wide is-full";
+  if (inRow === 2) return k === 0 ? "is-yellow is-span2" : "is-wide";
+  return k === 2 ? "is-wide" : k === 0 ? "is-yellow" : "is-mint";
+};
+const tiles = servicos.map((s, i) => (layout === "bento" ? tile(i) : ""));
+const withPhoto = (s, i) => filled(s.imagem) && (layout === "linhas" || /is-(big|wide)/.test(tiles[i]));
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align={layout === "linhas" ? "split" : "center"} />
+    <ul class:list={["k-servicos-list", layout === "bento" && "k-servicos-bento"]} {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => (
+        <li class:list={["k-servico", tiles[i], { "has-photo": withPhoto(s, i) }]} {...cmsItem(i)}>
+          {withPhoto(s, i) && (
+            <figure class="k-servico-media">
+              <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />
+            </figure>
+          )}
+          <div class="k-servico-body">
+            {layout === "linhas" && <span class="k-servico-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>}
+            {showUrgent(s) && <p class="k-servico-badge"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+            <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+            {typeof s.texto === "string" && <Opt class="k-servico-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />}
+            {showPrice(s) && (
+              <p class="k-servico-price">
+                {showFrom && <Opt as="span" class="k-servico-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+              </p>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-servico h3 { margin: 0 0 10px; }
+  .k-servico-text { margin: 0 0 14px; }
+  .k-servico-media { margin: 0; overflow: hidden; }
+  .k-servico-media img { width: 100%; height: 100%; object-fit: cover; }
+  .k-servico-badge { margin: 0 0 10px; }
+  .k-servico-badge span { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--yellow); color: var(--ink); font-weight: 700; font-size: calc(13px * var(--fs-body, 1)); }
+  .k-servico-price { margin: auto 0 0; }
+  .k-servico-from { margin-right: 6px; }
+  .k-servico-price strong { font-family: var(--font-head); font-size: calc(20px * var(--fs-head, 1)); }
+
+  /* linhas: numbered rows, text beside the photo, alternating */
+  .k-servicos--linhas .k-servicos-list { display: grid; gap: clamp(48px, 7vw, 104px); }
+  .k-servicos--linhas .k-servico.has-photo { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 6vw, 88px); align-items: center; }
+  .k-servicos--linhas .k-servico.has-photo:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .k-servicos--linhas .k-servico.has-photo:nth-child(even) .k-servico-media { order: 2; }
+  .k-servicos--linhas .k-servico:not(.has-photo) .k-servico-body { max-width: 640px; margin-left: auto; }
+  .k-servicos--linhas .k-servico-media { border-radius: var(--radius-img); }
+  .k-servicos--linhas .k-servico-media img { aspect-ratio: 3 / 2; transition: transform .6s var(--ease-out); }
+  .k-servicos--linhas .k-servico:hover .k-servico-media img { transform: scale(1.02); }
+  .k-servico-num {
+    display: block; padding-bottom: 14px; margin-bottom: 22px; border-bottom: 1px solid var(--hairline);
+    font-family: var(--font-head); font-size: calc(14px * var(--fs-body, 1)); letter-spacing: .1em; color: var(--teal); font-variant-numeric: tabular-nums;
+  }
+  .k-servicos--linhas .k-servico h3 { font-size: calc(clamp(24px, 2.6vw, 36px) * var(--fs-head, 1)); }
+  .k-servicos--linhas .k-servico-text { max-width: 44ch; color: var(--body); }
+  .k-servicos--linhas .k-servico-price { color: var(--teal); }
+  .k-servicos--linhas .k-servico-from { color: var(--body); }
+
+  /* bento: colour tiles, the first large */
+  .k-servicos-bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(220px, auto); grid-auto-flow: dense; gap: 16px; }
+  .k-servicos-bento .k-servico { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-card); transition: transform .2s var(--ease-out), box-shadow .2s var(--ease-out); }
+  .k-servicos-bento .k-servico:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -26px rgba(var(--shade-rgb), .6); }
+  .k-servicos-bento .k-servico-body { display: flex; flex-direction: column; flex: 1; padding: clamp(22px, 2.4vw, 30px); }
+  .k-servicos-bento .k-servico h3 { font-size: calc(clamp(20px, 1.9vw, 25px) * var(--fs-head, 1)); }
+  .k-servicos-bento .k-servico-media img { aspect-ratio: 16 / 10; }
+  .k-servicos-bento .is-big { grid-column: span 2; grid-row: span 2; background: var(--teal); color: #fff; }
+  .k-servicos-bento .is-big .k-servico-media { flex: 1 1 auto; min-height: 0; }
+  .k-servicos-bento .is-big :is(h3, .k-servico-text, .k-servico-price, .k-servico-from) { color: #fff; }
+  .k-servicos-bento .is-big h3 { font-size: calc(clamp(26px, 2.6vw, 36px) * var(--fs-head, 1)); }
+  .k-servicos-bento .is-yellow { background: var(--yellow); color: var(--ink); }
+  .k-servicos-bento .is-yellow :is(h3, .k-servico-text, .k-servico-price, .k-servico-from) { color: var(--ink); }
+  .k-servicos-bento .is-yellow .k-servico-badge span { background: var(--ink); color: #fff; }
+  .k-servicos-bento .is-mint { background: var(--mint); color: var(--body); }
+  .k-servicos-bento .is-mint .k-servico-price { color: var(--teal); }
+  .k-servicos-bento .is-wide { grid-column: span 2; flex-direction: row; background: var(--card); color: var(--body); box-shadow: 0 0 0 1px var(--hairline); }
+  .k-servicos-bento .is-wide .k-servico-media { width: 42%; flex: none; }
+  .k-servicos-bento .is-wide .k-servico-media img { aspect-ratio: auto; }
+  .k-servicos-bento .is-wide .k-servico-price { color: var(--teal); }
+  .k-servicos-bento .is-span2 { grid-column: span 2; }
+  .k-servicos-bento .is-full { grid-column: 1 / -1; }
+  .k-servicos-bento .is-tall { grid-row: span 2; }
+  .k-servicos-bento .is-wide.is-full .k-servico-media { width: 36%; }
+  .k-servicos-bento .k-servico:focus-within { outline: 3px solid var(--teal); outline-offset: 3px; }
+
+  @media (max-width: 960px) {
+    .k-servicos-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .k-servicos-bento .is-wide.is-full .k-servico-media { width: 42%; }
+  }
+  @media (max-width: 760px) {
+    .k-servicos--linhas .k-servico.has-photo, .k-servicos--linhas .k-servico.has-photo:nth-child(even) { grid-template-columns: 1fr; }
+    .k-servicos--linhas .k-servico.has-photo:nth-child(even) .k-servico-media { order: 0; }
+  }
+  @media (max-width: 600px) {
+    .k-servicos-bento { grid-template-columns: 1fr; grid-auto-rows: auto; }
+    .k-servicos-bento :is(.is-big, .is-wide, .is-span2, .is-full, .is-tall) { grid-column: auto; grid-row: auto; }
+    .k-servicos-bento .is-wide { flex-direction: column; }
+    .k-servicos-bento .is-wide .k-servico-media, .k-servicos-bento .is-wide.is-full .k-servico-media { width: 100%; }
+    .k-servicos-bento .is-wide .k-servico-media img { aspect-ratio: 16 / 10; }
+  }
+</style>

@@ -1,0 +1,64 @@
+/* Teialoom site kit: numeros "ondulacao" (Maré), drawn by Numeros.astro (k-numeros--ondulacao).
+   The facts sit on a wave line like a tide chart: one wave across the section, a dot on
+   each crest and trough, the figures above the line and below it in turn. The list is a
+   grid of five rows shared by every fact through subgrid (value, label, the line, value,
+   label), so the line is one grid item across all columns and the dots land on it; the
+   number of columns follows the number of facts (2 to 6), and the wave's period is two
+   columns, so a crest and a trough meet each dot. Phones: two columns, each figure under a
+   small wave. */
+
+.k-numeros--ondulacao { padding-block: calc(var(--pad-y) * .55 * var(--space-scale, 1)); }
+.k-numeros--ondulacao .k-numeros-list {
+  --n: 4;
+  display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: auto auto 44px auto auto;
+  column-gap: 0; row-gap: 0;
+}
+.k-numeros--ondulacao .k-numeros-list:has(> :nth-child(2):last-child) { --n: 2; }
+.k-numeros--ondulacao .k-numeros-list:has(> :nth-child(3):last-child) { --n: 3; }
+.k-numeros--ondulacao .k-numeros-list:has(> :nth-child(5):last-child) { --n: 5; }
+.k-numeros--ondulacao .k-numeros-list:has(> :nth-child(6):last-child) { --n: 6; }
+
+/* The wave: crests at the odd columns' centres, troughs at the even ones'. */
+.k-numeros--ondulacao .k-numeros-list::before {
+  content: ""; grid-row: 3; grid-column: 1 / -1; align-self: stretch; margin-inline: calc(var(--pad-x) * -1);
+  background: var(--teal); opacity: .55;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 44' preserveAspectRatio='none'%3E%3Cpath d='M0 22C20 22 30 8 50 8s30 14 50 14 30 14 50 14 30-14 50-14' fill='none' stroke='%23000' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") var(--pad-x) 0 / calc((100% - 2 * var(--pad-x)) * 2 / var(--n)) 100% repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 44' preserveAspectRatio='none'%3E%3Cpath d='M0 22C20 22 30 8 50 8s30 14 50 14 30 14 50 14 30-14 50-14' fill='none' stroke='%23000' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") var(--pad-x) 0 / calc((100% - 2 * var(--pad-x)) * 2 / var(--n)) 100% repeat-x;
+}
+.k-numeros--ondulacao .k-numeros-item {
+  grid-row: 1 / span 5; display: grid; grid-template-rows: subgrid; justify-items: center; gap: 0; padding-inline: 12px; text-align: center;
+}
+.k-numeros--ondulacao .k-numeros-item:nth-child(1) { grid-column: 1; }
+.k-numeros--ondulacao .k-numeros-item:nth-child(2) { grid-column: 2; }
+.k-numeros--ondulacao .k-numeros-item:nth-child(3) { grid-column: 3; }
+.k-numeros--ondulacao .k-numeros-item:nth-child(4) { grid-column: 4; }
+.k-numeros--ondulacao .k-numeros-item:nth-child(5) { grid-column: 5; }
+.k-numeros--ondulacao .k-numeros-item:nth-child(6) { grid-column: 6; }
+/* The dot: on the crest (odd) or in the trough (even). */
+.k-numeros--ondulacao .k-numeros-item::before {
+  content: ""; grid-row: 3; align-self: start; width: 16px; height: 16px; margin-top: 0; border-radius: 50%;
+  background: var(--paper); box-shadow: inset 0 0 0 4px var(--teal);
+}
+.k-numeros--ondulacao .k-numeros-item:nth-child(odd)::before { translate: 0 0; }
+.k-numeros--ondulacao .k-numeros-item:nth-child(even)::before { translate: 0 28px; }
+.k-numeros--ondulacao .k-numeros-item:nth-child(odd) .k-numeros-value { grid-row: 1; align-self: end; }
+.k-numeros--ondulacao .k-numeros-item:nth-child(odd) .k-numeros-label { grid-row: 2; padding-bottom: 14px; }
+.k-numeros--ondulacao .k-numeros-item:nth-child(even) .k-numeros-value { grid-row: 4; padding-top: 14px; }
+.k-numeros--ondulacao .k-numeros-item:nth-child(even) .k-numeros-label { grid-row: 5; }
+.k-numeros--ondulacao .k-numeros-value { color: var(--teal); font-size: calc(clamp(38px, 4.4vw, 60px) * var(--fs-head, 1)); }
+.k-numeros--ondulacao .k-numeros-suffix { color: var(--ink); }
+.k-numeros--ondulacao .k-numeros-label { max-width: 24ch; margin-top: 8px; color: var(--body); font-weight: 600; font-size: calc(15px * var(--fs-body, 1)); }
+.k-numeros--ondulacao .k-numeros-title { margin-bottom: 20px; }
+
+@media (max-width: 760px) {
+  .k-numeros--ondulacao .k-numeros-list { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; gap: 28px 16px; }
+  .k-numeros--ondulacao .k-numeros-list::before { content: none; }
+  .k-numeros--ondulacao .k-numeros-item,
+  .k-numeros--ondulacao .k-numeros-item:nth-child(n) { grid-column: auto; grid-row: auto; display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 0; }
+  .k-numeros--ondulacao .k-numeros-item:nth-child(n)::before {
+    content: ""; width: 34px; height: 10px; margin-bottom: 10px; border-radius: 0; translate: none; box-shadow: none; background: var(--teal);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 9'%3E%3Cpath d='M1 5.5c3.5-4.5 6.5-4.5 10 0s6.5 4.5 10 0 6.5-4.5 8-2' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 9'%3E%3Cpath d='M1 5.5c3.5-4.5 6.5-4.5 10 0s6.5 4.5 10 0 6.5-4.5 8-2' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .k-numeros--ondulacao .k-numeros-item:nth-child(n) :is(.k-numeros-value, .k-numeros-label) { padding: 0; }
+}

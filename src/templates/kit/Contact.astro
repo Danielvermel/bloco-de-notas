@@ -1,0 +1,20 @@
+---
+/**
+ * The kit's designs: the contacts section of the other pages (the service pages), the home
+ * page's (same texts and keys, home.json seccoes.@<id>), drawn by the kit's Section in the
+ * layout the home page draws it with in this design. The other templates' `interesse` (the
+ * form's preselected option) does not apply: the kit's contacts layouts have no form.
+ */
+import Section from "../../components/page/Section.astro";
+import aparencia from "../../content/aparencia.json";
+import home from "../../content/pages/home.json";
+import { HOME } from "../../data/cms.js";
+import { kindOf } from "../../data/page.js";
+import { designOf } from "../../designs/index.js";
+import { homeContact } from "../../components/page/home-contact.js";
+
+const design = Astro.props.design ?? designOf(aparencia);
+const { item } = homeContact(home.seccoes, design.layouts);
+---
+
+<Section item={item} kind={kindOf("contactos")} design={design} file={HOME} />

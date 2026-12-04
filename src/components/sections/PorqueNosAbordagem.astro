@@ -1,0 +1,79 @@
+---
+/**
+ * Porquê nós, layout "abordagem" (Linha): a first-person note on how the person works,
+ * read like a page of a letter. The heading (and a small photo, when the section has one)
+ * on the left; on the right the introduction set large in the heading font, then the
+ * reasons as short ruled paragraphs (the reason's title in ink, its text after it), and the
+ * pledge last, after a short accent rule, like a postscript. No icons, no cards. On phones
+ * everything is one column, the photo under the heading.
+ * Same fields and keys as PorqueNos.astro: antetitulo?, titulo, intro?, razoes[] { titulo,
+ * texto }, compromissoTitulo?, compromisso?, imagem?, alt?.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const razoes = Array.isArray(item.razoes) ? item.razoes : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const pledge = filled(item.compromisso) || filled(item.compromissoTitulo) || (cmsOn && typeof item.compromisso === "string");
+const photo = filled(item.imagem);
+---
+
+<section class:list={["section", "k-porque-nos", `k-porque-nos--${layout}`, { "k-first": first, "has-photo": photo }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-pa-grid">
+    <div class="k-pa-aside">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="" />
+      {photo && (
+        <figure class="k-pa-media">
+          <img src={item.imagem} alt={item.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+        </figure>
+      )}
+    </div>
+    <div class="k-pa-main">
+      {typeof item.intro === "string" && <Opt class="k-pa-intro" file={file} path={at("intro")} value={item.intro} placeholder="Conte, na primeira pessoa, como trabalha (opcional)" />}
+      <ul class="k-pa-list" {...cmsList(file, at("razoes"))}>
+        {razoes.map((r, i) => (
+          <li class="k-pa-item" {...cmsItem(i)}>
+            <h3 {...cms(file, at(`razoes.${i}.titulo`))}>{r.titulo}</h3>
+            <p {...cms(file, at(`razoes.${i}.texto`))}>{r.texto}</p>
+          </li>
+        ))}
+      </ul>
+      {pledge && (
+        <div class="k-pa-pledge">
+          {typeof item.compromissoTitulo === "string" && <Opt class="k-pa-pledge-title" file={file} path={at("compromissoTitulo")} value={item.compromissoTitulo} placeholder="O meu compromisso (opcional)" />}
+          {typeof item.compromisso === "string" && <Opt class="k-pa-pledge-text" file={file} path={at("compromisso")} value={item.compromisso} placeholder="Uma promessa, numa frase (opcional)" />}
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-pa-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(36px, 6vw, 104px); align-items: start; }
+  .k-pa-aside .section-head { margin-bottom: 0; }
+  .k-pa-media { margin: clamp(28px, 3.4vw, 44px) 0 0; max-width: 340px; }
+  .k-pa-media img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-img); }
+  .k-pa-main { max-width: 720px; }
+  .k-pa-intro {
+    margin: 0 0 clamp(32px, 4vw, 52px); color: var(--ink); font-family: var(--font-head); font-weight: 400;
+    letter-spacing: -.015em; font-size: calc(clamp(21px, 2vw, 28px) * var(--fs-head, 1)); line-height: 1.42;
+  }
+  .k-pa-list { border-bottom: 1px solid var(--hairline); }
+  .k-pa-item { padding-block: clamp(18px, 2vw, 24px); border-top: 1px solid var(--hairline); }
+  .k-pa-item h3 { margin: 0 0 6px; font-size: calc(clamp(17px, 1.4vw, 19px) * var(--fs-head, 1)); }
+  .k-pa-item p { margin: 0; max-width: 60ch; color: var(--body); }
+  .k-pa-pledge { margin-top: clamp(32px, 4vw, 48px); max-width: 60ch; }
+  .k-pa-pledge::before { content: ""; display: block; width: 40px; height: 1px; margin-bottom: 18px; background: var(--teal); }
+  .k-pa-pledge-title { margin: 0 0 6px; color: var(--teal); font-weight: 500; font-size: calc(15px * var(--fs-body, 1)); }
+  .k-pa-pledge-text { margin: 0; color: var(--ink); }
+
+  @media (min-width: 901px) {
+    .k-pa-aside { position: sticky; top: 32px; }
+  }
+  @media (max-width: 900px) {
+    .k-pa-grid { grid-template-columns: 1fr; }
+    .k-pa-media { max-width: min(300px, 70%); }
+  }
+</style>

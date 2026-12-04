@@ -25,16 +25,19 @@ import home from "../../content/pages/home.json";
 import { ExtraSection, LAYOUTS } from "virtual:teia-layouts";
 import { cmsOn, HOME } from "../../data/cms.js";
 import { sectionAttrs } from "../../data/appearance.js";
-import { LAYOUT_COMPONENTS } from "../../designs/layouts.js";
-import { KINDS, PAGE_PATH, layoutOf, pageProblems, pageSections, sectionPath } from "../../data/page.js";
+import { LAYOUT_COMPONENTS, layoutFor } from "../../designs/layouts.js";
+import { KINDS, PAGE_PATH, pageProblems, pageSections, sectionPath } from "../../data/page.js";
 import sectionsCss from "../../styles/sections.css?raw";
 import blocksCss from "../../styles/blocks.css?raw";
 
 const { design } = Astro.props;
-// The layouts page.js offers and the components that draw them must be the same.
+// Every layout this site's components draw must be one page.js offers. page.js also offers
+// the kit's designs' layouts (src/designs/kit/); this site's designs draw one of those in
+// the design's own layout for the kind (layoutFor).
 for (const k of KINDS.filter((k) => k.layouts.length > 1)) {
-  const drawnBy = Object.keys(LAYOUT_COMPONENTS[k.tipo] ?? {}).join(",");
-  if (k.layouts.map((l) => l.id).join(",") !== drawnBy) throw new Error(`The ${k.tipo} layouts of src/data/page.js and src/designs/layouts.js differ`);
+  const offered = k.layouts.map((l) => l.id);
+  const stray = Object.keys(LAYOUT_COMPONENTS[k.tipo] ?? {}).filter((id) => !offered.includes(id));
+  if (stray.length) throw new Error(`src/designs/layouts.js draws ${k.tipo} layouts src/data/page.js does not offer: ${stray.join(", ")}`);
 }
 const seccoes = home.seccoes;
 const sections = pageSections(seccoes, { preview: cmsOn });
@@ -47,7 +50,7 @@ if (!locals.teiaPageChecked) {
   for (const p of pageProblems(seccoes, `${HOME}#${PAGE_PATH}`)) console.warn(`[seccoes] ${p}`);
 }
 const drawn = sections.map(({ item, kind, id }) => {
-  const layout = layoutOf(item, design.layouts);
+  const layout = kind.layouts.length > 1 ? layoutFor(item, design.layouts) : kind.layouts[0]?.id;
   const Layout = LAYOUTS[`${item.tipo}/${layout}`];
   if (!Layout && kind.layouts.length > 1) throw new Error(`No component draws the ${item.tipo} layout "${layout}" (src/designs/layouts.js)`);
   const extra = {

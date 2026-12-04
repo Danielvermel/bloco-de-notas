@@ -1,0 +1,74 @@
+---
+/**
+ * Testemunhos (kind "testemunhos"), layout "postais" (Pousada): the guests' words as
+ * postcards. Each card: a stamp in the corner (the quote wraps around it) with the guest's initials inside a
+ * perforated edge, the quote in the heading font, and on the "address" side, under a
+ * rule, the name as a signature and the detail ("Lyon · 5 noites em maio"). The cards sit
+ * slightly turned, alternately, and straighten on hover; on phones they stack straight.
+ * Same fields and keys as Testemunhos.astro: antetitulo?, titulo, testemunhos[] { texto,
+ * nome, detalhe? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsItem, cmsList } from "../../data/cms.js";
+import { initials } from "../../data/blocks.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const list = Array.isArray(item.testemunhos) ? item.testemunhos : [];
+const has = (o, k) => typeof o?.[k] === "string";
+const cols = list.length === 2 || list.length === 4 ? 2 : 3;
+---
+
+<section class:list={["section", "k-testemunhos", `k-testemunhos--${layout}`, "k-tp", { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="center" />
+    <div class="k-tp-list" style={`--cols:${cols}`} {...cmsList(file, at("testemunhos"))}>
+      {list.map((t, i) => (
+        <figure class="k-tp-card" {...cmsItem(i)}>
+          <span class="k-tp-stamp" aria-hidden="true"><span>{initials(t.nome)}</span></span>
+          <blockquote><p {...cms(file, at(`testemunhos.${i}.texto`))}>{t.texto}</p></blockquote>
+          <figcaption>
+            <span class="k-tp-nome" {...cms(file, at(`testemunhos.${i}.nome`))}>{t.nome}</span>
+            {has(t, "detalhe") && <Opt as="span" class="k-tp-detalhe" file={file} path={at(`testemunhos.${i}.detalhe`)} value={t.detalhe} placeholder="De onde vem, quando ficou (opcional)" />}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-tp-list { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: clamp(22px, 3vw, 40px); align-items: start; }
+  .k-tp-card {
+    position: relative; margin: 0; display: flow-root; padding: clamp(26px, 2.6vw, 34px);
+    background: var(--card); border-radius: calc(var(--radius-card) * .4);
+    box-shadow: 0 1px 0 var(--hairline), 0 22px 44px -30px rgba(var(--shade-rgb), .55), 0 0 0 1px var(--hairline);
+    transform: rotate(-1deg); transition: transform .4s var(--ease-out);
+  }
+  .k-tp-card:nth-child(even) { transform: rotate(1.1deg) translateY(14px); }
+  .k-tp-card:hover { transform: none; }
+  /* the stamp: initials inside a perforated edge (a dotted outline on a stone square) */
+  .k-tp-stamp {
+    float: right; margin: -8px -8px 12px 18px; display: grid; place-items: center; width: 54px; height: 62px; padding: 4px;
+    background: radial-gradient(circle, var(--card) 2.2px, transparent 2.6px) -4px -4px / 8px 8px, var(--yellow);
+  }
+  .k-tp-stamp span {
+    display: grid; place-items: center; width: 100%; height: 100%; background: var(--yellow); color: var(--ink);
+    outline: 1px solid color-mix(in oklab, var(--ink) 30%, transparent); outline-offset: -4px;
+    font-family: var(--font-head); font-weight: 600; font-size: 19px; letter-spacing: .02em;
+  }
+  .k-tp-card blockquote { margin: 0 0 22px; }
+  .k-tp-card blockquote p {
+    margin: 0; white-space: pre-line; color: var(--ink); font-family: var(--font-head); font-weight: 500;
+    font-size: calc(clamp(21px, 1.8vw, 25px) * var(--fs-head, 1)); line-height: 1.32;
+  }
+  .k-tp-card blockquote p::before { content: "“"; } .k-tp-card blockquote p::after { content: "”"; }
+  .k-tp-card figcaption { display: flex; flex-direction: column; gap: 3px; clear: both; padding-top: 16px; border-top: 1px solid var(--hairline); }
+  .k-tp-nome { font-family: var(--font-head); font-style: italic; font-weight: 600; font-size: calc(21px * var(--fs-head, 1)); color: var(--ink); }
+  .k-tp-detalhe { font-size: calc(13.5px * var(--fs-body, 1)); color: var(--body); letter-spacing: .02em; }
+
+  @media (max-width: 900px) {
+    .k-tp-list { grid-template-columns: 1fr; max-width: 560px; margin-inline: auto; }
+    .k-tp-card, .k-tp-card:nth-child(even) { transform: none; }
+  }
+</style>

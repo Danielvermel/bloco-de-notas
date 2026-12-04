@@ -1,0 +1,88 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "reservas" (Tasca): a reservations desk.
+ * On the left the heading, the text, the buttons and the phone number set large (the
+ * quickest way to book); under them the address and email. On the right a dark board
+ * framed in tiles with every hours set of the business profile (the dining room, the
+ * kitchen...), "Aberto agora" on the first and the coming closures.
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The
+ * phone, address and hours are the business profile's (negocio.json, SITE-CONTRACT 2c),
+ * edited in "O meu negócio".
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import ContactDetails from "../ContactDetails.astro";
+import Hours from "../Hours.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+import { hoursRows } from "../../data/negocio.js";
+import "../../styles/textures.css";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const phone = String(negocio?.contactos?.telefone || "").trim();
+const sets = (negocio?.horarios || []).map((h, i) => ({ i, rows: hoursRows(h) })).filter((s) => s.rows.length > 0);
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, "k-papel", { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-reservas-grid">
+    <div class="k-reservas-main">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      {phone && contact.phoneHref && (
+        <p class="k-reservas-phone" {...cmsProfile("contactos.telefone")}>
+          <a href={contact.phoneHref}>{phone}</a>
+        </p>
+      )}
+      <div class="btn-row k-reservas-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+      <ContactDetails negocio={negocio} hours={false} areas={false} social class="k-reservas-dl" />
+    </div>
+    {sets.length > 0 && (
+      <div class="k-reservas-board k-azulejo">
+        <div class="k-reservas-board-inner">
+          {sets.map((s, n) => <Hours negocio={negocio} set={s.i} title badge={n === 0} closures={n === sets.length - 1} />)}
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  .k-reservas-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
+  .k-reservas-main .section-head { margin-bottom: 0; }
+  .k-reservas-phone { margin: 28px 0 0; font-family: var(--font-head); font-weight: var(--head-weight); letter-spacing: var(--head-tracking); font-size: calc(clamp(30px, 4vw, 52px) * var(--fs-head, 1)); line-height: 1.05; }
+  .k-reservas-phone a { color: var(--teal); text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-size: 100% 2px; background-repeat: no-repeat; background-position: 0 100%; padding-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .k-reservas-phone a:hover { background-size: 100% 4px; }
+  .k-reservas-cta { margin-top: 24px; }
+  .k-contactos--reservas .k-reservas-dl { margin-top: 32px; padding-top: 24px; border-top: 1px solid color-mix(in oklab, var(--ink) 25%, transparent); grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 18px 32px; }
+  .k-contactos--reservas .k-reservas-dl a[href] { color: var(--teal); font-weight: 600; }
+
+  .k-reservas-board { --k-ink: var(--ink); --tile: 36px; --tile-bg: var(--teal-900); --tile-ink: color-mix(in oklab, var(--yellow) 70%, var(--teal-900)); padding: 18px; border-radius: var(--radius-card); box-shadow: 0 40px 70px -40px rgba(var(--shade-rgb), .7); }
+  .k-reservas-board-inner {
+    --ink: #fff; display: grid; gap: 28px; padding: clamp(24px, 3.4vw, 40px); background: var(--teal-900); color: var(--footer-text);
+    border-radius: calc(var(--radius-card) * .6); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--yellow) 50%, transparent);
+  }
+  .k-reservas-board-inner .teia-hours + .teia-hours { padding-top: 24px; border-top: 1px dashed rgba(255, 255, 255, .25); }
+  .k-reservas-board .teia-hours-title { font-size: calc(clamp(20px, 2vw, 26px) * var(--fs-head, 1)); font-style: italic; color: #fff; }
+  .k-reservas-board .teia-hours-table { max-width: none; font-size: calc(16px * var(--fs-body, 1)); }
+  .k-reservas-board .teia-hours-table th { color: #fff; font-weight: 600; white-space: nowrap; }
+  .k-reservas-board .teia-hours-table td { text-align: right; font-variant-numeric: tabular-nums; }
+  .k-reservas-board .teia-hours-table tr + tr :is(th, td) { border-top: 1px solid rgba(255, 255, 255, .1); }
+  .k-reservas-board .teia-hours-table :is(th, td) { padding-block: .5em; }
+  .k-reservas-board .teia-hours-badge { background: var(--yellow); color: var(--k-ink); }
+  .k-reservas-board :is(.teia-hours-notes, .teia-hours-closures) { color: var(--footer-text); font-size: calc(14.5px * var(--fs-body, 1)); }
+  .k-reservas-board .teia-hours-closures-title { color: var(--yellow); }
+  .k-reservas-board :focus-visible { outline-color: var(--yellow); }
+
+  @media (max-width: 900px) {
+    .k-reservas-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .k-reservas-cta .btn { flex: 1 1 auto; }
+    .k-reservas-board { padding: 10px; --tile: 26px; }
+    .k-reservas-board .teia-hours-table { font-size: calc(14.5px * var(--fs-body, 1)); }
+    .k-reservas-board .teia-hours-table th { padding-right: .8em; }
+    .k-reservas-board-inner { padding: 22px 18px; }
+  }
+</style>

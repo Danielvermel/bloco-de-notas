@@ -1,0 +1,52 @@
+/* Textures drawn in CSS only (no image files), for the layouts that use them (hero arco,
+   servicos ementa, contactos reservas, galeria mesa, header horario). Every colour comes
+   from the site's variables, so a texture follows the client's palette in any design.
+
+   .k-papel     paper: a faint grain (an SVG noise filter as a data URI) and two warm
+                pools of light over the section's background
+   .k-azulejo   a blue-and-white-style tile, in the main colour on the background:
+                quarter discs at the corners, a ringed disc in the middle, petals on the
+                edges and fine diagonals. --tile sets the size, --tile-ink the colour.
+   .k-filete    a double rule, like a printed menu's border */
+
+.k-papel {
+  background-color: var(--paper);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 60% 50% at 12% 8%, color-mix(in oklab, var(--yellow) 14%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 60% at 92% 100%, color-mix(in oklab, var(--teal) 8%, transparent), transparent 70%);
+}
+
+.k-azulejo {
+  --tile: 44px;
+  --tile-ink: var(--teal);
+  --tile-bg: var(--paper);
+  background-color: var(--tile-bg);
+  background-image:
+    radial-gradient(circle at 50% 50%, var(--tile-bg) 0 9%, transparent 9.5%),
+    radial-gradient(circle at 50% 50%, var(--tile-ink) 0 17%, transparent 17.5%),
+    radial-gradient(circle at 50% 50%, var(--tile-bg) 0 23%, transparent 23.5%),
+    radial-gradient(circle at 50% 50%, var(--tile-ink) 0 26%, transparent 26.5%),
+    radial-gradient(circle at 50% 0, var(--tile-ink) 0 11%, transparent 11.5%),
+    radial-gradient(circle at 50% 100%, var(--tile-ink) 0 11%, transparent 11.5%),
+    radial-gradient(circle at 0 50%, var(--tile-ink) 0 11%, transparent 11.5%),
+    radial-gradient(circle at 100% 50%, var(--tile-ink) 0 11%, transparent 11.5%),
+    radial-gradient(circle at 0 0, var(--tile-ink) 0 21%, transparent 21.5%),
+    radial-gradient(circle at 100% 0, var(--tile-ink) 0 21%, transparent 21.5%),
+    radial-gradient(circle at 0 100%, var(--tile-ink) 0 21%, transparent 21.5%),
+    radial-gradient(circle at 100% 100%, var(--tile-ink) 0 21%, transparent 21.5%),
+    linear-gradient(45deg, transparent 48.5%, color-mix(in oklab, var(--tile-ink) 55%, transparent) 48.5% 51.5%, transparent 51.5%),
+    linear-gradient(-45deg, transparent 48.5%, color-mix(in oklab, var(--tile-ink) 55%, transparent) 48.5% 51.5%, transparent 51.5%);
+  background-size: var(--tile) var(--tile);
+  background-position: center;
+}
+
+.k-filete {
+  border: 1px solid color-mix(in oklab, var(--ink) 55%, transparent);
+  outline: 1px solid color-mix(in oklab, var(--ink) 30%, transparent);
+  outline-offset: -7px;
+}
+
+@media (forced-colors: active) {
+  .k-azulejo { background-image: none; }
+}

@@ -1,0 +1,19 @@
+---
+/**
+ * The home page in one of the kit's designs (src/designs/kit/): the kit's DesignPage (its
+ * header, the page's sections, its footer) with this site's services (see kit.js).
+ *
+ * Props: design (a recipe; by default the one aparencia.json names).
+ */
+import DesignPage from "../../components/page/DesignPage.astro";
+import Untag from "./Untag.astro";
+import aparencia from "../../content/aparencia.json";
+import home from "../../content/pages/home.json";
+import { HOME } from "../../data/cms.js";
+import { designOf } from "../../designs/index.js";
+import { kitSections } from "./kit.js";
+
+const design = Astro.props.design ?? designOf(aparencia);
+---
+
+<Untag seccoes={home.seccoes}><DesignPage design={design} file={HOME} seccoes={kitSections(home.seccoes)} /></Untag>

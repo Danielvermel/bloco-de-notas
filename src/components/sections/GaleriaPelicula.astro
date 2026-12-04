@@ -1,0 +1,86 @@
+---
+/**
+ * Galeria (kind "galeria"), layout "pelicula" (Maré): a wide filmstrip from edge to edge on a
+ * deep-sea band whose top and bottom are waves, with a row of perforations along each side.
+ * The photos keep one height and alternate their widths (tall, wide, square), each with
+ * its number; the strip scrolls sideways with snap points, by touch, trackpad or keyboard
+ * (it takes focus), with no JavaScript. Same fields and keys as Galeria.astro:
+ * antetitulo?, titulo, intro?, fotos[] { src, alt }.
+ */
+import SectionHead from "./SectionHead.astro";
+import { cmsImg, cmsItem, cmsList } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const fotos = Array.isArray(item.fotos) ? item.fotos : [];
+const label = typeof item.titulo === "string" ? item.titulo : "";
+const num = (i) => String(i + 1).padStart(2, "0");
+---
+
+<section class:list={["section", "k-galeria", `k-galeria--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+  </div>
+  <div class="k-pel-band">
+    <div class="k-pel-scroll" tabindex="0" role="region" aria-label={label}>
+      <ul class="k-pel-list" {...cmsList(file, at("fotos"))}>
+        {fotos.map((f, i) => (
+          <li class="k-pel-item" {...cmsItem(i)}>
+            <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`))} />
+            <span class="k-pel-num" aria-hidden="true">{num(i)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-galeria--pelicula { padding-bottom: calc(var(--pad-y) * .7 * var(--space-scale, 1)); }
+  .k-pel-band {
+    --wave-h: clamp(22px, 3vw, 40px);
+    position: relative; padding-block: calc(var(--wave-h) + 34px); background: var(--teal-900);
+    -webkit-mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V20C60 4 120 4 180 20S300 36 360 20S480 4 540 20S660 36 720 20V40z'/%3E%3C/svg%3E") top / 720px var(--wave-h) repeat-x,
+      linear-gradient(#000, #000) center / 100% calc(100% - 2 * var(--wave-h) + 2px) no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 40' preserveAspectRatio='none'%3E%3Cpath d='M0 0V20C60 36 120 36 180 20S300 4 360 20S480 36 540 20S660 4 720 20V0z'/%3E%3C/svg%3E") bottom / 720px var(--wave-h) repeat-x;
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V20C60 4 120 4 180 20S300 36 360 20S480 4 540 20S660 36 720 20V40z'/%3E%3C/svg%3E") top / 720px var(--wave-h) repeat-x,
+      linear-gradient(#000, #000) center / 100% calc(100% - 2 * var(--wave-h) + 2px) no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 40' preserveAspectRatio='none'%3E%3Cpath d='M0 0V20C60 36 120 36 180 20S300 4 360 20S480 36 540 20S660 4 720 20V0z'/%3E%3C/svg%3E") bottom / 720px var(--wave-h) repeat-x;
+  }
+  /* The perforations: a row of rounded holes along each side of the strip. */
+  .k-pel-band::before, .k-pel-band::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 8px; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .28) 0 3px, transparent 3.5px) 0 0 / 22px 8px repeat-x;
+  }
+  .k-pel-band::before { top: calc(var(--wave-h) + 13px); }
+  .k-pel-band::after { bottom: calc(var(--wave-h) + 13px); }
+  .k-pel-scroll {
+    --edge: max(var(--pad-x), calc((100% - var(--maxw)) / 2 + var(--pad-x)));
+    overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scroll-padding-inline: var(--edge);
+    scrollbar-width: thin; scrollbar-color: var(--yellow) transparent;
+  }
+  .k-pel-scroll:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; }
+  .k-pel-list { display: flex; gap: clamp(10px, 1.2vw, 16px); width: max-content; padding: 4px var(--edge) 12px; }
+  .k-pel-item {
+    --h: clamp(230px, 30vw, 400px);
+    position: relative; flex: none; height: var(--h); aspect-ratio: 4 / 5; overflow: hidden; scroll-snap-align: start;
+    border-radius: var(--radius-img); background: var(--teal-dark);
+  }
+  .k-pel-item:nth-child(3n + 2) { aspect-ratio: 3 / 2; }
+  .k-pel-item:nth-child(3n) { aspect-ratio: 1 / 1; }
+  .k-pel-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out); }
+  .k-pel-item:hover img { transform: scale(1.04); }
+  .k-pel-num {
+    position: absolute; left: 12px; top: 12px; padding: 3px 10px; border-radius: 999px; background: var(--yellow); color: var(--ink);
+    font-family: var(--font-head); font-weight: 600; font-size: calc(13px * var(--fs-body, 1)); line-height: 1.4; font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 640px) {
+    .k-pel-item { --h: 62vw; }
+    .k-pel-item:nth-child(3n + 2) { aspect-ratio: 4 / 3; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .k-pel-item img, .k-pel-item:hover img { transition: none; transform: none; }
+  }
+</style>

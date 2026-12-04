@@ -1,0 +1,67 @@
+---
+/**
+ * The header style "consultorio" (Sereno): a thin contact strip over a light sticky bar.
+ * The strip shows the public address and the phone and email from the business profile
+ * (negocio.json); it scrolls away and the bar stays. Header.astro draws this strip before
+ * its bar when the design's `cabecalho` is "consultorio"; the rules below style both.
+ * Preview builds mark the profile parts with data-cms-profile (edited in "O meu negócio").
+ */
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { publicAddress, telHref } from "../../data/negocio.js";
+
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const street = addr ? [addr.rua, addr.localidade].map((s) => String(s || "").trim()).filter(Boolean).join(", ") : "";
+const phone = String(negocio?.contactos?.telefone || "").trim();
+const call = telHref(phone);
+const email = String(negocio?.contactos?.email || "").trim();
+const mail = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email) ? email : "";
+---
+
+{(street || call || mail) && (
+  <div class="site-strip">
+    <div class="container site-strip-inner">
+      {street && (
+        <span class="site-strip-item site-strip-address" {...cmsProfile(`moradas.${addrIndex}`)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" fill="none" stroke="currentColor" stroke-width="1.7" /><circle cx="12" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7" /></svg>
+          {street}
+        </span>
+      )}
+      {mail && (
+        <a class="site-strip-item site-strip-email" href={`mailto:${mail}`} {...cmsProfile("contactos.email")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7" /><path d="m4.5 7 7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="1.7" /></svg>
+          {mail}
+        </a>
+      )}
+      {call && (
+        <a class="site-strip-item site-strip-phone" href={call} {...cmsProfile("contactos.telefone")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h3l1.3 3.2-1.9 1.2a11 11 0 0 0 4.5 4.5l1.2-1.9L18 12.5v3a1.5 1.5 0 0 1-1.6 1.5A12.5 12.5 0 0 1 5 5.6 1.5 1.5 0 0 1 6.5 4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /></svg>
+          {phone}
+        </a>
+      )}
+    </div>
+  </div>
+)}
+
+<style is:global>
+  .site-header.site-header--consultorio { --strip-h: 40px; position: sticky; top: calc(-1 * var(--strip-h)); background: var(--card); border-bottom: 1px solid var(--hairline); }
+  .site-strip { height: var(--strip-h); background: var(--mint); color: var(--body); font-size: calc(14px * var(--fs-body, 1)); }
+  .site-strip-inner { display: flex; align-items: center; gap: 8px 28px; height: 100%; overflow: hidden; white-space: nowrap; }
+  .site-strip-item { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .site-strip-item svg { width: 16px; height: 16px; flex: none; }
+  .site-strip a { color: var(--teal); font-weight: 600; text-decoration: none; }
+  .site-strip a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .site-strip-email { margin-left: auto; }
+  .site-strip-address + .site-strip-phone { margin-left: auto; }
+  .site-header--consultorio .site-header-inner { min-height: calc(var(--header-h) + 8px); }
+  .site-header--consultorio .brand-mark { border-radius: 50%; }
+  .site-header--consultorio .site-nav-links { gap: clamp(12px, 1.8vw, 26px); }
+  .site-header--consultorio .site-nav-links a { font-weight: 500; color: var(--body); white-space: nowrap; }
+  .site-header--consultorio .site-nav-links a:hover { color: var(--teal); }
+
+  @media (max-width: 760px) {
+    .site-strip-address, .site-strip-email { display: none; }
+    .site-strip-phone { margin-left: auto; }
+  }
+</style>
