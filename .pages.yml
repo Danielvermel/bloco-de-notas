@@ -382,7 +382,7 @@ content:
     path: src/content/site.json
     format: json
     fields:
-      - { name: shortName, label: Nome curto, description: O nome ao lado do logótipo, no topo e no rodapé., type: string, required: true }
+      - { name: shortName, label: Nome curto, description: "O nome ao lado do logótipo, no topo e no rodapé.", type: string, required: true }
       - { name: tagline, label: Texto por baixo do logótipo, type: string, required: true }
       - { name: mapsLink, label: Link do Google Maps, description: Abre a localização a partir da morada e do mapa da secção Contactos., type: string, required: true }
       - { name: rating, label: "Avaliação no Google (por exemplo 4,9)", type: string, required: true }
