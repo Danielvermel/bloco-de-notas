@@ -23,7 +23,7 @@
  * Not editable in place: preview builds mark it with data-cms-profile.
  */
 import { cmsProfile } from "../data/cms.js";
-import { closureLabel, hoursRows, isOpenAt, timeZoneFor, todayIn, upcomingClosures } from "../data/negocio.js";
+import { closureLabel, hasSpecialHours, hoursRows, isOpenAt, isOpenAtSpecial, timeZoneFor, todayIn, upcomingClosures } from "../data/negocio.js";
 
 const { negocio, set = 0, lang = "pt", title = false, headingLevel = 3, badge = false, closures = true, closuresLimit = 3 } = Astro.props;
 const en = lang === "en";
@@ -32,13 +32,15 @@ const path = typeof set === "number" ? `horarios.${set}` : "horarios";
 const rows = hoursRows(hours, lang);
 const tz = timeZoneFor(negocio);
 const soon = closures ? upcomingClosures(negocio?.fechos, todayIn(tz), closuresLimit) : [];
+// F9: closures with special hours (`horas`) open at those hours; only then the longer script.
+const special = hasSpecialHours(negocio?.fechos);
 const heading = typeof title === "string" ? title : title ? hours?.nome : "";
 const H = `h${Math.min(6, Math.max(2, Number(headingLevel) || 3))}`;
 // The badge's script once per page.
 const locals = Astro.locals as Record<string, unknown>;
 const withScript = badge && rows.length > 0 && !locals.teiaOpenNow;
 if (withScript) locals.teiaOpenNow = true;
-const script = `(function(){var isOpenAt=${isOpenAt.toString()};function run(){var b=document.querySelectorAll("[data-teia-open]");for(var i=0;i<b.length;i++){try{var e=b[i];if(isOpenAt({dias:JSON.parse(e.getAttribute("data-teia-open"))},JSON.parse(e.getAttribute("data-teia-fechos")||"[]"),Date.now(),e.getAttribute("data-teia-tz")))e.hidden=false}catch(x){}}var c=document.querySelectorAll("[data-teia-ate]");for(var j=0;j<c.length;j++){try{var t=new Intl.DateTimeFormat("en-CA",{timeZone:c[j].getAttribute("data-teia-tz")}).format(new Date());if(c[j].getAttribute("data-teia-ate")<t)c[j].hidden=true}catch(x){}}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",run):run()})();`;
+const script = `(function(){var isOpenAt=${(special ? isOpenAtSpecial : isOpenAt).toString()};function run(){var b=document.querySelectorAll("[data-teia-open]");for(var i=0;i<b.length;i++){try{var e=b[i];if(isOpenAt({dias:JSON.parse(e.getAttribute("data-teia-open"))},JSON.parse(e.getAttribute("data-teia-fechos")||"[]"),Date.now(),e.getAttribute("data-teia-tz")))e.hidden=false}catch(x){}}var c=document.querySelectorAll("[data-teia-ate]");for(var j=0;j<c.length;j++){try{var t=new Intl.DateTimeFormat("en-CA",{timeZone:c[j].getAttribute("data-teia-tz")}).format(new Date());if(c[j].getAttribute("data-teia-ate")<t)c[j].hidden=true}catch(x){}}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",run):run()})();`;
 ---
 
 {rows.length > 0 && (
@@ -66,7 +68,7 @@ const script = `(function(){var isOpenAt=${isOpenAt.toString()};function run(){v
     {hours?.notas && <p class="teia-hours-notes">{hours.notas}</p>}
     {soon.length > 0 && (
       <div class="teia-hours-closures" {...cmsProfile("fechos")}>
-        <p class="teia-hours-closures-title">{en ? "Closed on" : "Encerrado em"}</p>
+        <p class="teia-hours-closures-title">{hasSpecialHours(soon) ? (en ? "Special days" : "Dias especiais") : en ? "Closed on" : "Encerrado em"}</p>
         <ul>
           {soon.map((f) => <li data-teia-ate={badge ? f.ate || f.de : undefined} data-teia-tz={badge ? tz : undefined}>{closureLabel(f, lang)}</li>)}
         </ul>
@@ -84,7 +86,8 @@ const script = `(function(){var isOpenAt=${isOpenAt.toString()};function run(){v
   .teia-hours-table { border-collapse: collapse; width: 100%; max-width: 28rem; }
   .teia-hours-table th, .teia-hours-table td { padding: 0.3em 0; text-align: left; vertical-align: top; font-weight: inherit; }
   .teia-hours-table th { padding-right: 1.5em; color: var(--ink, inherit); }
-  .teia-hours-table .is-closed td { opacity: 0.7; }
+  /* Italic, not faded: a faded "Encerrado" fell below 4.5:1 on light backgrounds. */
+  .teia-hours-table .is-closed td { font-style: italic; }
   .teia-hours-notes, .teia-hours-closures { margin-top: 0.75em; }
   .teia-hours-closures-title { margin: 0 0 0.25em; font-weight: 600; }
   .teia-hours-closures ul { margin: 0; padding-left: 1.1em; }

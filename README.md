@@ -56,6 +56,20 @@ disposição (SITE-CONTRACT 6d). Os serviços vivem em `src/content/servicos/`.
 As perguntas frequentes alimentam ao mesmo tempo a secção visível e o JSON-LD
 `FAQPage`, por isso basta editá-las num sítio.
 
+O Teialoom CMS também escreve (SITE-CONTRACT 2d, 6e e 7b; cada ficheiro é opcional
+e, sem ele, o site sai como antes):
+
+- `src/content/pages/<nome>.json` com `endereco`: as páginas do cliente («Páginas»),
+  em `/<endereco>`, desenhadas por `pages/[pagina].astro` e `templates/<desenho>/Page.astro`;
+- `src/content/redirecionamentos.json`: redirecionamentos, escritos no build em
+  `dist/_redirects` e numa página em cada endereço antigo (`src/redirects.js`);
+- `navegacao` e `rodape` em `src/content/site.json`: o menu e as colunas do rodapé
+  («Menu e rodapé»), lidos por `data/menu.js` nos cabeçalhos e rodapés dos desenhos;
+- `src/content/avisos.json`: a barra de aviso e o pop-up («Avisos», `components/Avisos.astro`).
+
+As builds de pré-visualização (`CMS_PREVIEW=1`) dizem ao CMS o que o site suporta em
+`#cms-capabilities` (`data/capabilities.js`).
+
 ### Notas de build
 
 - `build.format: "file"` mantém os URL existentes (`/privacidade.html`, e não

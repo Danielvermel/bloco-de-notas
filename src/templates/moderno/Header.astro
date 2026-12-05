@@ -4,31 +4,49 @@
  * side; on phones the logo, a menu button and, fixed to the bottom of the screen, the
  * contact buttons (textos.json contacto.botoes: call and WhatsApp). Same texts and tags
  * as the original header.
+ *
+ * The client's own menu (site.json `navegacao`, src/data/menu.js, SITE-CONTRACT 7b), when
+ * there is one, replaces the links (ClientNav, split either side like the automatic menu)
+ * and, if it says so, the button; without it the header is drawn exactly as before.
  */
 import "./theme.css";
 import { nav, site, textos } from "../../data/site.js";
 import { cms, SITE, TEXTOS } from "../../data/cms.js";
 import Buttons from "../../components/Buttons.astro";
+import { customMenu } from "../../data/menu.js";
+import ClientNav from "../shared/ClientNav.astro";
+import OwnMenuAssets from "../shared/OwnMenuAssets.astro";
 
 const { prefix = "", homeHref = "#topo", mobileCta = false } = Astro.props;
 const href = (item) => (item.href.startsWith("/") ? item.href : prefix + item.href);
 const half = Math.ceil(nav.length / 2);
+const custom = customMenu(Astro.url.pathname);
+const customButton = custom && custom.button !== undefined;
+const customHalf = custom ? Math.ceil(custom.items.length / 2) : 0;
+const ext = (l) => (l?.external ? { target: "_blank", rel: "noopener" } : {});
+const own = (attr) => (custom ? { [attr]: "" } : {});
 ---
 
-<header class="mo-header">
-  <nav class="mo-bar" aria-label="Navegação principal">
-    <ul class="mo-nav mo-nav-l">
-      {nav.slice(0, half).map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
-    </ul>
-    <a class="mo-brand" href={homeHref} aria-label="Bloco de Notas, página inicial">
+<header class="mo-header" {...own("data-own-menu")}>
+  <nav class="mo-bar" aria-label="Navegação principal" {...own("data-own-menu-row")}>
+    {custom
+      ? <ul class="mo-nav mo-nav-l site-nav-links own-nav" data-own-menu-part><ClientNav items={custom.items.slice(0, customHalf)} idPrefix="menu-moderno" /></ul>
+      : <ul class="mo-nav mo-nav-l">
+          {nav.slice(0, half).map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
+        </ul>}
+    <a class="mo-brand" href={homeHref} aria-label="Bloco de Notas, página inicial" {...own("data-own-menu-part")}>
       <img src="/img/logo.png" width="44" height="44" alt="" loading="eager" />
       <span class="mo-brand-word"><strong {...cms(SITE, "shortName")}>{site.shortName}</strong><span {...cms(SITE, "tagline")}>{site.tagline}</span></span>
     </a>
     <div class="mo-bar-r">
-      <ul class="mo-nav">
-        {nav.slice(half).map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
-      </ul>
-      <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} extraClass="mo-cta" />
+      {custom
+        ? <ul class="mo-nav site-nav-links own-nav" data-own-menu-part><ClientNav items={custom.items.slice(customHalf)} idPrefix="menu-moderno" from={customHalf} /></ul>
+        : <ul class="mo-nav">
+            {nav.slice(half).map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
+          </ul>}
+      {customButton
+        ? custom.button && <a class="btn btn-primary mo-cta" href={custom.button.href} {...ext(custom.button)} data-own-menu-part>{custom.button.label}</a>
+        : <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} extraClass="mo-cta" />}
       <button class="mo-menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="mo-menu" aria-label="Abrir menu de navegação">
         <span></span>
       </button>
@@ -36,11 +54,16 @@ const half = Math.ceil(nav.length / 2);
   </nav>
   <div class="mo-menu" id="mo-menu">
     <ul>
-      {nav.map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
+      {custom
+        ? <ClientNav items={custom.items} phone />
+        : nav.map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
     </ul>
-    {mobileCta && <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} extraClass="btn-block" />}
+    {mobileCta && (customButton
+      ? custom.button && <a class="btn btn-primary btn-block" href={custom.button.href} {...ext(custom.button)}>{custom.button.label}</a>
+      : <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} extraClass="btn-block" />)}
   </div>
 </header>
+{custom && <OwnMenuAssets script={custom.items.some((l) => l.children)} />}
 <div class="mo-callbar">
   <Buttons file={TEXTOS} path="contacto.botoes" items={textos.contacto.botoes} icons />
 </div>

@@ -131,7 +131,7 @@ const OWN = {
   "contactos:encontro": ContactosEncontro,
 };
 
-const { item, kind, design, file, first = false, sections = [] } = Astro.props;
+const { item, kind, design, file, first = false, sections = [], required = true } = Astro.props;
 const id = item.id;
 const layout = layoutOf(item, design?.layouts);
 const at = (rest) => sectionPath(id, rest);
@@ -142,7 +142,7 @@ const extra = {
         "data-cms-section": id,
         "data-cms-section-type": item.tipo,
         "data-cms-layout": layout,
-        ...(kind.required ? { "data-cms-required": "" } : {}),
+        ...(required && kind.required ? { "data-cms-required": "" } : {}),
         ...(item.oculta === true ? { "data-cms-hidden": "", hidden: true } : {}),
       }
     : {}),

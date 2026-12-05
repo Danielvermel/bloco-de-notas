@@ -1,0 +1,83 @@
+---
+/**
+ * The client's own pages (Teialoom Wix-class F1, SITE-CONTRACT 6e): one per
+ * src/content/pages/*.json with an `endereco` (src/data/pages.js), at /<endereco>, drawn by
+ * the chosen design's Page.astro (src/templates/<id>/; every design in a CMS preview build):
+ * its header and footer, and the page's sections.
+ *
+ * - The menu links to the home page's sections, as on the service pages.
+ * - No section kind is required here (the home page keeps its contacts).
+ * - `escondida`: not built live; a preview build draws it with a note at the top.
+ * - `noindex` ("Esconder do Google"): robots noindex, and left out of the sitemap.
+ * - The title in Google is seo.title, else "<titulo> · <business name>".
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Page from "@template/Page.astro";
+import PageManifest from "../components/page/PageManifest.astro";
+import { cmsOn } from "../data/cms.js";
+import { pageSections } from "../data/page.js";
+import { PAGES_BUILT } from "../data/site-pages.js";
+import { site } from "../data/site.js";
+import { graph, webPage, website } from "../data/schema.js";
+
+export function getStaticPaths() {
+  return PAGES_BUILT.map((p) => ({ params: { pagina: p.endereco }, props: { page: p } }));
+}
+
+const { page } = Astro.props;
+const data = page.data;
+const url = `${site.url}${page.path}`;
+const seo = data.seo && typeof data.seo === "object" ? data.seo : {};
+const title = String(seo.title || "").trim() || (site.name ? `${data.titulo} · ${site.name}` : data.titulo);
+const shown = pageSections(data.seccoes);
+const hero = shown.find((s) => s.item.tipo === "hero");
+const description = String(seo.description || "").trim() || String(hero?.item.texto || "").trim();
+const image = String(seo.image || "").trim() || site.ogImage;
+const imageUrl = /^https:\/\//.test(image) ? image : site.url + image;
+const questions = shown.filter((s) => s.item.tipo === "perguntas").flatMap((s) => (Array.isArray(s.item.itens) ? s.item.itens : []));
+const jsonLd = graph(
+  website,
+  webPage({ url, name: title, description }),
+  ...(questions.length
+    ? [
+        {
+          "@type": "FAQPage",
+          "@id": `${url}#faq`,
+          isPartOf: { "@id": `${url}#webpage` },
+          inLanguage: "pt-PT",
+          mainEntity: questions.map((q) => ({ "@type": "Question", name: q.q, acceptedAnswer: { "@type": "Answer", text: q.a } })),
+        },
+      ]
+    : []),
+);
+const preload = typeof hero?.item.imagem === "string" && hero.item.imagem.startsWith("/") ? hero.item.imagem : undefined;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={url}
+  robots={page.noindex ? "noindex, follow" : "index, follow, max-image-preview:large"}
+  bodyId="topo"
+  jsonLd={[jsonLd]}
+>
+  <Fragment slot="head">
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:locale" content="pt_PT" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {preload && <link rel="preload" href={preload} as="image" fetchpriority="high" />}
+  </Fragment>
+  {cmsOn && page.hidden && (
+    <p class="k-page-hidden-note" role="note" style="margin:0;padding:.6rem 1rem;background:#fff4d6;color:#4a3b00;font:600 .9rem/1.4 system-ui,sans-serif;text-align:center">
+      Página escondida: não aparece no site até a voltar a mostrar.
+    </p>
+  )}
+  <Page file={page.file} seccoes={data.seccoes}>
+    <PageManifest file={page.file} seccoes={data.seccoes} required={false} />
+  </Page>
+</BaseLayout>

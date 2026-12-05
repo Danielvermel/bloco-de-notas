@@ -15,6 +15,7 @@
 import { services, site } from "./site.js";
 import home from "../content/pages/home.json";
 import { sectionIds } from "./page.js";
+import { PAGES_BUILT } from "./site-pages.js";
 
 const posts = Object.keys(import.meta.glob("../content/blog/*.md")).map((f) => f.split("/").pop().replace(/\.md$/, ""));
 
@@ -29,6 +30,8 @@ export const PAGES = new Map([
   ["/privacidade", []],
   ...services.map((s) => [`/servicos/${s.slug}`, SERVICE_SECTIONS]),
   ...posts.map((slug) => [`/blog/${slug}`, []]),
+  // The client's own pages (src/data/site-pages.js, SITE-CONTRACT 6e), with their sections.
+  ...PAGES_BUILT.map((p) => [p.path, sectionIds(p.data.seccoes)]),
 ]);
 
 // The telefone, whatsapp and email destinations, and the number a button may show: from

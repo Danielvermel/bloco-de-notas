@@ -351,8 +351,12 @@ export const sectionProblems = (item, where = "section") => {
   return problems;
 };
 
-/** Problems with a whole page list: each section, unique ids, required kinds and maxima. */
-export const pageProblems = (seccoes, where = "seccoes") => {
+/**
+ * Problems with a whole page list: each section, unique ids, required kinds and maxima.
+ * `required: false` for the client's own pages (src/data/pages.js): a kind is required on
+ * the home page only.
+ */
+export const pageProblems = (seccoes, where = "seccoes", { required = true } = {}) => {
   if (!Array.isArray(seccoes)) return [`${where}: must be a list`];
   const problems = [];
   const ids = new Set();
@@ -366,7 +370,7 @@ export const pageProblems = (seccoes, where = "seccoes") => {
     if (item && typeof item.tipo === "string") counts[item.tipo] = (counts[item.tipo] ?? 0) + 1;
   });
   for (const k of KINDS) {
-    if (k.required && !counts[k.tipo]) problems.push(`${where}: a ${k.tipo} section is required`);
+    if (required && k.required && !counts[k.tipo]) problems.push(`${where}: a ${k.tipo} section is required`);
     if (k.max && counts[k.tipo] > k.max) problems.push(`${where}: at most ${k.max} ${k.tipo} section${k.max > 1 ? "s" : ""}`);
   }
   return problems;
@@ -397,8 +401,11 @@ export const pageSections = (seccoes, { preview = false } = {}) => {
 export const sectionIds = (seccoes) => pageSections(seccoes, { preview: true }).map((s) => s.id);
 
 // ---- The manifest (preview builds only, src/components/page/PageManifest.astro) --------------
-/** What the CMS needs to drive the section list and the layout pickers. */
-export const kindsManifest = () =>
+/**
+ * What the CMS needs to drive the section list and the layout pickers. `required: false`
+ * for the client's own pages, where no kind is required (the home page keeps its contacts).
+ */
+export const kindsManifest = ({ required = true } = {}) =>
   KINDS.map((k) => ({
     tipo: k.tipo,
     nome: k.nome,
@@ -406,7 +413,7 @@ export const kindsManifest = () =>
     description: k.description,
     thumb: k.thumb,
     block: k.block ?? null,
-    required: Boolean(k.required),
+    required: required && Boolean(k.required),
     max: k.max ?? null,
     core: CORE_KINDS.includes(k.tipo),
     layouts: k.layouts.map((l) => ({ id: l.id, nome: l.nome, ...(l.thumb ? { thumb: l.thumb } : {}) })),

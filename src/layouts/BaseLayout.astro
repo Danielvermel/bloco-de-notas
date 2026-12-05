@@ -4,6 +4,9 @@ import aparencia from "../content/aparencia.json";
 import { appearanceCss, colorVars, CONTRAST_CHECKS, fontPreloads, formaAttrs, previewManifest } from "../data/appearance.js";
 import { cmsOn } from "../data/cms.js";
 import JsonLd from "../components/JsonLd.astro";
+import CmsCapabilities from "../components/CmsCapabilities.astro";
+import Avisos from "../components/Avisos.astro";
+import AvisosMenuTop from "../components/AvisosMenuTop.astro";
 import { negocio, site } from "../data/site.js";
 import { ids } from "../data/schema.js";
 import { templateAttrs } from "../templates/registry.js";
@@ -54,6 +57,8 @@ const {
     {cmsOn && (
       <script type="application/json" id="cms-appearance" is:inline set:html={JSON.stringify(withTemplates(previewManifest(aparencia), aparencia)).replace(/</g, "\\u003c")}></script>
     )}
+    {/* Preview builds only: what the CMS may offer for this site (src/data/capabilities.js). */}
+    <CmsCapabilities />
 
     <slot name="head" />
 
@@ -93,6 +98,10 @@ const {
   </head>
   <body id={bodyId} class={bodyClass}>
     <a class="skip-link" href="#conteudo">Saltar para o conteúdo</a>
+    {/* The announcement bar and pop-up (src/content/avisos.json, SITE-CONTRACT 2d); nothing
+        when there are none. */}
+    <Avisos />
+    <AvisosMenuTop />
     <slot />
     {/* Counts taps on call, WhatsApp and email links: see src/scripts/clicks.js. */}
     <script>

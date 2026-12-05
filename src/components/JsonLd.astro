@@ -15,10 +15,11 @@
  *   logo, image  optional absolute URLs
  *   id           optional "@id" of the node, for other JSON-LD on the page to point at
  */
-import { jsonLd } from "../data/negocio.js";
+import { jsonLd, timeZoneFor, todayIn } from "../data/negocio.js";
 
 const { negocio, url, schemaType, logo, image, id } = Astro.props;
-const json = jsonLd(negocio, { url, schemaType, logo, image, id });
+// F9: closures that are over by the build date are left out of specialOpeningHoursSpecification.
+const json = jsonLd(negocio, { url, schemaType, logo, image, id, today: todayIn(timeZoneFor(negocio)) });
 ---
 
 <script type="application/ld+json" is:inline set:html={json} />

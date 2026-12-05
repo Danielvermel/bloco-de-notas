@@ -1,0 +1,12 @@
+---
+/**
+ * Preview builds only: the capabilities manifest (src/data/capabilities.js), read by the CMS
+ * to decide which screens to offer for this site. Live builds carry nothing.
+ */
+import { cmsOn } from "../data/cms.js";
+import { capabilities } from "../data/capabilities.js";
+
+const json = cmsOn ? JSON.stringify(capabilities()).replace(/</g, "\\u003c") : "";
+---
+
+{cmsOn && <script type="application/json" id="cms-capabilities" is:inline set:html={json} />}

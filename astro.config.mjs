@@ -2,11 +2,12 @@
 import { defineConfig } from "astro/config";
 import { satteri } from "@astrojs/markdown-satteri";
 import { safeMarkdown } from "./src/lib/safe-markdown.js";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { KIT_TEMPLATE_IDS, recipeOf, templateFolder, templateOf, unknownTemplate } from "./src/templates/registry.js";
 import { KIT_FILES } from "./src/designs/kit/index.js";
 import { contactModule, layoutFor, layoutsModule } from "./src/designs/layouts.js";
+import { teiaRedirects } from "./src/redirects.js";
 
 // The site's template (src/templates/registry.js): aparencia.json `template`, read once
 // per build. `@template` points at its folder, so only its components are built; a CMS
@@ -43,8 +44,22 @@ function teiaLayouts() {
         const item = seccoes.find((s) => s && s.tipo === "contactos" && s.oculta !== true) ?? seccoes.find((s) => s && s.tipo === "contactos");
         return contactModule(root, new Set([layoutFor(item ?? { tipo: "contactos" }, recipe.layouts)]));
       }
+      // The client's own pages (src/content/pages/*.json with an `endereco`, src/data/pages.js)
+      // are drawn with the same layouts: theirs are imported too. A site without such pages
+      // imports exactly the home page's.
+      const pagesDir = new URL("./src/content/pages/", import.meta.url);
+      const pageSeccoes = readdirSync(pagesDir)
+        .filter((f) => f.endsWith(".json") && f !== "home.json")
+        .flatMap((f) => {
+          try {
+            const data = JSON.parse(readFileSync(new URL(f, pagesDir), "utf8"));
+            return typeof data?.endereco === "string" && data.escondida !== true && Array.isArray(data.seccoes) ? data.seccoes : [];
+          } catch {
+            return [];
+          }
+        });
       const used = new Set(
-        seccoes
+        [...seccoes, ...pageSeccoes]
           .filter((s) => s && s.oculta !== true)
           .map((s) => [s.tipo, layoutFor(s, recipe.layouts)])
           .filter(([, layout]) => layout)
@@ -91,6 +106,10 @@ export default defineConfig({
   markdown: {
     processor: satteri({ mdastPlugins: [safeMarkdown] }),
   },
+  // The client's redirects (src/content/redirecionamentos.json, SITE-CONTRACT 6e) as
+  // dist/_redirects and a fallback page at each old address (src/redirects.js). No rules,
+  // nothing written.
+  integrations: [teiaRedirects()],
   site: "https://blocodenotas.com.pt",
   build: {
     // Emit dist/privacidade.html, not dist/privacidade/index.html. Cloudflare's

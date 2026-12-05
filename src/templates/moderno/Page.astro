@@ -1,0 +1,33 @@
+---
+/**
+ * Moderno: a page of the client's own (src/pages/[pagina].astro, SITE-CONTRACT 6e). This
+ * design's header and footer, linking back to the home page's sections, and the page's
+ * sections (its file's `seccoes`). No kind is required on these pages.
+ *
+ * Props: file (the page's content file), seccoes (its section list).
+ */
+import Header from "./Header.astro";
+import Footer from "./Footer.astro";
+import Sections from "../../components/page/Sections.astro";
+import design from "../../designs/moderno.js";
+import { cmsOn } from "../../data/cms.js";
+import { PAGE_PATH } from "../../data/page.js";
+
+const { file, seccoes } = Astro.props;
+---
+
+<Header prefix="/" homeHref="/" mobileCta />
+<main id="conteudo" {...(cmsOn ? { "data-cms-sections": `${file}#${PAGE_PATH}` } : {})}>
+  <Sections design={design} file={file} seccoes={seccoes} required={false} />
+</main>
+<slot />
+<Footer prefix="/" homeHref="/" />
+
+<script>
+  // As on the home page (Home.astro): the Editorial and Moderno layouts' blocks rise in.
+  import { reveal } from "../shared/reveal.js";
+  reveal([
+    ".ed-head", ".ed-svc", ".ed-why-list > li", ".ed-pledge", ".ed-shots > .shot", ".ed-quote", ".ed-post-list > li", ".ed-faq-grid",
+    ".mo-head", ".mo-tile", ".mo-why-list > li", ".mo-band", ".mo-mosaic > .shot", ".mo-testi-card", ".mo-post-grid > li", ".mo-faq-list > .faq-d",
+  ]);
+</script>

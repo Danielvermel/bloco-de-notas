@@ -7,15 +7,22 @@
 import { cms, cmsOn, cmsProfile, SITE, TEXTOS } from "../../data/cms.js";
 import { footerNav, negocio, site, textos } from "../../data/site.js";
 import LegalFooter from "../../components/LegalFooter.astro";
+import { customFooter } from "../../data/menu.js";
+import ClientFooterCols from "../shared/ClientFooterCols.astro";
 
 const { prefix = "", homeHref = "#topo", rating = false } = Astro.props;
 const buildYear = new Date().getFullYear();
 const href = (item) => (item.href.startsWith("/") ? item.href : prefix + item.href);
+// The client's footer links and note (site.json `rodape`, src/data/menu.js); null: none.
+// Their columns take the place of the menu column.
+const custom = customFooter(Astro.url.pathname);
+const columns = custom?.columns ?? [];
+const grid = columns.length ? { class: `mo-footer-grid own-footer-grid${columns.length > 2 ? " own-footer-many" : ""}`, style: `--own-cols:${columns.length + 2}` } : { class: "mo-footer-grid" };
 ---
 
 <footer class="mo-footer mo-dark">
   <div class="mo-wrap">
-    <div class="mo-footer-grid">
+    <div {...grid}>
       <div class="mo-footer-brand">
         <a class="mo-footer-name" href={homeHref} aria-label="Bloco de Notas, página inicial">
           <img src="/img/logo.png" width="56" height="56" alt="" loading="lazy" />
@@ -31,12 +38,14 @@ const href = (item) => (item.href.startsWith("/") ? item.href : prefix + item.hr
           )
         }
       </div>
-      <nav aria-label="Navegação do rodapé">
-        <h2 {...cms(TEXTOS, "rodape.navegacao")}>{textos.rodape.navegacao}</h2>
-        <ul>
-          {footerNav.map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
-        </ul>
-      </nav>
+      {columns.length ? <ClientFooterCols columns={columns} heading="h2" /> : (
+        <nav aria-label="Navegação do rodapé">
+          <h2 {...cms(TEXTOS, "rodape.navegacao")}>{textos.rodape.navegacao}</h2>
+          <ul>
+            {footerNav.map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
+          </ul>
+        </nav>
+      )}
       <div>
         <h2 {...cms(TEXTOS, "rodape.contactos")}>{textos.rodape.contactos}</h2>
         <address>
@@ -55,6 +64,7 @@ const href = (item) => (item.href.startsWith("/") ? item.href : prefix + item.hr
       </div>
     </div>
     <div class="mo-footer-bottom">
+      {custom?.note && <p class="own-footer-note">{custom.note}</p>}
       <p>&copy; {buildYear} {cmsOn ? <span {...cms(TEXTOS, "rodape.direitos")}>{textos.rodape.direitos}</span> : textos.rodape.direitos}</p>
       <p>{cmsOn ? <span {...cms(TEXTOS, "rodape.desenvolvidoPor")}>{textos.rodape.desenvolvidoPor}</span> : textos.rodape.desenvolvidoPor} <a href={site.developer.url} target="_blank" rel="noopener">{site.developer.name}</a></p>
       <p><a href="/privacidade" {...cms(TEXTOS, "rodape.privacidade")}>{textos.rodape.privacidade}</a></p>

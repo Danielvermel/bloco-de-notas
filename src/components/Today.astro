@@ -18,7 +18,7 @@
  * builds mark it with data-cms-profile.
  */
 import { cmsProfile } from "../data/cms.js";
-import { hoursRows, isOpenAt, timeZoneFor } from "../data/negocio.js";
+import { hasSpecialHours, hoursRows, isOpenAt, isOpenAtSpecial, timeZoneFor } from "../data/negocio.js";
 
 const { negocio, set = 0, class: cls } = Astro.props;
 const hours = (negocio?.horarios || [])[set];
@@ -30,7 +30,13 @@ const withScript = Boolean(first) && !locals.teiaToday;
 if (withScript) locals.teiaToday = true;
 // For each element: today's weekday key in its time zone, today's date, its ranges, a closure
 // covering today, then the text and the open state.
-const script = `(function(){var isOpenAt=${isOpenAt.toString()};function run(){var els=document.querySelectorAll("[data-teia-today]");for(var i=0;i<els.length;i++){try{var e=els[i];var tz=e.getAttribute("data-teia-tz");var dias=JSON.parse(e.getAttribute("data-teia-today"));var fechos=JSON.parse(e.getAttribute("data-teia-fechos")||"[]");var p={};var parts=new Intl.DateTimeFormat("en-GB",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit",weekday:"short"}).formatToParts(new Date());for(var k=0;k<parts.length;k++)p[parts[k].type]=parts[k].value;var key=["dom","seg","ter","qua","qui","sex","sab"][["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday)];var day=p.year+"-"+p.month+"-"+p.day;var shut=false;for(var f=0;f<fechos.length;f++){var c=fechos[f];if(c&&typeof c.de==="string"&&day>=c.de&&day<=(c.ate||c.de))shut=true}var r=shut?[]:(dias[key]||[]);var t=[];for(var n=0;n<r.length;n++)if(r[n]&&r[n][0]&&r[n][1])t.push(r[n][0]+"\\u2013"+r[n][1]);e.querySelector(".teia-today-label").textContent="Hoje";e.querySelector(".teia-today-times").textContent=t.length?t.join(", "):"Encerrado";var open=isOpenAt({dias:dias},fechos,Date.now(),tz);e.classList.toggle("is-open",open);e.classList.toggle("is-closed",!t.length);e.querySelector(".teia-today-open").hidden=!open}catch(x){}}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",run):run()})();`;
+const plain = `(function(){var isOpenAt=${isOpenAt.toString()};function run(){var els=document.querySelectorAll("[data-teia-today]");for(var i=0;i<els.length;i++){try{var e=els[i];var tz=e.getAttribute("data-teia-tz");var dias=JSON.parse(e.getAttribute("data-teia-today"));var fechos=JSON.parse(e.getAttribute("data-teia-fechos")||"[]");var p={};var parts=new Intl.DateTimeFormat("en-GB",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit",weekday:"short"}).formatToParts(new Date());for(var k=0;k<parts.length;k++)p[parts[k].type]=parts[k].value;var key=["dom","seg","ter","qua","qui","sex","sab"][["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday)];var day=p.year+"-"+p.month+"-"+p.day;var shut=false;for(var f=0;f<fechos.length;f++){var c=fechos[f];if(c&&typeof c.de==="string"&&day>=c.de&&day<=(c.ate||c.de))shut=true}var r=shut?[]:(dias[key]||[]);var t=[];for(var n=0;n<r.length;n++)if(r[n]&&r[n][0]&&r[n][1])t.push(r[n][0]+"\\u2013"+r[n][1]);e.querySelector(".teia-today-label").textContent="Hoje";e.querySelector(".teia-today-times").textContent=t.length?t.join(", "):"Encerrado";var open=isOpenAt({dias:dias},fechos,Date.now(),tz);e.classList.toggle("is-open",open);e.classList.toggle("is-closed",!t.length);e.querySelector(".teia-today-open").hidden=!open}catch(x){}}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",run):run()})();`;
+// F9: a closure with special hours (`horas`) shows and uses those hours that day. Only sites
+// with such a closure get this longer script; the others keep the plain one, byte for byte.
+const script = !hasSpecialHours(negocio?.fechos) ? plain : plain
+  .replace(`var isOpenAt=${isOpenAt.toString()};`, `var isOpenAt=${isOpenAtSpecial.toString()};`)
+  .replace("var shut=false;", "var shut=false,sp=null;")
+  .replace("day<=(c.ate||c.de))shut=true}var r=shut?[]:(dias[key]||[]);", "day<=(c.ate||c.de)){if(c.horas&&c.horas.length)sp=c.horas;else shut=true}}var r=shut?[]:(sp||dias[key]||[]);");
 ---
 
 {first && (

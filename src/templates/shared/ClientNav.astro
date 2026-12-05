@@ -1,0 +1,41 @@
+---
+/**
+ * The client's own menu (site.json `navegacao`, src/data/menu.js, SITE-CONTRACT 7b) in this
+ * site's own headers (Clássico, Editorial, Moderno): the <li>s of a bar's list, or of the
+ * phone panel's list. The kit's markup, so the kit's sub-menu script and styles work
+ * (MenuAssets.astro, via OwnMenuAssets.astro): an item with a sub-menu is a disclosure,
+ * <a class="site-nav-parent" role="button" aria-expanded aria-controls> with
+ * <ul class="site-nav-sub">; in the phone panel its links are listed under its name.
+ *
+ * Props: items (customMenu().items), phone (the phone panel's list), idPrefix (unique per
+ * header on the page: a preview build draws every design), from (the index of the first
+ * item, for a bar split in two).
+ */
+const { items = [], phone = false, idPrefix = "menu", from = 0 } = Astro.props;
+const subId = (i: number) => `${idPrefix}-${from + i}`;
+const caret = '<svg class="site-nav-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ext = (l: { external?: boolean }) => (l.external ? { target: "_blank", rel: "noopener" } : {});
+const cur = (l: { current?: boolean }) => (l.current ? { "aria-current": "page" } : {});
+---
+
+{phone
+  ? items.map((l) =>
+      l.children ? (
+        <li class="own-nav-group">
+          {l.own ? <a href={l.own.href} {...ext(l.own)} {...cur(l.own)}>{l.label}</a> : <span class="own-nav-group-label">{l.label}</span>}
+          <ul class="own-nav-phone-sub">{l.children.map((c) => <li><a href={c.href} {...ext(c)} {...cur(c)}>{c.label}</a></li>)}</ul>
+        </li>
+      ) : (
+        <li><a href={l.href} {...ext(l)} {...cur(l)}>{l.label}</a></li>
+      ),
+    )
+  : items.map((l, i) =>
+      l.children ? (
+        <li class="has-sub">
+          <a class="site-nav-parent" href={`#${subId(i)}`} role="button" aria-expanded="false" aria-controls={subId(i)}>{l.label}<Fragment set:html={caret} /></a>
+          <ul class="site-nav-sub" id={subId(i)}>{(l.own ? [l.own, ...l.children] : l.children).map((c) => <li><a href={c.href} {...ext(c)} {...cur(c)}>{c.label}</a></li>)}</ul>
+        </li>
+      ) : (
+        <li><a href={l.href} {...ext(l)} {...cur(l)}>{l.label}</a></li>
+      ),
+    )}

@@ -18,7 +18,9 @@
  * A hidden section (`oculta: true`) is left out of a live build. A section with an unknown
  * kind, a bad or repeated id, or past its kind's maximum is left out, with a build warning.
  *
- * Props: design (a recipe, src/designs/<id>.js).
+ * Props: design (a recipe, src/designs/<id>.js); file and seccoes (by default the home
+ * page's: the client's own pages, src/pages/[pagina].astro, pass theirs); required (by
+ * default true: false on the client's own pages, where no kind is required).
  */
 import aparencia from "../../content/aparencia.json";
 import home from "../../content/pages/home.json";
@@ -30,7 +32,7 @@ import { KINDS, PAGE_PATH, pageProblems, pageSections, sectionPath } from "../..
 import sectionsCss from "../../styles/sections.css?raw";
 import blocksCss from "../../styles/blocks.css?raw";
 
-const { design } = Astro.props;
+const { design, file = HOME, seccoes = home.seccoes, required = true } = Astro.props;
 // Every layout this site's components draw must be one page.js offers. page.js also offers
 // the kit's designs' layouts (src/designs/kit/); this site's designs draw one of those in
 // the design's own layout for the kind (layoutFor).
@@ -39,7 +41,6 @@ for (const k of KINDS.filter((k) => k.layouts.length > 1)) {
   const stray = Object.keys(LAYOUT_COMPONENTS[k.tipo] ?? {}).filter((id) => !offered.includes(id));
   if (stray.length) throw new Error(`src/designs/layouts.js draws ${k.tipo} layouts src/data/page.js does not offer: ${stray.join(", ")}`);
 }
-const seccoes = home.seccoes;
 const sections = pageSections(seccoes, { preview: cmsOn });
 const items = sections.map((s) => s.item);
 const locals = Astro.locals as Record<string, unknown>;
@@ -47,7 +48,7 @@ const locals = Astro.locals as Record<string, unknown>;
 // failed build.
 if (!locals.teiaPageChecked) {
   locals.teiaPageChecked = true;
-  for (const p of pageProblems(seccoes, `${HOME}#${PAGE_PATH}`)) console.warn(`[seccoes] ${p}`);
+  for (const p of pageProblems(seccoes, `${file}#${PAGE_PATH}`, { required })) console.warn(`[seccoes] ${p}`);
 }
 const drawn = sections.map(({ item, kind, id }) => {
   const layout = kind.layouts.length > 1 ? layoutFor(item, design.layouts) : kind.layouts[0]?.id;
@@ -60,7 +61,7 @@ const drawn = sections.map(({ item, kind, id }) => {
           "data-cms-section": id,
           "data-cms-section-type": item.tipo,
           "data-cms-layout": layout,
-          ...(kind.required ? { "data-cms-required": "" } : {}),
+          ...(required && kind.required ? { "data-cms-required": "" } : {}),
           ...(item.oculta === true ? { "data-cms-hidden": "", hidden: true } : {}),
         }
       : {}),
@@ -76,8 +77,8 @@ if (withCss) locals.teiaSectionsCss = true;
 {withCss && <style is:inline set:html={sectionsCss + blocksCss} />}
 {drawn.map(({ item, id, layout, Layout, extra, at }) =>
   Layout ? (
-    <Layout item={item} id={id} layout={layout} file={HOME} at={at} extra={extra} />
+    <Layout item={item} id={id} layout={layout} file={file} at={at} extra={extra} />
   ) : (
-    <ExtraSection item={item} file={HOME} at={at} id={id} extra={extra} sections={items} />
+    <ExtraSection item={item} file={file} at={at} id={id} extra={extra} sections={items} />
   ),
 )}

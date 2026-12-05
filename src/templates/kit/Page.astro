@@ -1,0 +1,21 @@
+---
+/**
+ * The kit's designs: a page of the client's own (src/pages/[pagina].astro, SITE-CONTRACT
+ * 6e), drawn with the kit's DesignPage in the design aparencia.json names (or `design`),
+ * its menu linking to the home page's sections. No kind is required on these pages.
+ *
+ * Props: file, seccoes, design (a recipe; by default the one aparencia.json names).
+ */
+import DesignPage from "../../components/page/DesignPage.astro";
+import Untag from "./Untag.astro";
+import aparencia from "../../content/aparencia.json";
+import home from "../../content/pages/home.json";
+import { designOf } from "../../designs/index.js";
+import { kitSections } from "./kit.js";
+
+const { file, seccoes } = Astro.props;
+const design = Astro.props.design ?? designOf(aparencia);
+---
+
+<Untag seccoes={seccoes}><DesignPage design={design} file={file} seccoes={kitSections(seccoes)} menuFrom={home.seccoes} home={false} required={false} /></Untag>
+<slot />

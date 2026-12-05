@@ -1,0 +1,56 @@
+---
+/**
+ * What this site's own headers (Clássico, Editorial, Moderno) need for the client's menu
+ * (site.json `navegacao`, ClientNav.astro), rendered only when there is one, so the
+ * automatic menu keeps its HTML byte for byte:
+ *
+ *   - the kit's menu styles and sub-menu script (src/components/page/MenuAssets.astro);
+ *   - the sub-menu panel and phone groups in these headers (the kit's panel rules are
+ *     written for its .site-header; Editorial and Moderno have their own header classes);
+ *   - the fit rule: the client's labels and number of items are free, so when the bar's
+ *     links do not fit on one row beside the brand and the buttons, the header
+ *     (`[data-own-menu]`) gets `.menu-collapsed` and shows its phone menu button instead
+ *     (each header's CSS says what that hides and shows). Checked on load, on resize and
+ *     when the fonts arrive.
+ *
+ * Props: script (the menu has a sub-menu: also the sub-menu script).
+ */
+import MenuAssets from "../../components/page/MenuAssets.astro";
+
+const { script = false } = Astro.props;
+const locals = Astro.locals as Record<string, unknown>;
+const first = !locals.teiaOwnMenu;
+locals.teiaOwnMenu = true;
+
+const CSS = `.own-nav{align-items:center}.own-nav > li{white-space:nowrap}.own-nav > li > a{display:inline-flex;align-items:center}
+.own-nav .site-nav-sub{display:none;position:absolute;z-index:60;top:calc(100% + 6px);left:50%;transform:translateX(-50%);min-width:220px;max-width:min(320px,calc(100vw - 32px));margin:0;padding:8px;list-style:none;background:var(--nav-card);color:var(--nav-ink);border:1px solid var(--hairline);border-radius:var(--radius-card);box-shadow:var(--shadow-card);text-align:left}
+.own-nav .site-nav-sub::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
+.own-nav > li.has-sub:first-child .site-nav-sub{left:0;transform:none}
+.own-nav > li.has-sub:last-child .site-nav-sub,.own-nav > li.has-sub:nth-last-child(2) .site-nav-sub{left:auto;right:0;transform:none}
+.own-nav .site-nav-sub li{display:block;white-space:normal}
+.own-nav .site-nav-sub a{display:block;padding:10px 12px;border-radius:var(--radius);background:none;color:var(--nav-ink);font-family:var(--font-body);font-weight:600;font-size:calc(15px * var(--fs-body,1));letter-spacing:normal;text-transform:none;text-decoration:none;white-space:normal;line-height:1.3}
+.own-nav .site-nav-sub a:is(:hover,:focus-visible){background:var(--nav-hover);color:var(--nav-ink)}
+.own-nav .site-nav-sub a[aria-current="page"]{text-decoration:underline;text-underline-offset:4px}
+.own-nav .site-nav-sub :focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.own-nav-group-label{display:block;padding:14px 4px 4px;color:var(--ink);opacity:.72;font-weight:700;font-size:calc(12.5px * var(--fs-body,1));letter-spacing:.08em;text-transform:uppercase}
+.own-nav-phone-sub{margin:0 0 6px 10px;padding:0 0 0 10px;list-style:none;border-left:2px solid var(--hairline)}
+.own-nav-phone-sub li{border:0!important}
+.own-nav-phone-sub a{overflow-wrap:anywhere}
+.ed-menu .own-nav-phone-sub a{padding:12px 0;font-size:calc(clamp(20px,5.5vw,26px) * var(--fs-head,1))}
+.mo-menu .own-nav-phone-sub a{padding:10px;font-size:calc(19px * var(--fs-head,1))}
+.site-header.menu-collapsed .main-nav,.ed-header.menu-collapsed .ed-nav,.mo-header.menu-collapsed .mo-nav{display:none}
+.site-header.menu-collapsed .hamburger{display:flex}
+.ed-header.menu-collapsed .ed-menu-btn,.mo-header.menu-collapsed .mo-menu-btn{display:inline-flex}
+.mo-header.menu-collapsed .mo-bar{grid-template-columns:auto 1fr;padding-left:14px}`;
+
+const FIT = `(function(){if(window.__teiaOwnMenuFit)return;window.__teiaOwnMenuFit=true;
+function over(a,b){return a.width>0&&b.width>0&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1}
+function fit(){document.querySelectorAll("[data-own-menu]").forEach(function(h){h.classList.remove("menu-collapsed");var row=h.querySelector("[data-own-menu-row]");if(!row||!row.offsetWidth)return;var bad=row.scrollWidth>row.clientWidth+1;h.querySelectorAll(".own-nav").forEach(function(u){if(u.offsetWidth&&u.scrollWidth>u.clientWidth+1)bad=true});var kids=[];row.querySelectorAll("[data-own-menu-part]").forEach(function(k){if(k.offsetWidth)kids.push(k.getBoundingClientRect())});for(var i=0;i<kids.length&&!bad;i++)for(var j=i+1;j<kids.length;j++)if(over(kids[i],kids[j])){bad=true;break}if(bad)h.classList.add("menu-collapsed")})}
+var t;function later(){cancelAnimationFrame(t);t=requestAnimationFrame(fit)}
+if(document.readyState==="loading")addEventListener("DOMContentLoaded",fit);else fit();
+addEventListener("resize",later);addEventListener("load",later);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later)})();`;
+---
+
+<MenuAssets script={script} />
+{first && <style is:inline set:html={CSS} />}
+{first && <script is:inline set:html={FIT} />}

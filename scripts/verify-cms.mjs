@@ -7,7 +7,7 @@
  *
  * Builds the site normally and with CMS_PREVIEW=1 (`npx astro build --outDir ...`), then:
  *   1. the live build carries no CMS tags (any data-cms* attribute, data-cms-profile
- *      included, and #cms-appearance);
+ *      included, #cms-appearance and #cms-capabilities);
  *   2. the preview build carries tags, and every tagged value equals its JSON value:
  *      text (data-cms), image src and alt (data-cms-img / data-cms-alt), and the
  *      appearance manifest's values;
@@ -113,7 +113,7 @@ const failures = [];
 const fail = (file, message) => failures.push(`${path.relative(root, file)}: ${message}`);
 
 // 1. Live HTML carries no CMS tags.
-const TAGS = /\sdata-cms[\w-]*\s*=|id\s*=\s*"cms-appearance"/;
+const TAGS = /\sdata-cms[\w-]*\s*=|id\s*=\s*"cms-(appearance|capabilities)"/;
 for (const file of htmlFiles(live)) {
   const html = readFileSync(file, "utf8");
   const m = html.match(TAGS);
@@ -123,6 +123,7 @@ for (const file of htmlFiles(live)) {
 // 2-4. Preview tags match their JSON.
 const counts = { text: 0, image: 0, alt: 0, list: 0, buttons: 0, appearance: 0, sections: 0 };
 const seen = new Set();
+const capabilities = new Set();
 const check = (file, kind, key, actual) => {
   const id = `${kind}|${key}|${actual}`;
   if (seen.has(id)) return;
@@ -193,6 +194,30 @@ for (const file of htmlFiles(preview)) {
       fail(file, "the #cms-appearance manifest is not valid JSON");
     }
   }
+  // What the site can do (contract 4b/6e): { version, features: { name: {…} } }.
+  const caps = html.match(/<script\b[^>]*\bid\s*=\s*"cms-capabilities"[^>]*>([\s\S]*?)<\/script>/i);
+  if (caps) {
+    let list = null;
+    try {
+      list = JSON.parse(caps[1]);
+    } catch {
+      list = null;
+    }
+    const features = list && typeof list === "object" && !Array.isArray(list) ? list.features : null;
+    if (!features || typeof features !== "object" || Array.isArray(features)) fail(file, "the #cms-capabilities manifest has no features object");
+    else for (const c of Object.keys(features)) capabilities.add(c);
+  }
+}
+// Notices (contract 2d): avisos.json, when there, parses and is an object.
+const AVISOS = "src/content/avisos.json";
+if (existsSync(path.join(root, AVISOS))) {
+  try {
+    const a = JSON.parse(readFileSync(path.join(root, AVISOS), "utf8"));
+    if (!a || typeof a !== "object" || Array.isArray(a)) failures.push(`${AVISOS}: not a JSON object`);
+  } catch {
+    failures.push(`${AVISOS}: does not parse`);
+  }
+  if (!capabilities.has("avisos")) failures.push(`${AVISOS} is there but the preview's #cms-capabilities does not list "avisos" (src/data/capabilities.js)`);
 }
 if (previewTags === 0) failures.push("the preview build carries no data-cms tags: is CMS_PREVIEW=1 read by cms.js?");
 

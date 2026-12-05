@@ -37,6 +37,11 @@
  * page order, labelled by textos.json `menu.<tipo>` (a kind without a label is left out).
  * On phones the menu is a disclosure (<details>), so it works without JavaScript.
  *
+ * The client's own menu (site.json `navegacao`, src/data/menu.js, SITE-CONTRACT 7b), when
+ * there is one, replaces those links: items to any destination, one level of sub-menus
+ * (disclosures, MenuAssets.astro) and optionally its own header button. The phone menu
+ * lists each sub-menu under its item's name. Without it the header is drawn as before.
+ *
  * Props: design, sections (pageSections of the home page), home (true on the home page).
  */
 import Buttons from "../Buttons.astro";
@@ -50,6 +55,8 @@ import negocio from "../../content/negocio.json";
 import { cms, cmsProfile, TEXTOS } from "../../data/cms.js";
 import { initials } from "../../data/blocks.js";
 import { publicAddress } from "../../data/negocio.js";
+import { customMenu } from "../../data/menu.js";
+import MenuAssets from "./MenuAssets.astro";
 
 const { design, sections = [], home = true } = Astro.props;
 const style = design.cabecalho;
@@ -64,6 +71,13 @@ const links = sections
 const buttons = textos.cabecalho?.botoes || [];
 const place = style === "pousada" || style === "legenda" ? publicAddress(negocio) : null;
 const contactId = sections.find(({ kind }) => kind.tipo === "contactos")?.id ?? "contactos";
+// The client's menu (null: the automatic links above). Sub-menu ids are unique per design,
+// since a preview build draws every design on one page.
+const custom = customMenu(Astro.url.pathname);
+const subId = (i: number) => `menu-${design.id}-${i}`;
+const caret = '<svg class="site-nav-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ext = (l: { external?: boolean }) => (l.external ? { target: "_blank", rel: "noopener" } : {});
+const cur = (l: { current?: boolean }) => (l.current ? { "aria-current": "page" } : {});
 ---
 
 <header class:list={["site-header", `site-header--${style}`]}>
@@ -79,17 +93,45 @@ const contactId = sections.find(({ kind }) => kind.tipo === "contactos")?.id ?? 
         : <span class="brand-name" {...cmsProfile("identidade.nome")}>{nome}</span>}
     </a>
     {style === "mare" && <HeaderMare contactHref={`${home ? "" : "/"}#${contactId}`} />}
-    {links.length > 0 && (
+    {custom && custom.items.length > 0 && (
+      <nav class="site-nav" aria-label="Principal">
+        <ul class="site-nav-links">
+          {custom.items.map((l, i) => l.children
+            ? <li class="has-sub"><a class="site-nav-parent" href={`#${subId(i)}`} role="button" aria-expanded="false" aria-controls={subId(i)}>{l.label}<Fragment set:html={caret} /></a><ul class="site-nav-sub" id={subId(i)}>{(l.own ? [l.own, ...l.children] : l.children).map((c) => <li><a href={c.href} {...ext(c)} {...cur(c)}>{c.label}</a></li>)}</ul></li>
+            : <li><a href={l.href} {...ext(l)} {...cur(l)}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+    )}
+    {!custom && links.length > 0 && (
       <nav class="site-nav" aria-label="Principal">
         <ul class="site-nav-links">
           {links.map((l) => <li><a href={l.href} {...cms(TEXTOS, `menu.${l.tipo}`)}>{l.label}</a></li>)}
         </ul>
       </nav>
     )}
-    <div class="site-header-cta">
-      <Buttons file={TEXTOS} path="cabecalho.botoes" items={buttons} />
-    </div>
-    {links.length > 0 && (
+    {custom && custom.button !== undefined ? (
+      <div class="site-header-cta">
+        {custom.button && <a class="btn btn-primary" href={custom.button.href} {...ext(custom.button)}>{custom.button.label}</a>}
+      </div>
+    ) : (
+      <div class="site-header-cta">
+        <Buttons file={TEXTOS} path="cabecalho.botoes" items={buttons} />
+      </div>
+    )}
+    {custom && custom.items.length > 0 && (
+      <details class="site-nav-menu">
+        <summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg><span {...cms(TEXTOS, "menu.abrir")}>{menu.abrir}</span></summary>
+        <nav aria-label="Principal (telemóvel)">
+          <ul>
+            {custom.items.map((l) => l.children
+              ? <li>{l.own ? <a href={l.own.href} {...ext(l.own)} {...cur(l.own)}>{l.label}</a> : <span class="site-nav-menu-group">{l.label}</span>}<ul class="site-nav-menu-sub">{l.children.map((c) => <li><a href={c.href} {...ext(c)} {...cur(c)}>{c.label}</a></li>)}</ul></li>
+              : <li><a href={l.href} {...ext(l)} {...cur(l)}>{l.label}</a></li>)}
+          </ul>
+        </nav>
+      </details>
+    )}
+    {custom && <MenuAssets script={custom.items.some((l) => l.children)} />}
+    {!custom && links.length > 0 && (
       <details class="site-nav-menu">
         <summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg><span {...cms(TEXTOS, "menu.abrir")}>{menu.abrir}</span></summary>
         <nav aria-label="Principal (telemóvel)">

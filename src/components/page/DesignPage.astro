@@ -7,7 +7,9 @@
  * Props: design (a recipe from src/designs), file (the page's content file), seccoes (its
  * section list), menuFrom (the list the header's menu links to, by default seccoes: other
  * pages pass the home page's), home (true on the home page; menu links are then #id, else
- * /#id). Content in the slot follows the sections (a blog post's article).
+ * /#id), required (by default `home`: whether kinds marked `required` are, so the client's
+ * own pages may drop the contacts). Content in the slot follows the sections (a blog post's
+ * article).
  */
 import Header from "./Header.astro";
 import Footer from "./Footer.astro";
@@ -40,7 +42,7 @@ import "../../styles/layouts/numeros-contadores.css";
 import "../../styles/layouts/header-arraial.css";
 import "../../styles/layouts/numeros-selos.css";
 
-const { design, file, seccoes = [], menuFrom = seccoes, home = true } = Astro.props;
+const { design, file, seccoes = [], menuFrom = seccoes, home = true, required = home } = Astro.props;
 const sections = pageSections(seccoes, { preview: cmsOn });
 const menu = menuFrom === seccoes ? sections : pageSections(menuFrom);
 // Like a broken button destination: a warning in the build log, once per page, never a
@@ -48,13 +50,13 @@ const menu = menuFrom === seccoes ? sections : pageSections(menuFrom);
 const locals = Astro.locals as Record<string, unknown>;
 if (file && !locals.teiaPageChecked) {
   locals.teiaPageChecked = true;
-  for (const p of pageProblems(seccoes, `${file}#${PAGE_PATH}`)) console.warn(`[seccoes] ${p}`);
+  for (const p of pageProblems(seccoes, `${file}#${PAGE_PATH}`, { required })) console.warn(`[seccoes] ${p}`);
 }
 ---
 
 <Header design={design} sections={menu} home={home} />
 <main id="conteudo" {...(cmsOn && file ? { "data-cms-sections": `${file}#${PAGE_PATH}` } : {})}>
-  {sections.map((s, i) => <Section item={s.item} kind={s.kind} design={design} file={file} first={i === 0} sections={sections} />)}
+  {sections.map((s, i) => <Section item={s.item} kind={s.kind} design={design} file={file} first={i === 0} sections={sections} required={required} />)}
   <slot />
 </main>
 <Footer design={design} />

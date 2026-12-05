@@ -1,0 +1,23 @@
+---
+/**
+ * CMS preview builds only (astro.config.mjs points @template here when CMS_PREVIEW=1):
+ * every template's page of the client's own (src/pages/[pagina].astro), each in its own
+ * <div data-cms-template>, so the CMS can switch templates live. The slot (the page
+ * manifest) comes once, after them. See ../registry.js.
+ */
+import Switch from "./Switch.astro";
+import Classico from "../classico/Page.astro";
+import Editorial from "../editorial/Page.astro";
+import Moderno from "../moderno/Page.astro";
+import Kit from "../kit/Page.astro";
+import { KIT } from "../../designs/index.js";
+
+const { file, seccoes } = Astro.props;
+---
+
+<Switch />
+<div data-cms-template="classico"><Classico file={file} seccoes={seccoes} /></div>
+<div data-cms-template="editorial"><Editorial file={file} seccoes={seccoes} /></div>
+<div data-cms-template="moderno"><Moderno file={file} seccoes={seccoes} /></div>
+{KIT.map((design) => <div data-cms-template={design.id}><Kit design={design} file={file} seccoes={seccoes} /></div>)}
+<slot />

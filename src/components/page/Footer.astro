@@ -7,6 +7,8 @@
  *             compact dark footer
  * Every style ends with the legal lines and the Livro de Reclamações link (LegalFooter),
  * all from the business profile (negocio.json, SITE-CONTRACT 2c).
+ * The client's own columns of links and short note (site.json `rodape`, src/data/menu.js,
+ * SITE-CONTRACT 7b) are added to any style; without them the footer is drawn as before.
  *
  * Props: design.
  */
@@ -18,6 +20,8 @@ import LegalFooter from "../LegalFooter.astro";
 import { cms, cmsProfile, TEXTOS } from "../../data/cms.js";
 import { contact } from "../../data/destinations.js";
 import { PRIVACY_URL } from "../../data/forms.js";
+import { customFooter } from "../../data/menu.js";
+import MenuAssets from "./MenuAssets.astro";
 
 const { design } = Astro.props;
 const style = design.rodape;
@@ -26,6 +30,9 @@ const descricao = String(negocio?.identidade?.descricao || "").trim();
 const rodape = (textos.rodape || {}) as Record<string, string>;
 const phone = String(negocio?.contactos?.telefone || "").trim();
 const privacy = /^(https:\/\/|\/(?!\/))/.test(PRIVACY_URL) ? PRIVACY_URL : undefined;
+// The client's footer links and note (site.json `rodape`, src/data/menu.js); null: none.
+const custom = customFooter(Astro.url.pathname);
+const columns = custom?.columns ?? [];
 ---
 
 <footer class:list={["site-footer", `site-footer--${style}`]}>
@@ -37,7 +44,7 @@ const privacy = /^(https:\/\/|\/(?!\/))/.test(PRIVACY_URL) ? PRIVACY_URL : undef
       </div>
     </div>
   )}
-  <div class="container site-footer-inner">
+  <div class:list={["container site-footer-inner", columns.length > 0 && "has-links"]}>
     <div class="site-footer-about">
       <p class="site-footer-name" {...cmsProfile("identidade.nome")}>{nome}</p>
       {descricao && style !== "banda" && <p class="site-footer-desc" {...cmsProfile("identidade.descricao")}>{descricao}</p>}
@@ -55,8 +62,18 @@ const privacy = /^(https:\/\/|\/(?!\/))/.test(PRIVACY_URL) ? PRIVACY_URL : undef
       </div>
     )}
     {style === "discreto" && <ContactDetails negocio={negocio} hours={false} areas={false} class="site-footer-inline" />}
+    {columns.map((c) => (
+      <nav class="site-footer-col" aria-label={c.title || "Ligações"}>
+        {c.title && <p class="site-footer-title">{c.title}</p>}
+        <ul class="site-footer-links">
+          {c.links.map((l) => <li><a href={l.href} target={l.external ? "_blank" : undefined} rel={l.external ? "noopener" : undefined} aria-current={l.current ? "page" : undefined}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+    ))}
   </div>
+  {custom && <MenuAssets />}
   <div class="container site-footer-legal">
+    {custom?.note && <p class="site-footer-note">{custom.note}</p>}
     <LegalFooter negocio={negocio} privacyHref={privacy} privacyLabel={rodape.privacidade} />
     <p class="site-footer-rights" {...cms(TEXTOS, "rodape.direitos")}>{rodape.direitos}</p>
   </div>

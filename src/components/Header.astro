@@ -2,6 +2,9 @@
 import { nav, site, textos } from "../data/site.js";
 import { cms, SITE, TEXTOS } from "../data/cms.js";
 import Buttons from "./Buttons.astro";
+import { customMenu } from "../data/menu.js";
+import ClientNav from "../templates/shared/ClientNav.astro";
+import OwnMenuAssets from "../templates/shared/OwnMenuAssets.astro";
 
 /**
  * `prefix` is "" on the homepage (plain #anchors) and "/" on sub-pages, where
@@ -9,10 +12,57 @@ import Buttons from "./Buttons.astro";
  * `mobileCta` adds the "Contacte-nos" button inside the mobile panel. Every
  * page sets it: the header CTA is hidden on phones and the menu has no
  * Contactos link.
+ *
+ * The client's own menu (site.json `navegacao`, src/data/menu.js, SITE-CONTRACT 7b), when
+ * there is one, replaces the links (ClientNav) and, if it says so, the button; without it
+ * the header is drawn exactly as before.
  */
 const { prefix = "", homeHref = "#topo", mobileCta = false } = Astro.props;
+const custom = customMenu(Astro.url.pathname);
+const customButton = custom && custom.button !== undefined;
+const ext = (l) => (l?.external ? { target: "_blank", rel: "noopener" } : {});
 ---
 
+{custom ? (
+<header class="site-header" id="site-header" data-own-menu>
+  <div class="container" data-own-menu-row>
+    <a class="brand" href={homeHref} aria-label="Bloco de Notas, página inicial" data-own-menu-part>
+      <img src="/img/logo.png" width="42" height="42" alt="" loading="eager" />
+      <span class="brand-word"
+        ><strong {...cms(SITE, "shortName")}>{site.shortName}</strong><span {...cms(SITE, "tagline")}>{site.tagline}</span></span
+      >
+    </a>
+    {custom.items.length > 0 && (
+      <nav class="main-nav" aria-label="Navegação principal" data-own-menu-part>
+        <ul class="site-nav-links own-nav"><ClientNav items={custom.items} idPrefix="menu-classico" /></ul>
+      </nav>
+    )}
+    <div class="header-actions" data-own-menu-part>
+      {customButton
+        ? custom.button && <a class="btn btn-primary header-cta" href={custom.button.href} {...ext(custom.button)}>{custom.button.label}</a>
+        : <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} extraClass="header-cta" />}
+      <button
+        class="hamburger"
+        id="navToggle"
+        aria-expanded="false"
+        aria-controls="mobilePanel"
+        aria-label="Abrir menu de navegação"
+      >
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="mobile-panel" id="mobilePanel">
+  <ul><ClientNav items={custom.items} phone /></ul>
+  {
+    mobileCta && (customButton
+      ? custom.button && <a class="btn btn-primary btn-block" href={custom.button.href} {...ext(custom.button)}>{custom.button.label}</a>
+      : <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} extraClass="btn-block" />)
+  }
+</div>
+<OwnMenuAssets script={custom.items.some((l) => l.children)} />
+) : (
 <header class="site-header" id="site-header">
   <div class="container">
     <a class="brand" href={homeHref} aria-label="Bloco de Notas, página inicial">
@@ -62,6 +112,7 @@ const { prefix = "", homeHref = "#topo", mobileCta = false } = Astro.props;
     )
   }
 </div>
+)}
 
 <script>
   const header = document.getElementById("site-header");
@@ -214,8 +265,7 @@ const { prefix = "", homeHref = "#topo", mobileCta = false } = Astro.props;
     .hamburger {
       display: flex;
     }
-  }
-  @media (max-width: 600px) {
+  }  @media (max-width: 600px) {
     .btn.header-cta {
       display: none;
     }

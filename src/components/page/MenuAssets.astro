@@ -1,0 +1,70 @@
+---
+/**
+ * The client's menu and footer links' styles (src/styles/menu.css) and the sub-menu
+ * script, inlined once per page and only on a page that draws them (Header.astro and
+ * Footer.astro render this when site.json has `navegacao` or `rodape`), so a site with
+ * the automatic menu keeps its HTML and stylesheet byte for byte.
+ *
+ * The sub-menus are disclosures (WAI-ARIA disclosure navigation): the item is a control
+ * with aria-expanded and aria-controls. Click, Enter or Space opens and closes it, Escape
+ * closes it and returns focus to the item, a click elsewhere or focus leaving closes it,
+ * and the mouse opens it on hover. Without JavaScript the CSS opens it on hover and focus.
+ *
+ * Props: script (also inline the sub-menu script: the header has a sub-menu).
+ */
+import menuCss from "../../styles/menu.css?raw";
+
+const { script = false } = Astro.props;
+const locals = Astro.locals as Record<string, unknown>;
+const withCss = !locals.teiaMenuCss;
+if (withCss) locals.teiaMenuCss = true;
+const withScript = script && !locals.teiaMenuScript;
+if (withScript) locals.teiaMenuScript = true;
+---
+
+{withCss && <style is:inline set:html={menuCss} />}
+{withScript && (
+  <script is:inline>
+    (() => {
+      if (window.__teiaSubmenu) return;
+      window.__teiaSubmenu = true;
+      const items = () => document.querySelectorAll(".site-nav-links > li.has-sub");
+      const set = (li, open) => {
+        const control = li.querySelector(":scope > .site-nav-parent");
+        li.classList.toggle("is-open", open);
+        if (control) control.setAttribute("aria-expanded", open ? "true" : "false");
+      };
+      const closeAll = (except) => items().forEach((li) => li !== except && li.classList.contains("is-open") && set(li, false));
+      const init = () => {
+        document.querySelectorAll(".site-nav-links").forEach((ul) => ul.setAttribute("data-js", ""));
+        items().forEach((li) => {
+          if (li.dataset.ready) return;
+          li.dataset.ready = "1";
+          const control = li.querySelector(":scope > .site-nav-parent");
+          if (!control) return;
+          let timer;
+          control.addEventListener("click", (e) => {
+            e.preventDefault();
+            // A click on an item the mouse just opened keeps it open.
+            const hovered = li.dataset.hover === "1";
+            li.dataset.hover = "";
+            const open = hovered || !li.classList.contains("is-open");
+            closeAll(li);
+            set(li, open);
+          });
+          control.addEventListener("keydown", (e) => {
+            if (e.key === " " || e.key === "Spacebar") { e.preventDefault(); control.click(); }
+          });
+          li.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && li.classList.contains("is-open")) { set(li, false); control.focus(); }
+          });
+          li.addEventListener("focusout", (e) => { if (!li.contains(e.relatedTarget)) set(li, false); });
+          li.addEventListener("mouseenter", () => { clearTimeout(timer); if (matchMedia("(hover: hover)").matches && !li.classList.contains("is-open")) { closeAll(li); set(li, true); li.dataset.hover = "1"; } });
+          li.addEventListener("mouseleave", () => { clearTimeout(timer); if (matchMedia("(hover: hover)").matches) timer = setTimeout(() => { li.dataset.hover = ""; if (!li.contains(document.activeElement)) set(li, false); }, 250); });
+        });
+      };
+      document.addEventListener("click", (e) => { if (!e.target.closest || !e.target.closest(".site-nav-links > li.has-sub")) closeAll(null); });
+      if (document.readyState === "loading") addEventListener("DOMContentLoaded", init); else init();
+    })();
+  </script>
+)}

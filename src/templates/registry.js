@@ -26,6 +26,12 @@
  *   Home.astro     the homepage between <body> and the manifests: header, main, footer
  *   Header.astro   the header of every other page (props: prefix, homeHref, mobileCta)
  *   Footer.astro   the footer of every other page (props: prefix, homeHref, rating)
+ *   Page.astro     a page of the client's own (src/pages/[pagina].astro, SITE-CONTRACT 6e):
+ *                  header, the page's sections, footer (props: file, seccoes)
+ *
+ * The headers and footers draw the client's menu and footer links (site.json `navegacao`
+ * and `rodape`, src/data/menu.js) when there are any (src/templates/shared/ClientNav.astro,
+ * OwnMenuAssets.astro, ClientFooterCols.astro); without them, the automatic menu.
  *
  * The kit's designs (src/designs/kit/, copied from the Teialoom site kit by its
  * sync-designs script) have no folder of their own: they share src/templates/kit/, which

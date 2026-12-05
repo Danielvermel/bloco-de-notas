@@ -15,9 +15,10 @@
 import { cmsOn } from "../../data/cms.js";
 import { ID_PATTERN, PAGE_PATH, kindsManifest, sectionIds } from "../../data/page.js";
 
-const { file, seccoes = [] } = Astro.props;
+// required: false on the client's own pages (src/pages/[pagina].astro): no kind is required there.
+const { file, seccoes = [], required = true } = Astro.props;
 const manifest = cmsOn
-  ? { version: 1, file, path: PAGE_PATH, key: "id", idPattern: ID_PATTERN.source, ids: sectionIds(seccoes), kinds: kindsManifest() }
+  ? { version: 1, file, path: PAGE_PATH, key: "id", idPattern: ID_PATTERN.source, ids: sectionIds(seccoes), kinds: kindsManifest({ required }) }
   : null;
 ---
 

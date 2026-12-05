@@ -1,0 +1,98 @@
+---
+/**
+ * Notices (Teialoom F9, SITE-CONTRACT.md 2d): the announcement bar above the header and
+ * one pop-up, from src/content/avisos.json, plus the bar notices of closures marked
+ * `aviso` in negocio.json. Put it once in the layout, first thing in <body> after the
+ * skip link.
+ *
+ * A static site has no server to switch notices on and off, so:
+ *   - at build time, only notices not over yet are drawn; a bar is drawn `hidden` unless
+ *     its dates include the build's date;
+ *   - a few lines of inline script, run right after them (before the page is painted),
+ *     show the first bar whose dates include the visitor's today on the business's clock
+ *     and hide the rest. Nothing is reserved for a hidden bar: no layout shift.
+ *   - the pop-up is a <dialog>, opened with showModal() once the page has loaded when its
+ *     dates include today and it was not shown before in this browser tab
+ *     (sessionStorage, no cookies). The browser keeps focus inside it and Esc closes it;
+ *     a click outside closes it too. It animates in only without reduced motion.
+ *
+ * With no avisos.json and no closure marked `aviso` it renders nothing at all: no markup,
+ * style or script, so older sites build byte for byte as before. Colours come from the
+ * design's variables in pairs every design is contrast-checked for (appearance.config.js
+ * CONTRAST_CHECKS): info = titles on the soft section background, aviso = titles on the
+ * light accent (a dark design like Pixel names its heading colour for text on the accent
+ * --ink-on-accent, used first), festivo = footer text on the footer.
+ */
+import negocio from "../content/negocio.json";
+import { barCandidates, isWithin, popupKey, popupOf } from "../data/avisos.js";
+import { timeZoneFor, todayIn } from "../data/negocio.js";
+
+const files = import.meta.glob("../content/avisos.json", { eager: true }) as Record<string, { default: unknown }>;
+const avisos = (Object.values(files)[0]?.default ?? null) as Record<string, unknown> | null;
+const timeZone = timeZoneFor(negocio);
+const today = todayIn(timeZone);
+const bars = barCandidates(avisos, negocio, today);
+const popup = popupOf(avisos, today);
+const shown = bars.findIndex((b) => isWithin(b, today));
+const any = bars.length > 0 || popup !== null;
+const attr = (v: string) => v || undefined;
+
+const SCRIPT = `(function(){var d;try{var p={};new Intl.DateTimeFormat("en-GB",{timeZone:${JSON.stringify(timeZone)},year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});d=p.year+"-"+p.month+"-"+p.day}catch(e){d=new Date().toISOString().slice(0,10)}
+function on(el){var a=el.getAttribute("data-de"),b=el.getAttribute("data-ate");return(!a||a<=d)&&(!b||b>=d)}
+var bars=document.querySelectorAll(".aviso-barra"),done=false;for(var i=0;i<bars.length;i++){var ok=!done&&on(bars[i]);bars[i].hidden=!ok;if(ok)done=true}
+var dlg=document.querySelector("dialog.aviso-popup");if(!dlg||typeof dlg.showModal!=="function"||!on(dlg))return;
+var k=dlg.getAttribute("data-key"),seen=null;try{seen=sessionStorage.getItem(k)}catch(e){}if(seen)return;
+dlg.addEventListener("click",function(e){var t=e.target;if(t===dlg||(t.closest&&t.closest("a")))dlg.close()});
+function open(){if(dlg.open)return;try{sessionStorage.setItem(k,"1")}catch(e){}dlg.showModal()}
+if(document.readyState==="complete")open();else addEventListener("load",open)})();`;
+
+const CSS = `.aviso-barra{position:relative;z-index:51;font-family:var(--font-body);font-size:calc(15px * var(--fs-body,1));line-height:1.45}
+.aviso-barra[hidden]{display:none!important}
+.aviso-barra-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 16px;padding-block:6px;text-align:center}
+.aviso-barra p{margin:0;padding-block:6px;min-width:0;max-width:100%;overflow-wrap:anywhere;font-weight:600}
+.aviso-barra a{display:inline-flex;align-items:center;min-height:44px;padding-inline:6px;color:inherit;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;overflow-wrap:anywhere}
+.aviso-barra a:focus-visible{outline:3px solid currentColor;outline-offset:-3px;border-radius:4px}
+.aviso--info{background:var(--mint);color:var(--ink)}
+.aviso--aviso{background:var(--yellow-soft);color:var(--ink-on-accent,var(--ink))}
+.aviso--festivo{background:var(--teal-900);color:var(--footer-text);box-shadow:inset 0 -3px 0 var(--yellow)}
+.aviso-popup{width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:var(--radius-card,16px);background:var(--card,#fff);color:var(--ink);box-shadow:0 30px 80px -30px rgba(var(--teal-900-rgb),.6);overflow:auto}
+.aviso-popup::backdrop{background:rgba(var(--teal-900-rgb),.55)}
+.aviso-popup-band{height:8px}
+.aviso-popup.aviso--info{background:var(--card,#fff)}.aviso-popup.aviso--info .aviso-popup-band{background:var(--teal)}
+.aviso-popup.aviso--aviso{background:var(--card,#fff)}.aviso-popup.aviso--aviso .aviso-popup-band{background:var(--yellow)}
+.aviso-popup.aviso--festivo{background:var(--teal-900);color:var(--footer-text);box-shadow:none}.aviso-popup.aviso--festivo .aviso-popup-band{background:var(--yellow)}
+.aviso-popup-body{position:relative;padding:22px 24px 24px}
+.aviso-popup h2{margin:0 48px 10px 0;font-family:var(--font-head);font-size:calc(24px * var(--fs-head,1));line-height:1.2;color:inherit;overflow-wrap:anywhere}
+.aviso-popup p{margin:0 0 20px;font-size:calc(16px * var(--fs-body,1));line-height:1.55;overflow-wrap:anywhere;white-space:pre-line}
+.aviso-popup.aviso--festivo .btn-primary{background:var(--footer-text);color:var(--teal-900)}
+.aviso-popup-close{position:absolute;top:10px;right:10px;display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+.aviso-popup-close:hover{background:rgba(var(--shade-rgb),.1)}
+.aviso-popup-close:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
+@media (prefers-reduced-motion:no-preference){.aviso-popup[open]{animation:aviso-in .22s ease-out}.aviso-popup[open]::backdrop{animation:aviso-fade .22s ease-out}}
+@keyframes aviso-in{from{opacity:0;transform:translateY(12px) scale(.98)}}
+@keyframes aviso-fade{from{opacity:0}}`;
+---
+
+{any && <style is:inline set:html={CSS} />}
+{bars.map((b, i) => (
+  <aside class:list={["aviso-barra", `aviso--${b.estilo}`]} aria-label="Aviso" data-de={attr(b.de)} data-ate={attr(b.ate)} hidden={i !== shown}>
+    <div class="container aviso-barra-inner">
+      <p>{b.texto}</p>
+      {b.link && <a href={b.link.url}>{b.link.texto}</a>}
+    </div>
+  </aside>
+))}
+{popup && (
+  <dialog class:list={["aviso-popup", `aviso--${popup.estilo}`]} aria-labelledby={popup.titulo ? "aviso-popup-titulo" : undefined} aria-label={popup.titulo ? undefined : "Aviso"} aria-describedby={popup.texto ? "aviso-popup-texto" : undefined} data-de={attr(popup.de)} data-ate={attr(popup.ate)} data-key={popupKey(popup)}>
+    <div class="aviso-popup-band" aria-hidden="true"></div>
+    <div class="aviso-popup-body">
+      <form method="dialog">
+        <button class="aviso-popup-close" type="submit" aria-label="Fechar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg></button>
+      </form>
+      {popup.titulo && <h2 id="aviso-popup-titulo">{popup.titulo}</h2>}
+      {popup.texto && <p id="aviso-popup-texto">{popup.texto}</p>}
+      {popup.botao && <a class="btn btn-primary" href={popup.botao.url}>{popup.botao.texto}</a>}
+    </div>
+  </dialog>
+)}
+{any && <script is:inline set:html={SCRIPT} />}

@@ -120,12 +120,39 @@ export const upcomingClosures = (fechos, today, limit = 3) =>
     .sort((a, b) => (a.de < b.de ? -1 : a.de > b.de ? 1 : 0))
     .slice(0, limit);
 
-/** "24/12/2026", or "24/12/2026 a 26/12/2026" ("to" in English), then ": reason" when given. */
+/** A closure's special hours (`horas`, F9) as valid [opens, closes] pairs; [] when closed all day. */
+const specialRanges = (f) => (Array.isArray(f?.horas) ? f.horas : []).filter((r) => Array.isArray(r) && HHMM.test(r[0]) && (HHMM.test(r[1]) || r[1] === "24:00"));
+
+/**
+ * "24/12/2026", or "24/12/2026 a 26/12/2026" ("to" in English), then the special hours in
+ * brackets when the closure has them (F9: "24/12/2026 (10:00–13:00)"), then ": reason".
+ */
 export const closureLabel = (f, lang = "pt") => {
   const d = (iso) => iso.split("-").reverse().join("/");
   const end = ISO_DATE.test(f?.ate) && f.ate !== f.de ? f.ate : null;
-  const range = end ? `${d(f.de)}${lang === "en" ? " to " : " a "}${d(end)}` : d(f.de);
+  let range = end ? `${d(f.de)}${lang === "en" ? " to " : " a "}${d(end)}` : d(f.de);
+  const hours = specialRanges(f);
+  if (hours.length) range += ` (${hours.map((r) => `${r[0]}–${r[1]}`).join(", ")})`;
   return clean(f?.motivo) ? `${range}: ${clean(f.motivo)}` : range;
+};
+
+/**
+ * schema.org specialOpeningHoursSpecification for the closures (F9): a day closed is
+ * opens = closes = "00:00" (Google's way of saying closed), special hours one entry per
+ * range, each with validFrom and validThrough. With `today`, closures over by then are
+ * left out.
+ */
+export const specialOpeningHoursSpec = (fechos, today) => {
+  const out = [];
+  for (const f of Array.isArray(fechos) ? fechos : []) {
+    if (!f || !ISO_DATE.test(f.de)) continue;
+    const end = ISO_DATE.test(f.ate) && f.ate >= f.de ? f.ate : f.de;
+    if (today && end < today) continue;
+    const ranges = specialRanges(f);
+    if (!ranges.length) out.push({ "@type": "OpeningHoursSpecification", validFrom: f.de, validThrough: end, opens: "00:00", closes: "00:00" });
+    for (const r of ranges) out.push({ "@type": "OpeningHoursSpecification", validFrom: f.de, validThrough: end, opens: r[0], closes: r[1] });
+  }
+  return out;
 };
 
 /**
@@ -175,6 +202,58 @@ export function isOpenAt(set, fechos, now, timeZone) {
   return false;
 }
 
+/** Whether any closure has special hours (`horas`, F9) rather than closing all day. */
+export const hasSpecialHours = (fechos) => (Array.isArray(fechos) ? fechos : []).some((f) => f && Array.isArray(f.horas) && f.horas.length > 0);
+
+/**
+ * isOpenAt for closures with special hours (F9): a closure with `horas` replaces that day's
+ * usual ranges instead of closing it. Same rules as isOpenAt (self-contained, plain loops).
+ * Hours.astro and Today.astro inline this one only when some closure has `horas`, so pages
+ * of sites without them stay byte for byte as before.
+ */
+export function isOpenAtSpecial(set, fechos, now, timeZone) {
+  var p = {};
+  var parts = new Intl.DateTimeFormat("en-GB", { timeZone: timeZone, year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(now));
+  for (var i = 0; i < parts.length; i++) p[parts[i].type] = parts[i].value;
+  var keys = ["dom", "seg", "ter", "qua", "qui", "sex", "sab"];
+  var wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday);
+  if (wd < 0) return false;
+  var mins = (Number(p.hour) % 24) * 60 + Number(p.minute);
+  var today = p.year + "-" + p.month + "-" + p.day;
+  var yesterday = new Date(Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day) - 1)).toISOString().slice(0, 10);
+  var closedToday = false;
+  var closedYesterday = false;
+  // F9: a closure with special hours (`horas`) replaces the day's usual ranges.
+  var specialToday = null;
+  var specialYesterday = null;
+  var list = Array.isArray(fechos) ? fechos : [];
+  for (var k = 0; k < list.length; k++) {
+    var f = list[k];
+    if (!f || typeof f.de !== "string") continue;
+    var end = f.ate || f.de;
+    var special = Array.isArray(f.horas) && f.horas.length ? f.horas : null;
+    if (today >= f.de && today <= end) { if (special) specialToday = special; else closedToday = true; }
+    if (yesterday >= f.de && yesterday <= end) { if (special) specialYesterday = special; else closedYesterday = true; }
+  }
+  var re = /^([01]\d|2[0-3]):[0-5]\d$/;
+  var days = set && set.dias ? set.dias : {};
+  // Pass 0: today's ranges. Pass 1: yesterday's ranges that run past midnight.
+  for (var pass = 0; pass < 2; pass++) {
+    if (pass === 0 ? closedToday : closedYesterday) continue;
+    var ranges = (pass === 0 ? specialToday : specialYesterday) || days[keys[pass === 0 ? wd : (wd + 6) % 7]];
+    if (!Array.isArray(ranges)) continue;
+    for (var n = 0; n < ranges.length; n++) {
+      var a = ranges[n] && ranges[n][0];
+      var b = ranges[n] && ranges[n][1];
+      if (typeof a !== "string" || typeof b !== "string" || !re.test(a) || !re.test(b)) continue;
+      var o = Number(a.slice(0, 2)) * 60 + Number(a.slice(3));
+      var c = Number(b.slice(0, 2)) * 60 + Number(b.slice(3));
+      if (pass === 0 ? (c > o ? mins >= o && mins < c : mins >= o) : c <= o && mins < c) return true;
+    }
+  }
+  return false;
+}
+
 /** A Google Maps search link for a public address, or null. */
 export const mapsHref = (addr) => {
   if (!addr || !addr.publica) return null;
@@ -184,7 +263,8 @@ export const mapsHref = (addr) => {
 
 /**
  * LocalBusiness JSON-LD as a string, safe to inline in a <script> (no "</").
- * options: { url, schemaType (a string, or an array such as ["VeterinaryCare", "LocalBusiness"]), logo, image, id }.
+ * options: { url, schemaType (a string, or an array such as ["VeterinaryCare", "LocalBusiness"]), logo, image, id, today }.
+ * `today` (YYYY-MM-DD) leaves closures that are over out of specialOpeningHoursSpecification.
  * `id` is the node's "@id", so other JSON-LD on the page (WebPage, Service, BlogPosting)
  * can point at the business with { "@id": id }.
  * Without options.schemaType the type is `negocio.schemaType`, else "LocalBusiness" (schemaTypeOf).
@@ -220,6 +300,7 @@ export const jsonLd = (negocio, options = {}) => {
     geo: addr && typeof addr.lat === "number" && typeof addr.lng === "number" ? { "@type": "GeoCoordinates", latitude: addr.lat, longitude: addr.lng } : undefined,
     areaServed: (negocio?.areas || []).map(clean).filter(Boolean).map((name) => ({ "@type": "Place", name })),
     openingHoursSpecification: openingHoursSpec((negocio?.horarios || [])[0]),
+    specialOpeningHoursSpecification: specialOpeningHoursSpec(negocio?.fechos, options.today),
     sameAs: sameAs(negocio?.redes),
     paymentAccepted: (negocio?.pagamentos || []).length ? negocio.pagamentos.join(", ") : undefined,
   };

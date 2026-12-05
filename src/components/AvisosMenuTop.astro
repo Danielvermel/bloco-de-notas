@@ -1,0 +1,21 @@
+---
+/**
+ * This site's own headers (Clássico, Editorial) open their phone menu as a fixed panel
+ * just under the header (top: --header-h). With the announcement bar (Avisos.astro) above
+ * the header, the header starts lower until the bar scrolls away, so this sets an open
+ * panel's top to the header's bottom edge, on opening and while scrolling. Drawn only on
+ * a page that has a bar, so pages without one keep their HTML byte for byte.
+ */
+import negocio from "../content/negocio.json";
+import { barCandidates } from "../data/avisos.js";
+import { timeZoneFor, todayIn } from "../data/negocio.js";
+
+const files = import.meta.glob("../content/avisos.json", { eager: true }) as Record<string, { default: unknown }>;
+const avisos = (Object.values(files)[0]?.default ?? null) as Record<string, unknown> | null;
+const any = barCandidates(avisos, negocio, todayIn(timeZoneFor(negocio))).length > 0;
+
+const SCRIPT = `(function(){function place(){document.querySelectorAll('#navToggle[aria-expanded="true"],[data-menu-toggle][aria-expanded="true"]').forEach(function(t){var p=document.getElementById(t.getAttribute("aria-controls")||""),h=t.closest("header");if(!p||!h||getComputedStyle(p).position!=="fixed")return;p.style.top=Math.max(0,h.getBoundingClientRect().bottom)+"px"})}
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#navToggle,[data-menu-toggle]"))place()});addEventListener("scroll",place,{passive:true});addEventListener("resize",place)})();`;
+---
+
+{any && <script is:inline set:html={SCRIPT} />}
