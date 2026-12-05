@@ -11,12 +11,17 @@
  *
  * A page or section that no longer exists is not a build failure: it logs a warning
  * and the button falls back to the page itself (the CMS flags it in its panel).
+ *
+ * F19 (Idiomas): on a page in another language (/en/...) a link stays in that language when
+ * the page it goes to has a version there (/en/servicos/explicacoes, /en#contactos), else it
+ * goes to the Portuguese page (src/data/idiomas-site.js hrefIn): never a broken link.
  */
 import { negocio, services, site } from "./site.js";
 import { legalPagesFor } from "./legal.js";
 import home from "../content/pages/home.json";
 import { sectionIds } from "./page.js";
 import { PAGES_BUILT } from "./site-pages.js";
+import { hrefIn, langOf, sourcePath } from "./idiomas-site.js";
 
 const posts = Object.keys(import.meta.glob("../content/blog/*.md")).map((f) => f.split("/").pop().replace(/\.md$/, ""));
 
@@ -51,6 +56,13 @@ const warn = (where, message) => console.warn(`[destinos] ${where}: ${message}`)
 
 /** -> { href, external } */
 export function resolveDestination(destino, currentPath, where = "button") {
+  const lang = langOf(currentPath);
+  if (lang === "pt") return resolveIn(destino, currentPath, where);
+  const out = resolveIn(destino, sourcePath(currentPath), where);
+  return out.external ? out : { ...out, href: hrefIn(lang, out.href) };
+}
+
+function resolveIn(destino, currentPath, where) {
   const here = clean(currentPath);
   const d = destino && typeof destino === "object" ? destino : {};
   switch (d.tipo) {

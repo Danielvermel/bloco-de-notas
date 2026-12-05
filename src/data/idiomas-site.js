@@ -14,11 +14,15 @@
  *   hrefIn(lang, href)      the page's address in `lang` when it has one, else as it is
  *   alternatesOf(path)      [{ lang, path }] of a page in every language it exists in
  *   TRANSLATED_POSTS        articles with their own file in a language
+ *
+ * Bloco de Notas: the articles are the blog collection's (src/data/posts.js POSTS, the
+ * published ones), and its service pages (/servicos/<slug>, src/content/servicos/<slug>.json)
+ * exist in a language once they have a translated copy (src/content/i18n/<lang>/servicos/).
  */
 import textos from "../content/textos.json";
-import { cmsOn, SITE, TEXTOS } from "./cms.js";
+import { SITE, TEXTOS } from "./cms.js";
 import { LEGAL_PAGES } from "./legal.js";
-import { normalizePost, visiblePosts } from "./blog.js";
+import { POSTS } from "./posts.js";
 import { PAGES_BUILT } from "./site-pages.js";
 import {
   IDIOMAS_FILE, LANGUAGE_CODES, SOURCE_LANG, langOfPath, localizedPath, normalizeIdiomas, overlayTranslation, hasTextAt, stripLangPath,
@@ -30,8 +34,8 @@ const idiomasFiles = import.meta.glob("../content/idiomas.json", { eager: true, 
 const siteFiles = import.meta.glob("../content/site.json", { eager: true, import: "default" });
 const avisosFiles = import.meta.glob("../content/avisos.json", { eager: true, import: "default" });
 const i18nFiles = import.meta.glob("../content/i18n/*/**/*.json", { eager: true, import: "default" });
-const postFiles = import.meta.glob("../content/blog/*.md", { eager: true });
 const i18nPosts = import.meta.glob("../content/i18n/*/blog/*.md", { eager: true });
+const SERVICE_SLUGS = Object.keys(import.meta.glob("../content/servicos/*.json")).map((f) => f.split("/").pop().replace(/\.json$/, ""));
 
 /** The languages this site has besides Portuguese ([] without idiomas.json). */
 export const IDIOMAS = normalizeIdiomas(first(idiomasFiles));
@@ -104,26 +108,21 @@ export const legalOwnText = (lang, id) => {
 };
 
 // ---- articles in another language: src/content/i18n/<lang>/blog/<slug>.md -------------------
-// Only for an article that exists in Portuguese and is shown by this build; its date, photo,
-// category and status are the Portuguese one's, its title, summary and body its own.
-const NOW = new Date();
-const ptPosts = visiblePosts(
-  Object.entries(postFiles).map(([p, mod]) => {
-    const slug = p.split("/").pop().replace(/\.md$/, "");
-    return normalizePost(slug, mod.frontmatter || {}, typeof mod.rawContent === "function" ? mod.rawContent() : "");
-  }),
-  { now: NOW, preview: cmsOn },
-);
+// Only for an article that exists in Portuguese and is shown by this build (posts.js POSTS);
+// its date, photo, sources and photo credit are the Portuguese one's, its title, summary and
+// body its own (`imageAlt` too when it has one).
+const fmString = (fm, key) => (typeof fm?.[key] === "string" ? fm[key].trim() : "");
 export const TRANSLATED_POSTS = Object.entries(i18nPosts).flatMap(([p, mod]) => {
   const m = p.match(/\/i18n\/([a-z]{2})\/blog\/([^/]+)\.md$/);
   if (!m || !IDIOMAS.includes(m[1])) return [];
-  const pt = ptPosts.find((x) => x.slug === m[2]);
+  const pt = POSTS.find((x) => x.slug === m[2]);
   if (!pt) return [];
-  const own = normalizePost(m[2], mod.frontmatter || {}, typeof mod.rawContent === "function" ? mod.rawContent() : "");
+  const fm = mod.frontmatter || {};
   return [{
     lang: m[1],
     file: `src/content/i18n/${m[1]}/blog/${m[2]}.md`,
-    post: { ...pt, title: own.title || pt.title, description: own.description || pt.description, imageAlt: own.imageAlt || pt.imageAlt, seo: { ...pt.seo, ...Object.fromEntries(Object.entries(own.seo || {}).filter(([, v]) => v)) }, minutes: own.minutes || pt.minutes, Content: mod.Content },
+    body: typeof mod.rawContent === "function" ? mod.rawContent() : "",
+    post: { ...pt, title: fmString(fm, "title") || pt.title, description: fmString(fm, "description") || pt.description, imageAlt: fmString(fm, "imageAlt") || pt.imageAlt, Content: mod.Content },
   }];
 });
 const postIn = (lang, slug) => TRANSLATED_POSTS.find((t) => t.lang === lang && t.post.slug === slug) ?? null;
@@ -145,6 +144,8 @@ export const existsIn = (lang, path) => {
   if (page) return Boolean(copyOf(lang, page.file));
   const post = p.match(/^\/blog\/([^/]+)$/);
   if (post) return Boolean(postIn(lang, post[1]));
+  const service = p.match(/^\/servicos\/([^/]+)$/);
+  if (service) return SERVICE_SLUGS.includes(service[1]) && Boolean(copyOf(lang, `src/content/servicos/${service[1]}.json`));
   return false;
 };
 

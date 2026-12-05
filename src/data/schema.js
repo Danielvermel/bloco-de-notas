@@ -31,13 +31,14 @@ export const website = {
 };
 
 /** The page itself. `url` is the canonical URL. */
-export const webPage = ({ url, name, description, type = "WebPage", breadcrumb = false, extra = {} }) => ({
+export const webPage = ({ url, name, description, type = "WebPage", breadcrumb = false, extra = {}, inLanguage = "pt-PT" }) => ({
   "@type": type,
   "@id": `${url}#webpage`,
   url,
   name,
   description,
-  inLanguage: "pt-PT",
+  // F19: a page in another language passes its own (languageOf(lang).hreflang).
+  inLanguage,
   isPartOf: { "@id": ids.website },
   about: { "@id": ids.business },
   ...(breadcrumb ? { breadcrumb: { "@id": `${url}#breadcrumb` } } : {}),

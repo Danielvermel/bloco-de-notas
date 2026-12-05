@@ -20,6 +20,9 @@
  *              forms, for the CMS's form editor, per-form settings and inbox filter
  *   incorporacoes  F7: map, video, booking, reviews and social section kinds (embeds.js
  *              rules, shared with the CMS) and the floating WhatsApp button (site.json)
+ *   idiomas    F19: other languages (src/data/idiomas.js): idiomas.json, the folder of
+ *              translated copies, the languages a site may add and those turned on
+ *              (`site.idiomas`, passed in by CmsCapabilities.astro)
  */
 import { ADDRESS_MAX, PAGES_DIR, RESERVED_ADDRESSES, TITLE_MAX } from "./pages.js";
 import { FORM_FIELD_TYPES, FORM_LIMITS, FORM_PRESETS, FORM_RESERVED_NAMES } from "./blocks.js";
@@ -27,6 +30,7 @@ import { templatesManifest } from "./page-templates.js";
 import { MAX_RULES, REDIRECTS_FILE } from "./redirects.js";
 import { legalCapability } from "./legal.js";
 import { EMBED_KINDS, PROVIDERS, WHATSAPP_KEY } from "./embeds.js";
+import { idiomasCapability } from "./idiomas.js";
 
 // `site.legalUsage`: what the build uses (src/data/legal-site.js USAGE, passed in by
 // CmsCapabilities.astro, so this file stays plain JS the CMS's tests can import).
@@ -64,5 +68,7 @@ export const capabilities = (site = {}) => ({
       providers: PROVIDERS.map((p) => p.id),
       whatsapp: { file: "src/content/site.json", key: WHATSAPP_KEY },
     },
+    // F19 Idiomas: English, Spanish, French; translated copies under src/content/i18n/<lang>/
+    idiomas: idiomasCapability(site.idiomas),
   },
 });

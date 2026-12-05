@@ -12,7 +12,7 @@
  *
  * Props:
  *   negocio        the parsed negocio.json (required)
- *   lang           "pt" (default) or "en", for the link labels
+ *   lang           "pt" (default), "en", "es" or "fr" (F19, src/data/idiomas.js), for the labels
  *   pages          the legal pages' links, [{ href, label }] (src/data/legal.js
  *                  legalFooterLinks). Without it, privacyHref and cookiesHref as before:
  *   privacyHref    optional link to the privacy policy; privacyLabel overrides its label
@@ -38,19 +38,20 @@ import path from "node:path";
 import { cmsProfile } from "../data/cms.js";
 import { legalLines } from "../data/negocio.js";
 import { LIVRO_URL } from "../data/legal.js";
+import { uiWords } from "../data/idiomas.js";
 
 const { negocio, lang = "pt", pages, privacyHref, privacyLabel, cookiesHref, cookiesLabel, email = false, noCookies, consent = false, livroIcon, class: extraClass } = Astro.props;
-const en = lang === "en";
+const w = uiWords(lang);
 const { lines, livroReclamacoes } = legalLines(negocio, { email });
 const links = Array.isArray(pages) ? pages : [
-  privacyHref && { href: privacyHref, label: privacyLabel || (en ? "Privacy policy" : "Política de privacidade") },
-  cookiesHref && { href: cookiesHref, label: cookiesLabel || (en ? "Cookie policy" : "Política de cookies") },
+  privacyHref && { href: privacyHref, label: privacyLabel || w.privacidade },
+  cookiesHref && { href: cookiesHref, label: cookiesLabel || w.cookies },
 ].filter(Boolean);
 const linesPath = negocio?.legal ? "legal" : "identidade";
 const publicDir = path.join(process.cwd(), "public");
 const officialIcon = livroIcon || ["svg", "png"].map((ext) => `/img/livro-reclamacoes.${ext}`).find((p) => existsSync(path.join(publicDir, p)));
-const livroName = en ? "Complaints Book (Livro de Reclamações)" : "Livro de Reclamações";
-const newTab = en ? "(opens in a new tab)" : "(abre num novo separador)";
+const livroName = w.livro;
+const newTab = w.newTab;
 const hasExtras = Boolean(noCookies) || consent;
 ---
 
@@ -64,8 +65,8 @@ const hasExtras = Boolean(noCookies) || consent;
     {(links.length > 0 || livroReclamacoes || hasExtras) && (
       <ul class="teia-legal-links">
         {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-        {consent && <li><button type="button" class="teia-legal-consent" data-teia-consent-open>{en ? "Cookie preferences" : "Preferências de cookies"}</button></li>}
-        {noCookies && <li class="teia-legal-nocookies"><a href={noCookies}>{en ? "This site uses no cookies" : "Este site não usa cookies"}</a></li>}
+        {consent && <li><button type="button" class="teia-legal-consent" data-teia-consent-open>{w.consent}</button></li>}
+        {noCookies && <li class="teia-legal-nocookies"><a href={noCookies}>{w.noCookies}</a></li>}
         {livroReclamacoes && (
           <li class="teia-legal-livro-item">
             <a class:list={["teia-legal-livro", !officialIcon && "teia-livro"]} href={LIVRO_URL} target="_blank" rel="noopener" aria-label={`${livroName} ${newTab}`} {...cmsProfile("legal.livroReclamacoes")}>
@@ -80,7 +81,7 @@ const hasExtras = Boolean(noCookies) || consent;
                       <path d="M16 8.9v17" stroke="#fff" stroke-width="1.4" />
                       <path d="M8 12.2c1.9-.4 3.8-.1 5.6.8M8 15.6c1.9-.4 3.8-.1 5.6.8M8 19c1.9-.4 3.8-.1 5.6.8" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" />
                     </svg>
-                    <span class="teia-livro-text">{en ? <>Complaints<br />Book</> : <>Livro de<br />Reclamações</>}</span>
+                    <span class="teia-livro-text"><>{w.livroShort[0]}<br />{w.livroShort[1]}</></span>
                   </span>
                 </>
               )}

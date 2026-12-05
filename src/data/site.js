@@ -147,18 +147,23 @@ const toKind = (tipo, label, key) => {
   const section = homeSection(tipo);
   return section ? [{ href: `#${section.id}`, label, key }] : [];
 };
-const BLOG = { href: "/blog", label: textos.menu.blog, key: "menu.blog" };
-const MAIN = [
-  ...toKind("servicos", textos.menu.servicos, "menu.servicos"),
-  ...toKind("porque-nos", textos.menu.porqueNos, "menu.porqueNos"),
-  ...toKind("galeria", textos.menu.espaco, "menu.espaco"),
-];
-export const nav = [...MAIN, BLOG];
-
-/** No "Contactos" link: the header's "Contacte-nos" button already goes there,
+/**
+ * The header's and the footer's automatic menus from the menu words (textos.json `menu`, or
+ * a translated copy's: F19, src/data/idiomas-bloco.js).
+ * No "Contactos" link: the header's "Contacte-nos" button already goes there,
  * and the footer has its own Contactos column. The FAQ stays reachable from
- * the footer only, to keep the top menu short. */
-export const footerNav = [...MAIN, ...toKind("perguntas", textos.menu.faq, "menu.faq"), BLOG];
+ * the footer only, to keep the top menu short.
+ */
+export const menusFrom = (menu) => {
+  const BLOG = { href: "/blog", label: menu.blog, key: "menu.blog" };
+  const MAIN = [
+    ...toKind("servicos", menu.servicos, "menu.servicos"),
+    ...toKind("porque-nos", menu.porqueNos, "menu.porqueNos"),
+    ...toKind("galeria", menu.espaco, "menu.espaco"),
+  ];
+  return { nav: [...MAIN, BLOG], footerNav: [...MAIN, ...toKind("perguntas", menu.faq, "menu.faq"), BLOG] };
+};
+export const { nav, footerNav } = menusFrom(textos.menu);
 
 /** The home page's content file (seo, seccoes). */
 export { home };
@@ -186,34 +191,37 @@ const icons = {
  */
 const serviceFiles = import.meta.glob("../content/servicos/*.json", { eager: true, import: "default" });
 
-export const services = await Promise.all(
-  Object.entries(serviceFiles)
-    .map(([file, data]) => ({ ...data, slug: file.split("/").pop().replace(/\.json$/, "") }))
-    .sort((a, b) => a.order - b.order)
-    .map(async (s) => ({
-      title: s.title,
-      slug: s.slug,
-      text: s.text,
-      yellow: s.yellow,
-      icon: icons[s.slug] ?? Object.values(icons)[0],
-      page: {
-        title: s.seoTitle,
-        description: s.description,
-        share: await shareImageOf(s.shareImage),
-        h1: s.h1,
-        lede: s.lede,
-        image: { ...s.image, ...(await publicSize(s.image.src)) },
-        pointsTitle: s.pointsTitle,
-        points: s.points,
-        // 1-based in the CMS ("the first testimonial"), an index here.
-        testimonial: s.testimonial ? s.testimonial - 1 : undefined,
-        escolas: s.escolas?.length ? s.escolas : undefined,
-        // The form's options are the service titles, so this always matches one.
-        interesse: s.title,
-        faq: s.faq,
-      },
-    })),
-);
+/** The raw files with their slug, in order (F19 overlays a translated copy's words on these). */
+export const serviceData = Object.entries(serviceFiles)
+  .map(([file, data]) => ({ ...data, slug: file.split("/").pop().replace(/\.json$/, "") }))
+  .sort((a, b) => a.order - b.order);
+
+/** A service file (with its slug) as the pages draw it. */
+export const serviceOf = async (s) => ({
+  title: s.title,
+  slug: s.slug,
+  text: s.text,
+  yellow: s.yellow,
+  icon: icons[s.slug] ?? Object.values(icons)[0],
+  page: {
+    title: s.seoTitle,
+    description: s.description,
+    share: await shareImageOf(s.shareImage),
+    h1: s.h1,
+    lede: s.lede,
+    image: { ...s.image, ...(await publicSize(s.image.src)) },
+    pointsTitle: s.pointsTitle,
+    points: s.points,
+    // 1-based in the CMS ("the first testimonial"), an index here.
+    testimonial: s.testimonial ? s.testimonial - 1 : undefined,
+    escolas: s.escolas?.length ? s.escolas : undefined,
+    // The form's options are the service titles, so this always matches one.
+    interesse: s.title,
+    faq: s.faq,
+  },
+});
+
+export const services = await Promise.all(serviceData.map(serviceOf));
 
 // Avatar initials from first and last name: "Carla ... de Jesus" -> "CJ".
 export const initialsOf = (name) => {

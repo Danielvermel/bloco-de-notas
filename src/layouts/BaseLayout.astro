@@ -13,6 +13,8 @@ import { negocio, site } from "../data/site.js";
 import { ids } from "../data/schema.js";
 import { templateAttrs } from "../templates/registry.js";
 import { kitDesignCss, validateDesigns, withTemplates } from "../designs/index.js";
+import { alternatesOf, IDIOMAS, langOf } from "../data/idiomas-site.js";
+import { languageOf, uiWords } from "../data/idiomas.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
 
@@ -33,6 +35,14 @@ const themeColor = colorVars(aparencia.cores)["--teal"];
 const hasPngIcon = existsSync(path.join(process.cwd(), "public", "favicon.png"));
 const hasTouchIcon = existsSync(path.join(process.cwd(), "public", "apple-touch-icon.png"));
 const iconMark = cmsOn ? { "data-cms-favicon": "" } : {};
+// F19 (Idiomas, src/data/idiomas.js): <html lang> follows the page's language and, on a site
+// with other languages, every page lists the languages it exists in as
+// <link rel="alternate" hreflang>, with x-default the Portuguese page. Without
+// src/content/idiomas.json nothing changes. (og:locale is in each page's head slot.)
+const lang = langOf(Astro.url.pathname);
+const htmlLang = lang === "pt" ? "pt-PT" : languageOf(lang).hreflang;
+const words = uiWords(lang);
+const alternates = IDIOMAS.length ? alternatesOf(Astro.url.pathname) : [];
 
 const {
   title,
@@ -46,7 +56,7 @@ const {
 ---
 
 <!doctype html>
-<html lang="pt-PT" {...formaAttrs(aparencia)} {...templateAttrs(aparencia)}>
+<html lang={htmlLang} {...formaAttrs(aparencia)} {...templateAttrs(aparencia)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -55,6 +65,8 @@ const {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="robots" content={robots} />
+    {alternates.length > 1 && alternates.map((a) => <link rel="alternate" hreflang={languageOf(a.lang).hreflang} href={`${site.url}${a.path}`} />)}
+    {alternates.length > 1 && <link rel="alternate" hreflang="x-default" href={`${site.url}${alternates[0].path}`} />}
 
     <meta name="theme-color" content={themeColor} />
     {hasPngIcon
@@ -109,7 +121,7 @@ const {
     }
   </head>
   <body id={bodyId} class={bodyClass}>
-    <a class="skip-link" href="#conteudo">Saltar para o conteúdo</a>
+    <a class="skip-link" href="#conteudo">{words.skip}</a>
     {/* The announcement bar and pop-up (src/content/avisos.json, SITE-CONTRACT 2d); nothing
         when there are none. */}
     <Avisos />

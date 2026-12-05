@@ -8,17 +8,25 @@
  * The client's own menu (site.json `navegacao`, src/data/menu.js, SITE-CONTRACT 7b), when
  * there is one, replaces the links (ClientNav, split either side like the automatic menu)
  * and, if it says so, the button; without it the header is drawn exactly as before.
+ *
+ * F19 (Idiomas): on a page in another language the words come from its translated copies and
+ * the links stay in that language (src/data/idiomas-bloco.js); on a site with languages the
+ * switcher sits in the bar and the phone menu lists the languages (OwnLangSwitch).
  */
 import "./theme.css";
-import { nav, site, textos } from "../../data/site.js";
-import { cms, SITE, TEXTOS } from "../../data/cms.js";
+import { cms } from "../../data/cms.js";
+import { blocoFor } from "../../data/idiomas-bloco.js";
+import OwnLangSwitch from "../shared/OwnLangSwitch.astro";
 import Buttons from "../../components/Buttons.astro";
 import { customMenu } from "../../data/menu.js";
 import ClientNav from "../shared/ClientNav.astro";
 import OwnMenuAssets from "../shared/OwnMenuAssets.astro";
 
-const { prefix = "", homeHref = "#topo", mobileCta = false } = Astro.props;
-const href = (item) => (item.href.startsWith("/") ? item.href : prefix + item.href);
+const { prefix = "", homeHref: homeAt = "#topo", mobileCta = false } = Astro.props;
+const b = blocoFor(Astro.url.pathname);
+const { nav, site, textos, TEXTOS, SITE, words } = b;
+const homeHref = b.homeHref(homeAt);
+const href = (item) => b.link(item, prefix);
 const half = Math.ceil(nav.length / 2);
 const custom = customMenu(Astro.url.pathname);
 const customButton = custom && custom.button !== undefined;
@@ -28,13 +36,13 @@ const own = (attr) => (custom ? { [attr]: "" } : {});
 ---
 
 <header class="mo-header" {...own("data-own-menu")}>
-  <nav class="mo-bar" aria-label="Navegação principal" {...own("data-own-menu-row")}>
+  <nav class="mo-bar" aria-label={words.mainNav} {...own("data-own-menu-row")}>
     {custom
       ? <ul class="mo-nav mo-nav-l site-nav-links own-nav" data-own-menu-part><ClientNav items={custom.items.slice(0, customHalf)} idPrefix="menu-moderno" /></ul>
       : <ul class="mo-nav mo-nav-l">
           {nav.slice(0, half).map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
         </ul>}
-    <a class="mo-brand" href={homeHref} aria-label="Bloco de Notas, página inicial" {...own("data-own-menu-part")}>
+    <a class="mo-brand" href={homeHref} aria-label={words.homeLabel} {...own("data-own-menu-part")}>
       <img src="/img/logo.png" width="44" height="44" alt="" loading="eager" />
       <span class="mo-brand-word"><strong {...cms(SITE, "shortName")}>{site.shortName}</strong><span {...cms(SITE, "tagline")}>{site.tagline}</span></span>
     </a>
@@ -44,10 +52,11 @@ const own = (attr) => (custom ? { [attr]: "" } : {});
         : <ul class="mo-nav">
             {nav.slice(half).map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
           </ul>}
+      <OwnLangSwitch />
       {customButton
         ? custom.button && <a class="btn btn-primary mo-cta" href={custom.button.href} {...ext(custom.button)} data-own-menu-part>{custom.button.label}</a>
         : <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} extraClass="mo-cta" />}
-      <button class="mo-menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="mo-menu" aria-label="Abrir menu de navegação">
+      <button class="mo-menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="mo-menu" aria-label={words.openMenu}>
         <span></span>
       </button>
     </div>
@@ -58,6 +67,7 @@ const own = (attr) => (custom ? { [attr]: "" } : {});
         ? <ClientNav items={custom.items} phone />
         : nav.map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
     </ul>
+    <OwnLangSwitch where="menu" />
     {mobileCta && (customButton
       ? custom.button && <a class="btn btn-primary btn-block" href={custom.button.href} {...ext(custom.button)}>{custom.button.label}</a>
       : <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} extraClass="btn-block" />)}

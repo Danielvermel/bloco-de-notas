@@ -1,0 +1,38 @@
+---
+/**
+ * F19 (Idiomas): the kit's language switcher (src/components/page/LangSwitch.astro) in this
+ * site's own headers (Clássico, Editorial, Moderno), drawn only on a site with other
+ * languages (src/content/idiomas.json): where="cta" beside the header's button, where="menu"
+ * in the phone panel under its links. The few rules that fit it to these headers are inline,
+ * once per page, so a site without languages carries none of it.
+ *
+ * Props: where ("cta" | "menu").
+ */
+import LangSwitch from "../../components/page/LangSwitch.astro";
+import { IDIOMAS } from "../../data/idiomas-site.js";
+
+const { where = "cta" } = Astro.props;
+const locals = Astro.locals as Record<string, unknown>;
+const CSS = [
+  // Clássico: in the actions beside the button and the menu button.
+  ".header-actions>.site-lang{flex:none}",
+  // Editorial: its own item in the row (the row's gap spaces it).
+  ".ed-header-row>.site-lang{flex:none;margin-left:-16px}",
+  // Moderno: in the bar's right side, before the button.
+  ".mo-bar-r>.site-lang{flex:none;margin-left:6px}",
+  // The phone panels: the list sits under the links, styled like them.
+  ".mobile-panel .site-lang-menu,.ed-menu .site-lang-menu,.mo-menu .site-lang-menu{margin-top:4px}",
+  ".ed-menu .site-lang-menu li a{font-size:calc(clamp(22px, 6vw, 28px) * var(--fs-head, 1))}",
+  ".mo-menu .site-lang-menu li a{font-size:calc(20px * var(--fs-head, 1))}",
+  ".site-lang-menu li{border-bottom:0!important}",
+].join("");
+const css = IDIOMAS.length && !locals.teiaOwnLangCss ? CSS : "";
+if (css) locals.teiaOwnLangCss = true;
+---
+
+{IDIOMAS.length > 0 && (
+  <>
+    {css && <style is:inline set:html={css} />}
+    <LangSwitch where={where} />
+  </>
+)}

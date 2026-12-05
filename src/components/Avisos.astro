@@ -22,13 +22,19 @@
  * CONTRAST_CHECKS): info = titles on the soft section background, aviso = titles on the
  * light accent (a dark design like Pixel names its heading colour for text on the accent
  * --ink-on-accent, used first), festivo = footer text on the footer.
+ *
+ * F19: on a page in another language the texts come from its translated avisos.json
+ * (src/content/i18n/<lang>/avisos.json), the dates and styles from the original's.
  */
 import negocio from "../content/negocio.json";
 import { barCandidates, isWithin, popupKey, popupOf } from "../data/avisos.js";
 import { timeZoneFor, todayIn } from "../data/negocio.js";
+import { avisosFor, langOf } from "../data/idiomas-site.js";
+import { uiWords } from "../data/idiomas.js";
 
-const files = import.meta.glob("../content/avisos.json", { eager: true }) as Record<string, { default: unknown }>;
-const avisos = (Object.values(files)[0]?.default ?? null) as Record<string, unknown> | null;
+const lang = langOf(Astro.url.pathname);
+const words = uiWords(lang);
+const avisos = (avisosFor(lang) ?? null) as Record<string, unknown> | null;
 const timeZone = timeZoneFor(negocio);
 const today = todayIn(timeZone);
 const bars = barCandidates(avisos, negocio, today);
@@ -75,7 +81,7 @@ const CSS = `.aviso-barra{position:relative;z-index:51;font-family:var(--font-bo
 
 {any && <style is:inline set:html={CSS} />}
 {bars.map((b, i) => (
-  <aside class:list={["aviso-barra", `aviso--${b.estilo}`]} aria-label="Aviso" data-de={attr(b.de)} data-ate={attr(b.ate)} hidden={i !== shown}>
+  <aside class:list={["aviso-barra", `aviso--${b.estilo}`]} aria-label={words.notice} data-de={attr(b.de)} data-ate={attr(b.ate)} hidden={i !== shown}>
     <div class="container aviso-barra-inner">
       <p>{b.texto}</p>
       {b.link && <a href={b.link.url}>{b.link.texto}</a>}
@@ -83,11 +89,11 @@ const CSS = `.aviso-barra{position:relative;z-index:51;font-family:var(--font-bo
   </aside>
 ))}
 {popup && (
-  <dialog class:list={["aviso-popup", `aviso--${popup.estilo}`]} aria-labelledby={popup.titulo ? "aviso-popup-titulo" : undefined} aria-label={popup.titulo ? undefined : "Aviso"} aria-describedby={popup.texto ? "aviso-popup-texto" : undefined} data-de={attr(popup.de)} data-ate={attr(popup.ate)} data-key={popupKey(popup)}>
+  <dialog class:list={["aviso-popup", `aviso--${popup.estilo}`]} aria-labelledby={popup.titulo ? "aviso-popup-titulo" : undefined} aria-label={popup.titulo ? undefined : words.notice} aria-describedby={popup.texto ? "aviso-popup-texto" : undefined} data-de={attr(popup.de)} data-ate={attr(popup.ate)} data-key={popupKey(popup)}>
     <div class="aviso-popup-band" aria-hidden="true"></div>
     <div class="aviso-popup-body">
       <form method="dialog">
-        <button class="aviso-popup-close" type="submit" aria-label="Fechar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg></button>
+        <button class="aviso-popup-close" type="submit" aria-label={words.close}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg></button>
       </form>
       {popup.titulo && <h2 id="aviso-popup-titulo">{popup.titulo}</h2>}
       {popup.texto && <p id="aviso-popup-texto">{popup.texto}</p>}

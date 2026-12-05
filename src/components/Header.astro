@@ -1,6 +1,7 @@
 ---
-import { nav, site, textos } from "../data/site.js";
-import { cms, SITE, TEXTOS } from "../data/cms.js";
+import { cms } from "../data/cms.js";
+import { blocoFor } from "../data/idiomas-bloco.js";
+import OwnLangSwitch from "../templates/shared/OwnLangSwitch.astro";
 import Buttons from "./Buttons.astro";
 import { customMenu } from "../data/menu.js";
 import ClientNav from "../templates/shared/ClientNav.astro";
@@ -16,8 +17,15 @@ import OwnMenuAssets from "../templates/shared/OwnMenuAssets.astro";
  * The client's own menu (site.json `navegacao`, src/data/menu.js, SITE-CONTRACT 7b), when
  * there is one, replaces the links (ClientNav) and, if it says so, the button; without it
  * the header is drawn exactly as before.
+ *
+ * F19 (Idiomas): on a page in another language the words come from its translated copies and
+ * the links stay in that language (src/data/idiomas-bloco.js); on a site with languages the
+ * switcher sits beside the button and the phone panel lists the languages (OwnLangSwitch).
  */
-const { prefix = "", homeHref = "#topo", mobileCta = false } = Astro.props;
+const { prefix = "", homeHref: homeAt = "#topo", mobileCta = false } = Astro.props;
+const b = blocoFor(Astro.url.pathname);
+const { nav, site, textos, TEXTOS, SITE, words } = b;
+const homeHref = b.homeHref(homeAt);
 const custom = customMenu(Astro.url.pathname);
 const customButton = custom && custom.button !== undefined;
 const ext = (l) => (l?.external ? { target: "_blank", rel: "noopener" } : {});
@@ -26,18 +34,19 @@ const ext = (l) => (l?.external ? { target: "_blank", rel: "noopener" } : {});
 {custom ? (
 <header class="site-header" id="site-header" data-own-menu>
   <div class="container" data-own-menu-row>
-    <a class="brand" href={homeHref} aria-label="Bloco de Notas, página inicial" data-own-menu-part>
+    <a class="brand" href={homeHref} aria-label={words.homeLabel} data-own-menu-part>
       <img src="/img/logo.png" width="42" height="42" alt="" loading="eager" />
       <span class="brand-word"
         ><strong {...cms(SITE, "shortName")}>{site.shortName}</strong><span {...cms(SITE, "tagline")}>{site.tagline}</span></span
       >
     </a>
     {custom.items.length > 0 && (
-      <nav class="main-nav" aria-label="Navegação principal" data-own-menu-part>
+      <nav class="main-nav" aria-label={words.mainNav} data-own-menu-part>
         <ul class="site-nav-links own-nav"><ClientNav items={custom.items} idPrefix="menu-classico" /></ul>
       </nav>
     )}
     <div class="header-actions" data-own-menu-part>
+      <OwnLangSwitch />
       {customButton
         ? custom.button && <a class="btn btn-primary header-cta" href={custom.button.href} {...ext(custom.button)}>{custom.button.label}</a>
         : <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} extraClass="header-cta" />}
@@ -46,7 +55,7 @@ const ext = (l) => (l?.external ? { target: "_blank", rel: "noopener" } : {});
         id="navToggle"
         aria-expanded="false"
         aria-controls="mobilePanel"
-        aria-label="Abrir menu de navegação"
+        aria-label={words.openMenu}
       >
         <span></span>
       </button>
@@ -55,6 +64,7 @@ const ext = (l) => (l?.external ? { target: "_blank", rel: "noopener" } : {});
 </header>
 <div class="mobile-panel" id="mobilePanel">
   <ul><ClientNav items={custom.items} phone /></ul>
+  <OwnLangSwitch where="menu" />
   {
     mobileCta && (customButton
       ? custom.button && <a class="btn btn-primary btn-block" href={custom.button.href} {...ext(custom.button)}>{custom.button.label}</a>
@@ -65,31 +75,32 @@ const ext = (l) => (l?.external ? { target: "_blank", rel: "noopener" } : {});
 ) : (
 <header class="site-header" id="site-header">
   <div class="container">
-    <a class="brand" href={homeHref} aria-label="Bloco de Notas, página inicial">
+    <a class="brand" href={homeHref} aria-label={words.homeLabel}>
       <img src="/img/logo.png" width="42" height="42" alt="" loading="eager" />
       <span class="brand-word"
         ><strong {...cms(SITE, "shortName")}>{site.shortName}</strong><span {...cms(SITE, "tagline")}>{site.tagline}</span></span
       >
     </a>
-    <nav class="main-nav" aria-label="Navegação principal">
+    <nav class="main-nav" aria-label={words.mainNav}>
       <ul>
         {
           nav.map((item) => (
             <li>
-              <a href={item.href.startsWith("/") ? item.href : prefix + item.href} {...cms(TEXTOS, item.key)}>{item.label}</a>
+              <a href={b.link(item, prefix)} {...cms(TEXTOS, item.key)}>{item.label}</a>
             </li>
           ))
         }
       </ul>
     </nav>
     <div class="header-actions">
+      <OwnLangSwitch />
       <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} extraClass="header-cta" />
       <button
         class="hamburger"
         id="navToggle"
         aria-expanded="false"
         aria-controls="mobilePanel"
-        aria-label="Abrir menu de navegação"
+        aria-label={words.openMenu}
       >
         <span></span>
       </button>
@@ -101,11 +112,12 @@ const ext = (l) => (l?.external ? { target: "_blank", rel: "noopener" } : {});
     {
       nav.map((item) => (
         <li>
-          <a href={item.href.startsWith("/") ? item.href : prefix + item.href} {...cms(TEXTOS, item.key)}>{item.label}</a>
+          <a href={b.link(item, prefix)} {...cms(TEXTOS, item.key)}>{item.label}</a>
         </li>
       ))
     }
   </ul>
+  <OwnLangSwitch where="menu" />
   {
     mobileCta && (
       <Buttons file={TEXTOS} path="cabecalho.botoes" items={textos.cabecalho.botoes} extraClass="btn-block" />

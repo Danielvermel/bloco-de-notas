@@ -4,8 +4,17 @@
  *
  * `data-cms="<file>#<path>"` marks an element whose text is exactly that JSON value;
  * `data-cms-img` / `data-cms-alt` mark an image's src and alt.
+ *
+ * F19 (Idiomas, src/data/idiomas.js): on a page in another language the file is the
+ * translated copy (src/content/i18n/<lang>/...). Only its words are the copy's: a text tag
+ * (cms, and a photo's alt) points to the copy, while photos, focal points, lists, buttons,
+ * settings, forms and element styles point back to the Portuguese original (sourceFileOf),
+ * since those are the same in every language.
  */
 import { elementHook } from "./appearance.js";
+import { sourceFileOf } from "./idiomas.js";
+
+export { sourceFileOf };
 
 export const cmsOn = process.env.CMS_PREVIEW === "1";
 export const HOME = "src/content/pages/home.json";
@@ -15,11 +24,11 @@ export const serviceFile = (slug) => `src/content/servicos/${slug}.json`;
 // element nobody styled gets nothing, so the live HTML only changes where styled.
 export const cms = (file, path) => ({
   ...(cmsOn ? { "data-cms": `${file}#${path}` } : {}),
-  ...elementHook(`${file}#${path}`),
+  ...elementHook(`${sourceFileOf(file)}#${path}`),
 });
 // Lists the visual editor can add to, reorder and trim (preview builds only):
 // the container carries the list's key, each item its index.
-export const cmsList = (file, path) => (cmsOn ? { "data-cms-list": `${file}#${path}` } : {});
+export const cmsList = (file, path) => (cmsOn ? { "data-cms-list": `${sourceFileOf(file)}#${path}` } : {});
 export const cmsItem = (index) => (cmsOn ? { "data-cms-item": String(index) } : {});
 // Collections shown as cards on a page (preview builds only): the grid carries the
 // collection's folder, each card its entry file, so the editor can add, duplicate,
@@ -48,7 +57,7 @@ export const imgFocus = (holder, src) => {
   return position ? { style: `object-position: ${position}` } : {};
 };
 export const cmsImg = (file, src, alt, holder) => ({
-  ...(cmsOn ? { "data-cms-img": `${file}#${src}`, ...(alt ? { "data-cms-alt": `${file}#${alt}` } : {}), ...(holder !== undefined ? { "data-cms-foco": "" } : {}) } : {}),
+  ...(cmsOn ? { "data-cms-img": `${sourceFileOf(file)}#${src}`, ...(alt ? { "data-cms-alt": `${file}#${alt}` } : {}), ...(holder !== undefined ? { "data-cms-foco": "" } : {}) } : {}),
   ...imgFocus(holder, src),
 });
 
@@ -69,4 +78,4 @@ export const cmsProfile = (path) => (cmsOn ? { "data-cms-profile": path } : {});
 // the value itself sits in a hidden tagged span inside it (blocks/SettingValue.astro), so
 // the draft accepts the key like any text. Live builds carry nothing.
 export const SETTING_KINDS = ["mapa", "video", "marcacoes", "nota", "fonte", "place-id", "social"];
-export const cmsSetting = (file, path, kind) => (cmsOn ? { "data-cms-setting": `${file}#${path}`, "data-cms-setting-kind": kind } : {});
+export const cmsSetting = (file, path, kind) => (cmsOn ? { "data-cms-setting": `${sourceFileOf(file)}#${path}`, "data-cms-setting-kind": kind } : {});

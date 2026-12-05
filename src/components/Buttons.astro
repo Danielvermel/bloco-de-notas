@@ -7,7 +7,7 @@
  * `extraClass` adds a class to every button (header-cta, btn-block); `icons` draws the
  * phone / WhatsApp / email icon before the label, as the contact section does.
  */
-import { cms, cmsOn } from "../data/cms.js";
+import { cms, cmsOn, sourceFileOf } from "../data/cms.js";
 import { contact, resolveDestination } from "../data/destinations.js";
 
 const { file, path, items = [], extraClass = "", icons = false } = Astro.props;
@@ -21,7 +21,8 @@ const buttons = items.map((b, i) => {
     external,
     cls: ["btn", b.estilo === "contorno" ? "btn-outline" : "btn-primary", extraClass].filter(Boolean).join(" "),
     icon: icons ? b.destino?.tipo : null,
-    group: cmsOn ? { "data-cms-buttons": `${file}#${path}`, "data-cms-button": String(i) } : {},
+    // F19: the group (its destinations and order) is the Portuguese original's in every language.
+    group: cmsOn ? { "data-cms-buttons": `${sourceFileOf(file)}#${path}`, "data-cms-button": String(i) } : {},
   };
 });
 ---

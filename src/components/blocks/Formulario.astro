@@ -26,7 +26,8 @@
  */
 import Head from "./Head.astro";
 import Opt from "./Opt.astro";
-import { cms, cmsOn } from "../../data/cms.js";
+import { cms, cmsOn, sourceFileOf } from "../../data/cms.js";
+import { hrefIn, langOf } from "../../data/idiomas-site.js";
 import { formTarget, privacyHref } from "../../data/blocks.js";
 import { FORM_GROUP_SCRIPT, FORM_SCRIPT, FORM_TIME_SCRIPT } from "../../data/block-scripts.js";
 import * as forms from "../../data/forms.js";
@@ -38,7 +39,8 @@ const { item, id, extra, at, file } = Astro.props;
 const formName = typeof item.formulario === "string" && /^[a-z][a-z0-9-]{0,39}$/.test(item.formulario) ? item.formulario : "formulario";
 const target = formTarget(settings.FORM_ACTION, contact.email, (typeof item.titulo === "string" && item.titulo.trim()) || settings.MAIL_SUBJECT);
 const privacyPage = LIVE_PAGES.find((p) => p.endereco === "privacidade" || p.endereco === "politica-de-privacidade");
-const privacy = privacyHref(settings.PRIVACY_URL) || (privacyPage ? privacyPage.path : "");
+// F19: the privacy page in the page's language when it has one there.
+const privacy = privacyHref(settings.PRIVACY_URL) || (privacyPage ? hrefIn(langOf(Astro.url.pathname), privacyPage.path) : "");
 const envKey = (import.meta.env && import.meta.env.PUBLIC_TURNSTILE_SITE_KEY) || "";
 const turnstileKey = String(settings.TURNSTILE_SITE_KEY || envKey || "").trim();
 const turnstile = !cmsOn && target.uploads && /^[A-Za-z0-9_-]{8,100}$/.test(turnstileKey);
@@ -75,7 +77,7 @@ if (withTurnstile) locals.teiaTurnstile = true;
 <section class="section xs xs-quote-form xs-form-section" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
   <div class="container xs-form-wrap">
     <Head item={item} id={id} at={at} file={file} />
-    {cmsOn && <p class="xs-form-tools"><button type="button" class="btn btn-outline xs-form-edit" data-cms-form={`${file}#${at("campos")}`}>Editar campos do formulário</button></p>}
+    {cmsOn && <p class="xs-form-tools"><button type="button" class="btn btn-outline xs-form-edit" data-cms-form={`${sourceFileOf(file)}#${at("campos")}`}>Editar campos do formulário</button></p>}
     <form class="xs-form" action={target.action} method={target.method} enctype={target.enctype} accept-charset="UTF-8" data-teia-form={formName}>
       <input type="hidden" name="formulario" value={formName} />
       <input type="hidden" name="seccao" value={id} />

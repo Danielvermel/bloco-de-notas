@@ -15,6 +15,12 @@
  */
 import { CONSENT_KEY, consentServices, legalApplies, needsConsent } from "../data/legal.js";
 import { LEGAL, NEGOCIO } from "../data/legal-site.js";
+import { hrefIn, langOf } from "../data/idiomas-site.js";
+import { uiWords } from "../data/idiomas.js";
+
+// F19: in the page's language (src/data/idiomas.js).
+const lang = langOf(Astro.url.pathname);
+const w = uiWords(lang);
 
 const show = legalApplies(NEGOCIO) && needsConsent(LEGAL);
 const services = show ? consentServices(LEGAL) : [];
@@ -28,13 +34,13 @@ const script = `(function(){var K=${JSON.stringify(CONSENT_KEY)},b=document.getE
         <div class="teia-cookies-text">
           <h2 id="teia-cookies-title" class="teia-cookies-title">Cookies</h2>
           <p>
-            Com a sua autorização, este site usa {services.map((s, i) => <>{i > 0 && (i === services.length - 1 ? " e " : ", ")}<strong>{s.nome}</strong></>)}.
-            Pode recusar sem perder nada do site. <a href="/cookies">Saber mais</a>
+            {w.cookiesIntro} {services.map((s, i) => <>{i > 0 && (i === services.length - 1 ? ` ${w.and} ` : ", ")}<strong>{s.nome}</strong></>)}.
+            {w.cookiesRefuse} <a href={hrefIn(lang, "/cookies")}>{w.learnMore}</a>
           </p>
         </div>
         <div class="teia-cookies-buttons">
-          <button type="button" class="teia-cookies-btn" data-teia-refuse>Recusar</button>
-          <button type="button" class="teia-cookies-btn" data-teia-accept>Aceitar</button>
+          <button type="button" class="teia-cookies-btn" data-teia-refuse>{w.refuse}</button>
+          <button type="button" class="teia-cookies-btn" data-teia-accept>{w.accept}</button>
         </div>
       </div>
     </section>

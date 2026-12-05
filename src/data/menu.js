@@ -22,12 +22,16 @@
  *
  * The limits keep every header and footer style from overflowing; the CMS enforces the
  * same ones (lib/visual/menu.ts).
+ *
+ * F19 (Idiomas): on a page in another language the words are its translated site.json's
+ * (src/content/i18n/<lang>/site.json, the Portuguese where it has none) and the links stay
+ * in that language (destinations.js).
  */
 import { resolveDestination } from "./destinations.js";
+import { langOf, siteFor } from "./idiomas-site.js";
 
-// No site.json is not an error: the glob is empty.
-const files = import.meta.glob("../content/site.json", { eager: true });
-const site = Object.values(files)[0]?.default ?? {};
+// No site.json is not an error: the glob is empty (siteFor gives {}).
+const siteAt = (current) => siteFor(langOf(current)).data ?? {};
 
 export const MENU_LIMITS = { items: 8, children: 8, columns: 4, links: 8, label: 40, title: 40, note: 300 };
 
@@ -49,7 +53,7 @@ const link = (raw, current, where) => {
  * -> { items: [link | { label, own: link | null, current, children: [link] }], button: link | null | undefined }
  */
 export function customMenu(current) {
-  const nav = site?.navegacao;
+  const nav = siteAt(current)?.navegacao;
   if (!isObj(nav) || !Array.isArray(nav.itens)) return null;
   const items = [];
   for (const [i, raw] of nav.itens.slice(0, MENU_LIMITS.items).entries()) {
@@ -77,7 +81,7 @@ export function customMenu(current) {
 
 /** The client's footer links and note, or null. -> { columns: [{ title, links }], note } */
 export function customFooter(current) {
-  const r = site?.rodape;
+  const r = siteAt(current)?.rodape;
   if (!isObj(r)) return null;
   const columns = (Array.isArray(r.colunas) ? r.colunas : [])
     .slice(0, MENU_LIMITS.columns)

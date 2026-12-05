@@ -1,12 +1,18 @@
 ---
-import { cms, cmsOn, cmsProfile, SITE, TEXTOS } from "../data/cms.js";
-import { footerNav, negocio, site, textos } from "../data/site.js";
+import { cms, cmsOn, cmsProfile } from "../data/cms.js";
+import { negocio } from "../data/site.js";
+import { blocoFor } from "../data/idiomas-bloco.js";
 import LegalFooter from "./LegalFooter.astro";
-import { footerLegal } from "../templates/shared/legal.js";
+import { footerLegalIn } from "../templates/shared/legal.js";
 import { customFooter } from "../data/menu.js";
 import ClientFooterCols from "../templates/shared/ClientFooterCols.astro";
 
-const { prefix = "", homeHref = "#topo", rating = false } = Astro.props;
+const { prefix = "", homeHref: homeAt = "#topo", rating = false } = Astro.props;
+// F19: the words and links of the page's language (src/data/idiomas-bloco.js).
+const b = blocoFor(Astro.url.pathname);
+const { footerNav, site, textos, TEXTOS, SITE, words } = b;
+const homeHref = b.homeHref(homeAt);
+const footerLegal = footerLegalIn(b.lang);
 const buildYear = new Date().getFullYear();
 // The client's footer links and note (site.json `rodape`, src/data/menu.js); null: none.
 // Their columns take the place of the "Navegação" column.
@@ -19,7 +25,7 @@ const grid = columns.length ? { class: `footer-grid own-footer-grid${columns.len
   <div class="container">
     <div {...grid}>
       <div class="footer-brand">
-        <a class="brand" href={homeHref} aria-label="Bloco de Notas, página inicial">
+        <a class="brand" href={homeHref} aria-label={words.homeLabel}>
           <img src="/img/logo.png" width="42" height="42" alt="" loading="lazy" />
           <span class="brand-word"
             ><strong {...cms(SITE, "shortName")}>{site.shortName}</strong><span {...cms(SITE, "tagline")}>{site.tagline}</span></span
@@ -38,13 +44,13 @@ const grid = columns.length ? { class: `footer-grid own-footer-grid${columns.len
         }
       </div>
       {columns.length ? <ClientFooterCols columns={columns} heading="h3" /> : (
-      <nav aria-label="Navegação do rodapé">
+      <nav aria-label={words.footerNav}>
         <h3 {...cms(TEXTOS, "rodape.navegacao")}>{textos.rodape.navegacao}</h3>
         <ul>
           {
             footerNav.map((item) => (
               <li>
-                <a href={item.href.startsWith("/") ? item.href : prefix + item.href} {...cms(TEXTOS, item.key)}>
+                <a href={b.link(item, prefix)} {...cms(TEXTOS, item.key)}>
                   {item.label}
                 </a>
               </li>
@@ -87,7 +93,7 @@ const grid = columns.length ? { class: `footer-grid own-footer-grid${columns.len
           rel="noopener">{site.developer.name}</a
         >
       </p>
-      <p><a href="/privacidade" {...cms(TEXTOS, "rodape.privacidade")}>{textos.rodape.privacidade}</a></p>
+      <p><a href={b.href("/privacidade")} {...cms(TEXTOS, "rodape.privacidade")}>{textos.rodape.privacidade}</a></p>
     </div>
     {/* The legal lines and the Livro de Reclamações link, from src/content/negocio.json
         (SITE-CONTRACT 2c). The privacy link is already in the row above. */}

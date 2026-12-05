@@ -5,16 +5,22 @@
  * small columns, then the fine print and the legal lines. Same texts and tags as the
  * original footer.
  */
-import { cms, cmsOn, cmsProfile, SITE, TEXTOS } from "../../data/cms.js";
-import { footerNav, negocio, site, textos } from "../../data/site.js";
+import { cms, cmsOn, cmsProfile } from "../../data/cms.js";
+import { negocio } from "../../data/site.js";
+import { blocoFor } from "../../data/idiomas-bloco.js";
 import LegalFooter from "../../components/LegalFooter.astro";
-import { footerLegal } from "../shared/legal.js";
+import { footerLegalIn } from "../shared/legal.js";
 import { customFooter } from "../../data/menu.js";
 import ClientFooterCols from "../shared/ClientFooterCols.astro";
 
-const { prefix = "", homeHref = "#topo", rating = false } = Astro.props;
+const { prefix = "", homeHref: homeAt = "#topo", rating = false } = Astro.props;
+// F19: the words and links of the page's language (src/data/idiomas-bloco.js).
+const b = blocoFor(Astro.url.pathname);
+const { footerNav, site, textos, TEXTOS, SITE, words } = b;
+const homeHref = b.homeHref(homeAt);
+const footerLegal = footerLegalIn(b.lang);
 const buildYear = new Date().getFullYear();
-const href = (item) => (item.href.startsWith("/") ? item.href : prefix + item.href);
+const href = (item) => b.link(item, prefix);
 // The client's footer links and note (site.json `rodape`, src/data/menu.js); null: none.
 // Their columns take the place of the menu column.
 const custom = customFooter(Astro.url.pathname);
@@ -26,7 +32,7 @@ const grid = columns.length ? { class: `ed-footer-top own-footer-grid${columns.l
   <div class="ed-wrap">
     <div {...grid}>
       <div class="ed-footer-brand">
-        <a class="ed-footer-name" href={homeHref} aria-label="Bloco de Notas, página inicial">
+        <a class="ed-footer-name" href={homeHref} aria-label={words.homeLabel}>
           <strong {...cms(SITE, "shortName")}>{site.shortName}</strong>
           <span {...cms(SITE, "tagline")}>{site.tagline}</span>
         </a>
@@ -40,7 +46,7 @@ const grid = columns.length ? { class: `ed-footer-top own-footer-grid${columns.l
         }
       </div>
       {columns.length ? <ClientFooterCols columns={columns} heading="h2" colClass="ed-footer-col" /> : (
-        <nav class="ed-footer-col" aria-label="Navegação do rodapé">
+        <nav class="ed-footer-col" aria-label={words.footerNav}>
           <h2 {...cms(TEXTOS, "rodape.navegacao")}>{textos.rodape.navegacao}</h2>
           <ul>
             {footerNav.map((item) => <li><a href={href(item)} {...cms(TEXTOS, item.key)}>{item.label}</a></li>)}
@@ -67,7 +73,7 @@ const grid = columns.length ? { class: `ed-footer-top own-footer-grid${columns.l
     <div class="ed-footer-bottom">
       {custom?.note && <p class="own-footer-note">{custom.note}</p>}
       <p>&copy; {buildYear} {cmsOn ? <span {...cms(TEXTOS, "rodape.direitos")}>{textos.rodape.direitos}</span> : textos.rodape.direitos}</p>
-      <p><a href="/privacidade" {...cms(TEXTOS, "rodape.privacidade")}>{textos.rodape.privacidade}</a></p>
+      <p><a href={b.href("/privacidade")} {...cms(TEXTOS, "rodape.privacidade")}>{textos.rodape.privacidade}</a></p>
       <p>{cmsOn ? <span {...cms(TEXTOS, "rodape.desenvolvidoPor")}>{textos.rodape.desenvolvidoPor}</span> : textos.rodape.desenvolvidoPor} <a href={site.developer.url} target="_blank" rel="noopener">{site.developer.name}</a></p>
     </div>
     <LegalFooter negocio={negocio} class="ed-footer-legal" {...footerLegal} />
