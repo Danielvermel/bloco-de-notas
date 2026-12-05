@@ -1,0 +1,142 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "encontro" (Bairro): where to find us, and
+ * a poster to join in. On the left a street-name plate in the heading colour, framed like
+ * the tiled signs on Portuguese corners, with "Onde nos encontrar", the place's name, the
+ * street, the postcode and town and a "Como chegar" link to the map; under it the hours
+ * on a pinned paper note ("Aberto agora", closures) and the phone and email. On the right a
+ * poster in the main colour with the heading, the text and the buttons (become a member,
+ * volunteer, write to us), a big pin at its top.
+ * A business with no public address gets the areas it serves on the plate instead.
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The
+ * address, hours, phone and email are the business profile's (negocio.json,
+ * SITE-CONTRACT 2c), edited in "O meu negócio".
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import ContactDetails from "../ContactDetails.astro";
+import Hours from "../Hours.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { hoursRows, mapsHref, publicAddress } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const s = (v) => String(v || "").trim();
+const place = s(addr?.nome);
+const street = s(addr?.rua);
+const town = [s(addr?.codigoPostal), s(addr?.localidade)].filter(Boolean).join(" ");
+const href = mapsHref(addr);
+const areas = addr ? [] : (negocio?.areas || []).map(s).filter(Boolean).slice(0, 8);
+const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-encontro-grid">
+    <div class="k-encontro-where">
+      {(addr || areas.length > 0) && (
+        <div class="k-encontro-plate" {...(addr ? cmsProfile(`moradas.${addrIndex}`) : cmsProfile("areas"))}>
+          <p class="k-encontro-plate-label">{addr ? "Onde nos encontrar" : "Onde estamos"}</p>
+          {addr ? (
+            <>
+              {place && <p class="k-encontro-place">{place}</p>}
+              {street && <p class="k-encontro-street">{street}</p>}
+              {town && <p class="k-encontro-town">{town}</p>}
+              {href && <a class="k-encontro-map" href={href} target="_blank" rel="noopener">Como chegar</a>}
+            </>
+          ) : (
+            <ul class="k-encontro-areas">{areas.map((a) => <li>{a}</li>)}</ul>
+          )}
+        </div>
+      )}
+      {withHours && (
+        <div class="k-encontro-note">
+          <Hours negocio={negocio} title="Horário" badge />
+        </div>
+      )}
+      <ContactDetails negocio={negocio} hours={false} areas={false} class="k-encontro-dl" />
+    </div>
+    <div class="k-encontro-poster">
+      <span class="k-encontro-pin" aria-hidden="true"></span>
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="btn-row k-encontro-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-encontro-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+  .k-encontro-where { display: grid; gap: 28px; }
+
+  .k-encontro-plate {
+    position: relative; padding: clamp(24px, 3vw, 34px) clamp(22px, 3vw, 34px) clamp(26px, 3vw, 34px); border-radius: 8px;
+    background: var(--ink); color: #fff; box-shadow: inset 0 0 0 6px var(--ink), inset 0 0 0 8px #fff, 6px 6px 0 var(--yellow);
+  }
+  .k-encontro-plate p { margin: 0; }
+  .k-encontro-plate-label { font-size: calc(12px * var(--fs-body, 1)); font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--yellow); margin-bottom: 14px !important; }
+  .k-encontro-place { font-weight: 700; font-size: calc(15px * var(--fs-body, 1)); }
+  .k-encontro-street {
+    margin-top: 4px !important; font-family: var(--font-head); font-weight: var(--head-weight); letter-spacing: var(--head-tracking);
+    font-size: calc(clamp(26px, 2.8vw, 36px) * var(--fs-head, 1)); line-height: 1.05; color: #fff;
+  }
+  .k-encontro-town { margin-top: 6px !important; font-weight: 700; letter-spacing: .04em; }
+  .k-encontro-map {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 18px; padding: 0 16px; border-radius: 4px;
+    background: var(--yellow); color: var(--ink); font-weight: 800; text-decoration: none;
+  }
+  .k-encontro-map::after { content: "→"; }
+  .k-encontro-map:hover { background: #fff; }
+  .k-encontro-plate :focus-visible { outline-color: var(--yellow); }
+  .k-encontro-areas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .k-encontro-areas li { padding: 5px 12px; border-radius: 4px; background: var(--yellow); color: var(--ink); font-weight: 700; }
+
+  .k-encontro-note {
+    position: relative; padding: 30px 26px 24px; background: var(--card); color: var(--body); border-radius: 3px; transform: rotate(-1deg);
+    box-shadow: 0 1px 0 rgba(var(--shade-rgb), .12), 0 18px 28px -20px rgba(var(--shade-rgb), .55);
+  }
+  .k-encontro-note::before {
+    content: ""; position: absolute; left: 50%; top: -9px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--teal);
+    box-shadow: inset -4px -4px 0 rgba(0, 0, 0, .22), 0 6px 6px -3px rgba(var(--shade-rgb), .5);
+  }
+  .k-encontro-note .teia-hours-title { font-size: calc(20px * var(--fs-head, 1)); }
+  .k-encontro-note .teia-hours-table { max-width: none; }
+  .k-encontro-note .teia-hours-table tr + tr :is(th, td) { border-top: 1px dashed rgba(var(--shade-rgb), .3); }
+  .k-encontro-note .teia-hours-table :is(th, td) { padding-block: .45em; }
+  .k-encontro-note .teia-hours-notes { font-size: calc(14.5px * var(--fs-body, 1)); }
+
+  .k-contactos--encontro .k-encontro-dl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 14px 28px; }
+  .k-contactos--encontro .k-encontro-dl dt { font-size: calc(12px * var(--fs-body, 1)); letter-spacing: .12em; text-transform: uppercase; }
+  .k-encontro-where:has(.k-encontro-plate) .k-encontro-dl .is-address { display: none; }
+  .k-contactos--encontro .k-encontro-dl a[href] { color: var(--teal); font-weight: 700; }
+
+  .k-encontro-poster {
+    position: relative; padding: clamp(36px, 5vw, 64px) clamp(26px, 4vw, 56px) clamp(32px, 4vw, 52px); border-radius: var(--radius-card);
+    background: var(--teal); color: #fff;
+  }
+  .k-encontro-pin {
+    position: absolute; left: clamp(26px, 4vw, 56px); top: -14px; width: 30px; height: 30px; border-radius: 50%; background: var(--yellow);
+    box-shadow: inset -5px -5px 0 rgba(0, 0, 0, .18), 0 8px 8px -4px rgba(var(--shade-rgb), .5);
+  }
+  .k-encontro-poster .section-head { margin-bottom: 0; }
+  .k-contactos--encontro .k-encontro-poster h2 { color: #fff; font-size: calc(clamp(36px, 5vw, 66px) * var(--fs-head, 1)); }
+  .k-contactos--encontro .k-encontro-poster h2::after { background: var(--yellow); }
+  .k-contactos--encontro .k-encontro-poster .lede { color: #fff; }
+  .k-contactos--encontro .k-encontro-poster .eyebrow { color: var(--ink); }
+  .k-encontro-cta { margin-top: 30px; }
+  .k-contactos--encontro .k-encontro-cta .btn-primary { background: var(--ink); color: #fff; box-shadow: 4px 4px 0 var(--yellow); }
+  .k-contactos--encontro .k-encontro-cta .btn-primary:hover { background: var(--ink); box-shadow: 6px 6px 0 var(--yellow); }
+  .k-contactos--encontro .k-encontro-cta .btn-outline { color: #fff; border: 2px solid #fff; background: transparent; }
+  .k-contactos--encontro .k-encontro-cta .btn-outline:hover { background: #fff; color: var(--ink); }
+  .k-encontro-poster :focus-visible { outline-color: var(--yellow); }
+
+  @media (max-width: 900px) {
+    .k-encontro-grid { grid-template-columns: 1fr; }
+    .k-encontro-poster { order: -1; }
+  }
+  @media (max-width: 520px) {
+    .k-encontro-cta .btn { flex: 1 1 auto; }
+  }
+</style>

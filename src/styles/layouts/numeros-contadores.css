@@ -1,0 +1,40 @@
+/* Numbers, layout "contadores" (src/components/sections/Numeros.astro, one markup): bold
+   stat counters on a skewed dark band. The band (the darkest shade) is tilted across the
+   page, the figures very large, slanted and in the accent, each over a short accent bar
+   with its label in upper case; slanted hairlines split them like a scoreboard. Pulso.
+   Pairs: the accent, white and the footer-text shade on the darkest shade (checked). */
+
+.k-numeros--contadores {
+  position: relative; isolation: isolate; color: var(--footer-text);
+  padding-block: calc(var(--pad-y) * .75 * var(--space-scale, 1));
+  --ink: #fff; --body: var(--footer-text);
+}
+.k-numeros--contadores::before {
+  content: ""; position: absolute; z-index: -1; inset: 8% 0; background: var(--teal-900);
+  transform: skewY(-2.5deg); box-shadow: 0 -6px 0 var(--yellow);
+}
+.k-numeros--contadores .k-numeros-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.k-numeros--contadores .k-numeros-item { position: relative; gap: 12px; padding: clamp(14px, 2vw, 26px) clamp(16px, 2.2vw, 30px); }
+.k-numeros--contadores .k-numeros-item + .k-numeros-item::before {
+  content: ""; position: absolute; left: 0; top: 10%; bottom: 10%; width: 1px; background: rgba(255, 255, 255, .2); transform: skewX(-14deg);
+}
+.k-numeros--contadores .k-numeros-value {
+  color: var(--yellow); font-weight: 800; line-height: .86; white-space: nowrap; letter-spacing: -.01em;
+  font-size: calc(clamp(54px, 6.6vw, 104px) * var(--fs-head, 1));
+}
+.k-numeros--contadores .k-numeros-suffix { color: #fff; font-size: .5em; vertical-align: .7em; }
+.k-numeros--contadores .k-numeros-label {
+  display: flex; align-items: flex-start; gap: 10px; max-width: 26ch; color: var(--footer-text);
+  font-size: calc(13px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; line-height: 1.4;
+}
+.k-numeros--contadores .k-numeros-label::before { content: ""; flex: none; width: 18px; height: 5px; margin-top: .45em; background: var(--yellow); transform: skewX(-24deg); }
+
+@media (max-width: 900px) {
+  .k-numeros--contadores .k-numeros-list { grid-template-columns: 1fr 1fr; row-gap: 12px; }
+  .k-numeros--contadores .k-numeros-item:nth-child(odd)::before { display: none; }
+  .k-numeros--contadores::before { inset: 4% 0; transform: skewY(-4deg); }
+  .k-numeros--contadores .k-numeros-value { font-size: calc(clamp(44px, 12vw, 80px) * var(--fs-head, 1)); }
+}
+@media (max-width: 420px) {
+  .k-numeros--contadores .k-numeros-item { padding-inline: 10px; }
+}

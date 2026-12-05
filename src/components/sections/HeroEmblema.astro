@@ -1,0 +1,147 @@
+---
+/**
+ * Hero (kind "hero"), layout "emblema" (Navalha): a moody full-bleed photo under a dark
+ * wash, a round emblem in the middle like a shop's badge (the business name around the top,
+ * "Desde <year> · <town>" around the bottom, scissors at the centre, brass rings), then the
+ * headline in capitals, the text, the buttons ("Marcar") and the labels as a row of
+ * brass-starred words. Two narrow barber-pole stripes run down the photo's edges.
+ * Same fields and keys as Hero.astro: antetitulo?, titulo, destaque?, texto?, chips[]
+ * { texto }, botoes, imagem, alt.
+ *
+ * The emblem's name, year and town are the business profile's (negocio.json identidade.nome,
+ * identidade.anoInicio, the public address), edited in "O meu negócio"; without a year or a
+ * town the bottom of the ring says what there is, or nothing. It is decoration (aria-hidden):
+ * the name is in the header. A long name is set smaller so it stays on the top half.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional, cmsProfile } from "../../data/cms.js";
+import { publicAddress } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const nome = String(negocio?.identidade?.nome || "").trim().toUpperCase();
+const ano = Number(negocio?.identidade?.anoInicio) || 0;
+const town = String(publicAddress(negocio)?.localidade || "").trim().toUpperCase();
+const bottom = [ano ? `DESDE ${ano}` : "", town].filter(Boolean).join("  ·  ");
+// The top arc holds about 280 units: shrink the type for a long name.
+const topSize = Math.max(10, Math.min(17, 430 / Math.max(nome.length, 1)));
+const bottomSize = Math.max(9, Math.min(13, 330 / Math.max(bottom.length, 1)));
+const uid = `k-emb-${id}`;
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <img class="k-emb-bg" src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+  <div class="container k-emb-copy">
+    <div class="k-emb-badge k-rise" aria-hidden="true" {...cmsProfile("identidade.nome")}>
+      <svg viewBox="0 0 240 240">
+        <defs>
+          <path id={`${uid}-top`} d="M32 120a88 88 0 0 1 176 0" />
+          <path id={`${uid}-bottom`} d="M21 120a99 99 0 0 0 198 0" />
+        </defs>
+        <circle class="k-emb-disc" cx="120" cy="120" r="116" />
+        <circle class="k-emb-ring" cx="120" cy="120" r="111" stroke-width="2.5" />
+        <circle class="k-emb-ring" cx="120" cy="120" r="106" stroke-width="1" />
+        <circle class="k-emb-ring" cx="120" cy="120" r="80" stroke-width="1" />
+        <circle class="k-emb-ring" cx="120" cy="120" r="75" stroke-width="2.5" />
+        {nome && (
+          <text class="k-emb-text" font-size={topSize.toFixed(1)}>
+            <textPath href={`#${uid}-top`} startOffset="50%" text-anchor="middle">{nome}</textPath>
+          </text>
+        )}
+        {bottom && (
+          <text class="k-emb-text k-emb-text--small" font-size={bottomSize.toFixed(1)}>
+            <textPath href={`#${uid}-bottom`} startOffset="50%" text-anchor="middle">{bottom}</textPath>
+          </text>
+        )}
+        <path class="k-emb-star" d="M27 120l3.5-2.5 1-4 1 4 3.5 2.5-3.5 2.5-1 4-1-4z" />
+        <path class="k-emb-star" d="M204 120l3.5-2.5 1-4 1 4 3.5 2.5-3.5 2.5-1 4-1-4z" />
+        <g class="k-emb-tool">
+          <path d="M104 82l30 52M136 82l-30 52" />
+          <circle cx="102" cy="146" r="11" />
+          <circle cx="138" cy="146" r="11" />
+          <circle class="k-emb-pin" cx="120" cy="110" r="3" />
+        </g>
+      </svg>
+    </div>
+    {has("antetitulo") && <Opt as="span" class="eyebrow k-rise" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" />}
+    <h1 class="k-hero-title k-emb-title k-rise" id={`${id}-titulo`}>
+      {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+      {(destaque || (cmsOn && has("destaque"))) && " "}
+      {(destaque || (cmsOn && has("destaque"))) && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+    </h1>
+    {has("texto") && <Opt class="lede k-emb-text-p k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+    <div class="btn-row k-emb-cta k-rise">
+      <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+    </div>
+    {(chips.length > 0 || cmsOn) && (
+      <ul class="k-emb-chips k-rise" {...cmsList(file, at("chips"))}>
+        {chips.map((c, i) => <li {...cmsItem(i)}><span {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span></li>)}
+      </ul>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  .k-hero--emblema {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center;
+    min-height: min(90svh, 900px); background: var(--teal-900); color: #fff; text-align: center;
+  }
+  .k-emb-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; filter: grayscale(.55) contrast(1.1) brightness(.95); }
+  .k-hero--emblema::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background:
+      radial-gradient(ellipse 75% 65% at 50% 45%, rgba(14, 12, 11, .5), rgba(14, 12, 11, .86) 78%),
+      linear-gradient(to bottom, rgba(var(--teal-900-rgb), .3), rgba(var(--teal-900-rgb), .55));
+  }
+  /* The barber poles down both edges. */
+  .k-hero--emblema::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      repeating-linear-gradient(-45deg, var(--teal) 0 9px, var(--paper) 9px 18px, var(--ink) 18px 27px, var(--paper) 27px 36px) left top / 12px 100% no-repeat,
+      repeating-linear-gradient(45deg, var(--teal) 0 9px, var(--paper) 9px 18px, var(--ink) 18px 27px, var(--paper) 27px 36px) right top / 12px 100% no-repeat;
+  }
+  .k-emb-copy { position: relative; display: flex; flex-direction: column; align-items: center; padding-block: clamp(48px, 6vw, 84px) clamp(64px, 7vw, 96px); }
+  .k-emb-badge { width: clamp(150px, 14vw, 200px); margin-bottom: clamp(18px, 2.4vw, 28px); filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .45)); }
+  .k-emb-badge svg { width: 100%; height: auto; overflow: visible; }
+  .k-emb-disc { fill: var(--teal-900); fill-opacity: .82; }
+  .k-emb-ring { fill: none; stroke: var(--yellow); }
+  .k-emb-text { fill: #fff; font-family: var(--font-head); font-weight: 500; letter-spacing: .14em; }
+  .k-emb-text--small { fill: var(--yellow); letter-spacing: .2em; }
+  .k-emb-star { fill: var(--yellow); }
+  .k-emb-tool path, .k-emb-tool circle { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; }
+  .k-emb-tool .k-emb-pin { fill: var(--yellow); stroke: none; }
+
+  .k-hero--emblema .eyebrow { color: #fff; }
+  .k-hero--emblema .eyebrow::before, .k-hero--emblema .eyebrow::after { border-color: var(--yellow); }
+  .k-hero--emblema .eyebrow::after { content: ""; width: 26px; height: 7px; border-block: 2px solid var(--yellow); flex: none; }
+  .k-emb-title { font-size: calc(clamp(44px, 6.2vw, 94px) * var(--fs-head, 1)); max-width: 15ch; color: #fff; margin-bottom: .3em; text-shadow: 0 2px 30px rgba(0, 0, 0, .35); }
+  .k-emb-title mark.hl { color: var(--yellow); background: none; }
+  .k-hero--emblema .k-emb-text-p { color: #fff; margin: 0 auto; max-width: 52ch; }
+  .k-emb-cta { justify-content: center; margin-top: 30px; }
+  .k-hero--emblema .btn { min-height: 54px; padding-inline: 28px; }
+  .k-hero--emblema .btn-outline { color: #fff; border-color: rgba(255, 255, 255, .7); }
+  .k-hero--emblema .btn-outline:hover { background: #fff; color: var(--ink); border-color: #fff; }
+  .k-hero--emblema :focus-visible { outline-color: var(--yellow); }
+  .k-emb-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 0; margin-top: 30px; }
+  .k-emb-chips li {
+    display: inline-flex; align-items: center; color: #fff; font-family: var(--font-head); font-weight: 500;
+    font-size: calc(14.5px * var(--fs-body, 1)); letter-spacing: .16em; text-transform: uppercase;
+  }
+  .k-emb-chips li + li::before { content: "✦"; margin-inline: 16px; color: var(--yellow); font-size: .8em; }
+
+  @media (max-width: 640px) {
+    .k-hero--emblema { min-height: 0; }
+    .k-hero--emblema::after { background-size: 7px 100%, 7px 100%; }
+    .k-emb-copy { padding-block: 44px 56px; }
+    .k-emb-badge { width: 148px; }
+    .k-hero--emblema .eyebrow::before, .k-hero--emblema .eyebrow::after { display: none; }
+    .k-emb-cta { width: 100%; }
+    .k-emb-cta .btn { flex: 1 1 100%; }
+    .k-emb-chips { flex-direction: column; gap: 6px; }
+    .k-emb-chips li::before, .k-emb-chips li + li::before { content: "✦"; margin: 0 10px 0 0; color: var(--yellow); font-size: .8em; }
+  }
+</style>

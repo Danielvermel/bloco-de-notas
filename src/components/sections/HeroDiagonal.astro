@@ -1,0 +1,117 @@
+---
+/**
+ * Hero, layout "diagonal" (Pulso): a dark panel split on the diagonal. The photo fills the
+ * right side, cut by a slanted edge with an accent stripe along it; the headline is set
+ * very large on the left, the highlighted word on an accent block, then the text and the
+ * buttons (the first is the offer, "Aula experimental grátis"). At the foot a slanted
+ * accent band runs across the page with the labels (`chips`) in upper case, like the tape
+ * at the edge of a court. On phones the photo comes first, cut across its foot.
+ *
+ * The panel is dark in every design: the darkest shade, white headings, the footer-text
+ * shade for text and the accent (all pairs the build checks); text on the accent band is
+ * the headings colour (--ink on --yellow, checked).
+ * Same fields and keys as Hero.astro: antetitulo?, titulo, destaque?, texto?,
+ * chips[] { texto }, botoes, imagem, alt.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = (Array.isArray(item.chips) ? item.chips : []).filter((c) => cmsOn || String(c?.texto || "").trim());
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const showMark = destaque || (cmsOn && has("destaque"));
+const img = { src: item.imagem, alt: item.alt || "", ...cmsImg(file, at("imagem"), at("alt")) };
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <figure class="k-dg-media">
+    <img {...img} fetchpriority="high" decoding="async" />
+  </figure>
+  <div class="container k-dg-grid">
+    <div class="k-dg-copy">
+      {has("antetitulo") && <Opt as="span" class="eyebrow k-rise" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" />}
+      <h1 class="k-dg-title k-rise" id={`${id}-titulo`}>
+        {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+        {showMark && " "}
+        {showMark && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+      </h1>
+      {has("texto") && <Opt class="lede k-dg-text k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+      <div class="btn-row k-dg-cta k-rise">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+      </div>
+    </div>
+  </div>
+  {(chips.length > 0 || cmsOn) && (
+    <div class="k-dg-band">
+      <ul class="k-dg-chips" {...cmsList(file, at("chips"))}>
+        {chips.map((c, i) => <li {...cmsItem(i)}><span {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span></li>)}
+      </ul>
+    </div>
+  )}
+</section>
+
+<style is:global>
+  .k-hero--diagonal {
+    --k-dg-cut: 14%;
+    position: relative; isolation: isolate; overflow: hidden; background: var(--teal-900); color: var(--footer-text);
+    padding-bottom: clamp(36px, 4vw, 56px);
+  }
+  /* Thin slanted speed lines over the dark side. */
+  .k-hero--diagonal::before {
+    content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; opacity: .5;
+    background: repeating-linear-gradient(-66deg, transparent 0 46px, rgba(255, 255, 255, .035) 46px 48px);
+  }
+  .k-dg-media { position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; width: 54%; margin: 0; }
+  .k-dg-media::before {
+    content: ""; position: absolute; inset: 0 auto 0 0; width: 100%; z-index: 1; background: var(--yellow);
+    clip-path: polygon(var(--k-dg-cut) 0, calc(var(--k-dg-cut) + 14px) 0, 14px 100%, 0 100%);
+  }
+  .k-dg-media img {
+    width: 100%; height: 100%; object-fit: cover;
+    clip-path: polygon(calc(var(--k-dg-cut) + 22px) 0, 100% 0, 100% 100%, 22px 100%);
+  }
+  .k-dg-grid { --ink: #fff; --body: var(--footer-text); position: relative; }
+  .k-dg-copy { max-width: min(600px, 46%); padding-block: clamp(56px, 7vw, 112px) clamp(48px, 5vw, 80px); }
+  .k-hero--diagonal .eyebrow { margin-bottom: 22px; }
+  .k-dg-title {
+    margin: 0 0 24px; color: #fff; text-transform: uppercase;
+    font-size: calc(clamp(48px, 7.2vw, 112px) * var(--fs-head, 1)); line-height: .88; letter-spacing: -.01em;
+  }
+  .k-dg-title mark.hl { display: inline; }
+  .k-dg-text { margin: 0; max-width: 40ch; color: var(--footer-text); }
+  .k-dg-cta { margin-top: 32px; gap: 18px; }
+  .k-hero--diagonal .btn-outline { color: #fff; }
+  .k-hero--diagonal :focus-visible { outline-color: var(--yellow); }
+
+  /* The band: slanted tape across the page with the labels. */
+  .k-dg-band {
+    position: relative; margin-inline: -4%; background: var(--yellow); color: var(--ink-on-accent, var(--ink));
+    transform: rotate(-2deg); box-shadow: 0 18px 30px -18px rgba(0, 0, 0, .6);
+  }
+  .k-dg-chips {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px clamp(18px, 3vw, 44px);
+    padding: clamp(12px, 1.4vw, 18px) calc(4% + var(--pad-x));
+  }
+  .k-dg-chips li {
+    display: inline-flex; align-items: center; gap: clamp(18px, 3vw, 44px);
+    font-family: var(--font-head); font-weight: 800; text-transform: uppercase; letter-spacing: .02em; line-height: 1.1;
+    font-size: calc(clamp(17px, 1.8vw, 24px) * var(--fs-head, 1)); font-variation-settings: "wdth" 80;
+  }
+  .k-dg-chips li + li::before { content: ""; width: 18px; height: 6px; background: currentColor; transform: skewX(-24deg); }
+
+  @media (max-width: 860px) {
+    .k-dg-media { position: relative; width: auto; height: clamp(240px, 58vw, 420px); }
+    .k-dg-media::before { inset: auto 0 0 0; height: 100%; clip-path: polygon(0 calc(100% - 34px), 100% calc(100% - 64px), 100% calc(100% - 52px), 0 calc(100% - 22px)); }
+    .k-dg-media img { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 64px), 0 calc(100% - 34px)); }
+    .k-dg-copy { max-width: none; padding-block: 8px 44px; margin-top: -24px; }
+  }
+  @media (max-width: 520px) {
+    .k-dg-cta .btn { flex: 1 1 auto; }
+    .k-dg-chips { justify-content: flex-start; gap: 4px 22px; }
+    .k-dg-chips li { gap: 10px; }
+    .k-dg-chips li::before, .k-dg-chips li + li::before { content: ""; width: 12px; height: 5px; background: currentColor; transform: skewX(-24deg); }
+    .k-dg-title { font-size: calc(clamp(42px, 12.5vw, 64px) * var(--fs-head, 1)); }
+  }
+</style>

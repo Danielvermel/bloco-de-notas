@@ -1,0 +1,88 @@
+---
+/**
+ * Testimonials, layout "resultados" (Pulso): quotes as results. Each card leads with the
+ * result it names, the first figure in the quote with its unit ("60 quilos", "10 km",
+ * "6h30"), set very large and slanted on an accent bar, then the quote, the name and the
+ * detail as a slanted tag. A quote with no figure leads with a large quote mark instead.
+ * The first card is dark. Cards are cut on one corner.
+ *
+ * The figure repeats words of the quote, so it is aria-hidden; the quote itself is the
+ * only text a screen reader hears and the only one the CMS edits.
+ * Pairs: the dark card is the darkest shade with white and the footer-text shade; the
+ * figure's bar is the accent under the headings colour (checked).
+ * Same fields and keys as Testemunhos.astro: antetitulo?, titulo,
+ * testemunhos[] { texto, nome, detalhe? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsItem, cmsList } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const list = Array.isArray(item.testemunhos) ? item.testemunhos : [];
+const has = (o, k) => typeof o?.[k] === "string";
+// The first figure with a unit: 60 quilos, 12 kg, 5 km, 20%, 6h30, 3 meses.
+const UNIT = /(\d+(?:[.,]\d+)?)(\s?(?:kg|quilos|kilos|km|metros|cm|%|h\d{0,2}|min(?:utos)?|anos|meses|semanas|dias|vezes|aulas|treinos|sessões|pontos|golos))(?![\p{L}\d])/iu;
+const resultOf = (t) => {
+  const m = String(t || "").match(UNIT);
+  return m ? `${m[1]}${m[2]}` : "";
+};
+---
+
+<section class:list={["section", "k-testemunhos", `k-testemunhos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <div class="k-rs-list" {...cmsList(file, at("testemunhos"))}>
+      {list.map((t, i) => {
+        const result = resultOf(t.texto);
+        return (
+          <figure class:list={["k-rs-item", { "is-dark": i === 0, "has-result": result }]} {...cmsItem(i)}>
+            <p class="k-rs-result" aria-hidden="true"><span>{result || "“"}</span></p>
+            <blockquote><p {...cms(file, at(`testemunhos.${i}.texto`))}>{t.texto}</p></blockquote>
+            <figcaption>
+              <span class="k-rs-nome" {...cms(file, at(`testemunhos.${i}.nome`))}>{t.nome}</span>
+              {has(t, "detalhe") && <Opt as="span" class="k-rs-detalhe" file={file} path={at(`testemunhos.${i}.detalhe`)} value={t.detalhe} placeholder="Localidade ou serviço (opcional)" />}
+            </figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-rs-list {
+    --k-rs-on: var(--ink-on-accent, var(--ink));
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: clamp(14px, 1.8vw, 24px);
+  }
+  .k-rs-item {
+    position: relative; margin: 0; display: flex; flex-direction: column; gap: 18px;
+    padding: clamp(24px, 2.6vw, 34px); background: var(--card); color: var(--body);
+    box-shadow: 0 0 0 1px var(--hairline);
+    clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%);
+  }
+  .k-rs-item.is-dark { --ink: #fff; --body: var(--footer-text); background: var(--teal-900); box-shadow: none; }
+  .k-rs-result { margin: 0; }
+  .k-rs-result span {
+    position: relative; display: inline-block; padding: 0 .1em; color: var(--ink); z-index: 0;
+    font-family: var(--font-head); font-weight: 800; text-transform: uppercase; line-height: .95; letter-spacing: -.01em;
+    font-size: calc(clamp(38px, 4vw, 58px) * var(--fs-head, 1)); font-variation-settings: "wdth" 80;
+  }
+  .k-rs-result span::after {
+    content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: .06em; height: .32em; background: var(--yellow); transform: skewX(-14deg);
+  }
+  .k-rs-item.is-dark .k-rs-result span { color: var(--yellow); }
+  .k-rs-item.is-dark .k-rs-result span::after { background: rgba(255, 255, 255, .14); }
+  .k-rs-item:not(.has-result) .k-rs-result span { font-size: calc(clamp(64px, 6vw, 92px) * var(--fs-head, 1)); line-height: .8; height: .45em; margin-bottom: -8px; }
+  .k-rs-item:not(.has-result) .k-rs-result span::after { display: none; }
+  .k-rs-item:not(.has-result) .k-rs-result span { color: var(--yellow); }
+  .k-rs-item:not(.has-result):not(.is-dark) .k-rs-result span { color: var(--ink); }
+  .k-rs-item blockquote { margin: 0; flex: 1; }
+  .k-rs-item blockquote p { margin: 0; white-space: pre-line; color: var(--ink); font-size: calc(clamp(16px, 1.3vw, 18px) * var(--fs-body, 1)); line-height: 1.5; }
+  .k-rs-item figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 16px; border-top: 2px solid var(--ink); }
+  .k-rs-nome { font-family: var(--font-head); font-weight: 800; text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
+  .k-rs-detalhe {
+    display: inline-block; padding: 3px 10px; background: var(--yellow); color: var(--k-rs-on); transform: skewX(-12deg);
+    font-size: calc(12.5px * var(--fs-body, 1)); font-weight: 700;
+  }
+  .k-rs-item.is-dark :focus-visible { outline-color: var(--yellow); }
+</style>

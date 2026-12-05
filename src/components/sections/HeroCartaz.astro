@@ -1,0 +1,139 @@
+---
+/**
+ * Hero (kind "hero"), layout "cartaz" (Bairro): a street poster. A flat block in the main
+ * colour holds the eyebrow, the big statement (the highlighted word on an accent block),
+ * the text, the buttons and the labels (chips) as a ticked list; under its bottom edge
+ * hang tear-off tabs with the phone number, like a notice on a community board (each tab
+ * is a call link). Beside it the photo, square-cut over a block in the heading colour, and
+ * a round rubber stamp with the year the business started and its town.
+ * Same fields and keys as Hero.astro: antetitulo?, titulo, destaque?, texto?, chips[]
+ * { texto }, botoes, imagem, alt.
+ *
+ * The phone, the year and the town are the business profile's (negocio.json,
+ * SITE-CONTRACT 2c), edited in "O meu negócio": without a phone there are no tabs, without
+ * a year no stamp. On phones the photo follows the poster.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional, cmsProfile } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+import { publicAddress } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const phone = String(negocio?.contactos?.telefone || "").trim();
+const year = Number(negocio?.identidade?.anoInicio);
+const hasYear = Number.isInteger(year) && year > 1000 && year < 3000;
+const town = String(publicAddress(negocio)?.localidade || "").trim();
+const TABS = 7;
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-cartaz-grid">
+    <div class="k-cartaz-poster k-rise">
+      {has("antetitulo") && <Opt as="span" class="eyebrow" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" />}
+      <h1 class="k-hero-title k-cartaz-title" id={`${id}-titulo`}>
+        {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+        {(destaque || (cmsOn && has("destaque"))) && " "}
+        {(destaque || (cmsOn && has("destaque"))) && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+      </h1>
+      {has("texto") && <Opt class="lede k-cartaz-text" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+      <div class="btn-row k-cartaz-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+      </div>
+      {(chips.length > 0 || cmsOn) && (
+        <ul class="k-cartaz-chips" {...cmsList(file, at("chips"))}>
+          {chips.map((c, i) => <li {...cmsItem(i)}><span {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span></li>)}
+        </ul>
+      )}
+      {phone && contact.phoneHref && (
+        <ul class="k-cartaz-tabs" {...cmsProfile("contactos.telefone")}>
+          {Array.from({ length: TABS }, (_, i) => (
+            <li><a href={contact.phoneHref} {...(i > 0 ? { "aria-hidden": "true", tabindex: "-1" } : {})}>{phone}</a></li>
+          ))}
+        </ul>
+      )}
+    </div>
+    <figure class="k-cartaz-media k-rise">
+      <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+      {hasYear && (
+        <p class="k-cartaz-stamp" {...cmsProfile("identidade.anoInicio")}>
+          <span>Desde</span>
+          <strong>{year}</strong>
+          {town && <span>{town}</span>}
+        </p>
+      )}
+    </figure>
+  </div>
+</section>
+
+<style is:global>
+  .k-hero--cartaz { padding-block: clamp(40px, 4.4vw, 64px) clamp(180px, 14vw, 210px); }
+  .k-hero--cartaz:not(:has(.k-cartaz-tabs)) { padding-bottom: clamp(56px, 7vw, 96px); }
+  .k-cartaz-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; }
+  .k-cartaz-poster {
+    position: relative; z-index: 1; grid-column: 1; grid-row: 1; margin-right: clamp(-120px, -8vw, -48px);
+    padding: clamp(28px, 4vw, 56px) clamp(24px, 4vw, 56px) clamp(30px, 4vw, 52px);
+    background: var(--teal); color: #fff; border-radius: var(--radius-card) var(--radius-card) 0 0;
+  }
+  .k-cartaz-poster:not(:has(.k-cartaz-tabs)) { border-radius: var(--radius-card); }
+  .k-hero--cartaz .k-cartaz-title { color: #fff; margin-bottom: .32em; font-size: calc(clamp(40px, 5.4vw, 80px) * var(--fs-head, 1)); }
+  .k-hero--cartaz .k-cartaz-title mark.hl { background: var(--yellow); color: var(--ink); padding: 0 .12em; }
+  .k-hero--cartaz .k-cartaz-text { color: #fff; max-width: 50ch; }
+  .k-cartaz-cta { margin-top: 28px; }
+  .k-hero--cartaz .k-cartaz-cta .btn-primary { background: var(--ink); color: #fff; box-shadow: 4px 4px 0 var(--yellow); }
+  .k-hero--cartaz .k-cartaz-cta .btn-primary:hover { background: var(--ink); box-shadow: 6px 6px 0 var(--yellow); }
+  .k-hero--cartaz .k-cartaz-cta .btn-outline { color: #fff; border: 2px solid #fff; background: transparent; }
+  .k-hero--cartaz .k-cartaz-cta .btn-outline:hover { background: #fff; color: var(--ink); }
+  .k-hero--cartaz .k-cartaz-poster :focus-visible { outline-color: var(--yellow); }
+  .k-cartaz-chips { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 28px; padding-top: 20px; border-top: 2px solid rgba(255, 255, 255, .5); }
+  .k-cartaz-chips li { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: calc(15px * var(--fs-body, 1)); }
+  .k-cartaz-chips li::before { content: ""; width: 20px; height: 20px; flex: none; background: var(--yellow); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cmask id='m'%3E%3Ccircle cx='10' cy='10' r='10' fill='%23fff'/%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect width='20' height='20' mask='url(%23m)'/%3E%3C/svg%3E") center / 20px 20px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cmask id='m'%3E%3Ccircle cx='10' cy='10' r='10' fill='%23fff'/%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect width='20' height='20' mask='url(%23m)'/%3E%3C/svg%3E") center / 20px 20px no-repeat; }
+
+  /* Tear-off tabs: the phone, written sideways, cut apart by dashes. */
+  .k-cartaz-tabs {
+    position: absolute; left: 0; right: 0; top: 100%; display: flex; height: 146px; overflow: hidden;
+    background: var(--card); border-radius: 0 0 var(--radius) var(--radius); box-shadow: 0 0 0 2px var(--teal) inset;
+  }
+  .k-cartaz-tabs li { flex: 1 0 52px; display: flex; }
+  .k-cartaz-tabs li + li { border-left: 2px dashed rgba(var(--shade-rgb), .45); }
+  .k-cartaz-tabs li:nth-child(3n + 2) { transform: rotate(2deg) translateY(2px); transform-origin: top; }
+  .k-cartaz-tabs li:nth-child(4) { transform: rotate(-3deg) translateY(4px); transform-origin: top; }
+  .k-cartaz-tabs a {
+    display: flex; align-items: center; justify-content: center; width: 100%; padding: 10px 0; writing-mode: vertical-rl; transform: rotate(180deg);
+    color: var(--ink); font-weight: 800; font-size: calc(13.5px * var(--fs-body, 1)); letter-spacing: .01em; white-space: nowrap; text-decoration: none; font-variant-numeric: tabular-nums;
+  }
+  .k-cartaz-tabs a:hover { color: var(--teal); }
+  .k-cartaz-tabs a:focus-visible { outline-color: var(--teal); outline-offset: -4px; }
+
+  .k-cartaz-media { position: relative; grid-column: 2; grid-row: 1; margin: 0; padding: 0 0 18px 18px; }
+  .k-cartaz-media::before { content: ""; position: absolute; left: 0; bottom: 0; width: calc(100% - 18px); height: calc(100% - 18px); background: var(--ink); border-radius: var(--radius-img); }
+  .k-cartaz-media img { position: relative; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-img); transform: translate(0, 0); }
+  .k-cartaz-stamp {
+    position: absolute; right: clamp(-14px, -1vw, -6px); top: clamp(-30px, -2vw, -16px); z-index: 2; display: grid; place-items: center; align-content: center;
+    width: clamp(118px, 11vw, 148px); aspect-ratio: 1; margin: 0; border-radius: 50%; background: var(--yellow); color: var(--ink);
+    text-align: center; line-height: 1.05; transform: rotate(10deg); box-shadow: 0 0 0 5px var(--yellow), inset 0 0 0 3px var(--ink), 0 0 0 7px var(--ink);
+  }
+  .k-cartaz-stamp span { font-size: calc(11px * var(--fs-body, 1)); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; max-width: 9.5em; }
+  .k-cartaz-stamp span + strong + span { font-size: calc(9.5px * var(--fs-body, 1)); letter-spacing: .06em; }
+  .k-cartaz-stamp strong { font-family: var(--font-head); font-weight: 900; font-size: calc(clamp(32px, 3vw, 42px) * var(--fs-head, 1)); letter-spacing: -.03em; margin: 2px 0; }
+
+  @media (max-width: 900px) {
+    .k-hero--cartaz, .k-hero--cartaz:not(:has(.k-cartaz-tabs)) { padding-bottom: clamp(48px, 8vw, 72px); }
+    .k-cartaz-grid { grid-template-columns: 1fr; }
+    .k-cartaz-poster { margin-right: 0; }
+    .k-cartaz-media { grid-column: 1; grid-row: 2; margin-top: 182px; max-width: 520px; justify-self: end; width: 88%; }
+    .k-cartaz-poster:not(:has(.k-cartaz-tabs)) + .k-cartaz-media { margin-top: 36px; }
+    .k-cartaz-media img { aspect-ratio: 4 / 3; }
+  }
+  @media (max-width: 520px) {
+    .k-cartaz-poster { margin-inline: calc(var(--pad-x) * -.5); }
+    .k-cartaz-cta .btn { flex: 1 1 auto; }
+    .k-cartaz-tabs { height: 140px; }
+    .k-cartaz-tabs li { flex-basis: 46px; }
+    .k-cartaz-media { width: 94%; }
+  }
+</style>

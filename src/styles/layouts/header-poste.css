@@ -1,0 +1,62 @@
+/* Header style "poste" (src/components/page/Header.astro, one markup): a charcoal sticky
+   bar (the headings colour) over a barber-pole stripe that turns slowly, the mark as a round
+   badge with a brass ring, the name and the menu in condensed capitals, and the header
+   button in brass ("Marcar"). Only white and the brass button sit on the charcoal: the pairs
+   DESIGN_CHECKS covers (white on --ink, --ink on --yellow). On phones the menu panel is the
+   usual light card. Navalha. */
+
+.site-header--poste {
+  position: sticky; top: 0; background: var(--ink); color: #fff;
+  box-shadow: 0 14px 30px -22px rgba(0, 0, 0, .7);
+}
+.site-header--poste::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 7px; pointer-events: none;
+  background: repeating-linear-gradient(-45deg, var(--teal) 0 9px, var(--paper) 9px 18px, var(--ink) 18px 27px, var(--paper) 27px 36px);
+  background-size: 51px 7px;
+  animation: k-poste-turn 3.2s linear infinite;
+}
+@keyframes k-poste-turn { to { background-position: 51px 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .site-header--poste::after { animation: none; }
+}
+.site-header--poste .site-header-inner { min-height: 74px; }
+.site-header--poste .brand { color: #fff; }
+.site-header--poste .brand-mark {
+  width: 46px; height: 46px; border-radius: 50%; background: var(--teal); color: #fff;
+  font-family: var(--font-head); font-weight: 600; font-size: 16px; letter-spacing: .04em;
+  box-shadow: 0 0 0 2px var(--ink), 0 0 0 3.5px var(--yellow);
+}
+.site-header--poste .brand-name { color: #fff; font-size: calc(clamp(18px, 1.6vw, 22px) * var(--fs-head, 1)); letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+.site-header--poste .site-nav-links { gap: clamp(16px, 2.2vw, 30px); }
+.site-header--poste .site-nav-links a {
+  position: relative; display: inline-block; padding-block: 6px; color: #fff; white-space: nowrap;
+  font-family: var(--font-head); font-weight: 500; font-size: calc(15px * var(--fs-body, 1)); letter-spacing: .14em; text-transform: uppercase;
+}
+.site-header--poste .site-nav-links a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--yellow);
+  transform: scaleX(0); transform-origin: left; transition: transform .2s var(--ease-out);
+}
+.site-header--poste .site-nav-links a:hover { color: #fff; text-decoration: none; }
+.site-header--poste .site-nav-links a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+.site-header--poste .site-header-cta .btn-primary { background: var(--yellow); color: var(--ink); box-shadow: none; }
+.site-header--poste .site-header-cta .btn-primary:hover { background: #fff; color: var(--ink); }
+.site-header--poste .site-header-cta .btn-outline { color: #fff; border-color: rgba(255, 255, 255, .55); }
+.site-header--poste .site-header-cta .btn-outline:hover { color: var(--ink); background: #fff; border-color: #fff; }
+.site-header--poste :focus-visible { outline-color: var(--yellow); }
+.site-header--poste .site-nav-menu summary { color: #fff; border-color: rgba(255, 255, 255, .45); border-radius: 0; font-family: var(--font-head); font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+.site-header--poste .site-nav-menu nav { border-radius: 0; border: 2px solid var(--ink); }
+.site-header--poste .site-nav-menu nav a { font-family: var(--font-head); font-weight: 500; letter-spacing: .1em; text-transform: uppercase; border-radius: 0; }
+
+@media (max-width: 1180px) {
+  .site-header--poste .site-header-inner { gap: 18px; }
+  .site-header--poste .site-nav-links { gap: 14px; }
+  .site-header--poste .site-nav-links a { letter-spacing: .07em; font-size: calc(14px * var(--fs-body, 1)); }
+  .site-header--poste .brand-mark { width: 40px; height: 40px; font-size: 14px; }
+  .site-header--poste .brand-name { font-size: calc(17px * var(--fs-head, 1)); letter-spacing: .04em; }
+  .site-header--poste .site-header-cta .btn { padding-inline: 16px; }
+}
+@media (max-width: 520px) {
+  .site-header--poste .site-header-inner { min-height: 64px; }
+  .site-header--poste .brand-mark { width: 38px; height: 38px; font-size: 14px; }
+  .site-header--poste .brand-name { font-size: calc(16px * var(--fs-head, 1)); white-space: normal; }
+}

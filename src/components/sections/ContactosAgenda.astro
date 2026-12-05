@@ -1,0 +1,144 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "agenda" (Objetiva): a deep grey panel inside
+ * the page's passe-partout, made for asking about a date. On the left the heading, the text,
+ * the buttons and the contact details; on the right "Para quando?": the next twelve months
+ * as a small wall calendar, each month a link that opens an email (or WhatsApp, when the
+ * business has no email) already titled "Pedido de data · junho de 2027", so the visitor
+ * only adds the day and the place. Under it, how fast the business replies (the profile's
+ * `contactos.tempoResposta`).
+ *
+ * The site is static, so the months start from the visitor's current month, worked out in
+ * the browser by a tiny inline script; without JavaScript they run January to December,
+ * without a year. Nothing is claimed about which dates are free: the link asks.
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The email,
+ * WhatsApp, areas and reply time are the business profile's (negocio.json, SITE-CONTRACT
+ * 2c), edited in "O meu negócio".
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import ContactDetails from "../ContactDetails.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { whatsappHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const c = negocio?.contactos || {};
+const email = String(c.email || "").trim();
+const mail = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email) ? email : "";
+const wa = String(c.whatsapp || c.telefone || "").trim();
+const via = mail ? "email" : whatsappHref(wa) ? "whatsapp" : "";
+const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const subject = (m) => `Pedido de data · ${m}`;
+const body = "Olá! Gostava de saber se têm disponibilidade.\n\nDia:\nLocal:\nTipo de evento ou sessão:\n";
+const href = (m) =>
+  via === "email"
+    ? `mailto:${mail}?subject=${encodeURIComponent(subject(m))}&body=${encodeURIComponent(body)}`
+    : via === "whatsapp" ? whatsappHref(wa, `${subject(m)}\n\n${body}`) : null;
+const REPLY = { horas: "Respondemos no mesmo dia.", "1dia": "Respondemos em menos de um dia útil.", "2dias": "Respondemos em até dois dias úteis." };
+const reply = REPLY[String(c.tempoResposta || "")] ?? "";
+// The script once per page (a preview build may draw this layout in more than one design).
+const locals = Astro.locals as Record<string, unknown>;
+const withScript = Boolean(via) && !locals.teiaAgenda;
+if (withScript) locals.teiaAgenda = true;
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="k-ag-panel">
+    <div class="container k-ag-grid">
+      <div class="k-ag-main">
+        <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+        <div class="btn-row k-ag-cta">
+          <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+        </div>
+        <ContactDetails negocio={negocio} hours={false} social={false} class="k-ag-dl" />
+      </div>
+      {via && (
+        <div class="k-ag-cal" {...cmsProfile(via === "email" ? "contactos.email" : "contactos.whatsapp")}>
+          <p class="k-ag-cal-title" id={`${id}-agenda`}>Para quando?</p>
+          <p class="k-ag-cal-hint">Escolha o mês: abre {via === "email" ? "um email" : "uma conversa no WhatsApp"} com o pedido já escrito. Só falta o dia e o local.</p>
+          <ol class="k-ag-months" aria-labelledby={`${id}-agenda`} data-ag-via={via} data-ag-to={via === "email" ? mail : (whatsappHref(wa) || "")} data-ag-body={body}>
+            {MONTHS.map((m) => (
+              <li><a href={href(m)} {...(via === "whatsapp" ? { target: "_blank", rel: "noopener" } : {})}><span class="k-ag-m">{m.slice(0, 3)}</span><span class="k-ag-full">{m}</span><span class="k-ag-y"></span></a></li>
+            ))}
+          </ol>
+          {reply && <p class="k-ag-reply" {...cmsProfile("contactos.tempoResposta")}>{reply}</p>}
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+{withScript && (
+  <script is:inline>
+    (function () {
+      var list = document.querySelectorAll("[data-ag-via]");
+      if (!list.length) return;
+      var M = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+      var now = new Date();
+      list.forEach(function (ol) {
+        var via = ol.getAttribute("data-ag-via"), to = ol.getAttribute("data-ag-to"), body = ol.getAttribute("data-ag-body") || "";
+        ol.querySelectorAll("a").forEach(function (a, i) {
+          var m = (now.getMonth() + i) % 12, y = now.getFullYear() + Math.floor((now.getMonth() + i) / 12);
+          var subject = "Pedido de data · " + M[m] + " de " + y;
+          a.querySelector(".k-ag-m").textContent = M[m].slice(0, 3);
+          a.querySelector(".k-ag-full").textContent = M[m] + " de " + y;
+          a.querySelector(".k-ag-y").textContent = String(y);
+          a.href = via === "email"
+            ? "mailto:" + to + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body)
+            : to + "?text=" + encodeURIComponent(subject + "\n\n" + body);
+          if (i === 0) a.parentNode.classList.add("is-now");
+        });
+      });
+    })();
+  </script>
+)}
+
+<style is:global>
+  .k-contactos--agenda { padding-inline: var(--pad-x); }
+  /* The panel redefines the base colours, so the heading style's rules (counter, eyebrow,
+     hairlines) read light on dark; the buttons need a heavier selector than the design's. */
+  .k-ag-panel {
+    --ink: #fff; --body: var(--footer-text, #fff); --hairline: rgba(255, 255, 255, .22);
+    padding-block: clamp(56px, 7vw, 100px); background: var(--teal-900); color: var(--footer-text, #fff);
+  }
+  .k-ag-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 96px); align-items: start; }
+  .k-contactos--agenda .section-head { margin-bottom: 0; }
+  .k-contactos--agenda .eyebrow { color: var(--yellow); }
+  .k-ag-cta { margin-top: 30px; }
+  .k-contactos.k-contactos--agenda .k-ag-panel .btn-primary { background: #fff; color: var(--teal-900); border-color: #fff; }
+  .k-contactos.k-contactos--agenda .k-ag-panel .btn-primary:hover { background: var(--yellow); border-color: var(--yellow); color: var(--teal-900); }
+  .k-contactos.k-contactos--agenda .k-ag-panel .btn-outline { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .6); }
+  .k-contactos.k-contactos--agenda .k-ag-panel .btn-outline:hover { background: #fff; color: var(--teal-900); border-color: #fff; }
+  .k-contactos--agenda :focus-visible { outline-color: var(--yellow); }
+  .k-ag-dl { margin-top: clamp(32px, 4vw, 48px); padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .18); }
+  .k-contactos.k-contactos--agenda .k-ag-dl a[href] { color: var(--yellow); }
+
+  .k-ag-cal { padding: clamp(22px, 2.6vw, 34px); border: 1px solid rgba(255, 255, 255, .22); }
+  .k-ag-cal-title { margin: 0 0 6px; color: #fff; font-family: var(--font-head); font-weight: var(--head-weight); font-size: calc(clamp(22px, 2vw, 28px) * var(--fs-head, 1)); letter-spacing: var(--head-tracking); }
+  .k-ag-cal-hint { margin: 0 0 22px; max-width: 44ch; font-size: calc(14px * var(--fs-body, 1)); line-height: 1.55; }
+  .k-ag-months { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid rgba(255, 255, 255, .22); border-left: 1px solid rgba(255, 255, 255, .22); }
+  .k-ag-months li { border-right: 1px solid rgba(255, 255, 255, .22); border-bottom: 1px solid rgba(255, 255, 255, .22); }
+  .k-ag-months a {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 76px; padding: 12px 14px;
+    color: #fff; text-decoration: none; transition: background-color .2s ease, color .2s ease;
+  }
+  .k-ag-m { font-size: calc(13px * var(--fs-body, 1)); letter-spacing: .2em; text-transform: uppercase; }
+  .k-ag-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .k-ag-y { align-self: flex-end; font-size: calc(12px * var(--fs-body, 1)); color: var(--footer-text, #fff); font-variant-numeric: tabular-nums; }
+  .k-ag-months .is-now a { box-shadow: inset 0 2px 0 var(--yellow); }
+  .k-ag-months a:hover, .k-ag-months a:focus-visible { background: #fff; color: var(--teal-900); }
+  .k-ag-months a:hover .k-ag-y, .k-ag-months a:focus-visible .k-ag-y { color: var(--teal-900); }
+  .k-ag-months a:focus-visible { outline-offset: -3px; }
+  .k-ag-reply { margin: 18px 0 0; font-size: calc(13px * var(--fs-body, 1)); letter-spacing: .02em; }
+  .k-ag-reply::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 10px; border-radius: 50%; background: var(--yellow); vertical-align: .1em; }
+
+  @media (max-width: 900px) {
+    .k-ag-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .k-contactos--agenda { padding-inline: 0; }
+    .k-ag-months { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .k-ag-months a { min-height: 64px; padding: 10px 12px; }
+  }
+</style>

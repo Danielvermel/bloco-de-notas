@@ -1,0 +1,37 @@
+/* Header style "arraial" (src/components/page/Header.astro, one markup): a solid paper bar
+   with a thick ink rule on top, the initials as a square stamp tilted a little, bold menu
+   links that get a thick underline in the main colour, and a string of festival bunting
+   hanging from its bottom edge: small flags in the main colour, the accent and the heading
+   colour, drawn in CSS (a triangle mask over repeating colour bands), so they follow the
+   client's palette. The flags hang over the page and take no room. Bairro. */
+
+.site-header--arraial {
+  position: sticky; top: 0; background: var(--paper); border-top: 6px solid var(--ink);
+}
+.site-header--arraial::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 2px; background: rgba(var(--shade-rgb), .35); pointer-events: none;
+}
+.site-header--arraial::after {
+  content: ""; position: absolute; left: 0; right: 0; top: calc(100% + 1px); height: 16px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--teal) 0 30px, var(--yellow) 30px 60px, var(--ink) 60px 90px);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 16'%3E%3Cpath d='M2 0h26L15 16z'/%3E%3C/svg%3E") 0 0 / 30px 16px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 16'%3E%3Cpath d='M2 0h26L15 16z'/%3E%3C/svg%3E") 0 0 / 30px 16px repeat-x;
+}
+.site-header--arraial .site-header-inner { min-height: 76px; }
+.site-header--arraial .brand-mark { border-radius: 4px; transform: rotate(-4deg); box-shadow: 3px 3px 0 var(--ink); }
+.site-header--arraial .brand-name { font-size: calc(clamp(18px, 1.7vw, 22px) * var(--fs-head, 1)); letter-spacing: -.025em; }
+.site-header--arraial .site-nav-links { gap: clamp(12px, 1.8vw, 26px); }
+.site-header--arraial .site-nav-links a {
+  font-weight: 800; padding-block: 6px; text-decoration: none;
+  background-image: linear-gradient(var(--teal), var(--teal)); background-repeat: no-repeat; background-size: 0 4px; background-position: 0 100%;
+  transition: background-size .2s var(--ease-out);
+}
+.site-header--arraial .site-nav-links a:hover { color: var(--ink); text-decoration: none; background-size: 100% 4px; }
+.site-header--arraial .site-header-cta .btn { min-height: 44px; padding: 11px 20px; }
+.site-header--arraial .site-nav-menu summary { border-radius: 4px; border-width: 2px; border-color: var(--ink); font-weight: 800; }
+.site-header--arraial .site-nav-menu nav { border-radius: 6px; border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); margin-top: 14px; }
+
+/* The flags are a little smaller on phones. */
+@media (max-width: 640px) {
+  .site-header--arraial::after { height: 12px; background: repeating-linear-gradient(90deg, var(--teal) 0 22px, var(--yellow) 22px 44px, var(--ink) 44px 66px); -webkit-mask-size: 22px 12px; mask-size: 22px 12px; }
+}

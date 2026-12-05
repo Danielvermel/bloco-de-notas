@@ -1,0 +1,74 @@
+---
+/**
+ * Galeria (kind "galeria"), layout "polaroides" (Fornada): the photos as instant prints
+ * scattered on the table: square photos in a white frame with a deeper bottom edge, each
+ * tilted a little its own way and held by a strip of pastel tape (butter, blush, pistachio
+ * in turn); the photo's description is written on the frame's bottom. A print straightens
+ * when hovered. Phones: two columns, smaller tilts.
+ * Same fields and keys as Galeria.astro: antetitulo?, titulo, intro?, fotos[] { src, alt }.
+ * The caption is the photo's alt text (edited with the photo), hidden from screen readers,
+ * which already read the alt.
+ */
+import SectionHead from "./SectionHead.astro";
+import { cmsImg, cmsItem, cmsList } from "../../data/cms.js";
+import "../../styles/layouts/fornada-formas.css";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const fotos = Array.isArray(item.fotos) ? item.fotos : [];
+const caption = (alt) => String(alt || "").trim().replace(/\.$/, "");
+---
+
+<section class:list={["section", "k-galeria", `k-galeria--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="center" />
+    <ul class="k-polaroides-list" {...cmsList(file, at("fotos"))}>
+      {fotos.map((f, i) => (
+        <li class="k-polaroide" {...cmsItem(i)}>
+          <figure>
+            <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`))} />
+            {caption(f.alt) && <figcaption aria-hidden="true">{caption(f.alt)}</figcaption>}
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-polaroides-list {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(28px, 3.6vw, 48px) clamp(20px, 3vw, 40px);
+    margin: clamp(8px, 1.5vw, 20px) 0 0; padding: 0; list-style: none;
+  }
+  .k-polaroide { --tilt: -3deg; --tape: var(--fz-butter); position: relative; flex: 0 1 calc((100% - 3 * clamp(20px, 3vw, 40px)) / 4); min-width: 210px; rotate: var(--tilt); transition: rotate .4s var(--ease-out), translate .4s var(--ease-out); }
+  .k-polaroide:nth-child(4n + 2) { --tilt: 2.2deg; --tape: var(--fz-blush); translate: 0 14px; }
+  .k-polaroide:nth-child(4n + 3) { --tilt: -1.4deg; --tape: var(--fz-pistachio); }
+  .k-polaroide:nth-child(4n + 4) { --tilt: 3deg; translate: 0 10px; }
+  .k-polaroide:hover { rotate: 0deg; translate: 0 -4px; z-index: 1; }
+  .k-polaroide figure {
+    margin: 0; padding: 12px 12px 0; background: var(--card); border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(var(--shade-rgb), .18), 0 22px 36px -22px rgba(var(--shade-rgb), .6);
+  }
+  .k-polaroide img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; background: var(--mint); }
+  .k-polaroide figcaption {
+    min-height: 56px; display: flex; align-items: center; justify-content: center; padding: 10px 6px 12px; text-align: center;
+    color: var(--ink); font-family: var(--font-head); font-weight: 600; font-size: calc(15.5px * var(--fs-body, 1)); line-height: 1.25;
+  }
+  .k-polaroide:not(:has(figcaption)) figure { padding-bottom: 44px; }
+  /* The tape: a translucent strip over the top edge. */
+  .k-polaroide::before {
+    content: ""; position: absolute; left: 50%; top: -12px; z-index: 1; width: 42%; height: 26px; translate: -50% 0; rotate: calc(var(--tilt) * -1.6);
+    background: var(--tape); opacity: .88; box-shadow: 0 1px 2px rgba(var(--shade-rgb), .15);
+    clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 88% 0, 92% 10%, 96% 0, 100% 8%, 100% 92%, 96% 100%, 92% 90%, 88% 100%, 12% 100%, 8% 90%, 4% 100%, 0 92%);
+  }
+
+  @media (max-width: 640px) {
+    .k-polaroides-list { gap: 30px 16px; }
+    .k-polaroide { --tilt: -2deg; flex-basis: calc(50% - 8px); min-width: 0; }
+    .k-polaroide:nth-child(even) { --tilt: 2deg; translate: 0 10px; }
+    .k-polaroide figure { padding: 8px 8px 0; }
+    .k-polaroide figcaption { min-height: 46px; font-size: calc(13.5px * var(--fs-body, 1)); padding: 8px 2px 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .k-polaroide { transition: none; }
+  }
+</style>

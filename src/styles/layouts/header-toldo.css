@@ -1,0 +1,43 @@
+/* Header style "toldo" (src/components/page/Header.astro; Fornada): a shop's striped awning
+   over a cream bar. The awning (stripes in the main colour and white, cut along the bottom
+   into scallops, one per stripe) scrolls away and the bar under it stays at the top. The
+   initials sit in a round stamp with a scalloped edge (a logo, when the profile has one,
+   shows plain); the menu links get a butter swipe when hovered; the button is a pill.
+   CSS only; the shapes come from fornada-formas.css. */
+
+.site-header--toldo {
+  --toldo-h: 16px; --toldo-s: 13px;
+  position: sticky; top: calc((var(--toldo-h) + var(--toldo-s)) * -1); padding-top: calc(var(--toldo-h) + var(--toldo-s) - 4px);
+  background: rgba(var(--paper-rgb), .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 1px 0 var(--hairline);
+}
+.site-header--toldo::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--toldo-h);
+  background: repeating-linear-gradient(90deg, var(--teal) 0 26px, var(--yellow) 26px 52px);
+}
+.site-header--toldo::after {
+  content: ""; position: absolute; left: 0; right: 0; top: var(--toldo-h); height: var(--toldo-s); pointer-events: none;
+  background:
+    radial-gradient(circle at 13px 0, var(--teal) 12.5px, transparent 13px) 0 0 / 52px var(--toldo-s) repeat-x,
+    radial-gradient(circle at 39px 0, var(--yellow) 12.5px, transparent 13px) 0 0 / 52px var(--toldo-s) repeat-x;
+  filter: drop-shadow(0 3px 2px rgba(var(--shade-rgb), .14));
+}
+.site-header--toldo .brand-mark:not(:has(img)) {
+  width: 50px; height: 50px; border-radius: 0; background: var(--teal); font-size: 17px;
+  -webkit-mask: var(--fz-stamp) center / contain no-repeat; mask: var(--fz-stamp) center / contain no-repeat;
+}
+.site-header--toldo .brand-name { font-size: calc(clamp(19px, 1.8vw, 24px) * var(--fs-head, 1)); white-space: nowrap; }
+.site-header--toldo .site-nav-links { gap: clamp(6px, 1vw, 14px); }
+.site-header--toldo .site-nav-links li { white-space: nowrap; }
+.site-header--toldo .site-nav-links a { display: inline-block; padding: 6px 6px; font-weight: 700; }
+.site-header--toldo .site-nav-links a:hover {
+  color: var(--ink); text-decoration: none;
+  background: linear-gradient(176deg, transparent 0 58%, var(--yellow) 58% 88%, transparent 88%);
+}
+.site-header--toldo .site-header-cta .btn { border-radius: 999px; }
+.site-header--toldo .site-nav-menu summary { border-radius: 999px; }
+
+@media (max-width: 520px) {
+  .site-header--toldo .brand-mark:not(:has(img)) { width: 42px; height: 42px; font-size: 15px; }
+  .site-header--toldo .brand-name { white-space: normal; }
+}

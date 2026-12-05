@@ -1,0 +1,97 @@
+---
+/**
+ * Serviços (kind "servicos"), layout "mural" (Bairro): a community notice board. The
+ * section is a board in the soft background colour, dotted with pin holes; each service is
+ * a note pinned to it with a round pin, tilted a little, on white paper or the accent,
+ * with a simple line icon picked from its words (bairro-icones.js), the name, the text and
+ * the price written as a stamp ("12 €/ano"), the urgent label as a ribbon. Works for
+ * activities, ways to help, membership or neighbourhood services.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? } (a note with a photo shows
+ * it as a small print taped over the text).
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import { iconFor, iconSvg } from "./bairro-icones.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="left" />
+    <ul class="k-mural-board" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => (
+        <li class:list={["k-mural-note", { "has-photo": filled(s.imagem) }]} {...cmsItem(i)}>
+          <span class="k-mural-pin" aria-hidden="true"></span>
+          {filled(s.imagem) && (
+            <img class="k-mural-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />
+          )}
+          <span class="k-mural-icon" set:html={iconSvg(iconFor(s.titulo, s.texto))} />
+          <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+          {typeof s.texto === "string" && <Opt class="k-mural-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />}
+          {showPrice(s) && (
+            <p class="k-mural-price">
+              {showFrom && <Opt as="span" class="k-mural-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+              <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+            </p>
+          )}
+          {showUrgent(s) && <p class="k-mural-urgent" {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</p>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-servicos--mural { background-color: var(--mint); background-image: radial-gradient(rgba(var(--shade-rgb), .16) 1.2px, transparent 1.6px); background-size: 22px 22px; }
+  .k-mural-board {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: clamp(28px, 3vw, 40px) clamp(20px, 2.4vw, 32px);
+    padding-top: 10px;
+  }
+  .k-mural-note {
+    position: relative; display: flex; flex-direction: column; gap: 10px; padding: 34px clamp(20px, 2vw, 26px) clamp(22px, 2.2vw, 28px);
+    background: var(--card); color: var(--body); border-radius: 3px; transform: rotate(var(--tilt, -1.2deg));
+    box-shadow: 0 1px 0 rgba(var(--shade-rgb), .12), 0 18px 28px -20px rgba(var(--shade-rgb), .55);
+    transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out);
+  }
+  .k-mural-note:nth-child(4n + 2) { --tilt: 1.4deg; background: var(--yellow); color: var(--ink); }
+  .k-mural-note:nth-child(4n + 3) { --tilt: -.6deg; }
+  .k-mural-note:nth-child(4n + 4) { --tilt: 2deg; background: var(--paper); }
+  .k-mural-note:hover { transform: rotate(0deg) translateY(-3px); box-shadow: 0 1px 0 rgba(var(--shade-rgb), .12), 0 26px 34px -22px rgba(var(--shade-rgb), .6); }
+  .k-mural-pin {
+    position: absolute; left: 50%; top: -9px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--teal);
+    box-shadow: inset -4px -4px 0 rgba(0, 0, 0, .22), 0 6px 6px -3px rgba(var(--shade-rgb), .5);
+  }
+  .k-mural-pin::after { content: ""; position: absolute; left: 5px; top: 4px; width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .55); }
+  .k-mural-note:nth-child(4n + 2) .k-mural-pin { background: var(--ink); }
+  .k-mural-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 2px solid currentColor; color: var(--teal); }
+  .k-mural-note:nth-child(4n + 2) .k-mural-icon { color: var(--ink); }
+  .k-mural-icon svg { width: 26px; height: 26px; }
+  .k-mural-note h3 { margin: 4px 0 0; font-size: calc(clamp(20px, 1.8vw, 24px) * var(--fs-head, 1)); }
+  .k-mural-text { margin: 0; }
+  .k-mural-note:nth-child(4n + 2) .k-mural-text { color: var(--ink); }
+  .k-mural-photo { order: 5; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 2px; border: 6px solid #fff; box-shadow: 0 8px 16px -10px rgba(var(--shade-rgb), .6); transform: rotate(1.5deg); }
+  .k-mural-price {
+    order: 6; align-self: flex-start; display: inline-flex; align-items: baseline; gap: 6px; margin: auto 0 0; padding: 6px 12px 5px;
+    border: 2px dashed currentColor; border-radius: 6px; color: var(--teal); transform: rotate(-2.5deg); line-height: 1.2;
+    font-size: calc(14.5px * var(--fs-body, 1));
+  }
+  .k-mural-note:nth-child(4n + 2) .k-mural-price { color: var(--ink); }
+  .k-mural-price strong { font-family: var(--font-head); font-weight: 800; font-size: 1.12em; letter-spacing: -.01em; }
+  .k-mural-from { font-weight: 700; }
+  .k-mural-urgent {
+    order: 7; position: absolute; right: -8px; top: 18px; margin: 0; padding: 5px 12px; background: var(--ink); color: #fff;
+    font-weight: 800; font-size: calc(12.5px * var(--fs-body, 1)); letter-spacing: .06em; text-transform: uppercase;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .k-mural-note, .k-mural-note:hover { transition: none; }
+  }
+</style>

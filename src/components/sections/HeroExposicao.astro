@@ -1,0 +1,95 @@
+---
+/**
+ * Hero (kind "hero"), layout "exposicao" (Objetiva): the photo fills the screen inside a thin
+ * passe-partout (the page colour around it, like a print on a gallery wall), and the words
+ * sit on a small label in its lower corner, the way an exhibition labels a print: the
+ * eyebrow, the headline, a line of text and the buttons. Under the frame, a caption line:
+ * the labels (`chips`) on the left as a run of small capitals, and the photo's description
+ * (`alt`) on the right as the print's caption ("N.º 01 — …"). On phones the label moves
+ * under the photo.
+ * Same fields and keys as Hero.astro: antetitulo?, titulo, destaque?, texto?,
+ * chips[] { texto }, botoes, imagem, alt.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const caption = typeof item.alt === "string" ? item.alt.trim() : "";
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="k-exp-frame">
+    <figure class="k-exp-print">
+      <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+    </figure>
+    <div class="k-exp-label k-rise">
+      {has("antetitulo") && <Opt as="span" class="eyebrow" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" />}
+      <h1 class="k-hero-title k-exp-title" id={`${id}-titulo`}>
+        {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+        {(destaque || (cmsOn && has("destaque"))) && " "}
+        {(destaque || (cmsOn && has("destaque"))) && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+      </h1>
+      {has("texto") && <Opt class="k-exp-text" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+      <div class="btn-row k-exp-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+      </div>
+    </div>
+    <div class="k-exp-caption">
+      {(chips.length > 0 || cmsOn) && (
+        <ul class="k-exp-chips" {...cmsList(file, at("chips"))}>
+          {chips.map((c, i) => <li {...cmsItem(i)}><span {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span></li>)}
+        </ul>
+      )}
+      {caption && <p class="k-exp-fig" aria-hidden="true"><span class="k-exp-no">N.º 01</span>{caption}</p>}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-hero--exposicao { padding: 0 var(--pad-x) clamp(28px, 4vw, 56px); }
+  .k-exp-frame { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .k-exp-print {
+    margin: 0; height: calc(100svh - var(--header-h) - clamp(56px, 7vw, 84px)); min-height: 520px; max-height: 1000px;
+    overflow: hidden; background: var(--mint);
+  }
+  .k-exp-print img { width: 100%; height: 100%; object-fit: cover; }
+  .k-first .k-exp-print img { animation: k-exp-develop 1.4s var(--ease-out) both; }
+  @keyframes k-exp-develop { from { opacity: 0; filter: grayscale(1) brightness(1.15); } }
+
+  /* The label: a small card on the photo's lower left corner. */
+  .k-exp-label {
+    position: absolute; left: clamp(16px, 2.6vw, 40px); bottom: calc(clamp(16px, 2.6vw, 40px) + 40px); z-index: 1;
+    width: min(480px, calc(100% - 32px)); padding: clamp(22px, 2.4vw, 32px); background: var(--paper); color: var(--body);
+  }
+  .k-exp-label .eyebrow { margin-bottom: 14px; }
+  .k-exp-title { margin: 0 0 .45em; font-size: calc(clamp(28px, 2.9vw, 44px) * var(--fs-head, 1)); line-height: 1.08; }
+  .k-exp-text { margin: 0; font-size: calc(clamp(14.5px, 1.05vw, 16px) * var(--fs-body, 1)); line-height: 1.6; color: var(--body); }
+  .k-exp-cta { margin-top: 22px; gap: 10px; }
+  .k-exp-cta .btn { min-height: 44px; padding-inline: 18px; }
+
+  /* The caption line under the frame. */
+  .k-exp-caption {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px 32px; flex-wrap: wrap; min-height: 40px; padding-top: 14px;
+    font-size: calc(12.5px * var(--fs-body, 1)); line-height: 1.5; color: var(--body);
+  }
+  .k-exp-chips { display: flex; flex-wrap: wrap; gap: 4px 0; }
+  .k-exp-chips li { letter-spacing: .16em; text-transform: uppercase; font-weight: 500; color: var(--ink); }
+  .k-exp-chips li + li::before { content: "·"; margin-inline: 12px; color: var(--body); }
+  .k-exp-fig { margin: 0 0 0 auto; max-width: 52ch; text-align: right; font-style: italic; }
+  .k-exp-no { margin-right: 10px; font-style: normal; letter-spacing: .14em; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 760px) {
+    .k-exp-print { height: 50svh; min-height: 300px; }
+    .k-exp-label { position: static; width: auto; padding: 22px 0 4px; background: none; order: 1; }
+    .k-exp-caption { order: 2; padding-top: 22px; min-height: 0; font-size: calc(11.5px * var(--fs-body, 1)); }
+    .k-exp-chips li + li::before { margin-inline: 8px; }
+    .k-exp-fig { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .k-first .k-exp-print img { animation: none; }
+  }
+</style>

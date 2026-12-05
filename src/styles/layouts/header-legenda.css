@@ -1,0 +1,40 @@
+/* Header style "legenda" (src/components/page/Header.astro; Objetiva): a quiet bar that
+   leaves the photographs the stage. The name set small in spaced capitals with the town
+   after a hairline, like the credit line under a print (the first public address of the
+   business profile; Header.astro adds it in this style and in "pousada"); the menu in
+   tiny capitals; the first button as a small outlined tag that fills in ink on hover. The
+   initials mark is left out (a logo, when the profile has one, still shows). Under 1000px
+   the menu moves into the disclosure. */
+
+.site-header--legenda {
+  position: sticky; top: 0; background: rgba(var(--paper-rgb), .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.site-header--legenda .site-header-inner { max-width: none; min-height: 64px; gap: clamp(16px, 2.6vw, 40px); }
+.site-header--legenda .brand-mark:not(:has(img)) { display: none; }
+.site-header--legenda .brand-mark { width: 34px; height: 34px; }
+.site-header--legenda .brand-text { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+.site-header--legenda .brand-name {
+  font-family: var(--font-head); font-weight: 500; font-size: calc(13px * var(--fs-head, 1)); letter-spacing: .24em; text-transform: uppercase; line-height: 1.3; white-space: nowrap;
+}
+.site-header--legenda .brand-place { display: inline-flex; align-items: center; gap: 14px; color: var(--body); font-size: calc(12.5px * var(--fs-body, 1)); font-style: italic; white-space: nowrap; }
+.site-header--legenda .brand-place::before { content: ""; width: 26px; height: 1px; background: currentColor; opacity: .7; }
+.site-header--legenda .site-nav-links { gap: clamp(16px, 2.2vw, 32px); }
+.site-header--legenda .site-nav-links a { font-weight: 500; font-size: calc(11.5px * var(--fs-body, 1)); letter-spacing: .2em; text-transform: uppercase; }
+.site-header--legenda .site-nav-links a:hover { color: var(--ink); text-decoration: none; box-shadow: inset 0 -1px 0 currentColor; }
+.site-header--legenda .site-header-cta .btn {
+  min-height: 38px; padding: 9px 16px; background: transparent; color: var(--ink); border: 1px solid var(--ink); border-radius: 0;
+  font-weight: 500; font-size: calc(11.5px * var(--fs-body, 1)); letter-spacing: .16em; text-transform: uppercase;
+}
+.site-header--legenda .site-header-cta .btn:hover { background: var(--ink); color: #fff; }
+.site-header--legenda .site-header-cta .btn + .btn { display: none; }
+.site-header--legenda .site-nav-menu summary { border-radius: 0; border-width: 1px; font-weight: 500; font-size: calc(12px * var(--fs-body, 1)); letter-spacing: .16em; text-transform: uppercase; min-height: 40px; }
+
+@media (max-width: 1000px) {
+  .site-header--legenda .site-nav { display: none; }
+  .site-header--legenda .site-nav-menu { display: block; }
+  .site-header--legenda .site-header-cta { margin-left: auto; }
+}
+@media (max-width: 640px) {
+  .site-header--legenda .brand-place { display: none; }
+  .site-header--legenda .brand-name { font-size: calc(12px * var(--fs-head, 1)); letter-spacing: .18em; white-space: normal; }
+}

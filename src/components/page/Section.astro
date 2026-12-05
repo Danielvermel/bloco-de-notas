@@ -58,6 +58,23 @@ import HeroOnda from "../sections/HeroOnda.astro";
 import ServicosAtividades from "../sections/ServicosAtividades.astro";
 import GaleriaPelicula from "../sections/GaleriaPelicula.astro";
 import ContactosMapa from "../sections/ContactosMapa.astro";
+import HeroExposicao from "../sections/HeroExposicao.astro";
+import GaleriaPortfolio from "../sections/GaleriaPortfolio.astro";
+import ServicosPacotes from "../sections/ServicosPacotes.astro";
+import ContactosAgenda from "../sections/ContactosAgenda.astro";
+import HeroPrato from "../sections/HeroPrato.astro";
+import ServicosMontra from "../sections/ServicosMontra.astro";
+import GaleriaPolaroides from "../sections/GaleriaPolaroides.astro";
+import ContactosEncomendas from "../sections/ContactosEncomendas.astro";
+import HeroEmblema from "../sections/HeroEmblema.astro";
+import ServicosQuadro from "../sections/ServicosQuadro.astro";
+import ContactosPorta from "../sections/ContactosPorta.astro";
+import HeroDiagonal from "../sections/HeroDiagonal.astro";
+import ServicosPlanos from "../sections/ServicosPlanos.astro";
+import TestemunhosResultados from "../sections/TestemunhosResultados.astro";
+import HeroCartaz from "../sections/HeroCartaz.astro";
+import ServicosMural from "../sections/ServicosMural.astro";
+import ContactosEncontro from "../sections/ContactosEncontro.astro";
 
 // Each kind's own component: it draws every layout of the kind that has no component of its
 // own, with CSS keyed on `layout` (a CSS-only layout, such as hero "bolha", needs nothing here).
@@ -95,6 +112,23 @@ const OWN = {
   "servicos:atividades": ServicosAtividades,
   "galeria:pelicula": GaleriaPelicula,
   "contactos:mapa": ContactosMapa,
+  "hero:exposicao": HeroExposicao,
+  "galeria:portfolio": GaleriaPortfolio,
+  "servicos:pacotes": ServicosPacotes,
+  "contactos:agenda": ContactosAgenda,
+  "hero:prato": HeroPrato,
+  "servicos:montra": ServicosMontra,
+  "galeria:polaroides": GaleriaPolaroides,
+  "contactos:encomendas": ContactosEncomendas,
+  "hero:emblema": HeroEmblema,
+  "servicos:quadro": ServicosQuadro,
+  "contactos:porta": ContactosPorta,
+  "hero:diagonal": HeroDiagonal,
+  "servicos:planos": ServicosPlanos,
+  "testemunhos:resultados": TestemunhosResultados,
+  "hero:cartaz": HeroCartaz,
+  "servicos:mural": ServicosMural,
+  "contactos:encontro": ContactosEncontro,
 };
 
 const { item, kind, design, file, first = false, sections = [] } = Astro.props;

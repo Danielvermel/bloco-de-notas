@@ -1,0 +1,127 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "porta" (Navalha): the walk-in hours board
+ * at the door. On the left the heading, the text, the buttons and the contact details
+ * (address with "Ver no mapa", phone, email, social links). On the right a dark sign hung
+ * from two cords: each hours set of the business profile under its name, today's hours on
+ * a brass strip with "Aberto agora" (Today.astro, the first set), every day with a dotted
+ * leader to its times or "Encerrado", the set's note (such as "Sem marcação, por ordem de
+ * chegada") and the coming closures.
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The hours,
+ * closures and details are the business profile's (negocio.json, SITE-CONTRACT 2c), edited
+ * in "O meu negócio". Without hours the details take the whole width.
+ *
+ * On the sign only the pairs the build checks for the dark shade are used (white, the
+ * secondary colour and the footer text shades on --teal-900), and the headings colour on
+ * the secondary colour for the strip.
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import ContactDetails from "../ContactDetails.astro";
+import Today from "../Today.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { closureLabel, hoursRows, timeZoneFor, todayIn, upcomingClosures } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const sets = (negocio?.horarios || []).map((h, i) => ({ i, h, rows: hoursRows(h) })).filter((s) => s.rows.length > 0);
+const soon = upcomingClosures(negocio?.fechos, todayIn(timeZoneFor(negocio)), 3);
+const today = sets.length > 0 && sets[0].i === 0 && sets[0].rows.some((r) => r.times);
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first, "is-plain": sets.length === 0 }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-porta-grid">
+    <div class="k-porta-main">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="btn-row k-porta-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+      <ContactDetails negocio={negocio} hours={false} areas={false} social class="k-porta-dl" />
+    </div>
+    {sets.length > 0 && (
+      <div class="k-porta-sign">
+        <div class="k-porta-board">
+          {today && <Today negocio={negocio} class="k-porta-today" />}
+          {sets.map((s) => (
+            <div class="k-porta-set" {...cmsProfile(`horarios.${s.i}`)}>
+              {String(s.h?.nome || "").trim() && <h3 class="k-porta-title">{s.h.nome}</h3>}
+              <ul class="k-porta-days">
+                {s.rows.map((r) => (
+                  <li class:list={{ "is-closed": !r.times }}>
+                    <span class="k-porta-day">{r.label}</span>
+                    <span class="k-porta-dots" aria-hidden="true"></span>
+                    <span class="k-porta-times">{r.times ? r.times.replaceAll(", ", " · ") : "Encerrado"}</span>
+                  </li>
+                ))}
+              </ul>
+              {String(s.h?.notas || "").trim() && <p class="k-porta-note">{s.h.notas}</p>}
+            </div>
+          ))}
+          {soon.length > 0 && (
+            <div class="k-porta-closures" {...cmsProfile("fechos")}>
+              <p class="k-porta-closures-title">Encerrado em</p>
+              <ul>{soon.map((f) => <li>{closureLabel(f)}</li>)}</ul>
+            </div>
+          )}
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  .k-porta-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
+  .k-contactos--porta.is-plain .k-porta-grid { grid-template-columns: minmax(0, 1fr); }
+  .k-porta-main .section-head { margin-bottom: 0; }
+  .k-porta-cta { margin-top: 28px; }
+  .k-contactos--porta .k-porta-dl {
+    margin-top: 34px; padding-top: 26px; border-top: 2px solid var(--ink);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 20px 32px;
+  }
+  .k-contactos--porta .k-porta-dl dt { font-family: var(--font-head); font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--teal); }
+  .k-contactos--porta .k-porta-dl a[href] { color: var(--teal); font-weight: 600; }
+
+  /* The sign, hung from two cords on a brass pin. */
+  .k-porta-sign { --k-porta-ink: var(--ink); position: relative; padding-top: 54px; }
+  .k-porta-sign::before {
+    content: ""; position: absolute; top: 7px; left: 50%; width: 70%; height: 48px; transform: translateX(-50%);
+    background:
+      linear-gradient(to bottom right, transparent calc(50% - 1px), var(--ink) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) left / 50% 100% no-repeat,
+      linear-gradient(to bottom left, transparent calc(50% - 1px), var(--ink) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) right / 50% 100% no-repeat;
+  }
+  .k-porta-sign::after { content: ""; position: absolute; top: 0; left: calc(50% - 7px); width: 14px; height: 14px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 3px var(--ink); }
+  .k-porta-board {
+    --ink: #fff; position: relative; display: grid; gap: 26px; padding: clamp(28px, 3.6vw, 44px) clamp(22px, 3.4vw, 44px);
+    background: var(--teal-900); color: var(--footer-text); border: 10px solid color-mix(in oklab, var(--teal-900) 55%, #000);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--yellow) 60%, transparent), 0 40px 60px -36px rgba(0, 0, 0, .65);
+  }
+  .k-porta-board :focus-visible { outline-color: var(--yellow); }
+  .k-porta-today.teia-today {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 16px; background: var(--yellow); color: var(--k-porta-ink);
+    font-variant-numeric: tabular-nums; line-height: 1.3;
+  }
+  .k-porta-today .teia-today-label { font-family: var(--font-head); font-weight: 600; letter-spacing: .18em; text-transform: uppercase; font-size: calc(13px * var(--fs-body, 1)); }
+  .k-porta-today .teia-today-times { font-weight: 700; }
+  .k-porta-today .teia-today-open { margin-left: auto; font-family: var(--font-head); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; font-size: calc(13px * var(--fs-body, 1)); }
+  .k-porta-today .teia-today-open::before { content: "● "; }
+  .k-porta-title { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; color: #fff; font-size: calc(clamp(20px, 2vw, 25px) * var(--fs-head, 1)); letter-spacing: .14em; }
+  .k-porta-title::before, .k-porta-title::after { content: ""; flex: 1; height: 7px; border-block: 2px solid var(--yellow); }
+  .k-porta-days li { display: flex; align-items: baseline; gap: 10px; padding-block: 7px; }
+  .k-porta-day { color: #fff; font-weight: 600; white-space: nowrap; }
+  .k-porta-dots { flex: 1; min-width: 14px; border-bottom: 2px dotted color-mix(in oklab, var(--yellow) 65%, transparent); transform: translateY(-.3em); }
+  .k-porta-times { color: #fff; font-variant-numeric: tabular-nums; text-align: right; }
+  .k-porta-days li.is-closed :is(.k-porta-day, .k-porta-times) { color: var(--footer-muted); }
+  .k-porta-note { margin: 14px 0 0; padding-top: 14px; border-top: 1px dashed rgba(255, 255, 255, .22); color: var(--footer-text); font-style: italic; font-size: calc(15px * var(--fs-body, 1)); }
+  .k-porta-closures-title { margin: 0 0 4px; font-family: var(--font-head); font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--yellow); font-size: calc(13.5px * var(--fs-body, 1)); }
+  .k-porta-closures ul { margin: 0; padding: 0; list-style: none; color: var(--footer-text); font-size: calc(15px * var(--fs-body, 1)); }
+
+  @media (max-width: 900px) {
+    .k-porta-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .k-porta-cta .btn { flex: 1 1 auto; }
+    .k-porta-board { border-width: 6px; padding: 24px 18px; }
+    .k-porta-days { font-size: calc(15px * var(--fs-body, 1)); }
+    .k-porta-times { white-space: normal; }
+  }
+</style>

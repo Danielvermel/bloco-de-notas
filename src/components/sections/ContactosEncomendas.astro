@@ -1,0 +1,138 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "encomendas" (Fornada): orders and opening
+ * hours. On the left the heading and text, then an order ticket: a white slip with notched,
+ * perforated sides and a dashed tear line, the phone and the WhatsApp number set large
+ * (each a link: call, or open a WhatsApp chat), the buttons, and under the tear line the
+ * address, email and social links. On the right the hours on a shop-door sign hanging from
+ * a string: every hours set of the business profile, "Aberto agora" on the first, the
+ * notes and the coming closures.
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The phone,
+ * WhatsApp, address and hours are the business profile's (negocio.json, SITE-CONTRACT 2c),
+ * edited in "O meu negócio"; a missing one is left out (no WhatsApp line without a number).
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import ContactDetails from "../ContactDetails.astro";
+import Hours from "../Hours.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { hoursRows, telHref, whatsappHref } from "../../data/negocio.js";
+import "../../styles/layouts/fornada-formas.css";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const c = negocio?.contactos || {};
+const phone = String(c.telefone || "").trim();
+const wa = String(c.whatsapp || "").trim();
+const en = negocio?.marca?.idiomas?.[0] === "en";
+const L = en ? { phone: "By phone", wa: "On WhatsApp", sign: "Opening hours" } : { phone: "Por telefone", wa: "Por WhatsApp", sign: "Horário" };
+const lines = [
+  telHref(phone) && { href: telHref(phone), label: L.phone, value: phone, key: "contactos.telefone", kind: "phone" },
+  wa && whatsappHref(wa) && { href: whatsappHref(wa), label: L.wa, value: wa, key: "contactos.whatsapp", kind: "wa" },
+].filter(Boolean);
+const sets = (negocio?.horarios || []).map((h, i) => ({ i, rows: hoursRows(h) })).filter((s) => s.rows.length > 0);
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-enc-grid">
+    <div class="k-enc-main">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="k-enc-ticket">
+        {lines.length > 0 && (
+          <ul class="k-enc-lines">
+            {lines.map((l) => (
+              <li class:list={["k-enc-line", `is-${l.kind}`]} {...cmsProfile(l.key)}>
+                <span class="k-enc-label">{l.label}</span>
+                <a class="k-enc-number" href={l.href} {...(l.kind === "wa" ? { target: "_blank", rel: "noopener" } : {})}>{l.value}</a>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div class="btn-row k-enc-cta">
+          <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+        </div>
+        <div class="k-enc-stub">
+          <ContactDetails negocio={negocio} hours={false} areas={false} class="k-enc-dl" />
+        </div>
+      </div>
+    </div>
+    {sets.length > 0 && (
+      <div class="k-enc-sign-wrap">
+        <div class="k-enc-sign">
+          <p class="k-enc-sign-title" aria-hidden="true">{L.sign}</p>
+          {sets.map((s, n) => <Hours negocio={negocio} set={s.i} title={sets.length > 1} badge={n === 0} closures={n === sets.length - 1} />)}
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  .k-contactos--encomendas { background: var(--fz-blush); }
+  .k-enc-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(36px, 6vw, 88px); align-items: start; }
+  .k-enc-main .section-head { margin-bottom: 28px; }
+
+  /* The ticket: notches on both sides at the tear line, a dashed rule across. */
+  .k-enc-ticket {
+    --notch: 13px;
+    position: relative; padding: clamp(22px, 3vw, 32px); background: var(--card); border-radius: 18px;
+    filter: drop-shadow(0 18px 24px rgba(var(--shade-rgb), .16));
+  }
+  .k-enc-lines { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+  .k-enc-line { display: grid; gap: 2px; }
+  .k-enc-label { display: inline-flex; align-items: center; gap: 8px; font-size: calc(12.5px * var(--fs-body, 1)); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); }
+  .k-enc-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 2px color-mix(in oklab, var(--yellow) 55%, var(--ink)); }
+  .k-enc-number {
+    width: fit-content; color: var(--ink); text-decoration: none; font-family: var(--font-head); font-weight: var(--head-weight); letter-spacing: var(--head-tracking);
+    font-size: calc(clamp(28px, 3.4vw, 44px) * var(--fs-head, 1)); line-height: 1.08; font-variant-numeric: tabular-nums;
+    background: linear-gradient(176deg, transparent 0 62%, var(--yellow) 62% 92%, transparent 92%) 0 0 / 0 100% no-repeat; transition: background-size .35s var(--ease-out);
+  }
+  .k-enc-number:hover { background-size: 100% 100%; }
+  .k-enc-cta { margin-top: 24px; }
+  .k-enc-stub { position: relative; margin: clamp(22px, 3vw, 30px) calc(clamp(22px, 3vw, 32px) * -1) 0; padding: clamp(20px, 2.6vw, 26px) clamp(22px, 3vw, 32px) 0; border-top: 2px dashed color-mix(in oklab, var(--ink) 22%, transparent); }
+  .k-enc-stub::before, .k-enc-stub::after { content: ""; position: absolute; top: calc(var(--notch) * -1 - 1px); width: calc(var(--notch) * 2); height: calc(var(--notch) * 2); border-radius: 50%; background: var(--fz-blush); }
+  .k-enc-stub::before { left: calc(var(--notch) * -1); }
+  .k-enc-stub::after { right: calc(var(--notch) * -1); }
+  .k-enc-stub:not(:has(.teia-contact)) { display: none; }
+  .k-contactos--encomendas .k-enc-dl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 16px 28px; margin: 0; }
+  .k-contactos--encomendas .k-enc-dl .is-phone { display: none; }
+  .k-contactos--encomendas .k-enc-dl a[href] { color: var(--teal); font-weight: 700; }
+
+  /* The sign: a nail and a string, the card swinging a little. */
+  .k-enc-sign-wrap { position: relative; padding-top: 58px; }
+  .k-enc-sign-wrap::before {
+    content: ""; position: absolute; left: 50%; top: 0; width: 120px; height: 82px; translate: -50% 0; background: color-mix(in oklab, var(--ink) 60%, transparent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 82' preserveAspectRatio='none'%3E%3Cpath d='M60 1L1 81M60 1l59 80' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 82' preserveAspectRatio='none'%3E%3Cpath d='M60 1L1 81M60 1l59 80' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  }
+  .k-enc-sign-wrap::after { content: ""; position: absolute; left: 50%; top: -6px; width: 14px; height: 14px; translate: -50% 0; border-radius: 50%; background: var(--ink); box-shadow: inset -3px -3px 0 rgba(255, 255, 255, .2); }
+  .k-enc-sign {
+    position: relative; display: grid; gap: 22px; padding: clamp(26px, 3.4vw, 38px); rotate: -1.5deg; transform-origin: 50% -58px;
+    background: var(--card); color: var(--body); border-radius: 26px;
+    box-shadow: inset 0 0 0 8px var(--card), inset 0 0 0 10px var(--teal), 0 30px 50px -30px rgba(var(--shade-rgb), .6);
+  }
+  .k-enc-sign::before, .k-enc-sign::after { content: ""; position: absolute; top: 18px; width: 12px; height: 12px; border-radius: 50%; background: var(--fz-blush); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ink) 40%, transparent); }
+  .k-enc-sign::before { left: calc(50% - 66px); }
+  .k-enc-sign::after { right: calc(50% - 66px); }
+  .k-enc-sign-title { margin: 6px 0 0; text-align: center; font-family: var(--font-head); font-weight: var(--head-weight); font-size: calc(clamp(26px, 2.8vw, 34px) * var(--fs-head, 1)); line-height: 1; color: var(--teal); }
+  .k-enc-sign .teia-hours + .teia-hours { padding-top: 20px; border-top: 2px dotted var(--hairline); }
+  .k-enc-sign .teia-hours-head { justify-content: center; }
+  .k-enc-sign .teia-hours-title { color: var(--ink); }
+  .k-enc-sign .teia-hours-table { max-width: none; width: 100%; font-size: calc(16px * var(--fs-body, 1)); }
+  .k-enc-sign .teia-hours-table th { color: var(--ink); font-weight: 700; white-space: nowrap; text-align: left; }
+  .k-enc-sign .teia-hours-table td { text-align: right; font-variant-numeric: tabular-nums; }
+  .k-enc-sign .teia-hours-table tr + tr :is(th, td) { border-top: 1px dashed var(--hairline); }
+  .k-enc-sign .teia-hours-table :is(th, td) { padding-block: .5em; }
+  .k-enc-sign .teia-hours-badge { background: var(--yellow); color: var(--ink); }
+  .k-enc-sign :is(.teia-hours-notes, .teia-hours-closures) { font-size: calc(14.5px * var(--fs-body, 1)); text-align: center; }
+
+  @media (max-width: 900px) {
+    .k-enc-grid { grid-template-columns: 1fr; }
+    .k-enc-sign-wrap { max-width: 480px; width: 100%; justify-self: center; }
+  }
+  @media (max-width: 640px) {
+    .k-enc-cta .btn { flex: 1 1 auto; }
+    .k-enc-sign { rotate: 0deg; }
+    .k-enc-sign .teia-hours-table { font-size: calc(14.5px * var(--fs-body, 1)); }
+  }
+</style>

@@ -14,6 +14,10 @@
 const WAVE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 9'%3E%3Cpath d='M1 5.5c3.5-4.5 6.5-4.5 10 0s6.5 4.5 10 0 6.5-4.5 8-2' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")`;
 const WAVE_EDGE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 16' preserveAspectRatio='none'%3E%3Cpath d='M0 0h60v8c-7.5 0-7.5 6-15 6S37.5 8 30 8s-7.5 6-15 6S7.5 8 0 8z'/%3E%3C/svg%3E")`;
 
+// The barber pole (Navalha): oxblood, cream and charcoal stripes, for the header's edge
+// and the band over the footer.
+const POLE = "repeating-linear-gradient(-45deg,var(--teal) 0 9px,var(--paper) 9px 18px,var(--ink) 18px 27px,var(--paper) 27px 36px)";
+
 // Header styles (src/components/page/Header.astro).
 export const CABECALHOS = [
   { id: "classico", nome: { pt: "Barra com menu", en: "Bar with menu" } },
@@ -28,6 +32,11 @@ export const CABECALHOS = [
   { id: "pousada", nome: { pt: "Nome com a localidade, menu ao centro", en: "Name with the town, centred menu" } },
   { id: "indice", nome: { pt: "Menu numerado", en: "Numbered menu" } },
   { id: "mare", nome: { pt: "Barra clara com o horário de hoje", en: "Light bar with today's hours" } },
+  { id: "legenda", nome: { pt: "Nome em versaletes com a localidade, como uma legenda", en: "Name in small capitals with the town, like a caption" } },
+  { id: "toldo", nome: { pt: "Toldo às riscas", en: "Striped awning" } },
+  { id: "poste", nome: { pt: "Barra escura com poste de barbeiro", en: "Dark bar with a barber pole" } },
+  { id: "pulso", nome: { pt: "Barra escura com um corte na diagonal", en: "Dark bar with a diagonal cut" } },
+  { id: "arraial", nome: { pt: "Barra com bandeirinhas", en: "Bar with bunting" } },
 ];
 
 // Footer styles (src/components/page/Footer.astro).
@@ -149,6 +158,69 @@ export const TITULOS = {
       "--h1-size": "clamp(40px, 6vw, 84px)", "--h2-size": "clamp(30px, 4vw, 52px)", "--h1-leading": "1",
     },
     css: `& h3{font-weight:600;letter-spacing:0}& .eyebrow{letter-spacing:.12em;font-weight:800}& .eyebrow::before{width:30px;height:9px;border-radius:0;background:currentColor;-webkit-mask:${WAVE} center/30px 9px no-repeat;mask:${WAVE} center/30px 9px no-repeat}& mark.hl{background:none;padding:0;text-decoration:underline wavy var(--yellow);text-decoration-thickness:.07em;text-underline-offset:.16em;text-decoration-skip-ink:none}& .xs-course{position:relative;overflow:hidden;padding-top:38px;border:0;box-shadow:0 18px 40px -26px rgba(var(--shade-rgb),.45),0 0 0 1px var(--hairline)}& .xs-course::before{content:"";position:absolute;inset:0 0 auto;height:16px;background:var(--teal);-webkit-mask:${WAVE_EDGE} 0 0/60px 16px repeat-x;mask:${WAVE_EDGE} 0 0/60px 16px repeat-x}& .xs-course h3{font-size:calc(clamp(21px, 1.9vw, 25px) * var(--fs-head, 1))}& .xs-course-facts{display:flex;flex-wrap:wrap;gap:8px}& .xs-course-facts div{display:grid;gap:1px;padding:8px 14px;border-radius:16px;background:var(--mint)}& .xs-course-facts dt{font-size:calc(11.5px * var(--fs-body, 1));letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}& .xs-course-facts dt::after{content:none}& .xs-course-facts dd{color:var(--ink);font-weight:600;font-size:calc(14.5px * var(--fs-body, 1));line-height:1.35}`,
+  },
+  // Objetiva: light, small headings that leave the photographs the stage; every section head
+  // numbered like a catalogue entry (01, 02… from a CSS counter) over a hairline, the eyebrow
+  // after a viewfinder corner, quiet small-capital buttons in ink, the highlight as a lighter
+  // italic.
+  objetiva: {
+    nome: { pt: "Galeria", en: "Gallery" },
+    vars: {
+      "--head-weight": "300", "--head-tracking": "-0.025em",
+      "--h1-size": "clamp(34px, 4.4vw, 64px)", "--h2-size": "clamp(26px, 2.8vw, 40px)", "--h1-leading": "1.06",
+    },
+    css: "& h2{line-height:1.1}& h3{font-weight:500;letter-spacing:-.01em;font-size:calc(clamp(17px, 1.4vw, 20px) * var(--fs-head, 1))}& :is(b,strong){font-weight:600}& main{counter-reset:k-obj}& .section-head{padding-top:18px;border-top:1px solid var(--hairline)}& .section-head .k-head-main{counter-increment:k-obj}& .section-head .k-head-main::before{content:counter(k-obj, decimal-leading-zero);display:block;margin-bottom:16px;font-size:calc(12px * var(--fs-body, 1));letter-spacing:.2em;color:var(--body);font-variant-numeric:tabular-nums}& .eyebrow{gap:12px;font-weight:500;letter-spacing:.22em;font-size:calc(11.5px * var(--fs-body, 1));color:var(--body)}& .eyebrow::before{width:9px;height:9px;border-radius:0;background:none;border-left:1px solid currentColor;border-top:1px solid currentColor}& .lede{font-size:calc(clamp(15px, 1.2vw, 17px) * var(--fs-body, 1));line-height:1.65}& mark.hl{background:none;padding:0;font-weight:200;color:inherit;font-style:italic}& .btn{min-height:46px;padding:14px 22px;border-width:1px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;font-size:calc(12px * var(--fs-body, 1))}& .btn-primary{background:var(--ink)}& .btn-primary:hover{background:var(--teal)}& .btn-outline{border-color:var(--ink)}& .btn-outline:hover{background:var(--ink);border-color:var(--ink);color:#fff}",
+  },
+  // Fornada: chubby, fully rounded serif headings (Fraunces at 800 with SOFT 100), the
+  // eyebrow as a stitched sticker label, slightly tilted, the highlighted word on a butter
+  // swipe, and the price list block (tabela-precos) as a pastry-case card with a scalloped top.
+  fornada: {
+    nome: { pt: "Fornada", en: "Batch" },
+    vars: {
+      "--head-weight": "800", "--head-tracking": "-0.02em",
+      "--h1-size": "clamp(38px, 5vw, 70px)", "--h2-size": "clamp(30px, 4vw, 52px)", "--h1-leading": "1.04",
+    },
+    css: `& :is(h1,h2,h3,.brand-name,.site-footer-name,.site-footer-call){font-variation-settings:"SOFT" 100}& h3{font-weight:700;letter-spacing:-.01em}& .eyebrow{rotate:-2deg;padding:6px 14px 6px 12px;border-radius:999px;background:var(--card);color:var(--teal);letter-spacing:.08em;font-weight:800;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4.5px color-mix(in oklab,var(--teal) 40%,var(--card)),0 6px 14px -8px rgba(var(--shade-rgb),.45)}& .eyebrow::before{width:9px;height:9px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 2px color-mix(in oklab,var(--yellow) 55%,var(--ink))}& mark.hl{background:linear-gradient(176deg,transparent 0 56%,var(--yellow) 56% 90%,transparent 90%);color:inherit;padding:0 .06em;border-radius:0}& .xs-price-group{position:relative;border:0;padding:clamp(22px,3vw,32px);margin-top:10px;border-radius:var(--radius-card);background:var(--card);box-shadow:0 22px 44px -30px rgba(var(--shade-rgb),.5)}& .xs-price-group::before{content:"";position:absolute;top:-9px;left:22px;right:22px;height:10px;background:radial-gradient(circle at 10px 10px,var(--card) 9.5px,transparent 10px) 0 0/20px 10px repeat-x}`,
+  },
+  // Navalha: condensed capitals (Oswald) like a painted shop sign, the label between two
+  // short double rules like the bands of an emblem, the highlight in oxblood, square capital
+  // buttons, a barber-pole band over the footer; the team block as barber cards (a chair
+  // number on a tab, initials in a ringed badge, the speciality in capitals) and the price
+  // list with dotted leaders and the duration as a small tag.
+  navalha: {
+    nome: { pt: "Navalha", en: "Razor" },
+    vars: {
+      "--head-weight": "600", "--head-tracking": "0.005em",
+      "--h1-size": "clamp(46px, 7.4vw, 112px)", "--h2-size": "clamp(34px, 4.6vw, 62px)", "--h1-leading": ".94",
+    },
+    css: `& :is(h1,h2){text-transform:uppercase}& h2{line-height:.98}& h3{text-transform:uppercase;font-weight:500;letter-spacing:.035em;line-height:1.15}& :is(.brand-name,.site-footer-name,.site-footer-title){text-transform:uppercase;letter-spacing:.06em}& .eyebrow{font-family:var(--font-head);font-weight:500;letter-spacing:.26em;font-size:calc(13px * var(--fs-body,1))}& .eyebrow::before,& .is-centered .eyebrow::after{content:"";width:26px;height:7px;border-radius:0;background:none;border-block:2px solid currentColor;flex:none}& mark.hl{background:none;padding:0;color:var(--teal)}& .btn{font-family:var(--font-head);font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:calc(15px * var(--fs-body,1))}& .btn-primary{box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}& .site-footer{border-top:12px solid;border-image:${POLE} 1}& .xs-team-list{counter-reset:k-chair;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:34px 22px;padding-top:14px}& .xs-person{counter-increment:k-chair;position:relative;padding:40px 22px 26px;background:var(--card);border:2px solid var(--ink);box-shadow:6px 6px 0 rgba(var(--shade-rgb),.16)}& .xs-person::before{content:"Cadeira " counter(k-chair,decimal-leading-zero);position:absolute;top:0;left:50%;transform:translate(-50%,-50%);padding:5px 14px;background:var(--ink);color:#fff;font-family:var(--font-head);font-weight:500;font-size:calc(12.5px * var(--fs-body,1));letter-spacing:.22em;text-transform:uppercase;white-space:nowrap}& .xs-person-photo{width:108px;height:108px;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--yellow)}& .xs-person-initials{background:var(--teal);color:#fff;font-weight:600;letter-spacing:.04em}& .xs-person h3{margin-top:10px;font-size:calc(clamp(22px,2vw,27px) * var(--fs-head,1))}& .xs-person-role{font-family:var(--font-head);font-weight:500;letter-spacing:.14em;text-transform:uppercase;font-size:calc(13.5px * var(--fs-body,1))}& .xs-person-text{padding-top:12px;margin-top:10px;border-top:1px dashed rgba(var(--shade-rgb),.3)}& .xs-price-groups{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:36px 56px}& .xs-price-group h3{display:flex;align-items:center;gap:12px;font-size:calc(clamp(20px,1.8vw,24px) * var(--fs-head,1));letter-spacing:.12em}& .xs-price-group h3::after{content:"";flex:1;height:7px;border-block:2px solid var(--ink)}& .xs-price-row{border-bottom:0;padding:9px 0}& .xs-price-name{display:flex;align-items:baseline;gap:10px}& .xs-price-name::after{content:"";flex:1;min-width:20px;border-bottom:2px dotted rgba(var(--shade-rgb),.45);transform:translateY(-.3em)}& .xs-price-duration{padding:1px 8px;border:1px solid rgba(var(--shade-rgb),.35);font-size:calc(12.5px * var(--fs-body,1));letter-spacing:.06em;white-space:nowrap}& .xs-price-value{font-family:var(--font-head);font-weight:600;font-size:calc(19px * var(--fs-head,1));color:var(--ink)}& .xs-price-note{font-style:italic;margin-top:-4px}`,
+  },
+  // Pulso: heavy slanted headings (Archivo Italic narrowed on its width axis; other fonts
+  // ignore the axis), upper case and tight; the eyebrow as a slanted accent tag; the
+  // highlighted word on an accent block; buttons as parallelograms (a skewed ::before, so
+  // the label stays straight); and the courses block (horario-cursos) as a weekly
+  // timetable: ruled rows, name, the facts in columns and the button at the end.
+  pulso: {
+    nome: { pt: "Desportivos", en: "Sporty" },
+    vars: {
+      "--head-weight": "800", "--head-tracking": "-0.01em",
+      "--h1-size": "clamp(46px, 7.4vw, 112px)", "--h2-size": "clamp(34px, 4.8vw, 66px)", "--h1-leading": ".9",
+      "--ink-on-accent": "var(--ink)",
+    },
+    css: "& :is(h1,h2,h3,.brand-name,.site-footer-name,.site-footer-call,.k-numeros-value){font-variation-settings:\"wdth\" 80}& :is(h1,h2){text-transform:uppercase}& h2{line-height:.95}& h3{font-weight:800;letter-spacing:-.005em;text-transform:uppercase;line-height:1.05}& .eyebrow{padding:6px 14px 6px 12px;background:var(--yellow);color:var(--ink-on-accent);letter-spacing:.12em;font-weight:800;transform:skewX(-12deg);transform-origin:0 100%}& .eyebrow::before{width:10px;height:3px;border-radius:0;background:var(--ink-on-accent)}& .is-centered .eyebrow{transform-origin:50% 100%}& mark.hl{background:var(--yellow);color:var(--ink-on-accent);padding:0 .12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}& .btn{position:relative;isolation:isolate;min-height:52px;padding:16px 28px;border-color:transparent;background:transparent;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:calc(14px * var(--fs-body, 1))}& .btn::before{content:\"\";position:absolute;inset:0;z-index:-1;transform:skewX(-14deg);border-radius:2px;transition:background-color .16s ease,box-shadow .16s ease}& .btn:hover{transform:translateX(3px)}& .btn-primary,& .btn-primary:hover{color:var(--ink-on-accent);background:transparent}& .btn-primary::before{background:var(--yellow)}& .btn-primary:hover::before{background:var(--yellow-soft)}& .btn-outline{color:var(--ink)}& .btn-outline,& .btn-outline:hover{background:transparent;border-color:transparent}& .btn-outline::before{box-shadow:inset 0 0 0 2px currentColor}& .btn-outline:hover::before{box-shadow:inset 0 0 0 3px var(--yellow)}& .xs-courses-list{grid-template-columns:1fr;gap:0;border-top:4px solid var(--ink)}& .xs-course{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) auto;grid-template-areas:\"name facts cta\" \"text facts cta\";align-items:center;gap:4px clamp(16px,3vw,40px);padding:20px 16px;border:0;border-bottom:1px solid rgba(var(--shade-rgb),.22);border-radius:0;background:transparent;box-shadow:none;position:relative;transition:background-color .2s ease}& .xs-course::before{content:\"\";position:absolute;left:0;top:14px;bottom:14px;width:5px;background:var(--yellow);transform:skewX(-14deg) scaleY(0);transition:transform .25s var(--ease-out)}& .xs-course:is(:hover,:focus-within){background:var(--card)}& .xs-course:is(:hover,:focus-within)::before{transform:skewX(-14deg) scaleY(1)}& .xs-course h3{grid-area:name;font-size:calc(clamp(22px,2.2vw,30px) * var(--fs-head, 1))}& .xs-course-text{grid-area:text;font-size:calc(14.5px * var(--fs-body, 1))}& .xs-course-facts{grid-area:facts;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}& .xs-course-facts div{display:grid;gap:2px;align-content:start}& .xs-course-facts dt{font-size:calc(11.5px * var(--fs-body, 1));letter-spacing:.12em;text-transform:uppercase;color:var(--body);font-weight:700}& .xs-course-facts dt::after{content:none}& .xs-course-facts dd{color:var(--ink);font-weight:700;font-size:calc(14.5px * var(--fs-body, 1));line-height:1.35}& .xs-course-buttons{grid-area:cta;margin:0}& .xs-course .btn{min-height:44px;padding:12px 20px}@media (max-width:860px){& .xs-course{grid-template-columns:1fr;grid-template-areas:\"name\" \"text\" \"facts\" \"cta\";gap:10px;padding-inline:12px}& .xs-course-facts{grid-template-columns:1fr 1fr}}",
+  },
+  // Bairro: heavy, tight signage headings (Overpass at 800) with a short thick bar under
+  // each section title, the eyebrow as a mustard tag with a punched hole, the highlight as
+  // a marker stripe, buttons with a hard printed offset, and the courses block
+  // (horario-cursos) as an agenda: one row per activity, its facts on a dark ticket stub
+  // torn off along a dashed line.
+  bairro: {
+    nome: { pt: "Cartaz", en: "Poster" },
+    vars: {
+      "--head-weight": "800", "--head-tracking": "-0.03em",
+      "--h1-size": "clamp(42px, 6.8vw, 100px)", "--h2-size": "clamp(32px, 4.4vw, 58px)", "--h1-leading": ".96",
+    },
+    css: `& h2{line-height:1}& h3{font-weight:800;letter-spacing:-.015em}& .section-head h2::after{content:"";display:block;width:64px;height:7px;margin-top:.32em;background:var(--teal)}& .section-head.is-centered h2::after{margin-inline:auto}& .eyebrow{position:relative;gap:0;padding:6px 12px 5px 22px;background:var(--yellow);color:var(--ink);letter-spacing:.1em;font-weight:800;clip-path:polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%)}& .eyebrow::before{position:absolute;left:9px;top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--paper)}& mark.hl{background:linear-gradient(transparent 58%,var(--yellow) 58% 92%,transparent 92%);color:inherit;padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}& .btn{font-weight:800;letter-spacing:.01em}& .btn-primary{box-shadow:4px 4px 0 var(--ink)}& .btn-primary:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}& .btn-outline{border-width:2px;border-color:var(--ink);color:var(--ink)}& .xs-courses-list{grid-template-columns:1fr;gap:14px}& .xs-course{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr) auto;grid-template-areas:"facts title buttons" "facts text buttons";gap:6px 28px;align-items:center;padding:0;overflow:hidden;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}& .xs-course h3{grid-area:title;align-self:end;padding-top:20px;font-size:calc(clamp(21px, 2vw, 27px) * var(--fs-head, 1))}& .xs-course-text{grid-area:text;align-self:start;padding-bottom:20px}& .xs-course-facts{grid-area:facts;align-self:stretch;display:grid;align-content:center;gap:10px;padding:20px 22px;background:var(--ink);border-right:3px dashed var(--paper)}& .xs-course-facts div{display:grid;gap:0;align-content:start}& .xs-course-facts dt{font-size:calc(11.5px * var(--fs-body, 1));letter-spacing:.12em;text-transform:uppercase;color:#fff}& .xs-course-facts dt::after{content:none}& .xs-course-facts dd{color:var(--yellow);font-weight:700;line-height:1.3}& .xs-course-buttons{grid-area:buttons;margin:0;padding-right:22px}& .xs-course-buttons:empty{display:none}@media (max-width:760px){& .xs-course{grid-template-columns:1fr;grid-template-areas:"facts" "title" "text" "buttons";gap:8px}& .xs-course-facts{border-right:0;border-bottom:3px dashed var(--paper);grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}& .xs-course h3,& .xs-course-text{padding-inline:20px}& .xs-course h3{padding-top:12px}& .xs-course-text{padding-bottom:4px}& .xs-course-buttons{padding:0 20px 20px}}`,
   },
 };
 

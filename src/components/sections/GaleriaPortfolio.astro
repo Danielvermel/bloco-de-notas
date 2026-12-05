@@ -1,0 +1,70 @@
+---
+/**
+ * Galeria (kind "galeria"), layout "portfolio" (Objetiva): a large justified portfolio, the
+ * photos in rows of one height that fill the width exactly, like a photographer's contact
+ * sheet. Each photo keeps a shape of its own from a repeating run (landscape, portrait,
+ * square…), so the rows break differently every time, and under each one an exhibition
+ * caption: its number and its description (the photo's `alt`). The heading carries the
+ * count of photos. Hovering a photo dims the others a little. No JavaScript.
+ * Same fields and keys as Galeria.astro: antetitulo?, titulo, intro?, fotos[] { src, alt }.
+ */
+import SectionHead from "./SectionHead.astro";
+import { cmsImg, cmsItem, cmsList } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const fotos = Array.isArray(item.fotos) ? item.fotos : [];
+const num = (i) => String(i + 1).padStart(2, "0");
+// Width-to-height ratios, repeating: they decide how the rows break.
+const RATIOS = [1.5, 0.8, 1.25, 1.5, 0.75, 1.33, 1, 1.5, 0.67];
+---
+
+<section class:list={["section", "k-galeria", `k-galeria--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-pf-wrap">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <p class="k-pf-count" aria-hidden="true"><span>{String(fotos.length).padStart(2, "0")}</span> {fotos.length === 1 ? "fotografia" : "fotografias"}</p>
+    <ul class="k-pf-grid" {...cmsList(file, at("fotos"))}>
+      {fotos.map((f, i) => (
+        <li class="k-pf-item" style={`--r:${RATIOS[i % RATIOS.length]}`} {...cmsItem(i)}>
+          <figure>
+            <div class="k-pf-img">
+              <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`))} />
+            </div>
+            <figcaption aria-hidden="true"><span class="k-pf-no">{num(i)}</span><span class="k-pf-alt">{f.alt || ""}</span></figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-pf-wrap { max-width: calc(var(--maxw) + 220px); position: relative; }
+  .k-galeria--portfolio .section-head { margin-bottom: clamp(28px, 3.6vw, 44px); }
+  .k-pf-count { margin: 0 0 clamp(16px, 2vw, 22px); font-size: calc(12px * var(--fs-body, 1)); letter-spacing: .18em; text-transform: uppercase; color: var(--body); }
+  .k-pf-count span { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  /* Justified rows: each photo grows in proportion to its ratio; the last row keeps the
+     row height instead of stretching (the invisible ::after takes the slack). */
+  .k-pf-grid { --row: clamp(200px, 24vw, 360px); display: flex; flex-wrap: wrap; gap: clamp(18px, 2vw, 28px) clamp(8px, 1vw, 14px); }
+  .k-pf-grid::after { content: ""; flex: 999 1 0; }
+  .k-pf-item { flex: var(--r) 1 calc(var(--r) * var(--row)); min-width: 0; max-width: calc(var(--r) * var(--row) * 1.6); }
+  .k-pf-item figure { margin: 0; }
+  .k-pf-img { position: relative; overflow: hidden; aspect-ratio: var(--r); background: var(--mint); border-radius: var(--radius-img); }
+  .k-pf-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease-out), opacity .4s ease; }
+  .k-pf-item figcaption { display: flex; gap: 10px; padding-top: 9px; font-size: calc(12px * var(--fs-body, 1)); line-height: 1.45; color: var(--body); }
+  .k-pf-no { flex: none; color: var(--ink); letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+  .k-pf-alt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  @media (hover: hover) {
+    .k-pf-grid:hover .k-pf-img img { opacity: .72; }
+    .k-pf-grid .k-pf-item:hover .k-pf-img img { opacity: 1; transform: scale(1.025); }
+  }
+  @media (max-width: 640px) {
+    .k-pf-grid { --row: 150px; }
+    .k-pf-alt { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .k-pf-img img { transition: none; }
+    .k-pf-grid .k-pf-item:hover .k-pf-img img { transform: none; }
+  }
+</style>

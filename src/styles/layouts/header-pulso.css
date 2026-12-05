@@ -1,0 +1,47 @@
+/* Header style "pulso" (src/components/page/Header.astro, one markup): a dark sticky bar
+   (the main colour's darkest shade) with an accent stripe cut on the diagonal under it,
+   the initials in a slanted accent block, the menu links upper case in the heading face
+   with an accent bar that slides in under the one hovered, and the button as a
+   parallelogram. On phones the menu is a dark panel. Pulso.
+
+   Pairs: white and the accent on the darkest shade, the headings colour on the accent
+   (DESIGN_CHECKS). */
+
+.site-header--pulso {
+  position: sticky; top: 0; background: var(--teal-900); color: #fff;
+  --ink: #fff;
+}
+/* The stripe: the accent under the bar, ending in a diagonal cut. */
+.site-header--pulso::after {
+  content: ""; position: absolute; left: 0; top: 100%; width: min(62%, 760px); height: 6px; background: var(--yellow);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); pointer-events: none;
+}
+.site-header--pulso .site-header-inner { min-height: 68px; }
+.site-header--pulso .brand { color: #fff; }
+.site-header--pulso .brand-mark {
+  width: 46px; height: 38px; border-radius: 0; background: var(--yellow); color: var(--teal-900);
+  clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); font-style: normal;
+}
+.site-header--pulso .brand-mark img { clip-path: none; }
+.site-header--pulso .brand-name { color: #fff; text-transform: uppercase; font-size: calc(clamp(18px, 1.6vw, 22px) * var(--fs-head, 1)); letter-spacing: 0; }
+.site-header--pulso .site-nav-links { gap: clamp(12px, 1.8vw, 26px); }
+.site-header--pulso .site-nav-links li { white-space: nowrap; }
+.site-header--pulso .site-nav-links a {
+  position: relative; display: inline-block; padding: 6px 0; color: #fff;
+  font-family: var(--font-head); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: calc(15px * var(--fs-body, 1));
+}
+.site-header--pulso .site-nav-links a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--yellow);
+  transform: skewX(-14deg) scaleX(0); transform-origin: left; transition: transform .25s var(--ease-out);
+}
+.site-header--pulso .site-nav-links a:hover { color: var(--yellow); text-decoration: none; }
+.site-header--pulso .site-nav-links a:hover::after { transform: skewX(-14deg) scaleX(1); }
+.site-header--pulso :focus-visible { outline-color: var(--yellow); }
+.site-header--pulso .site-header-cta .btn { min-height: 44px; padding: 11px 22px; font-size: calc(13px * var(--fs-body, 1)); }
+.site-header--pulso .site-nav-menu summary { color: #fff; border-color: rgba(255, 255, 255, .4); border-radius: 0; text-transform: uppercase; letter-spacing: .06em; font-size: calc(13px * var(--fs-body, 1)); }
+.site-header--pulso .site-nav-menu nav { background: var(--teal-900); border: 0; border-top: 4px solid var(--yellow); border-radius: 0; box-shadow: 0 24px 40px -20px rgba(0, 0, 0, .6); }
+.site-header--pulso .site-nav-menu nav a { color: #fff; border-radius: 0; font-family: var(--font-head); text-transform: uppercase; letter-spacing: .04em; font-size: calc(17px * var(--fs-body, 1)); }
+.site-header--pulso .site-nav-menu nav a:hover { background: rgba(255, 255, 255, .08); color: var(--yellow); }
+.site-header--pulso .site-nav-menu nav li + li { border-top: 1px solid rgba(255, 255, 255, .1); }
+@media (min-width: 901px) { .site-header--pulso .brand-name { white-space: nowrap; } }
+@media (max-width: 900px) { .site-header--pulso .brand { min-width: 0; } .site-header--pulso .brand-name { line-height: 1.05; } }

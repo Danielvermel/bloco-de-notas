@@ -19,6 +19,19 @@
  *              only, styles/layouts/header-indice.css)
  *   mare       a light sticky bar with a wave edge and a chip with today's hours
  *              (HeaderMare.astro)
+ *   legenda    a quiet bar: the name in small spaced capitals with the town after a hairline,
+ *              tiny capitals for the menu, an outlined button (CSS only,
+ *              styles/layouts/header-legenda.css; the town line as in "pousada")
+ *   toldo      a striped awning with a scalloped edge over a cream bar, the initials in a
+ *              round stamp (CSS only, styles/layouts/header-toldo.css)
+ *   poste      a charcoal bar over a turning barber-pole stripe, a round badge for the mark,
+ *              condensed capitals and a brass "Marcar" button (CSS only,
+ *              styles/layouts/header-poste.css)
+ *   pulso      a dark sticky bar with an accent stripe cut on the diagonal under it, the
+ *              initials in a slanted block, upper-case links (CSS only,
+ *              styles/layouts/header-pulso.css)
+ *   arraial    a paper bar under a thick ink rule with a string of festival bunting hanging
+ *              from it (CSS only, styles/layouts/header-arraial.css)
  *
  * The menu links to the first section of each kind marked `menu` in src/data/page.js, in
  * page order, labelled by textos.json `menu.<tipo>` (a kind without a label is left out).
@@ -49,7 +62,7 @@ const links = sections
   .filter(({ kind }) => (seen.has(kind.tipo) ? false : (seen.add(kind.tipo), true)))
   .map(({ kind, id }) => ({ tipo: kind.tipo, href: `${home ? "" : "/"}#${id}`, label: menu[kind.tipo] }));
 const buttons = textos.cabecalho?.botoes || [];
-const place = style === "pousada" ? publicAddress(negocio) : null;
+const place = style === "pousada" || style === "legenda" ? publicAddress(negocio) : null;
 const contactId = sections.find(({ kind }) => kind.tipo === "contactos")?.id ?? "contactos";
 ---
 

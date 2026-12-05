@@ -1399,6 +1399,9 @@ content:
                 - { value: sourceserif, label: Source Serif 4 (serifa de leitura) }
                 - { value: cormorant, label: Cormorant Garamond (serifa clássica) }
                 - { value: fredoka, label: Fredoka (arredondada, divertida) }
+                - { value: oswald, label: Oswald (condensada, forte) }
+                - { value: archivo, label: Archivo Italic (inclinada, enérgica) }
+                - { value: overpass, label: Overpass (sinalética, cívica) }
           - name: corpo
             label: Letra do texto
             type: select

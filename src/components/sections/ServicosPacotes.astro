@@ -1,0 +1,103 @@
+---
+/**
+ * Serviços (kind "servicos"), layout "pacotes" (Objetiva): the services as packages side by
+ * side, the way a photographer or a venue sets out what each booking includes. Columns
+ * divided by hairlines, no cards: each with its number ("N.º 01"), the photo when the
+ * service has one (tall, like a print), the name, the price on a ruled line ("Desde
+ * 1 950 €") and "Inclui": the description split into its sentences, one per line with a
+ * short dash. The `urgente` flag marks a package with the section's `rotuloUrgente` (say "O
+ * mais pedido"). Two or four packages go two by two on tablets; on phones one by one.
+ *
+ * Preview builds draw the description as one editable paragraph in the same place (an
+ * editable element holds only text), so it is edited in place; the live site splits it.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const num = (i) => String(i + 1).padStart(2, "0");
+// "Até 10 horas, dos preparativos à primeira dança. Galeria online…" -> one line each.
+const lines = (t) => (filled(t) ? t.split(/(?<=[.!?;])\s+|\s+·\s+|\n+/).map((x) => x.trim().replace(/[.;]$/, "")).filter(Boolean) : []);
+const cols = Math.min(Math.max(servicos.length, 1), 4);
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ul class="k-pac-list" style={`--cols:${cols}`} {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => {
+        const inc = lines(s.texto);
+        return (
+          <li class:list={["k-pac", { "is-marked": showUrgent(s) }]} {...cmsItem(i)}>
+            <p class="k-pac-top">
+              <span class="k-pac-no">N.º {num(i)}</span>
+              {showUrgent(s) && <span class="k-pac-badge" {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span>}
+            </p>
+            {filled(s.imagem) && (
+              <figure class="k-pac-media">
+                <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />
+              </figure>
+            )}
+            <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+            {showPrice(s) && (
+              <p class="k-pac-price">
+                {showFrom && <Opt as="span" class="k-pac-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="Desde" />}
+                <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+              </p>
+            )}
+            {cmsOn
+              ? typeof s.texto === "string" && <Opt class="k-pac-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="O que inclui, uma frase por linha (opcional)" />
+              : inc.length > 0 && (
+                <div class="k-pac-inc">
+                  <p class="k-pac-inc-title">Inclui</p>
+                  <ul>{inc.map((l) => <li>{l}</li>)}</ul>
+                </div>
+              )}
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-pac-list { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); border-top: 1px solid var(--ink); }
+  .k-pac { display: flex; flex-direction: column; min-width: 0; padding: clamp(20px, 2vw, 28px) clamp(18px, 2vw, 30px) clamp(8px, 1vw, 12px); border-left: 1px solid var(--hairline); }
+  .k-pac:first-child { border-left: 0; padding-left: 0; }
+  .k-pac:last-child { padding-right: 0; }
+  .k-pac-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 26px; margin: 0 0 clamp(18px, 2vw, 26px); }
+  .k-pac-no { font-size: calc(12px * var(--fs-body, 1)); letter-spacing: .16em; color: var(--body); font-variant-numeric: tabular-nums; }
+  .k-pac-badge { padding: 4px 10px; background: var(--ink); color: #fff; font-size: calc(11.5px * var(--fs-body, 1)); letter-spacing: .12em; text-transform: uppercase; line-height: 1.4; }
+  .k-pac-media { margin: 0 0 22px; overflow: hidden; background: var(--mint); border-radius: var(--radius-img); }
+  .k-pac-media img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .k-pac h3 { margin: 0 0 16px; }
+  .k-pac-price { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 22px; padding-block: 12px; border-block: 1px solid var(--hairline); color: var(--ink); line-height: 1.2; }
+  .k-pac-from { font-size: calc(11.5px * var(--fs-body, 1)); letter-spacing: .16em; text-transform: uppercase; color: var(--body); }
+  .k-pac-price strong { margin-left: auto; font-family: var(--font-head); font-weight: 400; font-size: calc(clamp(20px, 1.8vw, 25px) * var(--fs-head, 1)); letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .k-pac-inc-title { margin: 0 0 10px; font-size: calc(11.5px * var(--fs-body, 1)); letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }
+  .k-pac-inc li, .k-pac-text { position: relative; font-size: calc(14.5px * var(--fs-body, 1)); line-height: 1.55; color: var(--body); }
+  .k-pac-inc li { padding: 0 0 9px 22px; }
+  .k-pac-inc li::before { content: ""; position: absolute; left: 0; top: .78em; width: 12px; height: 1px; background: var(--ink); }
+  .k-pac-text { margin: 0 0 12px; }
+  .k-pac.is-marked .k-pac-price { border-color: var(--ink); }
+
+  @media (max-width: 1020px) {
+    .k-pac-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .k-pac, .k-pac:first-child, .k-pac:last-child { padding: 24px 24px 12px 0; border-left: 0; }
+    .k-pac:nth-child(2n) { padding: 24px 0 12px 24px; border-left: 1px solid var(--hairline); }
+    .k-pac:nth-child(n + 3) { border-top: 1px solid var(--hairline); }
+  }
+  @media (max-width: 640px) {
+    .k-pac-list { grid-template-columns: 1fr; }
+    .k-pac, .k-pac:first-child, .k-pac:last-child, .k-pac:nth-child(2n) { padding: 22px 0 10px; border-left: 0; }
+    .k-pac + .k-pac { border-top: 1px solid var(--hairline); }
+  }
+</style>
