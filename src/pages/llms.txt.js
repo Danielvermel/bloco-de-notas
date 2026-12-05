@@ -30,6 +30,7 @@ export async function GET() {
     ...(faqSection ? [`- [Perguntas frequentes](${site.url}/#${faqSection.id}): ${faq.length} respostas sobre anos de escolaridade, explicações, transporte, grupos, horários e valores.`] : []),
     `- [Contactos](${site.url}/#contactos): morada, telemóvel, email, horário e formulário para marcar uma visita.`,
     `- [Blog](${site.url}/blog): artigos para pais e alunos do Ensino Básico, cada um com as fontes em que se apoia.`,
+    `- [Feed RSS do blog](${site.url}/rss.xml): os artigos publicados, do mais recente para o mais antigo.`,
     "",
     "## Artigos do blog",
     "",
