@@ -1,0 +1,131 @@
+---
+/**
+ * Services, layout "tratamentos" (Orvalho): the services as a treatment menu, like the card
+ * on a spa's reception desk. Each treatment is a row: the name, the text, then a footer with
+ * the duration when the text names one ("45 min", "1 h", "1h30", "60 minutos") as a soft
+ * chip, the price (`rotuloPreco`, "Desde", before it) and a small "Marcar" link that opens
+ * WhatsApp with "Olá! Gostaria de marcar: <título>." written (no phone in the business
+ * profile: no link). A treatment marked `urgente` gets its label (`rotuloUrgente`, e.g.
+ * "Novidade") as a blush pill. The menu sits in a soft card; on wide screens the photo of
+ * the first treatment that has one stands beside it in an arch, and without any photo the
+ * menu runs in two columns. Other treatments' photos are not drawn.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import { whatsappHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const wa = String(negocio?.contactos?.whatsapp || negocio?.contactos?.telefone || "").trim();
+const book = (s) => (wa && filled(s.titulo) ? whatsappHref(wa, `Olá! Gostaria de marcar: ${s.titulo.trim()}.`) : null);
+const DUR = /(\d+\s?h\s?\d{2}|\d+(?:[.,]\d+)?\s?(?:min(?:utos)?|h(?:oras?)?)\b)/i;
+const duration = (s) => (typeof s.texto === "string" ? (s.texto.match(DUR)?.[1] ?? "").replace(/\s+/g, " ").trim() : "");
+const featured = servicos.findIndex((s) => filled(s.imagem));
+const f = featured >= 0 ? servicos[featured] : null;
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <div class:list={["k-ot-wrap", { "has-photo": f }]}>
+      {f && (
+        <figure class="k-ot-photo">
+          <img src={f.imagem} alt={f.alt || ""} width="640" height="800" loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${featured}.imagem`), at(`servicos.${featured}.alt`), f)} />
+        </figure>
+      )}
+      <ul class="k-ot-menu" {...cmsList(file, at("servicos"))}>
+        {servicos.map((s, i) => {
+          const href = book(s);
+          const dur = duration(s);
+          return (
+            <li class="k-ot-row" {...cmsItem(i)}>
+              <div class="k-ot-name">
+                <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+                {showUrgent(s) && <span class="k-ot-tag" {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span>}
+              </div>
+              {typeof s.texto === "string" && <Opt class="k-ot-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o tratamento (opcional)" />}
+              {(dur || showPrice(s) || href) && (
+                <div class="k-ot-foot">
+                  {dur && (
+                    <span class="k-ot-dur">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                      {dur}
+                    </span>
+                  )}
+                  {showPrice(s) && (
+                    <p class="k-ot-price">
+                      {showFrom && <Opt as="span" class="k-ot-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                      <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+                    </p>
+                  )}
+                  {href && <a class="k-ot-book" href={href} target="_blank" rel="noopener">Marcar<span class="sr-only"> {s.titulo}</span></a>}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-ot-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vw, 44px); align-items: start; }
+  .k-ot-wrap.has-photo { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .k-ot-photo { position: sticky; top: calc(var(--header-h) + 24px); margin: 0; }
+  .k-ot-photo img {
+    display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover;
+    border-radius: 999px 999px var(--radius-img) var(--radius-img); box-shadow: 0 30px 60px -42px rgba(var(--shade-rgb), .6);
+  }
+  .k-ot-menu {
+    display: grid; grid-template-columns: minmax(0, 1fr); column-gap: clamp(28px, 4vw, 56px);
+    padding: clamp(10px, 1.6vw, 18px) clamp(22px, 3vw, 44px); background: var(--card); color: var(--body);
+    border-radius: calc(var(--radius-card) * 1.2); box-shadow: 0 0 0 1px var(--hairline), 0 24px 50px -40px rgba(var(--shade-rgb), .5);
+  }
+  .k-ot-wrap:not(.has-photo) .k-ot-menu { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+  .k-ot-row { display: grid; gap: 8px; min-width: 0; padding-block: clamp(18px, 2vw, 24px); border-bottom: 1px dashed var(--hairline); }
+  .k-ot-row:last-child { border-bottom: 0; }
+  .k-ot-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+  .k-ot-row h3 { margin: 0; color: var(--ink); font-size: calc(clamp(19px, 1.6vw, 23px) * var(--fs-head, 1)); line-height: 1.22; overflow-wrap: anywhere; }
+  .k-ot-tag {
+    display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--yellow); color: var(--ink-on-accent);
+    font-weight: 700; font-size: calc(12.5px * var(--fs-body, 1)); letter-spacing: .03em;
+  }
+  .k-ot-text { margin: 0; color: var(--body); font-size: calc(15px * var(--fs-body, 1)); }
+  .k-ot-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 4px; }
+  .k-ot-dur {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 9px; border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink); font-weight: 600; font-size: calc(14px * var(--fs-body, 1)); white-space: nowrap;
+  }
+  .k-ot-dur svg { width: 16px; height: 16px; color: var(--eyebrow-c, var(--teal)); }
+  .k-ot-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 0; min-width: 0; }
+  .k-ot-from { font-size: calc(14px * var(--fs-body, 1)); color: var(--body); }
+  .k-ot-price strong { font-family: var(--font-head); color: var(--ink); font-weight: 600; font-size: calc(clamp(19px, 1.6vw, 22px) * var(--fs-head, 1)); overflow-wrap: anywhere; }
+  .k-ot-book {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: auto; padding: 0 18px; border-radius: 999px;
+    background: var(--yellow); color: var(--ink-on-accent); font-weight: 700; font-size: calc(14.5px * var(--fs-body, 1)); text-decoration: none;
+    transition: background-color .2s var(--ease-out), color .2s var(--ease-out);
+  }
+  .k-ot-book::after { content: "→"; transition: transform .2s var(--ease-out); }
+  .k-ot-book:hover { background: var(--teal); color: var(--on-teal); text-decoration: none; }
+  .k-ot-book:hover::after { transform: translateX(3px); }
+  .k-ot-book:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .k-ot-book, .k-ot-book::after { transition: none; } }
+
+  @media (max-width: 860px) {
+    .k-ot-wrap.has-photo { grid-template-columns: minmax(0, 1fr); }
+    .k-ot-photo { position: static; max-width: 420px; }
+    .k-ot-photo img { aspect-ratio: 5 / 4; border-radius: 999px 999px var(--radius-img) var(--radius-img) / 60% 60% var(--radius-img) var(--radius-img); }
+  }
+  @media (max-width: 520px) {
+    .k-ot-menu { padding-inline: 18px; }
+  }
+</style>

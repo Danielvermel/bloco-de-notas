@@ -1,0 +1,102 @@
+---
+/**
+ * Hero (kind "hero"), layout "cena" (Ribalta): the stage. The photo fills the section under
+ * a dark wash that deepens towards the bottom, with a soft spotlight cone falling from the top
+ * right; at its foot, on the left, the eyebrow, the headline set large with its highlighted
+ * words lit in the accent, the text and the buttons; under them the labels (chips) as ticket
+ * stubs with a dashed edge and a punched hole ("Concertos", "Casamentos", "Aulas").
+ * Everything over the photo is white or the accent on the main colour's darkest shade (the
+ * pairs DESIGN_CHECKS covers), whatever the page's scheme. On phones the photo is a band on
+ * top and the text follows on the dark ground.
+ * Same fields and keys as Hero.astro: antetitulo?, titulo, destaque?, texto?, chips[]
+ * { texto }, botoes, imagem, alt.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const showMark = destaque || (cmsOn && has("destaque"));
+const showChips = chips.length > 0 || cmsOn;
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, "k-ce", { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <figure class="k-ce-media">
+    <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
+  </figure>
+  <div class="container k-ce-wrap">
+    <div class="k-ce-copy">
+      {has("antetitulo") && <Opt as="span" class="eyebrow k-ce-eyebrow k-rise" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o artista (opcional)" />}
+      <h1 class="k-hero-title k-rise" id={`${id}-titulo`}>
+        {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+        {showMark && " "}
+        {showMark && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+      </h1>
+      {has("texto") && <Opt class="lede k-ce-text k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+      <div class="btn-row k-ce-cta k-rise">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+      </div>
+      {showChips && (
+        <ul class="k-ce-tickets k-rise" {...cmsList(file, at("chips"))}>
+          {chips.map((c, i) => <li {...cmsItem(i)}><span {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span></li>)}
+        </ul>
+      )}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-ce {
+    position: relative; isolation: isolate; display: grid; align-items: end; min-height: min(90vh, 840px);
+    padding-block: clamp(120px, 16vw, 220px) clamp(48px, 6vw, 88px); background: var(--teal-900); color: rgba(255, 255, 255, .86);
+    --hl-c: var(--yellow); --eyebrow-c: var(--yellow);
+  }
+  .k-ce-media { position: absolute; inset: 0; z-index: -1; margin: 0; overflow: hidden; }
+  .k-ce-media img { width: 100%; height: 100%; object-fit: cover; }
+  /* the wash, deepest where the text sits, and the spotlight cone from the top right */
+  .k-ce-media::before {
+    content: ""; position: absolute; inset: 0; z-index: 1;
+    background:
+      linear-gradient(to top, rgba(var(--teal-900-rgb), .96) 0%, rgba(var(--teal-900-rgb), .88) 42%, rgba(var(--teal-900-rgb), .55) 72%, rgba(var(--teal-900-rgb), .4) 100%),
+      linear-gradient(90deg, rgba(var(--teal-900-rgb), .55), transparent 70%);
+  }
+  .k-ce-media::after {
+    content: ""; position: absolute; z-index: 2; top: -10%; right: 4%; width: 46%; height: 80%; pointer-events: none;
+    background: radial-gradient(ellipse 50% 90% at 50% 0%, color-mix(in oklab, var(--yellow) 26%, transparent), transparent 75%);
+    clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); opacity: .7;
+  }
+  .k-ce-wrap { position: relative; }
+  .k-ce-copy { max-width: 880px; min-width: 0; }
+  .k-ce .k-hero-title { color: #fff; margin-bottom: .38em; overflow-wrap: anywhere; hyphens: manual; text-wrap: balance; }
+  .k-ce .k-hero-title mark.hl { text-shadow: 0 0 34px color-mix(in oklab, var(--yellow) 45%, transparent); }
+  .k-ce-text { color: rgba(255, 255, 255, .86); max-width: 58ch; margin-bottom: 0; }
+  .k-ce-cta { margin-top: clamp(24px, 3vw, 34px); }
+  .k-ce-cta .btn { min-height: 52px; padding-inline: 26px; }
+  .k-ce .btn-outline { color: #fff; border-color: rgba(255, 255, 255, .55); }
+  .k-ce .btn-outline:hover { color: #fff; border-color: var(--yellow); background: rgba(255, 255, 255, .06); }
+  .k-ce :focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+  .k-ce-tickets { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: clamp(28px, 3.4vw, 44px); }
+  .k-ce-tickets li {
+    position: relative; display: inline-flex; align-items: center; min-width: 0; max-width: 100%; min-height: 40px; padding: 8px 16px 8px 30px;
+    background: rgba(var(--teal-900-rgb), .92); color: #fff; border: 1px dashed rgba(255, 255, 255, .45); border-radius: 3px;
+    font-weight: 700; font-size: calc(13.5px * var(--fs-body, 1)); letter-spacing: .1em; text-transform: uppercase; line-height: 1.3;
+  }
+  .k-ce-tickets li::before {
+    content: ""; position: absolute; left: 11px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
+    border: 2px solid var(--yellow);
+  }
+  .k-ce-tickets li span { min-width: 0; overflow-wrap: anywhere; }
+
+  @media (max-width: 720px) {
+    .k-ce { display: block; min-height: 0; padding-block: 0 44px; }
+    .k-ce-media { position: relative; inset: auto; z-index: 0; height: 290px; }
+    .k-ce-media::before { background: linear-gradient(to top, rgba(var(--teal-900-rgb), 1) 0%, rgba(var(--teal-900-rgb), .35) 55%, rgba(var(--teal-900-rgb), .15) 100%); }
+    .k-ce-media::after { width: 70%; right: 0; }
+    .k-ce-wrap { margin-top: -34px; }
+    .k-ce .k-hero-title { font-size: calc(clamp(29px, 8.4vw, 40px) * var(--fs-head, 1)); }
+    .k-ce-cta .btn { flex: 1 1 auto; }
+  }
+</style>

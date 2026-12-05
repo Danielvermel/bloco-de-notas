@@ -46,6 +46,36 @@
  *   clinica    a light, airy bar over a thin tinted band, the initials in a rounded tile
  *              with a small cross, links on a pale pill when hovered and the button as a
  *              pill with a calendar mark (CSS only, styles/layouts/header-clinica.css)
+ *   chavena    a warm café bar on oat paper with a stitched edge like a coffee bag, the
+ *              initials in a round rubber stamp (CSS only, styles/layouts/header-chavena.css)
+ *   brasao     a stone-coloured bar between fine gold rules, the initials in a lozenge like a
+ *              crest, spaced capitals (CSS only, styles/layouts/header-brasao.css)
+ *   petala     a soft floating pill bar, the initials in a petal shape, links underlined
+ *              with a blush stroke (CSS only, styles/layouts/header-petala.css)
+ *   selo       a white bar over a band of the main colour with small ticks, the initials in a
+ *              shield like a trust seal (CSS only, styles/layouts/header-selo.css)
+ *   serpentina a midnight bar with a champagne rule and a scatter of confetti, the initials in
+ *              a ring (CSS only, styles/layouts/header-serpentina.css)
+ *   toalha     an ivory bar like starched linen between fine double rules, the initials
+ *              embroidered in a monogram (CSS only, styles/layouts/header-toalha.css)
+ *   etiqueta   a white shop bar, the initials on a swing tag hanging from a string (CSS
+ *              only, styles/layouts/header-etiqueta.css)
+ *   brisa      an airy, translucent bar, the initials in a circle with soft rings (CSS only,
+ *              styles/layouts/header-brisa.css)
+ *   coleira    a cream bar over a collar band, the initials on a bone-shaped tag (CSS only,
+ *              styles/layouts/header-coleira.css)
+ *   bussola    a navy bar with a rope line, the initials in a compass rose (CSS only,
+ *              styles/layouts/header-bussola.css)
+ *   laco       a light bar under a two-colour sash (the main colour and the accent), the
+ *              initials in a rounded tile with a small heart (CSS only, styles/layouts/header-laco.css)
+ *   holofote   a dark bar with a spotlight glow behind the name, the initials on a vinyl record,
+ *              small spaced capitals (CSS only, styles/layouts/header-holofote.css)
+ *   cesto      a kraft-paper bar closed by a woven band like a basket, the initials on a round
+ *              produce sticker (CSS only, styles/layouts/header-cesto.css)
+ *   terminal   a crisp light bar with a dotted rule, the initials in a tile with a green status
+ *              light (CSS only, styles/layouts/header-terminal.css)
+ *   senha      a compact bar with a stitched edge, the initials on a numbered counter ticket
+ *              (CSS only, styles/layouts/header-senha.css)
  *
  * The menu links to the first section of each kind marked `menu` in src/data/page.js, in
  * page order, labelled by textos.json `menu.<tipo>` (a kind without a label is left out).
@@ -56,6 +86,11 @@
  * (disclosures, MenuAssets.astro) and optionally its own header button. The phone menu
  * lists each sub-menu under its item's name. Without it the header is drawn as before.
  *
+ * F19 (Idiomas): on a site with other languages (src/content/idiomas.json) the header has a
+ * language switcher (LangSwitch.astro) in its button area and a list of the languages in
+ * its phone menu; on a page in another language its words come from that language's
+ * textos.json and its links stay in that language. A site without languages is unchanged.
+ *
  * Props: design, sections (pageSections of the home page), home (true on the home page).
  */
 import Buttons from "../Buttons.astro";
@@ -65,9 +100,11 @@ import HeaderHorario from "./HeaderHorario.astro";
 import HeaderBalcao from "./HeaderBalcao.astro";
 import HeaderMare from "./HeaderMare.astro";
 import HeaderJornal from "./HeaderJornal.astro";
-import textos from "../../content/textos.json";
 import negocio from "../../content/negocio.json";
-import { cms, cmsProfile, TEXTOS } from "../../data/cms.js";
+import { cms, cmsProfile } from "../../data/cms.js";
+import { hrefIn, IDIOMAS, langOf, textosFor } from "../../data/idiomas-site.js";
+import { uiWords } from "../../data/idiomas.js";
+import LangSwitch from "./LangSwitch.astro";
 import { initials } from "../../data/blocks.js";
 import { publicAddress } from "../../data/negocio.js";
 import { customMenu } from "../../data/menu.js";
@@ -75,6 +112,12 @@ import MenuAssets from "./MenuAssets.astro";
 
 const { design, sections = [], home = true } = Astro.props;
 const style = design.cabecalho;
+// F19: the page's language, its words (textos.json, or its translated copy) and the switcher.
+const lang = langOf(Astro.url.pathname);
+const words = uiWords(lang);
+const { data: textos, file: TEXTOS } = textosFor(lang);
+const langs = IDIOMAS.length > 0;
+const homeHref = (id: string) => (home ? `#${id}` : hrefIn(lang, `/#${id}`));
 const nome = String(negocio?.identidade?.nome || "").trim();
 const logo = typeof negocio?.marca?.logo === "string" && negocio.marca.logo.trim() ? negocio.marca.logo.trim() : "";
 const menu = (textos.menu || {}) as Record<string, string>;
@@ -82,7 +125,7 @@ const seen = new Set();
 const links = sections
   .filter(({ kind }) => kind.menu && typeof menu[kind.tipo] === "string" && menu[kind.tipo].trim())
   .filter(({ kind }) => (seen.has(kind.tipo) ? false : (seen.add(kind.tipo), true)))
-  .map(({ kind, id }) => ({ tipo: kind.tipo, href: `${home ? "" : "/"}#${id}`, label: menu[kind.tipo] }));
+  .map(({ kind, id }) => ({ tipo: kind.tipo, href: homeHref(id), label: menu[kind.tipo] }));
 const buttons = textos.cabecalho?.botoes || [];
 const place = style === "pousada" || style === "legenda" ? publicAddress(negocio) : null;
 const contactId = sections.find(({ kind }) => kind.tipo === "contactos")?.id ?? "contactos";
@@ -95,22 +138,22 @@ const ext = (l: { external?: boolean }) => (l.external ? { target: "_blank", rel
 const cur = (l: { current?: boolean }) => (l.current ? { "aria-current": "page" } : {});
 ---
 
-<header class:list={["site-header", `site-header--${style}`]}>
+<header class:list={["site-header", `site-header--${style}`, langs && "has-langs"]}>
   {style === "consultorio" && <HeaderStrip />}
   {style === "sinal" && <HeaderSinal sections={sections} home={home} />}
   {style === "horario" && <HeaderHorario />}
   {style === "balcao" && <HeaderBalcao />}
   {style === "jornal" && <HeaderJornal />}
   <div class="container site-header-inner">
-    <a class="brand" href="/">
+    <a class="brand" href={hrefIn(lang, "/")}>
       <span class="brand-mark" aria-hidden="true">{logo ? <img src={logo} alt="" /> : initials(nome)}</span>
       {place
         ? <span class="brand-text"><span class="brand-name" {...cmsProfile("identidade.nome")}>{nome}</span><span class="brand-place" {...cmsProfile(`moradas.${(negocio.moradas || []).indexOf(place)}`)}>{place.localidade}</span></span>
         : <span class="brand-name" {...cmsProfile("identidade.nome")}>{nome}</span>}
     </a>
-    {style === "mare" && <HeaderMare contactHref={`${home ? "" : "/"}#${contactId}`} />}
+    {style === "mare" && <HeaderMare contactHref={homeHref(contactId)} />}
     {custom && custom.items.length > 0 && (
-      <nav class="site-nav" aria-label="Principal">
+      <nav class="site-nav" aria-label={words.main}>
         <ul class="site-nav-links">
           {custom.items.map((l, i) => l.children
             ? <li class="has-sub"><a class="site-nav-parent" href={`#${subId(i)}`} role="button" aria-expanded="false" aria-controls={subId(i)}>{l.label}<Fragment set:html={caret} /></a><ul class="site-nav-sub" id={subId(i)}>{(l.own ? [l.own, ...l.children] : l.children).map((c) => <li><a href={c.href} {...ext(c)} {...cur(c)}>{c.label}</a></li>)}</ul></li>
@@ -119,7 +162,7 @@ const cur = (l: { current?: boolean }) => (l.current ? { "aria-current": "page" 
       </nav>
     )}
     {!custom && links.length > 0 && (
-      <nav class="site-nav" aria-label="Principal">
+      <nav class="site-nav" aria-label={words.main}>
         <ul class="site-nav-links">
           {links.map((l) => <li><a href={l.href} {...cms(TEXTOS, `menu.${l.tipo}`)}>{l.label}</a></li>)}
         </ul>
@@ -127,22 +170,25 @@ const cur = (l: { current?: boolean }) => (l.current ? { "aria-current": "page" 
     )}
     {custom && custom.button !== undefined ? (
       <div class="site-header-cta">
+        {langs && <LangSwitch />}
         {custom.button && <a class="btn btn-primary" href={custom.button.href} {...ext(custom.button)}>{custom.button.label}</a>}
       </div>
     ) : (
       <div class="site-header-cta">
+        {langs && <LangSwitch />}
         <Buttons file={TEXTOS} path="cabecalho.botoes" items={buttons} />
       </div>
     )}
     {custom && custom.items.length > 0 && (
       <details class="site-nav-menu">
         <summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg><span {...cms(TEXTOS, "menu.abrir")}>{menu.abrir}</span></summary>
-        <nav aria-label="Principal (telemóvel)">
+        <nav aria-label={words.mainPhone}>
           <ul>
             {custom.items.map((l) => l.children
               ? <li>{l.own ? <a href={l.own.href} {...ext(l.own)} {...cur(l.own)}>{l.label}</a> : <span class="site-nav-menu-group">{l.label}</span>}<ul class="site-nav-menu-sub">{l.children.map((c) => <li><a href={c.href} {...ext(c)} {...cur(c)}>{c.label}</a></li>)}</ul></li>
               : <li><a href={l.href} {...ext(l)} {...cur(l)}>{l.label}</a></li>)}
           </ul>
+          {langs && <LangSwitch where="menu" />}
         </nav>
       </details>
     )}
@@ -150,10 +196,11 @@ const cur = (l: { current?: boolean }) => (l.current ? { "aria-current": "page" 
     {!custom && links.length > 0 && (
       <details class="site-nav-menu">
         <summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg><span {...cms(TEXTOS, "menu.abrir")}>{menu.abrir}</span></summary>
-        <nav aria-label="Principal (telemóvel)">
+        <nav aria-label={words.mainPhone}>
           <ul>
             {links.map((l) => <li><a href={l.href} {...cms(TEXTOS, `menu.${l.tipo}`)}>{l.label}</a></li>)}
           </ul>
+          {langs && <LangSwitch where="menu" />}
         </nav>
       </details>
     )}

@@ -1,0 +1,133 @@
+---
+/**
+ * Services, layout "experiencias" (Solar): rooms, tastings and stays as a short run of
+ * experiences, one wide row each, the photo on one side and the words on the other,
+ * alternating left and right down the page. Each row has its Roman numeral (I, II, III…)
+ * over a fine rule, the title, the text, a small label when the service is marked
+ * `urgente` (`rotuloUrgente`, e.g. "Mais pedido"), the price on an accent plate with
+ * `rotuloPreco` ("Por pessoa", "Por noite") over it, and a "Reservar" link that opens
+ * WhatsApp with "Olá! Gostaria de reservar: <título>." (no phone in the business profile:
+ * no link). A service without a photo is drawn as a framed text row, the numeral large.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import { whatsappHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const wa = String(negocio?.contactos?.whatsapp || negocio?.contactos?.telefone || "").trim();
+const book = (s) => (wa && filled(s.titulo) ? whatsappHref(wa, `Olá! Gostaria de reservar: ${s.titulo.trim()}.`) : null);
+const roman = (n) => {
+  const t = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+  let out = "";
+  for (const [v, s] of t) while (n >= v) { out += s; n -= v; }
+  return out;
+};
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="center" />
+    <ol class="k-ex-list" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => {
+        const href = book(s);
+        const photo = filled(s.imagem);
+        return (
+          <li class:list={["k-ex-row", { "has-photo": photo, "is-flip": i % 2 === 1 }]} {...cmsItem(i)}>
+            {photo && (
+              <figure class="k-ex-media">
+                <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
+              </figure>
+            )}
+            <div class="k-ex-body">
+              <p class="k-ex-num" aria-hidden="true">{roman(i + 1)}</p>
+              {showUrgent(s) && <p class="k-ex-tag"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+              <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+              {typeof s.texto === "string" && <Opt class="k-ex-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva a experiência (opcional)" />}
+              {(showPrice(s) || href) && (
+                <div class="k-ex-foot">
+                  {showPrice(s) && (
+                    <p class="k-ex-price">
+                      {showFrom && <Opt as="span" class="k-ex-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="Por pessoa" />}
+                      <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+                    </p>
+                  )}
+                  {href && <a class="k-ex-book" href={href} target="_blank" rel="noopener">Reservar<span class="sr-only"> {s.titulo}</span></a>}
+                </div>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>
+
+<style is:global>
+  .k-ex-list { display: grid; gap: clamp(28px, 4.4vw, 64px); }
+  .k-ex-row { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .k-ex-row.has-photo { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; }
+  .k-ex-row.has-photo.is-flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .k-ex-row.is-flip .k-ex-media { order: 2; }
+  .k-ex-media { margin: 0; min-width: 0; }
+  .k-ex-media img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-img); }
+  .k-ex-body {
+    position: relative; min-width: 0; padding: clamp(26px, 3.4vw, 48px); background: var(--card); color: var(--body);
+    box-shadow: 0 0 0 1px var(--hairline), 0 28px 56px -44px rgba(var(--shade-rgb), .55); border-radius: var(--radius-card);
+  }
+  .k-ex-row.has-photo .k-ex-body { margin-left: calc(-1 * clamp(36px, 5vw, 80px)); }
+  .k-ex-row.has-photo.is-flip .k-ex-body { margin-left: 0; margin-right: calc(-1 * clamp(36px, 5vw, 80px)); }
+  .k-ex-row:not(.has-photo) .k-ex-body {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(22px, 4vw, 56px); align-items: start;
+    outline: 1px solid var(--yellow); outline-offset: -9px;
+  }
+  .k-ex-row:not(.has-photo) .k-ex-body > :not(.k-ex-num) { grid-column: 2; }
+  .k-ex-row:not(.has-photo) .k-ex-num { grid-row: 1 / span 6; font-size: calc(clamp(40px, 5vw, 66px) * var(--fs-head, 1)); padding-bottom: 0; border: 0; }
+  .k-ex-num {
+    margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--yellow); display: inline-block; min-width: 54px;
+    font-family: var(--font-head); color: var(--teal); font-size: calc(clamp(22px, 2vw, 28px) * var(--fs-head, 1)); line-height: 1; letter-spacing: .08em;
+  }
+  .k-ex-tag { margin: 0 0 10px; }
+  .k-ex-tag span {
+    display: inline-block; padding: 4px 10px; background: var(--yellow); color: var(--ink-on-accent);
+    font-size: calc(12.5px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  }
+  .k-ex-body h3 { margin: 0 0 12px; font-size: calc(clamp(22px, 2.2vw, 30px) * var(--fs-head, 1)); line-height: 1.15; overflow-wrap: anywhere; }
+  .k-ex-text { margin: 0; }
+  .k-ex-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: clamp(20px, 2.4vw, 28px); padding-top: 18px; border-top: 1px solid var(--hairline); }
+  .k-ex-price {
+    display: inline-grid; gap: 0; margin: 0; padding: 8px 18px 9px; min-width: 0; background: var(--yellow); color: var(--ink-on-accent); text-align: center;
+  }
+  .k-ex-from { font-size: calc(12.5px * var(--fs-body, 1)); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+  .k-ex-price strong { font-family: var(--font-head); font-weight: 600; font-size: calc(clamp(20px, 1.8vw, 24px) * var(--fs-head, 1)); line-height: 1.2; overflow-wrap: anywhere; }
+  .k-ex-book {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-left: auto; padding: 0 4px;
+    color: var(--ink); font-weight: 700; font-size: calc(14px * var(--fs-body, 1)); letter-spacing: .16em; text-transform: uppercase; text-decoration: none;
+    border-bottom: 1px solid currentColor;
+  }
+  .k-ex-book::after { content: "→"; letter-spacing: 0; transition: transform .2s var(--ease-out); }
+  .k-ex-book:hover { color: var(--teal); text-decoration: none; }
+  .k-ex-book:hover::after { transform: translateX(3px); }
+
+  @media (max-width: 860px) {
+    .k-ex-row.has-photo, .k-ex-row.has-photo.is-flip { grid-template-columns: minmax(0, 1fr); }
+    .k-ex-row.is-flip .k-ex-media { order: 0; }
+    .k-ex-row.has-photo .k-ex-body, .k-ex-row.has-photo.is-flip .k-ex-body { margin: -40px 14px 0; }
+  }
+  @media (max-width: 520px) {
+    .k-ex-row:not(.has-photo) .k-ex-body { grid-template-columns: minmax(0, 1fr); }
+    .k-ex-row:not(.has-photo) .k-ex-body > :not(.k-ex-num) { grid-column: 1; }
+    .k-ex-row:not(.has-photo) .k-ex-num { grid-row: auto; font-size: calc(34px * var(--fs-head, 1)); margin-bottom: 10px; }
+    .k-ex-row.has-photo .k-ex-body, .k-ex-row.has-photo.is-flip .k-ex-body { margin: -28px 8px 0; }
+    .k-ex-book { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .k-ex-book::after { transition: none; } }
+</style>

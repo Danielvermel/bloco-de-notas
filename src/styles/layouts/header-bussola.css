@@ -1,0 +1,67 @@
+/* Header style "bussola" (src/components/page/Header.astro, one markup): a navy sticky bar (the
+   main colour's darkest shade) closed by a twisted rope line in the accent, like a mooring
+   line along a quay; the initials in a compass rose (a ring of the accent with its four
+   points), the name in the condensed heading face in capitals, the menu links in white with an
+   accent underline that draws in, and the header button in the accent. Only white and the
+   accent sit on the dark bar (DESIGN_CHECKS: white and --yellow on --teal-900); the accent
+   button's text is the headings colour (--ink on --yellow). --ink is never redefined here, so
+   the phone menu and the client's sub-menus keep the usual light card. Rumo. */
+
+.site-header--bussola {
+  position: sticky; top: 0; background-color: var(--teal-900); color: #fff;
+  box-shadow: 0 16px 32px -24px rgba(0, 0, 0, .7);
+}
+/* the rope: short slanted strands of the accent and a darker shade, twisted along the edge */
+.site-header--bussola::after {
+  content: ""; display: block; height: 6px;
+  background: repeating-linear-gradient(-55deg, var(--yellow) 0 4px, color-mix(in oklab, var(--yellow), #000 28%) 4px 6px, var(--yellow) 6px 8px);
+}
+.site-header--bussola .site-header-inner { min-height: 74px; }
+.site-header--bussola .brand { color: #fff; }
+.site-header--bussola .brand-mark {
+  position: relative; border-radius: 50%; background: transparent; color: var(--yellow); font-family: var(--font-head); font-weight: 800;
+  letter-spacing: .04em; box-shadow: inset 0 0 0 1.5px var(--yellow), inset 0 0 0 5px var(--teal-900), inset 0 0 0 6px rgba(255, 255, 255, .25);
+}
+/* the compass points: four small triangles at north, east, south and west */
+.site-header--bussola .brand-mark:not(:has(img))::before {
+  content: ""; position: absolute; inset: -5px; pointer-events: none; background: var(--yellow);
+  clip-path: polygon(50% 0, 54% 7%, 46% 7%, 50% 0, 50% 0, 100% 50%, 93% 54%, 93% 46%, 100% 50%, 50% 100%, 46% 93%, 54% 93%, 50% 100%, 0 50%, 7% 46%, 7% 54%, 0 50%);
+}
+.site-header--bussola .brand-mark img { border-radius: 50%; }
+.site-header--bussola .brand-name {
+  color: #fff; font-family: var(--font-head); font-weight: 800; font-size: calc(clamp(20px, 1.8vw, 25px) * var(--fs-head, 1));
+  letter-spacing: .04em; text-transform: uppercase; line-height: 1.05;
+}
+.site-header--bussola .brand-place { color: var(--yellow); }
+.site-header--bussola .site-nav-links a {
+  position: relative; display: inline-flex; align-items: center; min-height: 40px; color: #fff; font-weight: 700;
+  font-size: calc(14.5px * var(--fs-body, 1)); letter-spacing: .03em;
+}
+.site-header--bussola .site-nav-links > li > a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 2px; background: var(--yellow);
+  transform: scaleX(0); transform-origin: left; transition: transform .25s var(--ease-out);
+}
+.site-header--bussola .site-nav-links a:hover { color: #fff; text-decoration: none; }
+.site-header--bussola .site-nav-links > li > a:is(:hover, :focus-visible, [aria-current="page"])::after { transform: scaleX(1); }
+.site-header--bussola .site-header-cta .btn.btn-primary { background: var(--yellow); color: var(--ink-on-accent); border-color: var(--yellow); }
+.site-header--bussola .site-header-cta .btn.btn-primary:hover { background: #fff; color: var(--ink-on-accent); border-color: #fff; }
+.site-header--bussola .site-header-cta .btn.btn-outline { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .55); }
+.site-header--bussola .site-header-cta .btn.btn-outline:hover { background: #fff; color: var(--ink-on-accent); }
+.site-header--bussola :focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+.site-header--bussola .site-nav-menu summary { color: #fff; border-color: rgba(255, 255, 255, .45); }
+.site-header--bussola .site-nav-menu nav { border-top: 4px solid var(--yellow); }
+.site-header--bussola .site-nav-menu nav :focus-visible { outline-color: var(--teal); }
+.site-header--bussola .site-nav-menu .site-nav-menu-group { color: var(--nav-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header--bussola .site-nav-links > li > a::after { transition: none; }
+}
+@media (max-width: 1180px) {
+  .site-header--bussola .site-nav-links { gap: 16px; }
+  .site-header--bussola .site-nav-links a { letter-spacing: .01em; font-size: calc(14px * var(--fs-body, 1)); }
+}
+@media (max-width: 900px) { .site-header--bussola .brand { min-width: 0; } }
+@media (max-width: 520px) {
+  .site-header--bussola .site-header-inner { min-height: 64px; }
+  .site-header--bussola .brand-name { font-size: calc(18px * var(--fs-head, 1)); }
+}

@@ -1,0 +1,93 @@
+---
+/**
+ * Services, layout "programa" (Brinde): the services as the printed programme of an evening.
+ * The heading centred; under it one card (var(--card)) with a fine double rule in the
+ * accent, and the services listed down it, centred, each opened by a small diamond: the
+ * title in the heading face, the text, the price (`rotuloPreco`, "Desde", before it) between
+ * two short rules, and a "Pedir proposta" link that opens WhatsApp with "Olá! Gostaria de
+ * pedir uma proposta: <título>." (no phone in the business profile: no link). A service
+ * marked `urgente` gets its label (`rotuloUrgente`) as a small tag. Photos, when services
+ * have them, open each item as a round vignette. From five services on, wide screens set
+ * the programme in two columns divided by a rule.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import { whatsappHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const wa = String(negocio?.contactos?.whatsapp || negocio?.contactos?.telefone || "").trim();
+const ask = (s) => (wa && filled(s.titulo) ? whatsappHref(wa, `Olá! Gostaria de pedir uma proposta: ${s.titulo.trim()}.`) : null);
+const wide = servicos.length >= 5;
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="center" />
+    <div class="k-pg-card">
+      <ul class:list={["k-pg-list", { "is-wide": wide }]} {...cmsList(file, at("servicos"))}>
+        {servicos.map((s, i) => {
+          const href = ask(s);
+          return (
+            <li class="k-pg-item" {...cmsItem(i)}>
+              {filled(s.imagem)
+                ? <img class="k-pg-photo" src={s.imagem} alt={s.alt || ""} width="96" height="96" loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
+                : <span class="k-pg-mark" aria-hidden="true" />}
+              {showUrgent(s) && <p class="k-pg-tag"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+              <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+              {typeof s.texto === "string" && <Opt class="k-pg-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />}
+              {showPrice(s) && (
+                <p class="k-pg-price">
+                  {showFrom && <Opt as="span" class="k-pg-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                  <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+                </p>
+              )}
+              {href && <a class="k-pg-ask" href={href} target="_blank" rel="noopener">Pedir proposta<span class="sr-only"> {s.titulo}</span></a>}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-pg-card {
+    max-width: 980px; margin-inline: auto; padding: clamp(36px, 5vw, 72px) clamp(20px, 5vw, 72px);
+    background: var(--card); color: var(--body); border-radius: calc(var(--radius-card) * .5);
+    box-shadow: inset 0 0 0 10px var(--card), inset 0 0 0 11px var(--yellow), inset 0 0 0 14px var(--card), inset 0 0 0 15px var(--yellow), 0 30px 60px -44px rgba(var(--shade-rgb), .55);
+  }
+  .k-pg-list { display: grid; gap: 0; }
+  .k-pg-item { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; padding: clamp(26px, 3vw, 36px) 0; text-align: center; }
+  .k-pg-item + .k-pg-item { border-top: 1px solid var(--hairline); }
+  .k-pg-mark { width: 10px; height: 10px; background: var(--teal); transform: rotate(45deg); box-shadow: 0 0 0 4px var(--card), 0 0 0 5px var(--yellow); margin-bottom: 4px; }
+  .k-pg-photo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px var(--card), 0 0 0 5px var(--yellow); }
+  .k-pg-tag { margin: 0; }
+  .k-pg-tag span { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--yellow); color: var(--ink-on-accent); font-weight: 700; font-size: calc(12.5px * var(--fs-body, 1)); letter-spacing: .08em; text-transform: uppercase; }
+  .k-pg-item h3 { margin: 0; max-width: 28ch; color: var(--ink); font-size: calc(clamp(22px, 2.1vw, 30px) * var(--fs-head, 1)); line-height: 1.15; overflow-wrap: anywhere; }
+  .k-pg-text { margin: 0; max-width: 56ch; color: var(--body); }
+  .k-pg-price { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 8px; margin: 4px 0 0; max-width: 100%; }
+  .k-pg-price::before, .k-pg-price::after { content: ""; align-self: center; width: 22px; height: 1px; background: var(--teal); }
+  .k-pg-from { font-size: calc(13px * var(--fs-body, 1)); letter-spacing: .12em; text-transform: uppercase; color: var(--body); }
+  .k-pg-price strong { font-family: var(--font-head); color: var(--ink); font-weight: 600; font-size: calc(clamp(19px, 1.7vw, 23px) * var(--fs-head, 1)); overflow-wrap: anywhere; }
+  .k-pg-ask {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; color: var(--ink); font-weight: 700;
+    font-size: calc(14.5px * var(--fs-body, 1)); letter-spacing: .06em; text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 2px; text-underline-offset: 6px;
+  }
+  .k-pg-ask::after { content: "→"; transition: transform .2s var(--ease-out); }
+  .k-pg-ask:hover::after { transform: translateX(3px); }
+  @media (min-width: 900px) {
+    .k-pg-list.is-wide { grid-template-columns: 1fr 1fr; column-gap: clamp(40px, 5vw, 72px); }
+    .k-pg-list.is-wide .k-pg-item { border-top: 1px solid var(--hairline); }
+    .k-pg-list.is-wide .k-pg-item:nth-child(-n+2) { border-top: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .k-pg-ask::after { transition: none; } }
+</style>

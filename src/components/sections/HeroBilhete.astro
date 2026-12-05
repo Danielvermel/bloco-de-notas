@@ -1,0 +1,135 @@
+---
+/**
+ * Hero (kind "hero"), layout "bilhete" (Rumo): the front page as a boarding pass. The photo
+ * fills the section, darkened at the bottom and the left; over it a ticket in the card
+ * colour: a top strip with a small compass and the eyebrow ("Partidas do Baleal"), the
+ * headline (the trip) with its highlighted words, the text, and the labels (chips) as the
+ * ticket's fields, each in a box with a numbered caption ("01", "02"…: duration, meeting
+ * point, group size). On the right a tear-off stub behind a perforated edge (two notches and
+ * a dotted line) carries the buttons over a decorative barcode. On phones the photo is a band
+ * on top, the ticket rises over its lower edge and the stub tears off along the bottom.
+ * Same fields and keys as Hero.astro: antetitulo?, titulo, destaque?, texto?, chips[]
+ * { texto }, botoes, imagem, alt.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const showMark = destaque || (cmsOn && has("destaque"));
+const showChips = chips.length > 0 || cmsOn;
+const pad = (n) => String(n + 1).padStart(2, "0");
+// The barcode's bars: a fixed, pleasant rhythm (decorative only).
+const bars = [3, 1, 2, 1, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1];
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, "k-rb", { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <figure class="k-rb-media">
+    <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
+  </figure>
+  <div class="container k-rb-wrap">
+    <div class="k-rb-ticket">
+      <div class="k-rb-main">
+        <div class="k-rb-strip">
+          <svg class="k-rb-compass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M12 4.5l2.2 7.5L12 19.5 9.8 12z" fill="currentColor" /><circle cx="12" cy="12" r="1.4" fill="var(--card)" /></svg>
+          {has("antetitulo") ? <Opt as="span" class="eyebrow k-rb-eyebrow" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="De onde parte (opcional)" /> : <span class="k-rb-eyebrow-fallback" aria-hidden="true">Bilhete</span>}
+        </div>
+        <h1 class="k-hero-title k-rise" id={`${id}-titulo`}>
+          {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+          {showMark && " "}
+          {showMark && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+        </h1>
+        {has("texto") && <Opt class="lede k-rb-text k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+        {showChips && (
+          <ul class="k-rb-fields k-rise" {...cmsList(file, at("chips"))}>
+            {chips.map((c, i) => (
+              <li {...cmsItem(i)}>
+                <span class="k-rb-field-n" aria-hidden="true">{pad(i)}</span>
+                <span class="k-rb-field-v" {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div class="k-rb-stub">
+        <div class="btn-row k-rb-cta">
+          <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+        </div>
+        <span class="k-rb-code" aria-hidden="true">{bars.map((w) => <i style={`flex-grow:${w}`} />)}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-rb { position: relative; isolation: isolate; display: grid; align-items: end; min-height: min(86vh, 820px); padding-block: clamp(110px, 14vw, 200px) clamp(40px, 6vw, 80px); background: var(--teal-900); }
+  .k-rb-media { position: absolute; inset: 0; z-index: -1; margin: 0; }
+  .k-rb-media img { width: 100%; height: 100%; object-fit: cover; }
+  .k-rb-media::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(var(--teal-900-rgb), .05) 30%, rgba(var(--teal-900-rgb), .6)), linear-gradient(90deg, rgba(var(--teal-900-rgb), .35), transparent 70%);
+  }
+  .k-rb-wrap { min-width: 0; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .4)); }
+  .k-rb-ticket {
+    --rb-notch: 14px; --rb-stub: 260px;
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--rb-stub); max-width: 1040px;
+    background: var(--card); color: var(--body); border-radius: var(--radius-card);
+    /* the perforation's two notches, cut through the ticket where the stub begins */
+    -webkit-mask: radial-gradient(circle var(--rb-notch) at calc(100% - var(--rb-stub)) 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle var(--rb-notch) at calc(100% - var(--rb-stub)) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+    mask: radial-gradient(circle var(--rb-notch) at calc(100% - var(--rb-stub)) 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle var(--rb-notch) at calc(100% - var(--rb-stub)) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+  }
+  .k-rb-main { min-width: 0; padding: clamp(24px, 3.2vw, 44px) clamp(22px, 3.4vw, 48px) clamp(26px, 3.4vw, 44px); }
+  .k-rb-strip {
+    display: flex; align-items: center; gap: 10px; min-width: 0; margin: 0 0 clamp(16px, 2vw, 24px); padding-bottom: 14px;
+    border-bottom: 2px solid var(--ink); color: var(--teal);
+  }
+  .k-rb-compass { flex: none; width: 26px; height: 26px; }
+  .k-rb-eyebrow { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+  .k-rb-eyebrow-fallback { color: var(--eyebrow-c, var(--teal)); font-weight: 700; font-size: calc(14px * var(--fs-body, 1)); letter-spacing: .16em; text-transform: uppercase; }
+  .k-rb .k-hero-title { margin: 0 0 .32em; max-width: 16ch; overflow-wrap: anywhere; hyphens: manual; }
+  .k-rb-text { max-width: 56ch; margin: 0; }
+  .k-rb-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 0; margin-top: clamp(20px, 2.6vw, 30px); border: 1.5px solid var(--hairline); border-radius: calc(var(--radius) * .6); }
+  .k-rb-fields li { display: grid; gap: 2px; min-width: 0; padding: 10px 14px 12px; box-shadow: -1.5px 0 0 var(--hairline); }
+  .k-rb-field-n { color: var(--eyebrow-c, var(--teal)); font-size: calc(12.5px * var(--fs-body, 1)); font-weight: 800; letter-spacing: .14em; font-variant-numeric: tabular-nums; }
+  .k-rb-field-v { color: var(--ink); font-weight: 700; font-size: calc(15px * var(--fs-body, 1)); line-height: 1.3; overflow-wrap: anywhere; }
+  .k-rb-stub {
+    position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; min-width: 0;
+    padding: clamp(24px, 3vw, 40px) clamp(18px, 2.2vw, 28px); border-radius: 0 var(--radius-card) var(--radius-card) 0;
+    background: var(--mint); border-left: 2px dashed var(--hairline);
+  }
+  .k-rb-cta { display: grid; gap: 10px; margin: 0; }
+  .k-rb-cta .btn { width: 100%; min-height: 52px; justify-content: center; text-align: center; white-space: normal; }
+  .k-rb-code { display: flex; gap: 3px; width: 100%; max-width: 220px; height: 46px; opacity: .85; }
+  .k-rb-code i { display: block; min-width: 2px; background: var(--ink); }
+  .k-rb-code i:nth-child(3n) { background: transparent; }
+
+  @media (max-width: 1100px) { .k-rb-ticket { --rb-stub: 230px; } }
+  @media (max-width: 860px) {
+    .k-rb-ticket { grid-template-columns: minmax(0, 1fr); -webkit-mask: none; mask: none; overflow: hidden; }
+    .k-rb-stub { border-radius: 0 0 var(--radius-card) var(--radius-card); border-left: 0; border-top: 2px dashed var(--hairline); }
+    /* on phones the stub tears off along the bottom: the notches in the colour behind */
+    .k-rb-stub::before, .k-rb-stub::after {
+      content: ""; position: absolute; top: calc(-1 * var(--rb-notch) - 1px); width: calc(var(--rb-notch) * 2); height: calc(var(--rb-notch) * 2);
+      border-radius: 50%; background: var(--teal-900);
+    }
+    .k-rb-stub::before { left: calc(-1 * var(--rb-notch)); clip-path: inset(0 0 0 50%); }
+    .k-rb-stub::after { right: calc(-1 * var(--rb-notch)); clip-path: inset(0 50% 0 0); }
+    .k-rb-cta { display: flex; flex-wrap: wrap; }
+    .k-rb-cta .btn { width: auto; flex: 1 1 200px; }
+    .k-rb-code { height: 34px; }
+  }
+  @media (max-width: 640px) {
+    .k-rb { min-height: 0; padding-block: 0 36px; background: var(--paper); align-items: start; }
+    .k-rb-media { position: relative; inset: auto; height: 280px; }
+    .k-rb-media::after { background: linear-gradient(rgba(var(--teal-900-rgb), .05), rgba(var(--teal-900-rgb), .4)); }
+    .k-rb-wrap { margin-top: -80px; }
+    .k-rb-stub::before, .k-rb-stub::after { background: var(--paper); }
+    .k-rb-main { padding: 22px 18px 24px; }
+    .k-rb-stub { padding: 22px 18px; }
+    .k-rb .k-hero-title { font-size: calc(clamp(38px, 11vw, 54px) * var(--fs-head, 1)); }
+    .k-rb-ticket { box-shadow: 0 24px 50px -30px rgba(var(--shade-rgb), .6), 0 0 0 1px var(--hairline); }
+  }
+</style>

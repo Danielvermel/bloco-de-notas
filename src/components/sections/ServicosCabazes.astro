@@ -1,0 +1,133 @@
+---
+/**
+ * Services, layout "cabazes" (Colheita): baskets and products on kraft tags, each hanging
+ * from a string through a punched hole. A photo at the top of the tag when the item has
+ * one; the title; the season read from the text as a chip ("Primavera", "Verão",
+ * "Outono", "Inverno", "Todo o ano"; a month named in the text gives its season; two or
+ * more seasons named, "Da época"; nothing found, no chip); the text; then the price on the
+ * tag's foot (`rotuloPreco`, "Desde", before it) and an "Encomendar" link that opens WhatsApp with "Olá! Gostaria de
+ * encomendar: <título>." written (no phone in the profile: no link). An item marked
+ * `urgente` gets its label (`rotuloUrgente`, e.g. "Só esta semana") as an accent badge.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import { whatsappHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const wa = String(negocio?.contactos?.whatsapp || negocio?.contactos?.telefone || "").trim();
+const order = (s) => (wa && filled(s.titulo) ? whatsappHref(wa, `Olá! Gostaria de encomendar: ${s.titulo.trim()}.`) : null);
+
+// The season named in the title or text, or the season of a month named there.
+const SEASONS = [
+  { id: "todo", label: "Todo o ano", re: /\b(todo o ano|o ano inteiro|sempre dispon[ií]vel)\b/i },
+  { id: "primavera", label: "Primavera", re: /\bprimaver(a|il)\b|\b(mar[cç]o|abril|maio)\b/i },
+  { id: "verao", label: "Verão", re: /\bver[aã]o\b|\b(junho|julho|agosto)\b/i },
+  { id: "outono", label: "Outono", re: /\boutono\b|\b(setembro|outubro|novembro)\b|\bvindimas?\b/i },
+  { id: "inverno", label: "Inverno", re: /\binverno\b|\b(dezembro|janeiro|fevereiro)\b/i },
+];
+// Two or more seasons named ("no inverno, grelos; no verão, tomate"): "Da época".
+const seasonOf = (s) => {
+  const text = `${s.titulo || ""} ${s.texto || ""}`;
+  if (SEASONS[0].re.test(text)) return SEASONS[0];
+  const found = SEASONS.slice(1).filter((x) => x.re.test(text));
+  if (found.length > 1) return { id: "epoca", label: "Da época" };
+  return found[0] || null;
+};
+const ICON = {
+  epoca: '<path d="M12 21v-9M12 12C12 7 8.5 4 4 4c0 5 3.5 8 8 8zM12 15c0-4 3-7 8-7 0 4-3 7-8 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  todo: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  primavera: '<path d="M12 21v-7M12 14c-4 0-6-3-6-7 4 0 6 3 6 7zM12 12c0-4 2-7 6-7 0 4-2 7-6 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  verao: '<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  outono: '<path d="M20 4C11 4 5 8 5 14c0 1.4.4 2.7 1 3.8L4 20l1 1 2.2-2c1 .6 2.3 1 3.8 1C17 20 20 13 20 4zM8 17c2-4 5-6.5 9-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  inverno: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ul class="k-cb-grid" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => {
+        const href = order(s);
+        const season = seasonOf(s);
+        return (
+          <li class:list={["k-cb-tag", { "has-photo": filled(s.imagem) }]} {...cmsItem(i)}>
+            <span class="k-cb-string" aria-hidden="true"></span>
+            <div class="k-cb-body">
+              <span class="k-cb-hole" aria-hidden="true"></span>
+              {showUrgent(s) && <p class="k-cb-badge"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+              {filled(s.imagem) && (
+                <img class="k-cb-photo" src={s.imagem} alt={s.alt || ""} width="480" height="320" loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
+              )}
+              <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+              {season && !cmsOn && (
+                <p class="k-cb-season"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICON[season.id]} /><span>{season.label}</span></p>
+              )}
+              {typeof s.texto === "string" && <Opt class="k-cb-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o produto ou cabaz (opcional)" />}
+              {(showPrice(s) || href) && (
+                <div class="k-cb-foot">
+                  {showPrice(s) && (
+                    <p class="k-cb-price">
+                      {showFrom && <Opt as="span" class="k-cb-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                      <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+                    </p>
+                  )}
+                  {href && <a class="k-cb-order" href={href} target="_blank" rel="noopener">Encomendar<span class="sr-only"> {s.titulo}</span></a>}
+                </div>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-cb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: clamp(30px, 3vw, 40px) clamp(16px, 2vw, 28px); padding-top: 26px; }
+  .k-cb-tag { position: relative; min-width: 0; display: flex; flex-direction: column; filter: drop-shadow(0 14px 18px rgba(var(--shade-rgb), .16)); }
+  [data-esquema="escura"] .k-cb-body { --cb-kraft: 12%; }
+  /* the string, from above the card to the hole */
+  .k-cb-string { position: absolute; left: 50%; top: -26px; width: 2px; height: 46px; margin-left: -1px; background: color-mix(in oklab, var(--body) 55%, transparent); border-radius: 1px; }
+  .k-cb-tag:nth-child(odd) .k-cb-body { rotate: -.8deg; }
+  .k-cb-tag:nth-child(even) .k-cb-body { rotate: .8deg; }
+  .k-cb-body {
+    position: relative; flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    padding: 40px clamp(18px, 2vw, 24px) clamp(18px, 2vw, 22px);
+    background: color-mix(in oklab, var(--card), #c9a06a var(--cb-kraft, 30%)); color: var(--body);
+    clip-path: polygon(16% 0, 84% 0, 100% 9%, 100% 100%, 0 100%, 0 9%);
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+    transition: rotate .25s var(--ease-out);
+  }
+  .k-cb-tag:is(:hover, :focus-within) .k-cb-body { rotate: 0deg; }
+  .k-cb-hole { position: absolute; left: 50%; top: 13px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 3px color-mix(in oklab, var(--body) 30%, transparent); }
+  .k-cb-badge { margin: 0; }
+  .k-cb-badge span { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--yellow); color: var(--ink-on-accent); font-weight: 700; font-size: calc(13px * var(--fs-body, 1)); line-height: 1.35; }
+  .k-cb-photo { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: calc(var(--radius-img) * .5); margin-bottom: 4px; }
+  .k-cb-tag h3 { margin: 0; color: var(--ink); font-size: calc(clamp(21px, 1.8vw, 25px) * var(--fs-head, 1)); line-height: 1.15; overflow-wrap: anywhere; }
+  .k-cb-season { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; margin: 0; padding: 3px 12px 3px 8px; border-radius: 999px; background: var(--teal); color: var(--on-teal); font-weight: 700; font-size: calc(13.5px * var(--fs-body, 1)); line-height: 1.3; }
+  .k-cb-season svg { flex: none; width: 16px; height: 16px; }
+  .k-cb-text { margin: 0; font-size: calc(15px * var(--fs-body, 1)); }
+  .k-cb-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: auto; padding-top: 14px; border-top: 1.5px dashed color-mix(in oklab, var(--body) 30%, transparent); }
+  .k-cb-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 0; min-width: 0; }
+  .k-cb-from { font-size: calc(13.5px * var(--fs-body, 1)); color: var(--body); }
+  .k-cb-price strong { font-family: var(--font-head); color: var(--ink); font-weight: 700; font-size: calc(clamp(21px, 1.8vw, 25px) * var(--fs-head, 1)); overflow-wrap: anywhere; }
+  .k-cb-order {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: auto; padding: 0 18px; border-radius: 999px;
+    background: var(--teal); color: var(--on-teal); font-weight: 700; font-size: calc(14.5px * var(--fs-body, 1)); text-decoration: none;
+  }
+  .k-cb-order::after { content: "→"; transition: transform .2s var(--ease-out); }
+  .k-cb-order:hover { background: var(--teal-dark); color: var(--on-teal); text-decoration: none; }
+  .k-cb-order:hover::after { transform: translateX(3px); }
+  .k-cb-order:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .k-cb-body, .k-cb-order::after { transition: none; } }
+</style>

@@ -1,0 +1,143 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "urgencia" (Patinha): the line to call when
+ * something is wrong with the animal comes first. The heading, the text and the buttons on
+ * top; then a bright panel in the accent colour with the phone set large (a ringing-heart
+ * mark, the label the name of the profile's second hours set when there is one, e.g.
+ * "Urgências por telefone", else "Linha direta"), today's hours of that set
+ * (Today.astro) and WhatsApp and email as plain links; beside it a card with the opening
+ * hours ("Aberto agora", closures) and, when the address is public, the address with a
+ * "Como chegar" link. On phones the panel comes before the card. No phone, WhatsApp or
+ * email: no panel.
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The phone,
+ * WhatsApp, email, hours and address are the business profile's (SITE-CONTRACT 2c), edited
+ * in "O meu negócio".
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import Hours from "../Hours.astro";
+import Today from "../Today.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+import { hoursRows, mapsHref, publicAddress } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const s = (v) => String(v || "").trim();
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const street = s(addr?.rua);
+const town = [s(addr?.codigoPostal), s(addr?.localidade)].filter(Boolean).join(" ");
+const href = mapsHref(addr);
+const phone = s(negocio?.contactos?.telefone);
+const wa = s(negocio?.contactos?.whatsapp);
+const email = s(negocio?.contactos?.email);
+const showCall = phone && contact.phoneHref && contact.phoneHref !== "tel:";
+const showWa = (wa || phone) && contact.whatsapp !== "https://wa.me/";
+const line = showCall || showWa || email;
+const sets = Array.isArray(negocio?.horarios) ? negocio.horarios : [];
+const second = sets[1] && hoursRows(sets[1]).some((r) => r.times) ? sets[1] : null;
+const label = s(second?.nome) || "Linha direta";
+const withHours = hoursRows(sets[0]).length > 0;
+const card = withHours || addr;
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <div class="k-pu-head">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="btn-row k-pu-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+    </div>
+    {(line || card) && (
+      <div class:list={["k-pu-grid", { "is-single": !line || !card }]}>
+        {line && (
+          <div class="k-pu-line">
+            <p class="k-pu-label" {...(second ? cmsProfile("horarios.1") : {})}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4s-7.6-4.6-7.6-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.6 2.6c0 5.6-7.6 10.2-7.6 10.2z" fill="currentColor" /><path d="M8.2 11.6h2.2l1-1.8 1.6 3.4 1-1.6h1.8" fill="none" stroke="var(--yellow)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /><path d="M3 4.6l1.6 1.4M21 4.6l-1.6 1.4M12 1.8v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+              <span>{label}</span>
+            </p>
+            {showCall && <a class="k-pu-phone" href={contact.phoneHref} {...cmsProfile("contactos.telefone")}>{contact.phoneSpoken || phone}</a>}
+            {second && <Today negocio={negocio} set={1} class="k-pu-today" />}
+            {(showWa || email) && (
+              <div class="k-pu-links">
+                {showWa && <a href={contact.whatsapp} target="_blank" rel="noopener" {...cmsProfile(wa ? "contactos.whatsapp" : "contactos.telefone")}>WhatsApp</a>}
+                {email && <a href={`mailto:${email}`} {...cmsProfile("contactos.email")}>{email}</a>}
+              </div>
+            )}
+          </div>
+        )}
+        {card && (
+          <div class="k-pu-card">
+            {withHours && <Hours negocio={negocio} title="Horário" badge />}
+            {addr && (
+              <div class="k-pu-where" {...cmsProfile(`moradas.${addrIndex}`)}>
+                <p class="k-pu-where-label">{s(addr?.nome) || "Onde estamos"}</p>
+                {street && <p>{street}</p>}
+                {town && <p>{town}</p>}
+                {href && <a class="k-pu-map" href={href} target="_blank" rel="noopener">Como chegar</a>}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  .k-pu-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 40px; margin-bottom: clamp(26px, 3.4vw, 44px); }
+  .k-pu-head .section-head { margin-bottom: 0; flex: 1 1 420px; min-width: 0; }
+  .k-pu-cta { flex: 0 1 auto; }
+  .k-pu-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(16px, 2.4vw, 28px); align-items: stretch; }
+  .k-pu-grid.is-single { grid-template-columns: minmax(0, 1fr); }
+  .k-pu-line {
+    position: relative; overflow: hidden; isolation: isolate; display: grid; align-content: center; gap: 10px; min-width: 0;
+    padding: clamp(26px, 3.4vw, 44px); border-radius: var(--radius-card); background: var(--yellow); color: var(--ink-on-accent);
+  }
+  /* a big soft paw print in the panel's corner */
+  .k-pu-line::after {
+    content: ""; position: absolute; z-index: -1; right: -26px; bottom: -30px; width: 190px; height: 190px; rotate: -20deg; background: var(--ink-on-accent); opacity: .08;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.4'/%3E%3Cellipse cx='5.2' cy='10.2' rx='2.3' ry='2.9'/%3E%3Cellipse cx='9.6' cy='5.6' rx='2.3' ry='2.9'/%3E%3Cellipse cx='14.4' cy='5.6' rx='2.3' ry='2.9'/%3E%3Cellipse cx='18.8' cy='10.2' rx='2.3' ry='2.9'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.4'/%3E%3Cellipse cx='5.2' cy='10.2' rx='2.3' ry='2.9'/%3E%3Cellipse cx='9.6' cy='5.6' rx='2.3' ry='2.9'/%3E%3Cellipse cx='14.4' cy='5.6' rx='2.3' ry='2.9'/%3E%3Cellipse cx='18.8' cy='10.2' rx='2.3' ry='2.9'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .k-pu-label { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--font-head); font-weight: 700; font-size: calc(clamp(17px, 1.5vw, 20px) * var(--fs-head, 1)); line-height: 1.25; color: var(--ink-on-accent); }
+  .k-pu-label svg { flex: none; width: 30px; height: 30px; color: var(--ink-on-accent); }
+  .k-pu-label span { min-width: 0; overflow-wrap: anywhere; }
+  .k-pu-phone {
+    justify-self: start; display: inline-flex; align-items: center; min-height: 52px; color: var(--ink-on-accent); text-decoration: none;
+    font-family: var(--font-head); font-weight: 800; font-variant-numeric: tabular-nums; font-size: calc(clamp(30px, 3.6vw, 48px) * var(--fs-head, 1)); line-height: 1.1; overflow-wrap: anywhere;
+  }
+  .k-pu-phone:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .14em; color: var(--ink-on-accent); }
+  .k-pu-today { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; justify-self: start; font-size: calc(15px * var(--fs-body, 1)); color: var(--ink-on-accent); }
+  .k-pu-today .teia-today-label { font-weight: 800; }
+  .k-pu-today .teia-today-times { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .k-pu-today .teia-today-open { padding: 2px 10px; border-radius: 999px; background: var(--ink-on-accent); color: var(--yellow); font-weight: 800; font-size: calc(14px * var(--fs-body, 1)); }
+  .k-pu-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 4px; }
+  .k-pu-links a { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; color: var(--ink-on-accent); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+  .k-pu-line :focus-visible { outline: 3px solid var(--ink-on-accent); outline-offset: 2px; }
+  .k-pu-card {
+    display: grid; align-content: start; gap: 20px; min-width: 0; padding: clamp(22px, 2.6vw, 32px); border-radius: var(--radius-card);
+    background: var(--card); color: var(--body); box-shadow: 0 0 0 1.5px var(--hairline);
+  }
+  .k-pu-card .teia-hours-title { font-size: calc(20px * var(--fs-head, 1)); }
+  .k-pu-card .teia-hours-table { max-width: none; }
+  .k-pu-where { padding-top: 18px; border-top: 2px dotted var(--hairline); }
+  .k-pu-card > .k-pu-where:first-child { padding-top: 0; border-top: 0; }
+  .k-pu-where p { margin: 0; }
+  .k-pu-where-label { margin-bottom: 6px !important; color: var(--ink); font-weight: 800; }
+  .k-pu-map {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 10px; padding: 0 18px; border-radius: 999px;
+    background: var(--mint); color: var(--ink); font-weight: 700; text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--hairline);
+  }
+  .k-pu-map::after { content: "→"; }
+  .k-pu-map:hover { background: var(--teal); color: var(--on-teal); text-decoration: none; }
+  @media (max-width: 900px) {
+    .k-pu-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .k-pu-cta { width: 100%; }
+    .k-pu-cta .btn { flex: 1 1 auto; }
+  }
+</style>

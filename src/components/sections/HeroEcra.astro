@@ -1,0 +1,123 @@
+---
+/**
+ * Hero (kind "hero"), layout "ecra" (Circuito): clean and product-like, for IT services,
+ * software and digital agencies. The text on the left: the eyebrow, the headline with its
+ * highlighted words, the text, the labels (chips) as a feature checklist with ticks
+ * ("Suporte em 4 horas", "Backups diários"…) and the buttons. On the right the photo inside
+ * an app window: a title bar with three dots and an address pill carrying a lock and the
+ * business name (decorative), over a soft blue glow on a faint dotted grid. On phones the
+ * window follows the text.
+ * Same fields and keys as Hero.astro: antetitulo?, titulo, destaque?, texto?, chips[]
+ * { texto }, botoes, imagem, alt.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const showMark = destaque || (cmsOn && has("destaque"));
+const showChips = chips.length > 0 || cmsOn;
+const nome = String(negocio?.identidade?.nome || "").trim();
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, "k-ec", { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-ec-grid">
+    <div class="k-ec-copy">
+      {has("antetitulo") && <Opt as="span" class="eyebrow k-rise" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" />}
+      <h1 class="k-hero-title k-rise" id={`${id}-titulo`}>
+        {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+        {showMark && " "}
+        {showMark && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+      </h1>
+      {has("texto") && <Opt class="lede k-ec-text k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+      {showChips && (
+        <ul class="k-ec-list k-rise" {...cmsList(file, at("chips"))}>
+          {chips.map((c, i) => (
+            <li {...cmsItem(i)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" /><path d="M7.5 12.3l3 3 6-6.4" fill="none" stroke="var(--on-teal)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              <span {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div class="btn-row k-ec-cta k-rise">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+      </div>
+    </div>
+    <div class="k-ec-visual">
+      <div class="k-ec-window">
+        <div class="k-ec-bar" aria-hidden="true">
+          <span class="k-ec-dots"><i></i><i></i><i></i></span>
+          {nome && (
+            <span class="k-ec-url">
+              <svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2" /></svg>
+              <span>{nome}</span>
+            </span>
+          )}
+        </div>
+        <figure class="k-ec-media">
+          <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-ec { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(40px, 6.4vw, 96px) calc(var(--pad-y) * .7 * var(--space-scale, 1)); }
+  /* a faint dotted grid fading out towards the text */
+  .k-ec::before {
+    content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(var(--shade-rgb), .16) 1px, transparent 1.4px); background-size: 22px 22px;
+    -webkit-mask-image: linear-gradient(100deg, transparent 30%, #000 75%); mask-image: linear-gradient(100deg, transparent 30%, #000 75%);
+  }
+  .k-ec-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .k-ec-copy { min-width: 0; max-width: 660px; }
+  .k-ec .k-hero-title { margin-bottom: .38em; overflow-wrap: anywhere; hyphens: manual; }
+  .k-ec-text { margin-bottom: 0; }
+  .k-ec-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px 22px; margin-top: clamp(22px, 2.6vw, 30px); }
+  .k-ec-list li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; color: var(--ink); font-weight: 600; font-size: calc(15px * var(--fs-body, 1)); line-height: 1.4; }
+  .k-ec-list li span { min-width: 0; overflow-wrap: anywhere; padding-top: 1px; }
+  .k-ec-list svg { flex: none; width: 22px; height: 22px; color: var(--teal); }
+  .k-ec-cta { margin-top: clamp(24px, 3vw, 34px); }
+  .k-ec-cta .btn { min-height: 52px; padding-inline: 26px; }
+  .k-ec-visual { position: relative; min-width: 0; }
+  /* the glow behind the window */
+  .k-ec-visual::before {
+    content: ""; position: absolute; z-index: -1; inset: 8% -6% -4% 6%; border-radius: 40%;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--teal) 30%, transparent), transparent), radial-gradient(closest-side at 80% 85%, color-mix(in oklab, var(--yellow) 40%, transparent), transparent);
+    filter: blur(24px); pointer-events: none;
+  }
+  .k-ec-window {
+    overflow: hidden; border-radius: calc(var(--radius-card) + 2px); background: var(--card);
+    box-shadow: 0 0 0 1px var(--hairline), 0 40px 80px -40px rgba(var(--shade-rgb), .55), 0 12px 24px -18px rgba(var(--shade-rgb), .4);
+  }
+  .k-ec-bar { display: flex; align-items: center; gap: 14px; min-height: 42px; padding: 0 14px; border-bottom: 1px solid var(--hairline); background: var(--mint); }
+  .k-ec-dots { display: flex; gap: 6px; flex: none; }
+  .k-ec-dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(var(--shade-rgb), .2); }
+  .k-ec-dots i:first-child { background: var(--teal); }
+  .k-ec-dots i:last-child { background: var(--yellow); }
+  .k-ec-url {
+    display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 70%; margin-inline: auto; padding: 4px 14px; border-radius: 999px;
+    background: var(--card); color: var(--body); font-size: calc(13px * var(--fs-body, 1)); font-weight: 500; line-height: 1.3; box-shadow: 0 0 0 1px var(--hairline);
+  }
+  .k-ec-url svg { flex: none; width: 12px; height: 12px; color: var(--teal); }
+  .k-ec-url span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .k-ec-media { margin: 0; }
+  .k-ec-media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 11; max-height: 560px; object-fit: cover; }
+
+  @media (max-width: 900px) {
+    .k-ec::before { -webkit-mask-image: linear-gradient(transparent 40%, #000); mask-image: linear-gradient(transparent 40%, #000); }
+    .k-ec-grid { grid-template-columns: minmax(0, 1fr); }
+    .k-ec-copy { max-width: none; }
+    .k-ec-visual { max-width: 640px; }
+  }
+  @media (max-width: 520px) {
+    .k-ec-cta .btn { flex: 1 1 auto; }
+    .k-ec-media img { aspect-ratio: 4 / 3; }
+  }
+</style>

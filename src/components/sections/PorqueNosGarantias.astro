@@ -1,0 +1,99 @@
+---
+/**
+ * Porquê nós, layout "garantias" (Zelo): the reasons as trust seals. The heading (and, when
+ * there is one, a photo beside it, framed with a corner seal); then the reasons as cards,
+ * each with a numbered shield like a certificate's seal, the title and the text. Under them
+ * the pledge as a wide guarantee banner in the main colour with a big ticked seal, so the
+ * promise ("Se algo não ficar bem, voltamos em 48 horas") reads like a written guarantee.
+ * Same fields and keys as PorqueNos.astro: antetitulo?, titulo, intro?, razoes[] { titulo,
+ * texto }, compromissoTitulo?, compromisso?, imagem?, alt?.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const razoes = Array.isArray(item.razoes) ? item.razoes : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const pledge = filled(item.compromisso) || filled(item.compromissoTitulo) || (cmsOn && typeof item.compromisso === "string");
+const photo = filled(item.imagem);
+---
+
+<section class:list={["section", "k-porque-nos", `k-porque-nos--${layout}`, { "k-first": first, "has-photo": photo }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <div class="k-zg-top">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" />
+      {photo && (
+        <figure class="k-zg-media">
+          <img src={item.imagem} alt={item.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
+          <span class="k-zg-media-seal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.4 12.4l3 3 6.2-6.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+        </figure>
+      )}
+    </div>
+    <ol class="k-zg-list" {...cmsList(file, at("razoes"))}>
+      {razoes.map((r, i) => (
+        <li class="k-zg-card" {...cmsItem(i)}>
+          <span class="k-zg-seal" aria-hidden="true">
+            <svg viewBox="0 0 48 52"><path d="M24 2l19 7v14c0 12.5-8 22.6-19 27C13 45.6 5 35.5 5 23V9z" fill="currentColor" /><path d="M24 7.5l14 5.2V23c0 9.6-5.9 17.4-14 21-8.1-3.6-14-11.4-14-21V12.7z" fill="none" stroke="var(--on-teal)" stroke-opacity=".45" stroke-width="1.4" /></svg>
+            <span>{String(i + 1).padStart(2, "0")}</span>
+          </span>
+          <div class="k-zg-body">
+            <h3 {...cms(file, at(`razoes.${i}.titulo`))}>{r.titulo}</h3>
+            <p {...cms(file, at(`razoes.${i}.texto`))}>{r.texto}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    {pledge && (
+      <div class="k-zg-pledge">
+        <span class="k-zg-pledge-seal" aria-hidden="true">
+          <svg viewBox="0 0 64 64"><path d="M32 3l6.2 4.6 7.7-.4 2.6 7.3 6.6 4-1.9 7.5 3 7.1-5.5 5.4-.5 7.7-7.5 1.8-4.5 6.3-7.2-2.6-7.2 2.6-4.5-6.3-7.5-1.8-.5-7.7L6 34.1l3-7.1-1.9-7.5 6.6-4 2.6-7.3 7.7.4z" fill="var(--yellow)" /><path d="M21.5 32.5l7 7 14-15" fill="none" stroke="var(--ink-on-accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </span>
+        <div class="k-zg-pledge-copy">
+          {typeof item.compromissoTitulo === "string" && <Opt class="k-zg-pledge-title" file={file} path={at("compromissoTitulo")} value={item.compromissoTitulo} placeholder="A nossa garantia (opcional)" />}
+          {typeof item.compromisso === "string" && <Opt class="k-zg-pledge-text" file={file} path={at("compromisso")} value={item.compromisso} placeholder="Uma promessa em destaque (opcional)" />}
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  .k-zg-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: end; margin-bottom: clamp(28px, 3.6vw, 48px); }
+  .k-porque-nos--garantias.has-photo .k-zg-top { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+  .k-zg-top .section-head { margin-bottom: 0; }
+  .k-zg-media { position: relative; margin: 0; }
+  .k-zg-media img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius-img); }
+  .k-zg-media-seal {
+    position: absolute; left: -14px; bottom: -14px; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%;
+    background: var(--yellow); color: var(--ink-on-accent); box-shadow: 0 0 0 6px var(--paper);
+  }
+  .k-zg-media-seal svg { width: 30px; height: 30px; }
+  .k-zg-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: clamp(14px, 1.8vw, 22px); }
+  .k-zg-card {
+    display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: clamp(22px, 2.4vw, 28px);
+    background: var(--card); color: var(--body); border-radius: var(--radius-card); border: 1.5px solid var(--hairline);
+  }
+  .k-zg-seal { position: relative; display: grid; place-items: center; width: 48px; height: 52px; color: var(--teal); }
+  .k-zg-seal svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .k-zg-seal span { position: relative; margin-top: -4px; color: var(--on-teal); font-family: var(--font-head); font-weight: 700; font-size: calc(16px * var(--fs-head, 1)); font-variant-numeric: tabular-nums; }
+  .k-zg-body h3 { margin: 0 0 6px; color: var(--ink); font-size: calc(clamp(19px, 1.6vw, 22px) * var(--fs-head, 1)); overflow-wrap: anywhere; }
+  .k-zg-body p { margin: 0; font-size: calc(15px * var(--fs-body, 1)); }
+  .k-zg-pledge {
+    display: flex; align-items: center; gap: clamp(18px, 3vw, 36px); margin-top: clamp(18px, 2.4vw, 28px);
+    padding: clamp(24px, 3.4vw, 40px) clamp(22px, 4vw, 52px); border-radius: var(--radius-card); background: var(--teal); color: var(--on-teal);
+    background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, .05) 0 14px, transparent 14px 28px);
+  }
+  .k-zg-pledge-seal { flex: none; width: clamp(68px, 8vw, 96px); }
+  .k-zg-pledge-seal svg { width: 100%; height: auto; }
+  .k-zg-pledge-copy { min-width: 0; }
+  .k-zg-pledge-title { margin: 0 0 4px; font-family: var(--font-head); font-weight: 700; font-size: calc(clamp(21px, 2.2vw, 28px) * var(--fs-head, 1)); line-height: 1.2; color: var(--on-teal); overflow-wrap: anywhere; }
+  .k-zg-pledge-text { margin: 0; color: var(--on-teal); font-size: calc(clamp(15.5px, 1.3vw, 17.5px) * var(--fs-body, 1)); max-width: 62ch; }
+  @media (max-width: 760px) {
+    .k-porque-nos--garantias.has-photo .k-zg-top { grid-template-columns: minmax(0, 1fr); }
+    .k-zg-media { margin-left: 14px; }
+  }
+  @media (max-width: 520px) {
+    .k-zg-pledge { flex-direction: column; align-items: flex-start; }
+  }
+</style>

@@ -36,6 +36,8 @@
   content: ""; position: absolute; z-index: -1; width: clamp(260px, 38vw, 560px); aspect-ratio: 1; left: -12%; top: -18%;
   border-radius: var(--rec-blob-2); background: var(--rec-sky); opacity: .55;
 }
+/* on the dark scheme's page the light blob would sit under light words: only a hint of it */
+.k-hero--bolha[data-esquema="escura"]::before { opacity: .14; }
 .k-hero--bolha .k-hero-title { font-size: calc(clamp(38px, 5.2vw, 72px) * var(--fs-head, 1)); line-height: 1.02; }
 .k-hero--bolha .k-hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(32px, 5vw, 80px); align-items: center; }
 .k-hero--bolha .k-hero-title mark.hl {
@@ -49,6 +51,8 @@
 }
 .k-hero--bolha .k-hero-chips li:nth-child(3n + 2) { --tilt: 2deg; background: var(--mint); }
 .k-hero--bolha .k-hero-chips li:nth-child(3n) { --tilt: -1deg; background: var(--card); }
+/* in the dark scheme those two are dark: their words turn light */
+.k-hero--bolha[data-esquema="escura"] .k-hero-chips li:is(:nth-child(3n + 2), :nth-child(3n)) { color: var(--ink); }
 .k-hero--bolha .k-hero-chips li::before {
   width: 20px; height: 20px; background: var(--teal);
   --rec-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm-1.6 17.2-5-5 2.1-2.1 2.9 2.9 6.6-6.6 2.1 2.1z'/%3E%3C/svg%3E");

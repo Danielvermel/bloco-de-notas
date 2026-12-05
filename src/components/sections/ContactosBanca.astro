@@ -1,0 +1,134 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "banca" (Colheita): the market stall. On the
+ * left the heading, the text and the buttons, then the places the business delivers to
+ * (negocio.json `areas`) as round stickers under "Entregamos em". On the right a stall
+ * panel topped by wooden planks: the selling hours ("Horário de venda", with "Aberto
+ * agora" and the closures), the address with a "Como chegar" link when it is public, and
+ * the phone and WhatsApp for orders. A business with none of these shows the left side
+ * alone.
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The areas,
+ * phone, WhatsApp, hours and address are the business profile's (SITE-CONTRACT 2c), edited
+ * in "O meu negócio".
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import Hours from "../Hours.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+import { hoursRows, mapsHref, publicAddress } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const s = (v) => String(v || "").trim();
+const areas = (Array.isArray(negocio?.areas) ? negocio.areas : []).map(s).filter(Boolean);
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const street = s(addr?.rua);
+const town = [s(addr?.codigoPostal), s(addr?.localidade)].filter(Boolean).join(" ");
+const href = mapsHref(addr);
+const phone = s(negocio?.contactos?.telefone);
+const wa = s(negocio?.contactos?.whatsapp);
+const showCall = phone && contact.phoneHref && contact.phoneHref !== "tel:";
+const showWa = (wa || phone) && contact.whatsapp !== "https://wa.me/";
+const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
+const panel = withHours || addr || showCall || showWa;
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class:list={["container", "k-bn-grid", { "is-single": !panel }]}>
+    <div class="k-bn-main">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="btn-row k-bn-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+      {areas.length > 0 && (
+        <div class="k-bn-areas" {...cmsProfile("areas")}>
+          <p class="k-bn-label">Entregamos em</p>
+          <ul>{areas.map((a) => <li><span>{a}</span></li>)}</ul>
+        </div>
+      )}
+    </div>
+    {panel && (
+      <div class="k-bn-stall">
+        <div class="k-bn-planks" aria-hidden="true"></div>
+        <div class="k-bn-body">
+          {withHours && <Hours negocio={negocio} title="Horário de venda" badge />}
+          {addr && (
+            <div class="k-bn-where" {...cmsProfile(`moradas.${addrIndex}`)}>
+              <p class="k-bn-label">{s(addr?.nome) || "Onde estamos"}</p>
+              {street && <p>{street}</p>}
+              {town && <p>{town}</p>}
+              {href && <a class="k-bn-map" href={href} target="_blank" rel="noopener">Como chegar</a>}
+            </div>
+          )}
+          {(showCall || showWa) && (
+            <div class="k-bn-order">
+              <p class="k-bn-label">Encomendas</p>
+              <div class="k-bn-links">
+                {showWa && <a class="k-bn-wa" href={contact.whatsapp} target="_blank" rel="noopener" {...cmsProfile(wa ? "contactos.whatsapp" : "contactos.telefone")}>WhatsApp</a>}
+                {showCall && <a class="k-bn-call" href={contact.phoneHref} {...cmsProfile("contactos.telefone")}>{contact.phoneSpoken || phone}</a>}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  .k-bn-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 4.4vw, 64px); align-items: start; }
+  .k-bn-grid.is-single { grid-template-columns: minmax(0, 1fr); }
+  .k-bn-main { min-width: 0; }
+  .k-bn-main .section-head { margin-bottom: 0; }
+  .k-bn-cta { margin-top: clamp(22px, 2.8vw, 32px); }
+  .k-bn-label { margin: 0 0 10px; color: var(--ink); font-family: var(--font-head); font-weight: 700; font-size: calc(18px * var(--fs-head, 1)); line-height: 1.25; }
+  .k-bn-areas { margin-top: clamp(28px, 3.4vw, 44px); }
+  .k-bn-areas ul { display: flex; flex-wrap: wrap; gap: 10px; }
+  .k-bn-areas li {
+    display: inline-flex; align-items: center; min-width: 0; max-width: 100%; min-height: 40px; padding: 6px 16px; border-radius: 999px;
+    background: var(--yellow); color: var(--ink-on-accent); font-weight: 700; rotate: -1.5deg;
+    box-shadow: inset 0 0 0 3px var(--yellow), inset 0 0 0 4.5px color-mix(in oklab, var(--ink-on-accent) 40%, transparent);
+  }
+  .k-bn-areas li:nth-child(even) { rotate: 1.5deg; }
+  .k-bn-areas li span { min-width: 0; overflow-wrap: anywhere; }
+  .k-bn-stall { min-width: 0; border-radius: var(--radius-card); overflow: hidden; background: var(--card); color: var(--body); box-shadow: 0 26px 50px -32px rgba(var(--shade-rgb), .6), 0 0 0 1px var(--hairline); }
+  /* three wooden planks along the top, like the front of a crate */
+  .k-bn-planks {
+    height: 42px;
+    background:
+      linear-gradient(rgba(0, 0, 0, .18) 0 1.5px, transparent 1.5px 13px, rgba(0, 0, 0, .18) 13px 14.5px, transparent 14.5px 27px, rgba(0, 0, 0, .18) 27px 28.5px, transparent 28.5px),
+      radial-gradient(circle at 14px 7px, rgba(0, 0, 0, .35) 0 1.6px, transparent 2px), radial-gradient(circle at calc(100% - 14px) 7px, rgba(0, 0, 0, .35) 0 1.6px, transparent 2px),
+      radial-gradient(circle at 14px 21px, rgba(0, 0, 0, .35) 0 1.6px, transparent 2px), radial-gradient(circle at calc(100% - 14px) 21px, rgba(0, 0, 0, .35) 0 1.6px, transparent 2px),
+      radial-gradient(circle at 14px 35px, rgba(0, 0, 0, .35) 0 1.6px, transparent 2px), radial-gradient(circle at calc(100% - 14px) 35px, rgba(0, 0, 0, .35) 0 1.6px, transparent 2px),
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, .05) 0 2px, transparent 2px 11px),
+      #c99e63;
+    border-bottom: 4px solid var(--teal);
+  }
+  .k-bn-body { display: grid; gap: 20px; padding: clamp(20px, 2.6vw, 30px); }
+  .k-bn-body .teia-hours-title { font-size: calc(20px * var(--fs-head, 1)); }
+  .k-bn-body .teia-hours-table { max-width: none; }
+  .k-bn-where, .k-bn-order { padding-top: 18px; border-top: 1.5px dashed var(--hairline); }
+  .k-bn-body > :first-child { padding-top: 0; border-top: 0; }
+  .k-bn-where p { margin: 0; }
+  .k-bn-where .k-bn-label, .k-bn-order .k-bn-label { margin-bottom: 6px; }
+  .k-bn-map {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 10px; padding: 0 18px; border-radius: 999px;
+    background: var(--mint); color: var(--ink); font-weight: 700; text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--hairline);
+  }
+  .k-bn-map::after { content: "→"; }
+  .k-bn-map:hover { background: var(--teal); color: var(--on-teal); text-decoration: none; }
+  .k-bn-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .k-bn-links a {
+    flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; min-width: 0;
+    border-radius: 999px; font-weight: 700; text-decoration: none; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: center;
+  }
+  .k-bn-wa { background: var(--teal); color: var(--on-teal); }
+  .k-bn-wa:hover { background: var(--teal-dark); color: var(--on-teal); }
+  .k-bn-call { background: var(--yellow); color: var(--ink-on-accent); }
+  .k-bn-call:hover { background: var(--yellow-soft); color: var(--ink-on-accent); }
+  .k-bn-stall :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  @media (max-width: 900px) { .k-bn-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { .k-bn-cta .btn { flex: 1 1 auto; } }
+</style>

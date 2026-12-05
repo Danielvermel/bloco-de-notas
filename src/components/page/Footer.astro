@@ -13,14 +13,18 @@
  * SITE-CONTRACT 7b) are added to any style; without them the footer is drawn as before.
  * F12: a "Créditos das fotografias" link when free photos with credits are on the site.
  *
+ * F19: on a page in another language, the words come from its translated textos.json and
+ * site.json, the legal links go to that language's legal pages and are named in it.
+ *
  * Props: design.
  */
-import textos from "../../content/textos.json";
 import negocio from "../../content/negocio.json";
 import ContactDetails from "../ContactDetails.astro";
 import Hours from "../Hours.astro";
 import LegalFooter from "../LegalFooter.astro";
-import { cms, cmsProfile, TEXTOS } from "../../data/cms.js";
+import { cms, cmsProfile } from "../../data/cms.js";
+import { hrefIn, langOf, textosFor } from "../../data/idiomas-site.js";
+import { uiWords } from "../../data/idiomas.js";
 import { contact } from "../../data/destinations.js";
 import { PRIVACY_URL } from "../../data/forms.js";
 import { customFooter } from "../../data/menu.js";
@@ -31,6 +35,9 @@ import { CREDITS } from "../../data/credits-site.js";
 import MenuAssets from "./MenuAssets.astro";
 
 const { design } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const words = uiWords(lang);
+const { data: textos, file: TEXTOS } = textosFor(lang);
 const style = design.rodape;
 const nome = String(negocio?.identidade?.nome || "").trim();
 const descricao = String(negocio?.identidade?.descricao || "").trim();
@@ -41,9 +48,11 @@ const privacy = /^(https:\/\/|\/(?!\/))/.test(PRIVACY_URL) ? PRIVACY_URL : undef
 const custom = customFooter(Astro.url.pathname);
 const columns = custom?.columns ?? [];
 // F8: the legal pages this site has (none for UK businesses: then the privacy link, as before).
-const legalLinks = legalPagesFor(negocio).length ? legalFooterLinks(negocio) : undefined;
+const legalLinks = legalPagesFor(negocio).length
+  ? legalFooterLinks(negocio).map((l, i) => (lang === "pt" ? l : { href: hrefIn(lang, l.href), label: words[legalPagesFor(negocio)[i].id] || l.label }))
+  : undefined;
 const consent = Boolean(legalLinks) && needsConsent(LEGAL);
-const noCookies = legalLinks && !consent && LEGAL.semCookiesNota ? "/cookies" : undefined;
+const noCookies = legalLinks && !consent && LEGAL.semCookiesNota ? hrefIn(lang, "/cookies") : undefined;
 // F12: the free photos' credits page, when the site has one (src/data/credits.js).
 const creditsLink = CREDITS.length ? { href: CREDITS_PATH, label: CREDITS_TITLE } : null;
 const footerPages = creditsLink
@@ -90,7 +99,7 @@ const footerPages = creditsLink
   {custom && <MenuAssets />}
   <div class="container site-footer-legal">
     {custom?.note && <p class="site-footer-note">{custom.note}</p>}
-    <LegalFooter negocio={negocio} pages={footerPages} privacyHref={privacy} privacyLabel={rodape.privacidade} consent={consent} noCookies={noCookies} />
+    <LegalFooter negocio={negocio} lang={lang} pages={footerPages} privacyHref={privacy} privacyLabel={rodape.privacidade} consent={consent} noCookies={noCookies} />
     <p class="site-footer-rights" {...cms(TEXTOS, "rodape.direitos")}>{rodape.direitos}</p>
   </div>
 </footer>

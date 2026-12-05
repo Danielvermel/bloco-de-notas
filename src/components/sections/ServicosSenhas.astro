@@ -1,0 +1,152 @@
+---
+/**
+ * Services, layout "senhas" (Arranjo): the price list as tear-off counter tickets, compact,
+ * two to a row (one on phones). Each ticket: a stub on the left in the accent with the price
+ * set large (`rotuloPreco`, "Desde", small above it; a service with no price gets a needle
+ * and thread instead), a perforated line, then the title, the text, the turnaround read from
+ * the text as a chip with a clock ("Na hora", "No próprio dia", "24 h", "Pronto em 3 dias",
+ * "20 min"; nothing found, no chip) and a "Perguntar" link that opens WhatsApp with "Olá!
+ * Queria saber mais sobre: <título>." written (no phone in the profile: no link). A service
+ * with a photo shows it small at the ticket's corner; one marked `urgente` gets its label
+ * (`rotuloUrgente`, e.g. "Urgente") as a badge.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import { whatsappHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const wa = String(negocio?.contactos?.whatsapp || negocio?.contactos?.telefone || "").trim();
+const ask = (s) => (wa && filled(s.titulo) ? whatsappHref(wa, `Olá! Queria saber mais sobre: ${s.titulo.trim()}.`) : null);
+
+// The turnaround the text mentions, as a short chip; null when it names none.
+const turnaround = (t) => {
+  if (!filled(t)) return null;
+  const x = t.toLowerCase();
+  if (/\bna hora\b|\benquanto espera\b/.test(x)) return "Na hora";
+  if (/\bno (próprio|mesmo) dia\b/.test(x)) return "No próprio dia";
+  let m = x.match(/\b(\d{1,3})\s*(min|minutos)\b/);
+  if (m) return `${m[1]} min`;
+  m = x.match(/\b(\d{1,3})\s*(h|horas)\b/);
+  if (m) return `${m[1]} h`;
+  m = x.match(/\b(\d{1,2})\s*(dias?( úteis)?)\b/);
+  if (m) return `${m[1]} ${m[2]}`;
+  if (/\bde um dia para o outro\b|\bno dia seguinte\b/.test(x)) return "Dia seguinte";
+  return null;
+};
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ul class="k-sn-grid" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => {
+        const href = ask(s);
+        const when = cmsOn ? null : turnaround(s.texto);
+        return (
+          <li class:list={["k-sn-ticket", { "has-photo": filled(s.imagem) }]} {...cmsItem(i)}>
+            <div class:list={["k-sn-stub", { "is-empty": !showPrice(s) }]}>
+              {showPrice(s) ? (
+                <p class="k-sn-price">
+                  {showFrom && <Opt as="span" class="k-sn-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                  <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+                </p>
+              ) : (
+                <svg class="k-sn-needle" viewBox="0 0 32 32" aria-hidden="true"><path d="M25 4L9 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /><ellipse cx="24" cy="5.5" rx="2.2" ry="1.2" transform="rotate(-45 24 5.5)" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M23 7c-6 4 2 9-6 13s-11 1-12 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2" /></svg>
+              )}
+              <span class="k-sn-no" aria-hidden="true">N.º {String(i + 1).padStart(2, "0")}</span>
+            </div>
+            <div class="k-sn-body">
+              {filled(s.imagem) && (
+                <img class="k-sn-photo" src={s.imagem} alt={s.alt || ""} width="64" height="64" loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
+              )}
+              {showUrgent(s) && <p class="k-sn-badge"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+              <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+              {typeof s.texto === "string" && <Opt class="k-sn-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />}
+              {(when || href) && (
+                <div class="k-sn-foot">
+                  {when && (
+                    <span class="k-sn-when">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                      {when}
+                    </span>
+                  )}
+                  {href && <a class="k-sn-ask" href={href} target="_blank" rel="noopener">Perguntar<span class="sr-only"> sobre {s.titulo}</span></a>}
+                </div>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-sn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); gap: clamp(12px, 1.4vw, 18px); }
+  .k-sn-ticket {
+    position: relative; display: grid; grid-template-columns: clamp(96px, 9vw, 118px) minmax(0, 1fr); min-width: 0;
+    background: var(--card); color: var(--body); border-radius: var(--radius-card); border: 1.5px solid var(--hairline);
+    transition: box-shadow .2s var(--ease-out), transform .2s var(--ease-out);
+  }
+  .k-sn-ticket:is(:hover, :focus-within) { transform: translateY(-2px); box-shadow: 0 18px 34px -26px rgba(var(--shade-rgb), .6); }
+  .k-sn-stub {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0;
+    padding: 16px 10px; background: var(--yellow); color: var(--ink-on-accent); text-align: center;
+    border-radius: calc(var(--radius-card) - 1.5px) 0 0 calc(var(--radius-card) - 1.5px);
+  }
+  /* the perforation: a dashed line and two punched notches */
+  .k-sn-stub::after {
+    content: ""; position: absolute; top: 8px; bottom: 8px; right: -1px; border-right: 2px dashed var(--ink-on-accent); opacity: .35;
+  }
+  .k-sn-ticket::before, .k-sn-ticket::after {
+    content: ""; position: absolute; z-index: 1; left: calc(clamp(96px, 9vw, 118px) - 8px); width: 16px; height: 16px; border-radius: 50%;
+    background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--hairline);
+  }
+  .k-sn-ticket::before { top: -9px; }
+  .k-sn-ticket::after { bottom: -9px; }
+  .k-sn-price { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; min-width: 0; max-width: 100%; }
+  .k-sn-from { font-size: calc(12.5px * var(--fs-body, 1)); font-weight: 600; letter-spacing: .04em; }
+  .k-sn-price strong { font-family: var(--font-head); font-weight: 700; font-size: calc(clamp(20px, 1.9vw, 25px) * var(--fs-head, 1)); line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; max-width: 100%; }
+  .k-sn-needle { width: 34px; height: 34px; }
+  .k-sn-no { font-size: calc(12px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .1em; opacity: .8; }
+  .k-sn-body { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: clamp(16px, 1.8vw, 20px) clamp(16px, 1.8vw, 22px); }
+  .k-sn-ticket.has-photo .k-sn-body { padding-right: calc(clamp(16px, 1.8vw, 22px) + 72px); }
+  .k-sn-photo { position: absolute; top: 16px; right: 16px; width: 64px; height: 64px; object-fit: cover; border-radius: calc(var(--radius) + 2px); }
+  .k-sn-badge { margin: 0; }
+  .k-sn-badge span {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--teal); color: var(--on-teal);
+    font-weight: 700; font-size: calc(12.5px * var(--fs-body, 1)); letter-spacing: .04em; text-transform: uppercase;
+  }
+  .k-sn-body h3 { margin: 0; color: var(--ink); font-size: calc(clamp(18px, 1.5vw, 20px) * var(--fs-head, 1)); line-height: 1.2; overflow-wrap: anywhere; }
+  .k-sn-text { margin: 0; font-size: calc(15px * var(--fs-body, 1)); line-height: 1.5; }
+  .k-sn-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: auto; padding-top: 10px; border-top: 1.5px dashed var(--hairline); }
+  .k-sn-when {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--mint); color: var(--ink);
+    font-weight: 700; font-size: calc(13.5px * var(--fs-body, 1)); box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+  .k-sn-when svg { width: 16px; height: 16px; flex: none; color: var(--teal); }
+  .k-sn-ask {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: auto; padding: 0 14px; border-radius: var(--btn-radius, var(--radius));
+    color: var(--teal); font-weight: 700; font-size: calc(14.5px * var(--fs-body, 1)); text-decoration: none; box-shadow: inset 0 0 0 2px var(--teal);
+  }
+  .k-sn-ask::after { content: "→"; transition: transform .2s var(--ease-out); }
+  .k-sn-ask:hover { background: var(--teal); color: var(--on-teal); text-decoration: none; }
+  .k-sn-ask:hover::after { transform: translateX(3px); }
+  .k-sn-ask:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  @media (max-width: 420px) {
+    .k-sn-ticket { grid-template-columns: 84px minmax(0, 1fr); }
+    .k-sn-ticket::before, .k-sn-ticket::after { left: 76px; }
+    .k-sn-ticket.has-photo .k-sn-body { padding-right: 16px; }
+    .k-sn-photo { position: static; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  }
+  @media (prefers-reduced-motion: reduce) { .k-sn-ticket, .k-sn-ask::after { transition: none; } .k-sn-ticket:is(:hover, :focus-within) { transform: none; } }
+</style>

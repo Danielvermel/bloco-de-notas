@@ -1,0 +1,152 @@
+---
+/**
+ * Services, layout "modalidades" (Sopro): the classes of a yoga, pilates or dance studio as
+ * soft cards. A photo on top in a soft arch when the class has one, else a small breathing
+ * circle; the name; a quiet line with what the text says about the level and the length:
+ * the level when the text names one ("Iniciação", "intermédio", "avançado", "todos os níveis",
+ * also "iniciação e intermédio") as three dots, filled for the levels the class suits, with
+ * the words beside them; the duration when the text names one ("60 min", "1 h", "1h15") with
+ * a small clock. Then the text, and a footer with the price (`rotuloPreco`, e.g. "Aula avulsa",
+ * before it) and an "Experimentar" link that opens WhatsApp with "Olá! Gostaria de
+ * experimentar a aula: <título>." written (no phone in the profile: no link). A class marked
+ * `urgente` gets its label (`rotuloUrgente`, e.g. "Novidade") as a soft clay pill.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }. The text stays one field
+ * (edited in place); the level and duration are only read from it.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import { whatsappHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const wa = String(negocio?.contactos?.whatsapp || negocio?.contactos?.telefone || "").trim();
+const tryIt = (s) => (wa && filled(s.titulo) ? whatsappHref(wa, `Olá! Gostaria de experimentar a aula: ${s.titulo.trim()}.`) : null);
+
+const DUR = /(\d+\s?h\s?\d{2}|\d+(?:[.,]\d+)?\s?(?:min(?:utos)?|h(?:oras?)?)\b)/i;
+const duration = (s) => (typeof s.texto === "string" ? (s.texto.match(DUR)?.[1] ?? "").replace(/\s+/g, " ").trim() : "");
+// Level words, as stems: 1 beginners, 2 intermediate, 3 advanced.
+const STEM = "(?:inicia\\S*|principiante\\S*|intermédi\\S*|intermedi\\S*|avançad\\S*)";
+const LEVEL = new RegExp(`(todos os níveis|${STEM}(?:\\s*(?:e|a|,|/|ou)\\s*${STEM})*)`, "i");
+const levelOf = (w) => (/^(inicia|principiante)/i.test(w) ? 1 : /^intermedi|^intermédi/i.test(w) ? 2 : 3);
+const level = (s) => {
+  if (typeof s.texto !== "string") return null;
+  const m = s.texto.match(LEVEL);
+  if (!m) return null;
+  const words = m[1];
+  const set = /todos os níveis/i.test(words) ? new Set([1, 2, 3]) : new Set(words.match(new RegExp(STEM, "gi")).map(levelOf));
+  const label = words.replace(/[,.;:]+$/, "");
+  return { label: label.charAt(0).toUpperCase() + label.slice(1), set };
+};
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ul class="k-sm-grid" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => {
+        const href = tryIt(s);
+        const dur = duration(s);
+        const lv = level(s);
+        return (
+          <li class:list={["k-sm-card", { "has-photo": filled(s.imagem) }]} {...cmsItem(i)}>
+            {filled(s.imagem) ? (
+              <img class="k-sm-photo" src={s.imagem} alt={s.alt || ""} width="600" height="440" loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
+            ) : (
+              <span class="k-sm-mark" aria-hidden="true"></span>
+            )}
+            <div class="k-sm-name">
+              <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+              {showUrgent(s) && <span class="k-sm-tag" {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span>}
+            </div>
+            {(lv || dur) && (
+              <p class="k-sm-meta">
+                {lv && (
+                  <span class="k-sm-level">
+                    <span class="k-sm-dots" aria-hidden="true">{[1, 2, 3].map((n) => <i class:list={{ on: lv.set.has(n) }} />)}</span>
+                    {lv.label}
+                  </span>
+                )}
+                {dur && (
+                  <span class="k-sm-dur">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                    {dur}
+                  </span>
+                )}
+              </p>
+            )}
+            {typeof s.texto === "string" && <Opt class="k-sm-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva a aula (opcional)" />}
+            {(showPrice(s) || href) && (
+              <div class="k-sm-foot">
+                {showPrice(s) && (
+                  <p class="k-sm-price">
+                    {showFrom && <Opt as="span" class="k-sm-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                    <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+                  </p>
+                )}
+                {href && <a class="k-sm-try" href={href} target="_blank" rel="noopener">Experimentar<span class="sr-only"> {s.titulo}</span></a>}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-sm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: clamp(16px, 2vw, 28px); }
+  .k-sm-card {
+    position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    padding: clamp(24px, 2.6vw, 32px); background: var(--card); color: var(--body); border-radius: calc(var(--radius-card) * 1.4);
+    box-shadow: 0 0 0 1px var(--hairline), 0 22px 44px -38px rgba(var(--shade-rgb), .55);
+    transition: box-shadow .4s var(--ease-out), transform .4s var(--ease-out);
+  }
+  .k-sm-card:is(:hover, :focus-within) { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--hairline), 0 28px 50px -34px rgba(var(--shade-rgb), .6); }
+  .k-sm-photo {
+    display: block; width: 100%; height: auto; aspect-ratio: 15 / 11; object-fit: cover; margin-bottom: 6px;
+    border-radius: 999px 999px calc(var(--radius-card) * .8) calc(var(--radius-card) * .8) / 70% 70% calc(var(--radius-card) * .8) calc(var(--radius-card) * .8);
+  }
+  /* a small breathing circle: a disc of the main colour inside two rings */
+  .k-sm-mark {
+    width: 38px; height: 38px; margin: 4px 0 6px 5px; border-radius: 50%; background: radial-gradient(circle, var(--teal) 0 34%, transparent 36%);
+    box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--teal) 45%, transparent), 0 0 0 6px var(--card), 0 0 0 7px color-mix(in oklab, var(--teal) 22%, transparent);
+  }
+  .k-sm-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+  .k-sm-card h3 { margin: 0; color: var(--ink); font-size: calc(clamp(20px, 1.7vw, 24px) * var(--fs-head, 1)); line-height: 1.2; overflow-wrap: anywhere; }
+  .k-sm-tag {
+    display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--yellow); color: var(--ink-on-accent);
+    font-weight: 700; font-size: calc(13px * var(--fs-body, 1)); letter-spacing: .02em;
+  }
+  .k-sm-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0; color: var(--ink); font-weight: 600; font-size: calc(14px * var(--fs-body, 1)); }
+  .k-sm-level, .k-sm-dur { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .k-sm-dots { display: inline-flex; gap: 4px; }
+  .k-sm-dots i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--teal); }
+  .k-sm-dots i.on { background: var(--teal); }
+  .k-sm-dur { white-space: nowrap; }
+  .k-sm-dur svg { width: 16px; height: 16px; color: var(--teal); }
+  .k-sm-text { margin: 0; font-size: calc(15px * var(--fs-body, 1)); }
+  .k-sm-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--hairline); }
+  .k-sm-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 0; min-width: 0; }
+  .k-sm-from { font-size: calc(14px * var(--fs-body, 1)); color: var(--body); }
+  .k-sm-price strong { font-family: var(--font-head); color: var(--ink); font-weight: 600; font-size: calc(clamp(19px, 1.6vw, 22px) * var(--fs-head, 1)); overflow-wrap: anywhere; }
+  .k-sm-try {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: auto; padding: 0 18px; border-radius: 999px;
+    box-shadow: inset 0 0 0 1.5px var(--teal); color: var(--ink); font-weight: 700; font-size: calc(14.5px * var(--fs-body, 1)); text-decoration: none;
+    transition: background-color .3s var(--ease-out), color .3s var(--ease-out);
+  }
+  .k-sm-try::after { content: "→"; transition: transform .3s var(--ease-out); }
+  .k-sm-try:hover { background: var(--teal); color: var(--on-teal); text-decoration: none; }
+  .k-sm-try:hover::after { transform: translateX(3px); }
+  .k-sm-try:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    .k-sm-card, .k-sm-try, .k-sm-try::after { transition: none; }
+    .k-sm-card:is(:hover, :focus-within) { transform: none; }
+  }
+</style>

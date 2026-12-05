@@ -1,0 +1,118 @@
+---
+/**
+ * Services, layout "rotulos" (Bica): the menu as the labels on bags of coffee. Each
+ * service is a label: a folded, crimped top in the main colour, a stitched seam under it,
+ * a small "Nº 01" lot number beside the price on a round honey sticker (`rotuloPreco`,
+ * "Desde", over it; a long price makes the sticker an oval), the title in the heading
+ * face, the text, and at the foot an "Encomendar" link that opens WhatsApp with
+ * "Olá! Gostaria de encomendar: <título>." written (no phone in the business profile: no
+ * link). A service marked `urgente` gets its label (`rotuloUrgente`, e.g. "Novidade") as a
+ * rubber stamp; a photo, when a service has one, sits in the label like a window.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import { whatsappHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const wa = String(negocio?.contactos?.whatsapp || negocio?.contactos?.telefone || "").trim();
+const order = (s) => (wa && filled(s.titulo) ? whatsappHref(wa, `Olá! Gostaria de encomendar: ${s.titulo.trim()}.`) : null);
+const lot = (i) => `Nº ${String(i + 1).padStart(2, "0")}`;
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ul class="k-rt-grid" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => {
+        const href = order(s);
+        return (
+          <li class="k-rt-label" {...cmsItem(i)}>
+            <div class="k-rt-top">
+              <span class="k-rt-lot">{lot(i)}</span>
+              {showPrice(s) && (
+                <p class="k-rt-price">
+                  {showFrom && <Opt as="span" class="k-rt-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                  <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+                </p>
+              )}
+            </div>
+            {filled(s.imagem) && (
+              <img class="k-rt-photo" src={s.imagem} alt={s.alt || ""} width="480" height="320" loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
+            )}
+            {showUrgent(s) && <p class="k-rt-stamp"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+            <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+            {typeof s.texto === "string" && <Opt class="k-rt-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />}
+            {href && (
+              <a class="k-rt-order" href={href} target="_blank" rel="noopener">Encomendar<span class="sr-only"> {s.titulo}</span></a>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-rt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: clamp(18px, 2.2vw, 30px); align-items: stretch; }
+  .k-rt-label {
+    --rt-pad: clamp(20px, 2.2vw, 28px);
+    position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+    padding: calc(var(--rt-pad) + 26px) var(--rt-pad) var(--rt-pad); background: color-mix(in oklab, var(--card) 90%, var(--yellow)); color: var(--body);
+    border-radius: 4px 4px var(--radius) var(--radius);
+    box-shadow: 0 0 0 1px var(--hairline), 0 22px 40px -30px rgba(var(--shade-rgb), .55);
+  }
+  /* the bag's folded top: a band of the main colour with crimp lines, and a stitched seam */
+  .k-rt-label::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 16px; border-radius: 4px 4px 0 0;
+    background: repeating-linear-gradient(90deg, var(--teal) 0 5px, color-mix(in oklab, var(--teal) 78%, #000) 5px 7px);
+  }
+  .k-rt-label::after {
+    content: ""; position: absolute; left: 12px; right: 12px; top: 25px; height: 0;
+    border-top: 2px dashed color-mix(in oklab, var(--teal) 55%, var(--card));
+  }
+  .k-rt-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; min-height: 32px; }
+  .k-rt-lot {
+    font-family: var(--font-head); font-weight: 700; font-size: calc(14px * var(--fs-body, 1)); letter-spacing: .12em; text-transform: uppercase;
+    color: var(--teal); font-variant-numeric: tabular-nums;
+  }
+  .k-rt-price {
+    display: grid; place-items: center; align-content: center; min-width: 82px; min-height: 82px; max-width: 100%; margin: 0 0 0 auto; padding: 10px 14px;
+    border-radius: 999px; background: var(--yellow); color: var(--ink-on-accent); text-align: center; line-height: 1.15; rotate: -7deg;
+    box-shadow: inset 0 0 0 3px var(--yellow), inset 0 0 0 4.5px color-mix(in oklab, var(--ink-on-accent) 30%, var(--yellow));
+  }
+  .k-rt-from { font-size: calc(12.5px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .04em; }
+  .k-rt-price strong { font-family: var(--font-head); font-weight: 800; font-size: calc(clamp(18px, 1.5vw, 21px) * var(--fs-head, 1)); overflow-wrap: anywhere; }
+  .k-rt-photo {
+    width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: calc(var(--radius) * .6);
+    box-shadow: 0 0 0 4px var(--card), 0 0 0 5.5px color-mix(in oklab, var(--teal) 35%, var(--card));
+    margin: 4px 0 2px;
+  }
+  .k-rt-stamp { margin: 0; }
+  .k-rt-stamp span {
+    display: inline-block; padding: 4px 10px; border: 2px solid var(--teal); border-radius: 5px; color: var(--teal); rotate: -3deg;
+    font-family: var(--font-head); font-weight: 800; font-size: calc(13px * var(--fs-body, 1)); letter-spacing: .12em; text-transform: uppercase;
+  }
+  .k-rt-label h3 {
+    margin: 0; color: var(--ink); font-size: calc(clamp(21px, 1.8vw, 25px) * var(--fs-head, 1)); line-height: 1.15; overflow-wrap: anywhere;
+    padding-bottom: 12px; border-bottom: 1px solid var(--hairline);
+  }
+  .k-rt-text { margin: 0 0 6px; color: var(--body); font-size: calc(15px * var(--fs-body, 1)); }
+  .k-rt-order {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: auto; padding: 0 18px;
+    border-radius: 999px; border: 2px solid var(--teal); color: var(--teal); font-weight: 700; font-size: calc(14.5px * var(--fs-body, 1)); text-decoration: none;
+    transition: background-color .2s var(--ease-out), color .2s var(--ease-out);
+  }
+  .k-rt-order::after { content: "→"; }
+  .k-rt-order:hover { background: var(--teal); color: var(--on-teal); text-decoration: none; }
+  [data-esquema="escura"] .k-rt-order, [data-esquema="escura"] .k-rt-stamp span, [data-esquema="escura"] .k-rt-lot { color: var(--yellow); border-color: var(--yellow); }
+  [data-esquema="escura"] .k-rt-order:hover { background: var(--yellow); color: var(--ink-on-accent); }
+</style>

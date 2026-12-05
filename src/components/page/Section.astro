@@ -97,6 +97,53 @@ import HeroCuidado from "../sections/HeroCuidado.astro";
 import ServicosEspecialidades from "../sections/ServicosEspecialidades.astro";
 import PorqueNosPassos from "../sections/PorqueNosPassos.astro";
 import ContactosMarcar from "../sections/ContactosMarcar.astro";
+import HeroChavena from "../sections/HeroChavena.astro";
+import ServicosRotulos from "../sections/ServicosRotulos.astro";
+import ContactosEsplanada from "../sections/ContactosEsplanada.astro";
+import HeroPortico from "../sections/HeroPortico.astro";
+import ServicosExperiencias from "../sections/ServicosExperiencias.astro";
+import TestemunhosLivro from "../sections/TestemunhosLivro.astro";
+import ContactosChegada from "../sections/ContactosChegada.astro";
+import HeroEspelho from "../sections/HeroEspelho.astro";
+import ServicosTratamentos from "../sections/ServicosTratamentos.astro";
+import ContactosMarcacao from "../sections/ContactosMarcacao.astro";
+import HeroGarantia from "../sections/HeroGarantia.astro";
+import ServicosChecklist from "../sections/ServicosChecklist.astro";
+import PorqueNosGarantias from "../sections/PorqueNosGarantias.astro";
+import ContactosZonas from "../sections/ContactosZonas.astro";
+import HeroConvite from "../sections/HeroConvite.astro";
+import ServicosPrograma from "../sections/ServicosPrograma.astro";
+import ContactosDisponibilidade from "../sections/ContactosDisponibilidade.astro";
+import HeroCloche from "../sections/HeroCloche.astro";
+import ServicosDegustacao from "../sections/ServicosDegustacao.astro";
+import ContactosLugares from "../sections/ContactosLugares.astro";
+import HeroVitrine from "../sections/HeroVitrine.astro";
+import ServicosPrateleira from "../sections/ServicosPrateleira.astro";
+import ContactosSacola from "../sections/ContactosSacola.astro";
+import HeroRespiro from "../sections/HeroRespiro.astro";
+import ServicosModalidades from "../sections/ServicosModalidades.astro";
+import ContactosExperimentar from "../sections/ContactosExperimentar.astro";
+import HeroPegadas from "../sections/HeroPegadas.astro";
+import ServicosCuidados from "../sections/ServicosCuidados.astro";
+import ContactosUrgencia from "../sections/ContactosUrgencia.astro";
+import HeroBilhete from "../sections/HeroBilhete.astro";
+import ServicosPasseios from "../sections/ServicosPasseios.astro";
+import ContactosEmbarque from "../sections/ContactosEmbarque.astro";
+import HeroCausa from "../sections/HeroCausa.astro";
+import ServicosApoios from "../sections/ServicosApoios.astro";
+import ContactosSede from "../sections/ContactosSede.astro";
+import HeroCena from "../sections/HeroCena.astro";
+import ServicosAlinhamento from "../sections/ServicosAlinhamento.astro";
+import ContactosContratar from "../sections/ContactosContratar.astro";
+import HeroHorta from "../sections/HeroHorta.astro";
+import ServicosCabazes from "../sections/ServicosCabazes.astro";
+import ContactosBanca from "../sections/ContactosBanca.astro";
+import HeroEcra from "../sections/HeroEcra.astro";
+import ServicosFuncionalidades from "../sections/ServicosFuncionalidades.astro";
+import ContactosSuporte from "../sections/ContactosSuporte.astro";
+import HeroPostigo from "../sections/HeroPostigo.astro";
+import ServicosSenhas from "../sections/ServicosSenhas.astro";
+import ContactosRecolha from "../sections/ContactosRecolha.astro";
 
 // Each kind's own component: it draws every layout of the kind that has no component of its
 // own, with CSS keyed on `layout` (a CSS-only layout, such as hero "bolha", needs nothing here).
@@ -168,6 +215,53 @@ const OWN = {
   "servicos:especialidades": ServicosEspecialidades,
   "porque-nos:passos": PorqueNosPassos,
   "contactos:marcar": ContactosMarcar,
+  "hero:chavena": HeroChavena,
+  "servicos:rotulos": ServicosRotulos,
+  "contactos:esplanada": ContactosEsplanada,
+  "hero:portico": HeroPortico,
+  "servicos:experiencias": ServicosExperiencias,
+  "testemunhos:livro": TestemunhosLivro,
+  "contactos:chegada": ContactosChegada,
+  "hero:espelho": HeroEspelho,
+  "servicos:tratamentos": ServicosTratamentos,
+  "contactos:marcacao": ContactosMarcacao,
+  "hero:garantia": HeroGarantia,
+  "servicos:checklist": ServicosChecklist,
+  "porque-nos:garantias": PorqueNosGarantias,
+  "contactos:zonas": ContactosZonas,
+  "hero:convite": HeroConvite,
+  "servicos:programa": ServicosPrograma,
+  "contactos:disponibilidade": ContactosDisponibilidade,
+  "hero:cloche": HeroCloche,
+  "servicos:degustacao": ServicosDegustacao,
+  "contactos:lugares": ContactosLugares,
+  "hero:vitrine": HeroVitrine,
+  "servicos:prateleira": ServicosPrateleira,
+  "contactos:sacola": ContactosSacola,
+  "hero:respiro": HeroRespiro,
+  "servicos:modalidades": ServicosModalidades,
+  "contactos:experimentar": ContactosExperimentar,
+  "hero:pegadas": HeroPegadas,
+  "servicos:cuidados": ServicosCuidados,
+  "contactos:urgencia": ContactosUrgencia,
+  "hero:bilhete": HeroBilhete,
+  "servicos:passeios": ServicosPasseios,
+  "contactos:embarque": ContactosEmbarque,
+  "hero:causa": HeroCausa,
+  "servicos:apoios": ServicosApoios,
+  "contactos:sede": ContactosSede,
+  "hero:cena": HeroCena,
+  "servicos:alinhamento": ServicosAlinhamento,
+  "contactos:contratar": ContactosContratar,
+  "hero:horta": HeroHorta,
+  "servicos:cabazes": ServicosCabazes,
+  "contactos:banca": ContactosBanca,
+  "hero:ecra": HeroEcra,
+  "servicos:funcionalidades": ServicosFuncionalidades,
+  "contactos:suporte": ContactosSuporte,
+  "hero:postigo": HeroPostigo,
+  "servicos:senhas": ServicosSenhas,
+  "contactos:recolha": ContactosRecolha,
 };
 
 const { item, kind, design, file, first = false, sections = [], required = true } = Astro.props;

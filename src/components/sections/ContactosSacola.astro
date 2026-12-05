@@ -1,0 +1,130 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "sacola" (Bazar): the shopping bag. On the
+ * left the heading, the text and the buttons (reserve by WhatsApp, call). On the right a
+ * paper shopping bag with two cord handles and a folded top: the business's name printed on
+ * it like a logo, then the opening hours ("Terça a Sexta  09:30–19:30", closed days as
+ * "Encerrado"), where the shop is (street, postcode and town, "Como chegar") and the other
+ * details (phone, email, social links). A business with no public address shows its
+ * service areas there instead (ContactDetails).
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The address,
+ * hours, phone and email are the business profile's (negocio.json, SITE-CONTRACT 2c),
+ * edited in "O meu negócio".
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import ContactDetails from "../ContactDetails.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { hoursRows, mapsHref, publicAddress } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const s = (v) => String(v || "").trim();
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const place = s(addr?.nome);
+const street = s(addr?.rua);
+const town = [s(addr?.codigoPostal), s(addr?.localidade)].filter(Boolean).join(" ");
+const href = mapsHref(addr);
+const nome = s(negocio?.identidade?.nome);
+const rows = hoursRows((negocio?.horarios || [])[0]);
+const notas = s((negocio?.horarios || [])[0]?.notas);
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-bs-grid">
+    <div class="k-bs-copy">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="btn-row k-bs-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+    </div>
+    <div class="k-bs-wrap">
+      <div class="k-bs-bag">
+        {nome && <p class="k-bs-name" {...cmsProfile("identidade.nome")}>{nome}</p>}
+        {rows.length > 0 && (
+          <div class="k-bs-hours" {...cmsProfile("horarios.0")}>
+            <p class="k-bs-label">Horário da loja</p>
+            <dl>
+              {rows.map((r) => (
+                <div class:list={{ "is-closed": !r.times }}><dt>{r.label}</dt><dd>{r.times || "Encerrado"}</dd></div>
+              ))}
+            </dl>
+            {notas && <p class="k-bs-note">{notas}</p>}
+          </div>
+        )}
+        {addr && (
+          <div class="k-bs-where" {...cmsProfile(`moradas.${addrIndex}`)}>
+            <p class="k-bs-label">Onde estamos</p>
+            {place && <p class="k-bs-place">{place}</p>}
+            {street && <p>{street}</p>}
+            {town && <p>{town}</p>}
+            {href && <a class="k-bs-map" href={href} target="_blank" rel="noopener">Como chegar</a>}
+          </div>
+        )}
+        <ContactDetails negocio={negocio} hours={false} class="k-bs-dl" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-bs-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .k-bs-copy { min-width: 0; }
+  .k-bs-copy .section-head { margin-bottom: 0; }
+  .k-bs-cta { margin-top: clamp(24px, 3vw, 34px); }
+
+  .k-bs-wrap { position: relative; min-width: 0; padding-top: 58px; }
+  /* the two cord handles */
+  .k-bs-wrap::before, .k-bs-wrap::after {
+    content: ""; position: absolute; top: 4px; width: 22%; height: 84px; border: 4px solid var(--ink); border-bottom: 0; border-radius: 999px 999px 0 0;
+  }
+  .k-bs-wrap::before { left: 24%; }
+  .k-bs-wrap::after { right: 24%; }
+  .k-bs-bag {
+    --bs-paper: var(--card);
+    position: relative; z-index: 1; display: grid; gap: 20px; padding: clamp(46px, 4.4vw, 56px) clamp(22px, 2.6vw, 34px) clamp(24px, 2.8vw, 34px);
+    background: var(--bs-paper); color: var(--body); font-size: calc(15px * var(--fs-body, 1));
+    border-radius: 4px 4px 10px 10px; overflow: hidden;
+    box-shadow: inset 0 0 0 2px var(--ink), inset 0 -10px 0 var(--yellow);
+  }
+  /* the folded top (the handles' ends tuck behind it) */
+  .k-bs-bag::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 26px;
+    background: var(--yellow); box-shadow: inset 0 -2px 0 var(--ink), inset 0 0 0 2px var(--ink);
+  }
+  .k-bs-name {
+    margin: 0; padding-bottom: 14px; border-bottom: 2px solid var(--ink); color: var(--ink); text-align: center;
+    font-family: var(--font-head); font-weight: 800; font-size: calc(clamp(20px, 1.8vw, 24px) * var(--fs-head, 1)); line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere;
+  }
+  .k-bs-label { margin: 0 0 8px; font-size: calc(13px * var(--fs-body, 1)); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
+  .k-bs-hours dl { display: grid; gap: 6px; margin: 0; }
+  .k-bs-hours dl div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; padding-bottom: 6px; border-bottom: 1px dashed color-mix(in oklab, var(--body) 35%, transparent); }
+  .k-bs-hours dt { color: var(--body); min-width: 0; }
+  .k-bs-hours dt::after { content: none; }
+  .k-bs-hours dd { margin: 0; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+  .k-bs-hours .is-closed dd { font-weight: 600; }
+  .k-bs-note { margin: 10px 0 0; font-size: calc(14px * var(--fs-body, 1)); }
+  .k-bs-where p { margin: 0; }
+  .k-bs-place { color: var(--ink); font-weight: 700; }
+  .k-bs-map {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; padding: 0 18px; border-radius: 999px;
+    background: var(--ink); color: var(--paper); font-weight: 700; text-decoration: none;
+  }
+  .k-bs-map::after { content: "→"; transition: transform .2s var(--ease-out); }
+  .k-bs-map:hover { background: var(--teal); color: var(--on-teal); text-decoration: none; }
+  .k-bs-map:hover::after { transform: translateX(3px); }
+  [data-esquema="escura"] .k-bs-map { background: var(--yellow); color: var(--ink-on-accent); }
+  .k-contactos--sacola .k-bs-dl { gap: 12px 24px; padding-top: 18px; border-top: 2px solid var(--ink); }
+  .k-bs-bag:has(.k-bs-where) .k-bs-dl .is-address { display: none; }
+  .k-contactos--sacola .k-bs-dl a[href] { color: var(--ink); font-weight: 700; }
+
+  @media (max-width: 900px) {
+    .k-bs-grid { grid-template-columns: minmax(0, 1fr); }
+    .k-bs-wrap { width: min(100%, 460px); }
+  }
+  @media (max-width: 520px) {
+    .k-bs-cta .btn { flex: 1 1 auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { .k-bs-map::after { transition: none; } }
+</style>

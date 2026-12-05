@@ -42,6 +42,21 @@ export const CABECALHOS = [
   { id: "xadrez", nome: { pt: "Barra escura com xadrez", en: "Dark bar with a chequered strip" } },
   { id: "lapis", nome: { pt: "Folha quadriculada com um lápis", en: "Squared paper with a pencil" } },
   { id: "clinica", nome: { pt: "Barra clara com marcação à vista", en: "Light bar with booking in view" } },
+  { id: "chavena", nome: { pt: "Barra de café com carimbo", en: "Café bar with a stamp" } },
+  { id: "brasao", nome: { pt: "Barra com brasão e filetes dourados", en: "Bar with a crest and gold rules" } },
+  { id: "petala", nome: { pt: "Barra flutuante com pétala", en: "Floating bar with a petal" } },
+  { id: "selo", nome: { pt: "Barra com selo de garantia", en: "Bar with a trust seal" } },
+  { id: "serpentina", nome: { pt: "Barra de festa com confetes", en: "Party bar with confetti" } },
+  { id: "toalha", nome: { pt: "Barra de linho com monograma", en: "Linen bar with a monogram" } },
+  { id: "etiqueta", nome: { pt: "Barra com etiqueta pendurada", en: "Bar with a swing tag" } },
+  { id: "brisa", nome: { pt: "Barra arejada com um círculo que respira", en: "Airy bar with a breathing circle" } },
+  { id: "coleira", nome: { pt: "Barra com coleira e chapa", en: "Bar with a collar and a tag" } },
+  { id: "bussola", nome: { pt: "Barra azul-marinho com rosa dos ventos", en: "Navy bar with a compass rose" } },
+  { id: "laco", nome: { pt: "Barra com faixa de duas cores", en: "Bar with a two-colour sash" } },
+  { id: "holofote", nome: { pt: "Barra escura com luz de palco", en: "Dark bar with a spotlight" } },
+  { id: "cesto", nome: { pt: "Barra de papel kraft com cesto", en: "Kraft bar with a woven band" } },
+  { id: "terminal", nome: { pt: "Barra clara com luz de estado", en: "Light bar with a status light" } },
+  { id: "senha", nome: { pt: "Barra com senha e pesponto", en: "Bar with a ticket and a stitch" } },
 ];
 
 // Footer styles (src/components/page/Footer.astro).
@@ -225,7 +240,7 @@ export const TITULOS = {
       "--head-weight": "800", "--head-tracking": "-0.03em",
       "--h1-size": "clamp(42px, 6.8vw, 100px)", "--h2-size": "clamp(32px, 4.4vw, 58px)", "--h1-leading": ".96",
     },
-    css: `& h2{line-height:1}& h3{font-weight:800;letter-spacing:-.015em}& .section-head h2::after{content:"";display:block;width:64px;height:7px;margin-top:.32em;background:var(--teal)}& .section-head.is-centered h2::after{margin-inline:auto}& .eyebrow{position:relative;gap:0;padding:6px 12px 5px 22px;background:var(--yellow);color:var(--ink-on-accent);letter-spacing:.1em;font-weight:800;clip-path:polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%)}& .eyebrow::before{position:absolute;left:9px;top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--paper)}& mark.hl{background:linear-gradient(transparent max(58%, var(--hl-from, 0%)),var(--yellow) max(58%, var(--hl-from, 0%)) max(92%, calc(var(--hl-from, 0%) + 7%)),transparent max(92%, calc(var(--hl-from, 0%) + 7%)));color:inherit;padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}& .btn{font-weight:800;letter-spacing:.01em}& .btn-primary{box-shadow:4px 4px 0 var(--ink)}& .btn-primary:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}& .btn-outline{border-width:2px;border-color:var(--ink);color:var(--ink)}& .xs-courses-list{grid-template-columns:1fr;gap:14px}& .xs-course{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr) auto;grid-template-areas:"facts title buttons" "facts text buttons";gap:6px 28px;align-items:center;padding:0;overflow:hidden;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}& .xs-course h3{grid-area:title;align-self:end;padding-top:20px;font-size:calc(clamp(21px, 2vw, 27px) * var(--fs-head, 1))}& .xs-course-text{grid-area:text;align-self:start;padding-bottom:20px}& .xs-course-facts{grid-area:facts;align-self:stretch;display:grid;align-content:center;gap:10px;padding:20px 22px;background:var(--ink);border-right:3px dashed var(--paper)}& .xs-course-facts div{display:grid;gap:0;align-content:start}& .xs-course-facts dt{font-size:calc(12px * var(--fs-body, 1));letter-spacing:.12em;text-transform:uppercase;color:#fff}& .xs-course-facts dt::after{content:none}& .xs-course-facts dd{color:var(--yellow);font-weight:700;line-height:1.3}& .xs-course-buttons{grid-area:buttons;margin:0;padding-right:22px}& .xs-course-buttons:empty{display:none}@media (max-width:760px){& .xs-course{grid-template-columns:1fr;grid-template-areas:"facts" "title" "text" "buttons";gap:8px}& .xs-course-facts{border-right:0;border-bottom:3px dashed var(--paper);grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}& .xs-course h3,& .xs-course-text{padding-inline:20px}& .xs-course h3{padding-top:12px}& .xs-course-text{padding-bottom:4px}& .xs-course-buttons{padding:0 20px 20px}}`,
+    css: `& h2{line-height:1}& h3{font-weight:800;letter-spacing:-.015em}& .section-head h2::after{content:"";display:block;width:64px;height:7px;margin-top:.32em;background:var(--teal)}& .section-head.is-centered h2::after{margin-inline:auto}& .eyebrow{position:relative;gap:0;padding:6px 12px 5px 22px;background:var(--yellow);color:var(--ink-on-accent);letter-spacing:.1em;font-weight:800;clip-path:polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%)}& .eyebrow::before{position:absolute;left:9px;top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--paper)}& mark.hl{background:linear-gradient(transparent max(58%, var(--hl-from, 0%)),var(--yellow) max(58%, var(--hl-from, 0%)) max(92%, calc(var(--hl-from, 0%) + 7%)),transparent max(92%, calc(var(--hl-from, 0%) + 7%)));color:inherit;padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}& .btn{font-weight:800;letter-spacing:.01em}& .btn-primary{box-shadow:4px 4px 0 var(--ink)}& .btn-primary:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}& .btn-outline{border-width:2px;border-color:var(--ink);color:var(--ink)}& .xs-courses-list{grid-template-columns:1fr;gap:14px}& .xs-course{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr) auto;grid-template-areas:"facts title buttons" "facts text buttons";gap:6px 28px;align-items:center;padding:0;overflow:hidden;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}& .xs-course h3{grid-area:title;align-self:end;padding-top:20px;font-size:calc(clamp(21px, 2vw, 27px) * var(--fs-head, 1))}& .xs-course-text{grid-area:text;align-self:start;padding-bottom:20px}& .xs-course-facts{grid-area:facts;align-self:stretch;display:grid;align-content:center;gap:10px;padding:20px 22px;background:var(--ink);border-right:3px dashed var(--paper)}& [data-esquema="escura"] .xs-course-facts{background:color-mix(in oklab, var(--teal-900), #000 22%)}& .xs-course-facts div{display:grid;gap:0;align-content:start}& .xs-course-facts dt{font-size:calc(12px * var(--fs-body, 1));letter-spacing:.12em;text-transform:uppercase;color:#fff}& .xs-course-facts dt::after{content:none}& .xs-course-facts dd{color:var(--yellow);font-weight:700;line-height:1.3}& .xs-course-buttons{grid-area:buttons;margin:0;padding-right:22px}& .xs-course-buttons:empty{display:none}@media (max-width:760px){& .xs-course{grid-template-columns:1fr;grid-template-areas:"facts" "title" "text" "buttons";gap:8px}& .xs-course-facts{border-right:0;border-bottom:3px dashed var(--paper);grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}& .xs-course h3,& .xs-course-text{padding-inline:20px}& .xs-course h3{padding-top:12px}& .xs-course-text{padding-bottom:4px}& .xs-course-buttons{padding:0 20px 20px}}`,
   },
   // Planta: precise, spacious headings (Manrope at 600, tight), the eyebrow led by a drawing
   // reference in a thin box (A-01, A-02… from a CSS counter, like the sheet numbers of a set
@@ -289,6 +304,190 @@ export const TITULOS = {
       "--h1-size": "clamp(38px, 5.4vw, 74px)", "--h2-size": "clamp(29px, 3.6vw, 46px)", "--h1-leading": "1.06",
     },
     css: "& h2{line-height:1.1}& h3{font-weight:650;letter-spacing:-.01em}& :is(b,strong){font-weight:650}& .eyebrow{gap:10px;padding:6px 14px 6px 10px;border-radius:999px;background:var(--yellow);color:var(--ink-on-accent);text-transform:none;letter-spacing:.01em;font-weight:650;font-size:calc(14.5px * var(--fs-body, 1))}& .eyebrow::before{width:8px;height:8px;border-radius:50%;background:var(--ink-on-accent);opacity:.7}& mark.hl{background:none;padding:0;color:var(--hl-c, var(--teal));text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:.12em;text-underline-offset:.12em;text-decoration-skip-ink:none}& .btn{border-radius:999px;font-weight:650}& .btn-primary{box-shadow:0 10px 22px -14px rgba(var(--shade-rgb),.7)}& .xs-person-photo{box-shadow:0 0 0 6px var(--card),0 0 0 8px var(--mint)}& .xs-person-reg{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:999px;background:var(--yellow);color:var(--ink-on-accent)}",
+  },
+  // Bica: sturdy slab headings (Bitter at 750) like the print on a coffee bag, a stitched
+  // seam under each section title, the eyebrow led by a coffee bean in the main colour, the
+  // highlighted word on a thick honey band, and buttons with a pressed lip like a stamp.
+  bica: {
+    nome: { pt: "Café", en: "Café" },
+    vars: {
+      "--head-weight": "750", "--head-tracking": "-0.015em",
+      "--h1-size": "clamp(38px, 5.2vw, 72px)", "--h2-size": "clamp(30px, 3.8vw, 50px)", "--h1-leading": "1.03",
+    },
+    css: `& h2{line-height:1.06}& h3{font-weight:700;letter-spacing:-.01em}& .section-head h2::after{content:"";display:block;width:76px;height:3px;margin-top:.38em;background:repeating-linear-gradient(90deg,var(--teal) 0 10px,transparent 10px 16px)}& .section-head.is-centered h2::after{margin-inline:auto}& [data-esquema="escura"] .section-head h2::after{background:repeating-linear-gradient(90deg,var(--yellow) 0 10px,transparent 10px 16px)}& .eyebrow{gap:9px;letter-spacing:.12em;font-weight:800}& .eyebrow::before{width:11px;height:15px;border-radius:0;background:currentColor;rotate:-20deg;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M5.4.6C2.6 1.1.5 4.3.5 8s2.1 6.9 4.9 7.4c-1.2-2-1.4-3.6-.3-5.6 1.2-2.2 1.3-4.6.3-9.2zM6.8.6c1 4.6.9 7-.3 9.2-1.1 2-.9 3.6.3 5.6 2.6-.5 4.7-3.7 4.7-7.4S9.4 1.1 6.8.6z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M5.4.6C2.6 1.1.5 4.3.5 8s2.1 6.9 4.9 7.4c-1.2-2-1.4-3.6-.3-5.6 1.2-2.2 1.3-4.6.3-9.2zM6.8.6c1 4.6.9 7-.3 9.2-1.1 2-.9 3.6.3 5.6 2.6-.5 4.7-3.7 4.7-7.4S9.4 1.1 6.8.6z'/%3E%3C/svg%3E") center/contain no-repeat}& mark.hl{--hl-size:.36em;--hl-pos:90%;border-radius:.12em}& .btn{font-weight:800;letter-spacing:.01em}& .btn-primary{box-shadow:0 4px 0 var(--teal-dark)}& .btn-primary:hover{translate:0 2px;box-shadow:0 2px 0 var(--teal-dark)}@media (prefers-reduced-motion:reduce){& .btn-primary:hover{translate:none}}`,
+  },
+  // Solar: inscriptional headings (Cinzel, capitals only, at 500 and slightly spaced, set a
+  // size smaller than other designs because capitals run wide), each section title over a
+  // small accent ornament (a rule, a lozenge, a rule), the eyebrow in spaced capitals between
+  // two short accent rules, the highlighted words underlined in the accent, and square
+  // buttons in small spaced capitals, like the lettering of a wine label.
+  solar: {
+    nome: { pt: "Solar", en: "Manor" },
+    vars: {
+      "--head-weight": "500", "--head-tracking": "0.03em",
+      "--h1-size": "clamp(30px, 4.4vw, 62px)", "--h2-size": "clamp(25px, 3vw, 40px)", "--h1-leading": "1.12",
+    },
+    css: `& h2{line-height:1.14}& h3{font-weight:600;letter-spacing:.03em;line-height:1.2}& .brand-name{font-weight:600}& .section-head h2::after{content:"";display:block;width:96px;height:10px;margin-top:.55em;background:var(--yellow);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 10'%3E%3Cpath d='M0 4.5h40v1H0zM56 4.5h40v1H56zM48 0l5 5-5 5-5-5z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 10'%3E%3Cpath d='M0 4.5h40v1H0zM56 4.5h40v1H56zM48 0l5 5-5 5-5-5z'/%3E%3C/svg%3E") center / 100% 100% no-repeat}& .section-head.is-centered h2::after{margin-inline:auto}& .eyebrow{gap:14px;font-weight:600;letter-spacing:.24em;font-size:calc(12.5px * var(--fs-body, 1));color:var(--eyebrow-c, var(--teal))}& .eyebrow::before,& .eyebrow::after{content:"";flex:none;width:26px;height:1px;border-radius:0;background:var(--yellow)}& mark.hl{background:linear-gradient(transparent 86%, var(--yellow) 86% 96%, transparent 96%);color:inherit;padding:0 .04em;-webkit-box-decoration-break:clone;box-decoration-break:clone}& .btn{border-radius:0;font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:calc(14px * var(--fs-body, 1))}& .lede{line-height:1.7}`,
+  },
+  // Orvalho: fine, airy headings (Josefin Sans at 400, a touch of tracking; no italic, the
+  // italic file is not loaded), the eyebrow in spaced capitals after a small four-point
+  // sparkle, the highlighted words on a soft, tall blush band, h3 at 600, pill buttons with
+  // a little tracking, and the team block's photos as arches.
+  orvalho: {
+    nome: { pt: "Delicados", en: "Delicate" },
+    vars: {
+      "--head-weight": "400", "--head-tracking": "0.005em",
+      "--h1-size": "clamp(38px, 5.6vw, 78px)", "--h2-size": "clamp(29px, 3.6vw, 48px)", "--h1-leading": "1.08",
+    },
+    css: "& h1,& h2{font-weight:400}& h2{line-height:1.12}& h3{font-weight:600;letter-spacing:0}& :is(b,strong){font-weight:700}& .eyebrow{gap:10px;letter-spacing:.2em;font-weight:700}& .eyebrow::before{width:12px;height:12px;border-radius:0;background:currentColor;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}& mark.hl{padding:0 .12em;border-radius:.3em;background-size:100% var(--hl-size, .5em);background-position:0 var(--hl-pos, 88%)}& .btn{border-radius:999px;letter-spacing:.02em}& .btn-primary{box-shadow:0 12px 24px -16px rgba(var(--shade-rgb),.7)}& .xs-person-photo{border-radius:999px 999px var(--radius-img) var(--radius-img)}& [data-esquema=\"escura\"] mark.hl{--hl-size:.1em;--hl-pos:100%}",
+  },
+  // Zelo: sturdy, very legible headings (Lexend at 700, a little tight), the eyebrow as a
+  // tick badge (an outlined tag with a filled ticked circle, in the eyebrow colour), the
+  // highlighted word under a broad lime marker stroke, square sturdy buttons with a ticked
+  // hover, and the areas block (zonas) as pins.
+  zelo: {
+    nome: { pt: "Práticos", en: "Practical" },
+    vars: {
+      "--head-weight": "700", "--head-tracking": "-0.025em",
+      "--h1-size": "clamp(36px, 5.2vw, 68px)", "--h2-size": "clamp(28px, 3.5vw, 44px)", "--h1-leading": "1.06",
+    },
+    css: "& h2{line-height:1.1}& h3{font-weight:650;letter-spacing:-.015em}& :is(b,strong){font-weight:650}& .eyebrow{gap:8px;padding:5px 12px 5px 6px;border:1.5px solid currentColor;border-radius:14px;letter-spacing:.06em;font-size:calc(13px * var(--fs-body, 1))}& .eyebrow::before{width:18px;height:18px;border-radius:50%;background:currentColor;mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath fill-rule='evenodd' d='M9 0a9 9 0 1 1 0 18A9 9 0 0 1 9 0zm-3.9 9.4l2.6 2.5 5.2-5.4-1-1-4.2 4.4-1.6-1.5z'/%3E%3C/svg%3E\") center/contain no-repeat}& mark.hl{padding:0 .1em;border-radius:.12em;background-size:100% var(--hl-size, .46em);background-position:0 var(--hl-pos, 90%);-webkit-box-decoration-break:clone;box-decoration-break:clone}& .btn{font-weight:700;letter-spacing:.005em}& .btn-primary{box-shadow:0 4px 0 var(--teal-dark)}& .btn-primary:hover{transform:translateY(1px);box-shadow:0 3px 0 var(--teal-dark)}& .btn-outline{border-width:2px;border-color:var(--teal);color:var(--ink)}& [data-esquema=\"escura\"] mark.hl{--hl-size:.12em;--hl-pos:100%}& [data-esquema=\"escura\"] .btn-outline{border-color:var(--yellow)}@media (prefers-reduced-motion:reduce){& .btn-primary:hover{transform:none}}",
+  },
+  // Brinde: invitation headings (Playfair Display at 600, upright: no italic file is
+  // loaded), a small champagne divider under each section title (two hairlines and a
+  // diamond), the eyebrow in widely spaced capitals between two short rules, the
+  // highlighted words in the headings colour over a soft champagne band, buttons with a
+  // little letter-spacing, and the team block's photos ringed like a medallion.
+  brinde: {
+    nome: { pt: "Convite", en: "Invitation" },
+    vars: {
+      "--head-weight": "600", "--head-tracking": "-0.012em",
+      "--h1-size": "clamp(40px, 6vw, 84px)", "--h2-size": "clamp(30px, 3.9vw, 52px)", "--h1-leading": "1.06",
+    },
+    css: `& h2{line-height:1.1}& h3{font-weight:600;letter-spacing:-.005em}& :is(b,strong){font-weight:700}& .section-head h2::after{content:"";display:block;width:92px;height:12px;margin-top:.42em;background:color-mix(in oklab, var(--yellow), var(--teal) 30%);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 12'%3E%3Cpath d='M0 6h36M56 6h36' stroke='%23000' stroke-width='1.2'/%3E%3Cpath d='M46 1l5 5-5 5-5-5z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 12'%3E%3Cpath d='M0 6h36M56 6h36' stroke='%23000' stroke-width='1.2'/%3E%3Cpath d='M46 1l5 5-5 5-5-5z'/%3E%3C/svg%3E") center/contain no-repeat}& .section-head.is-centered h2::after{margin-inline:auto}& .eyebrow{gap:12px;font-weight:600;letter-spacing:.24em;font-size:calc(12.5px * var(--fs-body, 1))}& .eyebrow::before,& .eyebrow::after{content:"";width:24px;height:1px;border-radius:0;background:currentColor;opacity:.6;flex:none}& mark.hl{color:inherit;padding:0 .04em}& .btn{letter-spacing:.03em}& .xs-person-photo{box-shadow:0 0 0 4px var(--card),0 0 0 5px var(--yellow)}`,
+  },
+  // Mesa: book-serif headings like a printed menu (EB Garamond at 500, upright: no italic
+  // file is loaded), each section title over a small accent ornament (a rule, a ring, a
+  // rule), the eyebrow in small spaced capitals after a short accent rule, the highlighted
+  // words in the main colour over a fine accent underline, and square buttons in small
+  // spaced capitals, like the lettering of a tasting menu.
+  mesa: {
+    nome: { pt: "Ementa", en: "Menu" },
+    vars: {
+      "--head-weight": "500", "--head-tracking": "-0.01em",
+      "--h1-size": "clamp(38px, 5.4vw, 76px)", "--h2-size": "clamp(30px, 3.7vw, 50px)", "--h1-leading": "1.06",
+    },
+    css: `& h2{line-height:1.1}& h3{font-weight:500;letter-spacing:0;line-height:1.2}& :is(b,strong){font-weight:700}& .brand-name{font-weight:500}& .section-head h2::after{content:"";display:block;width:88px;height:11px;margin-top:.5em;background:linear-gradient(var(--yellow),var(--yellow)) left 50% / 34px 1px no-repeat,linear-gradient(var(--yellow),var(--yellow)) right 50% / 34px 1px no-repeat,radial-gradient(circle,transparent 2.6px,var(--yellow) 3.1px,var(--yellow) 4.2px,transparent 4.7px) center / 11px 11px no-repeat}& .section-head.is-centered h2::after{margin-inline:auto}& .eyebrow{gap:12px;font-weight:600;letter-spacing:.22em;font-size:calc(13px * var(--fs-body, 1));color:var(--eyebrow-c, var(--teal))}& .eyebrow::before{content:"";flex:none;width:28px;height:1px;border-radius:0;background:var(--yellow)}& mark.hl{background:linear-gradient(transparent 90%,var(--yellow) 90% 96%,transparent 96%);color:var(--hl-c, var(--teal));padding:0 .04em;-webkit-box-decoration-break:clone;box-decoration-break:clone}& [data-esquema="escura"] mark.hl{color:var(--yellow)}& .btn{border-radius:0;font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:calc(14px * var(--fs-body, 1))}& .lede{line-height:1.7}@media (max-width:640px){& .eyebrow{font-size:calc(14px * var(--fs-body, 1));letter-spacing:.16em}}`,
+  },
+  // Bazar: wide, quirky shop-sign headings (Syne at 700, tight), the eyebrow led by a small
+  // swing tag in the eyebrow colour, the highlighted words on a broad lilac band, h3 at 700,
+  // and pill buttons, the main one with a hard offset shadow in the headings colour like a
+  // printed sticker (it presses in when hovered).
+  bazar: {
+    nome: { pt: "Montra", en: "Shop sign" },
+    vars: {
+      "--head-weight": "700", "--head-tracking": "-0.02em",
+      "--h1-size": "clamp(36px, 5.4vw, 74px)", "--h2-size": "clamp(28px, 3.6vw, 48px)", "--h1-leading": "1.02",
+    },
+    css: "@media (min-width:700px){& :is(h1,h2){hyphens:manual}}& h2{line-height:1.05}& h3{font-weight:700;letter-spacing:-.01em}& :is(b,strong){font-weight:700}& .eyebrow{gap:9px;letter-spacing:.12em;font-weight:700;font-size:calc(13px * var(--fs-body, 1))}& .eyebrow::before{width:20px;height:12px;border-radius:0 2px 2px 0;background:currentColor;clip-path:polygon(6px 0,100% 0,100% 100%,6px 100%,0 50%)}& mark.hl{padding:0 .1em;border-radius:.1em;background-size:100% var(--hl-size, .5em);background-position:0 var(--hl-pos, 90%);-webkit-box-decoration-break:clone;box-decoration-break:clone}& .btn{border-radius:999px;font-weight:700}& .btn-primary{box-shadow:4px 4px 0 var(--ink)}& .btn-primary:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}& [data-esquema=\"escura\"] .btn-primary{box-shadow:4px 4px 0 rgba(255,255,255,.5)}@media (prefers-reduced-motion:reduce){& .btn-primary:hover{transform:none}}",
+  },
+  // Sopro: soft, rounded headings (Quicksand at 600, upright: no italic file is loaded, and
+  // it stops at 700), a little open; the eyebrow in calm spaced capitals after a small ring
+  // (a breath), the highlighted words on a low, rounded clay band, h3 at 600, pill buttons
+  // with a soft long shadow, and the team block's photos as circles in a fine ring.
+  sopro: {
+    nome: { pt: "Suaves", en: "Soft" },
+    vars: {
+      "--head-weight": "600", "--head-tracking": "-0.01em",
+      "--h1-size": "clamp(36px, 5.2vw, 70px)", "--h2-size": "clamp(28px, 3.5vw, 46px)", "--h1-leading": "1.1",
+    },
+    css: "& h2{line-height:1.14}& h3{font-weight:600;letter-spacing:0}& :is(b,strong){font-weight:700}& .eyebrow{gap:10px;letter-spacing:.16em;font-weight:700}& .eyebrow::before{width:10px;height:10px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 2px currentColor}& mark.hl{padding:0 .1em;border-radius:.4em;background-size:100% var(--hl-size, .42em);background-position:0 var(--hl-pos, 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone}& .btn{border-radius:999px;letter-spacing:.01em}& .btn-primary{box-shadow:0 14px 26px -18px rgba(var(--shade-rgb),.7)}& .xs-person-photo{border-radius:50%;box-shadow:0 0 0 5px var(--card),0 0 0 6px var(--hairline)}& [data-esquema=\"escura\"] mark.hl{--hl-size:.1em;--hl-pos:100%}",
+  },
+  // Patinha: chunky, friendly headings (Grandstander at 700, upright: no italic file is
+  // loaded), the eyebrow led by a small paw print in its own colour, the highlighted words on
+  // a rounded sunny band, h3 at 700, bold pill buttons with a pressed lip, and the team
+  // block's photos ringed like a name tag on a collar.
+  patinha: {
+    nome: { pt: "Divertidos", en: "Playful" },
+    vars: {
+      "--head-weight": "700", "--head-tracking": "-0.01em",
+      "--h1-size": "clamp(36px, 5.4vw, 72px)", "--h2-size": "clamp(28px, 3.6vw, 48px)", "--h1-leading": "1.06",
+    },
+    css: `& h2{line-height:1.1}& h3{font-weight:700;letter-spacing:-.005em}& :is(b,strong){font-weight:800}& .eyebrow{gap:9px;letter-spacing:.06em;font-weight:800}& .eyebrow::before{width:17px;height:17px;border-radius:0;background:currentColor;rotate:-14deg;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.4'/%3E%3Cellipse cx='5.2' cy='10.2' rx='2.3' ry='2.9'/%3E%3Cellipse cx='9.6' cy='5.6' rx='2.3' ry='2.9'/%3E%3Cellipse cx='14.4' cy='5.6' rx='2.3' ry='2.9'/%3E%3Cellipse cx='18.8' cy='10.2' rx='2.3' ry='2.9'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.4'/%3E%3Cellipse cx='5.2' cy='10.2' rx='2.3' ry='2.9'/%3E%3Cellipse cx='9.6' cy='5.6' rx='2.3' ry='2.9'/%3E%3Cellipse cx='14.4' cy='5.6' rx='2.3' ry='2.9'/%3E%3Cellipse cx='18.8' cy='10.2' rx='2.3' ry='2.9'/%3E%3C/svg%3E") center/contain no-repeat}& mark.hl{padding:0 .12em;border-radius:.4em;background-size:100% var(--hl-size, .44em);background-position:0 var(--hl-pos, 88%);-webkit-box-decoration-break:clone;box-decoration-break:clone}& .btn{border-radius:999px;font-weight:800;letter-spacing:.005em}& .btn-primary{box-shadow:0 4px 0 var(--teal-dark)}& .btn-primary:hover{translate:0 2px;box-shadow:0 2px 0 var(--teal-dark)}& .xs-person-photo{box-shadow:0 0 0 5px var(--card),0 0 0 8px var(--yellow)}@media (prefers-reduced-motion:reduce){& .btn-primary:hover{translate:none}}`,
+  },
+  // Rumo: condensed harbour-sign headings (Big Shoulders Display at 800; headings only, never
+  // body text), h1 and h2 in capitals with a touch of tracking, each section title over a
+  // dashed route line that ends in a dot of the accent, the eyebrow in spaced capitals after a
+  // short dashed line, the highlighted words on a thick accent bar along the baseline, and
+  // buttons in spaced capitals, like the lettering on a ticket office.
+  rumo: {
+    nome: { pt: "Cais", en: "Harbour" },
+    vars: {
+      "--head-weight": "800", "--head-tracking": "0.01em",
+      "--h1-size": "clamp(42px, 6.4vw, 92px)", "--h2-size": "clamp(32px, 4.2vw, 58px)", "--h1-leading": "0.96",
+      "--hl-size": ".22em", "--hl-pos": "94%",
+    },
+    css: "& :is(h1,h2){text-transform:uppercase}& h2{line-height:1}& h3{font-weight:800;letter-spacing:.01em;line-height:1.05}& .brand-name{font-weight:800}& .section-head h2::after{content:\"\";display:block;width:92px;height:8px;margin-top:.32em;background:radial-gradient(circle at calc(100% - 4px) 50%,var(--yellow) 0 4px,transparent 4.5px),repeating-linear-gradient(90deg,var(--teal) 0 10px,transparent 10px 16px) 0 50%/calc(100% - 12px) 2px no-repeat}& .section-head.is-centered h2::after{margin-inline:auto}& .eyebrow{gap:10px;letter-spacing:.16em;font-weight:800}& .eyebrow::before{width:22px;height:2px;border-radius:0;background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px)}& mark.hl{padding:0 .04em;-webkit-box-decoration-break:clone;box-decoration-break:clone}& .btn{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:calc(14.5px * var(--fs-body, 1))}& [data-esquema=\"escura\"] .section-head h2::after{background:radial-gradient(circle at calc(100% - 4px) 50%,var(--yellow) 0 4px,transparent 4.5px),repeating-linear-gradient(90deg,rgba(255,255,255,.6) 0 10px,transparent 10px 16px) 0 50%/calc(100% - 12px) 2px no-repeat}",
+  },
+  // Partilha: plain, civic headings (Public Sans at 750, tight; upright only), a short
+  // two-colour sash (main colour and accent, like the header's ribbon) over each section
+  // title, the eyebrow led by a small heart, the highlighted words on a broad, soft coral
+  // band, sturdy buttons, and the team block's photos ringed in the accent.
+  partilha: {
+    nome: { pt: "Solidário", en: "Community" },
+    vars: {
+      "--head-weight": "750", "--head-tracking": "-0.022em",
+      "--h1-size": "clamp(36px, 5.3vw, 70px)", "--h2-size": "clamp(28px, 3.5vw, 45px)", "--h1-leading": "1.05",
+    },
+    css: `& h2{line-height:1.1}& h3{font-weight:700;letter-spacing:-.015em}& :is(b,strong){font-weight:700}& .section-head h2::before{content:"";display:block;width:58px;height:6px;margin-bottom:.55em;border-radius:3px;background:linear-gradient(90deg,var(--teal) 0 55%,var(--yellow) 55%)}& .section-head.is-centered h2::before{margin-inline:auto}& .eyebrow{gap:9px;letter-spacing:.1em}& .eyebrow::before{width:14px;height:12px;border-radius:0;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 12'%3E%3Cpath d='M7 12S0 7.6 0 3.6C0 1.6 1.5 0 3.4 0 4.9 0 6.2.9 7 2.2 7.8.9 9.1 0 10.6 0 12.5 0 14 1.6 14 3.6 14 7.6 7 12 7 12z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 12'%3E%3Cpath d='M7 12S0 7.6 0 3.6C0 1.6 1.5 0 3.4 0 4.9 0 6.2.9 7 2.2 7.8.9 9.1 0 10.6 0 12.5 0 14 1.6 14 3.6 14 7.6 7 12 7 12z'/%3E%3C/svg%3E") center/contain no-repeat}& mark.hl{padding:0 .08em;border-radius:.18em;background-size:100% var(--hl-size, .42em);background-position:0 var(--hl-pos, 88%);-webkit-box-decoration-break:clone;box-decoration-break:clone}& .btn{font-weight:700;letter-spacing:.005em}& .btn-primary{box-shadow:0 10px 22px -16px rgba(var(--shade-rgb),.8)}& .xs-person-photo{box-shadow:0 0 0 5px var(--card),0 0 0 8px var(--yellow)}& [data-esquema="escura"] .section-head h2::before{background:linear-gradient(90deg,#fff 0 55%,var(--yellow) 55%)}`,
+  },
+  // Ribalta: poster headings (Unbounded, very wide, at 650 and set a size smaller than other
+  // faces), the eyebrow in widely spaced capitals after a glowing "live" dot, the highlighted
+  // words lit in the main colour (the accent on Ribalta's dark page) with no band, and
+  // buttons in small spaced capitals.
+  ribalta: {
+    nome: { pt: "Palco", en: "Stage" },
+    vars: {
+      "--head-weight": "650", "--head-tracking": "-0.03em",
+      "--h1-size": "clamp(30px, 4.9vw, 68px)", "--h2-size": "clamp(24px, 3.1vw, 40px)", "--h1-leading": "1.06",
+    },
+    css: `& h2{line-height:1.12}& h3{font-weight:600;letter-spacing:-.02em;line-height:1.25}& :is(b,strong){font-weight:700}& .eyebrow{gap:10px;letter-spacing:.22em;font-weight:700}& .eyebrow::before{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in oklab, currentColor 22%, transparent)}& mark.hl{background:none;padding:0;color:var(--hl-c, var(--teal))}& .btn{font-weight:700;letter-spacing:.09em;text-transform:uppercase;font-size:calc(13.5px * var(--fs-body, 1))}& .lede{line-height:1.65}`,
+  },
+  // Colheita: warm, calligraphic headings (Alegreya at 700; upright only, no italic file is
+  // loaded), a hand-drawn furrow under each section title in the main colour, the eyebrow
+  // led by a leaf, the highlighted words on a broad wheat band with uneven corners, and pill
+  // buttons.
+  colheita: {
+    nome: { pt: "Do campo", en: "Country" },
+    vars: {
+      "--head-weight": "700", "--head-tracking": "-0.008em",
+      "--h1-size": "clamp(40px, 5.8vw, 78px)", "--h2-size": "clamp(31px, 3.8vw, 50px)", "--h1-leading": "1.03",
+    },
+    css: `& h2{line-height:1.06}& h3{font-weight:700;letter-spacing:0;line-height:1.18}& .section-head h2::after{content:"";display:block;width:84px;height:10px;margin-top:.32em;background:var(--teal);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 10'%3E%3Cpath d='M1 6c7-5 13-5 20 0s13 5 20 0 13-5 20 0 13 5 22 0' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 10'%3E%3Cpath d='M1 6c7-5 13-5 20 0s13 5 20 0 13-5 20 0 13 5 22 0' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}& .section-head.is-centered h2::after{margin-inline:auto}& [data-esquema="escura"] .section-head h2::after{background:var(--yellow)}& .eyebrow{gap:8px;letter-spacing:.12em;font-weight:700}& .eyebrow::before{width:15px;height:15px;border-radius:0;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 1C7 1 2 4.5 2 10c0 1.2.3 2.3.8 3.2L1 15l1 1 1.8-1.8c.9.5 2 .8 3.2.8C12.5 15 15 9 15 1zM5 12c2-3 4.5-5 8-7-3 2.5-5 5-6.5 8.2z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 1C7 1 2 4.5 2 10c0 1.2.3 2.3.8 3.2L1 15l1 1 1.8-1.8c.9.5 2 .8 3.2.8C12.5 15 15 9 15 1zM5 12c2-3 4.5-5 8-7-3 2.5-5 5-6.5 8.2z'/%3E%3C/svg%3E") center/contain no-repeat}& mark.hl{padding:0 .1em;border-radius:.35em .12em .4em .15em;background-size:100% var(--hl-size, .44em);background-position:0 var(--hl-pos, 86%);-webkit-box-decoration-break:clone;box-decoration-break:clone}& .btn{font-weight:700}`,
+  },
+  // Circuito: precise, technical headings (Space Grotesk at 600, tight; it stops at 700), the
+  // eyebrow as a code comment ("//" in a monospaced face) on a faint pill of the main
+  // colour, the highlighted words over a thin, low signal-mint band, and crisp buttons.
+  circuito: {
+    nome: { pt: "Tecnológico", en: "Technical" },
+    vars: {
+      "--head-weight": "600", "--head-tracking": "-0.032em",
+      "--h1-size": "clamp(37px, 5.4vw, 72px)", "--h2-size": "clamp(28px, 3.5vw, 45px)", "--h1-leading": "1.03",
+      "--font-mono": "ui-monospace,\"SF Mono\",\"Cascadia Mono\",\"Roboto Mono\",Menlo,Consolas,monospace",
+    },
+    css: `& h2{line-height:1.08}& h3{font-weight:600;letter-spacing:-.02em}& :is(b,strong){font-weight:650}& .eyebrow{gap:6px;padding:5px 12px;border-radius:999px;background:color-mix(in oklab, var(--eyebrow-c, var(--teal)) 9%, transparent);font-family:var(--font-mono);font-weight:500;letter-spacing:.02em;text-transform:none;font-size:calc(14px * var(--fs-body, 1))}& .eyebrow::before{content:"//";width:auto;height:auto;border-radius:0;background:none;opacity:.75}& mark.hl{padding:0 .04em;background-size:100% var(--hl-size, .22em);background-position:0 var(--hl-pos, 94%)}& .btn{font-weight:600;letter-spacing:.005em}& .btn-primary{box-shadow:0 8px 20px -12px rgba(var(--shade-rgb),.7)}`,
+  },
+  // Arranjo: sturdy, compact headings (Rubik at 700; upright only), a zigzag stitch under
+  // each section title in the main colour, the eyebrow as a counter ticket (a dashed
+  // outline with a punched hole), the highlighted words on a pale aqua ticket band, and
+  // sturdy buttons.
+  arranjo: {
+    nome: { pt: "Pesponto", en: "Stitch" },
+    vars: {
+      "--head-weight": "700", "--head-tracking": "-0.018em",
+      "--h1-size": "clamp(34px, 4.8vw, 62px)", "--h2-size": "clamp(27px, 3.2vw, 40px)", "--h1-leading": "1.06",
+    },
+    css: `& h2{line-height:1.1}& h3{font-weight:600;letter-spacing:-.01em}& :is(b,strong){font-weight:600}& .section-head h2::after{content:"";display:block;width:80px;height:8px;margin-top:.38em;background:var(--teal);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 8'%3E%3Cpath d='M1 6l6-4 6 4 6-4 6 4 6-4 6 4 6-4 6 4 6-4 6 4 6-4 6 4 6-4' fill='none' stroke='%23000' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 8'%3E%3Cpath d='M1 6l6-4 6 4 6-4 6 4 6-4 6 4 6-4 6 4 6-4 6 4 6-4 6 4 6-4' fill='none' stroke='%23000' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}& .section-head.is-centered h2::after{margin-inline:auto}& [data-esquema="escura"] .section-head h2::after{background:var(--yellow)}& .eyebrow{gap:8px;padding:4px 12px 4px 9px;border:1.5px dashed currentColor;border-radius:4px;letter-spacing:.1em}& .eyebrow::before{width:8px;height:8px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}& mark.hl{padding:0 .08em;border-radius:3px;background-size:100% var(--hl-size, .5em);background-position:0 var(--hl-pos, 88%)}& .btn{font-weight:700}`,
   },
 };
 

@@ -1,0 +1,64 @@
+/* Header style "serpentina" (src/components/page/Header.astro, one markup): a midnight sticky
+   bar (the main colour's darkest shade) with a sparse scatter of confetti and a fine
+   champagne rule under it, like the top of a party invitation; the initials in a thin ring
+   of the accent, the name in the heading face, the menu links in white with an accent
+   underline that draws in, and the header button in the accent. Only white, the footer
+   text shade and the accent sit on the dark bar (the pairs DESIGN_CHECKS and the escura
+   scheme check: white and --yellow on --teal-900); text on the accent button is the
+   headings colour (--ink on --yellow). --ink is never redefined here, so the phone menu
+   and the client's sub-menus keep the usual light card. Brinde. */
+
+.site-header--serpentina {
+  position: sticky; top: 0; background-color: var(--teal-900); color: #fff;
+  background-image:
+    radial-gradient(circle at 2.5% 24%, rgba(255, 255, 255, .5) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 5% 74%, var(--yellow) 0 2px, transparent 3px),
+    radial-gradient(circle at 96.5% 22%, rgba(255, 255, 255, .4) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 98% 70%, var(--yellow) 0 1.5px, transparent 2.5px),
+    linear-gradient(30deg, transparent 44%, rgba(var(--paper-rgb), .35) 44% 56%, transparent 56%),
+    linear-gradient(-40deg, transparent 44%, var(--yellow) 44% 56%, transparent 56%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 12px 5px, 12px 5px;
+  background-position: 0 0, 0 0, 0 0, 0 0, 1% 52%, 99% 46%;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 -1px 0 rgba(var(--paper-rgb), .08), 0 1px 0 var(--yellow), 0 16px 32px -24px rgba(0, 0, 0, .7);
+}
+.site-header--serpentina .site-header-inner { min-height: 76px; }
+.site-header--serpentina .brand { color: #fff; }
+.site-header--serpentina .brand-mark {
+  border-radius: 50%; background: transparent; color: var(--yellow); font-family: var(--font-head); font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--yellow), 0 0 0 3px var(--teal-900), 0 0 0 4px rgba(255, 255, 255, .25);
+}
+.site-header--serpentina .brand-mark img { border-radius: 50%; }
+.site-header--serpentina .brand-name { color: #fff; font-family: var(--font-head); font-weight: 600; font-size: calc(clamp(18px, 1.6vw, 22px) * var(--fs-head, 1)); letter-spacing: .005em; }
+.site-header--serpentina .site-nav-links a {
+  position: relative; display: inline-flex; align-items: center; min-height: 40px; color: #fff; font-weight: 600;
+  font-size: calc(14.5px * var(--fs-body, 1)); letter-spacing: .04em;
+}
+.site-header--serpentina .site-nav-links > li > a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 1px; background: var(--yellow);
+  transform: scaleX(0); transition: transform .25s var(--ease-out);
+}
+.site-header--serpentina .site-nav-links a:hover { color: #fff; text-decoration: none; }
+.site-header--serpentina .site-nav-links > li > a:is(:hover, :focus-visible, [aria-current="page"])::after { transform: scaleX(1); }
+.site-header--serpentina .site-header-cta .btn.btn-primary { background: var(--yellow); color: var(--ink-on-accent); border-color: var(--yellow); }
+.site-header--serpentina .site-header-cta .btn.btn-primary:hover { background: #fff; color: var(--ink-on-accent); border-color: #fff; }
+.site-header--serpentina .site-header-cta .btn.btn-outline { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .55); }
+.site-header--serpentina .site-header-cta .btn.btn-outline:hover { background: #fff; color: var(--ink-on-accent); }
+.site-header--serpentina :focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+.site-header--serpentina .site-nav-menu summary { color: #fff; border-color: rgba(255, 255, 255, .45); }
+.site-header--serpentina .site-nav-menu nav { border-top: 3px solid var(--yellow); }
+.site-header--serpentina .site-nav-menu nav :focus-visible { outline-color: var(--teal); }
+.site-header--serpentina .site-nav-menu .site-nav-menu-group { color: var(--nav-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header--serpentina .site-nav-links > li > a::after { transition: none; }
+}
+@media (max-width: 1180px) {
+  .site-header--serpentina .site-nav-links { gap: 16px; }
+  .site-header--serpentina .site-nav-links a { letter-spacing: .02em; font-size: calc(14px * var(--fs-body, 1)); }
+}
+@media (max-width: 900px) { .site-header--serpentina .brand { min-width: 0; } }
+@media (max-width: 520px) {
+  .site-header--serpentina .site-header-inner { min-height: 64px; }
+  .site-header--serpentina .brand-name { font-size: calc(16px * var(--fs-head, 1)); }
+}

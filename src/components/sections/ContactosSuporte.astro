@@ -1,0 +1,152 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "suporte" (Circuito): a support console.
+ * On the left the heading, the text and the buttons. On the right a dark terminal window
+ * (the main colour's darkest shade): a title bar with three dots and "suporte", then the
+ * ways to reach the business as key: value lines, each value a real link (telefone,
+ * whatsapp, email), today's hours as a status line ("Hoje · 09:00–18:00", "Aberto agora"
+ * lit when open) and the week's hours as a short block (`seg a sex: 09:00–18:00`), ending in
+ * a still cursor. Under it, when the address is public, a light card with the office
+ * and a "Como chegar" link. A business with none of these shows the heading alone.
+ * Only white and the accent sit on the dark window (DESIGN_CHECKS: #fff and --yellow on
+ * --teal-900).
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The phone,
+ * WhatsApp, email, hours and address are the business profile's (SITE-CONTRACT 2c).
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import Today from "../Today.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+import { hoursRows, mapsHref, publicAddress } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const s = (v) => String(v || "").trim();
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const street = s(addr?.rua);
+const town = [s(addr?.codigoPostal), s(addr?.localidade)].filter(Boolean).join(" ");
+const href = mapsHref(addr);
+const phone = s(negocio?.contactos?.telefone);
+const wa = s(negocio?.contactos?.whatsapp);
+const email = s(negocio?.contactos?.email);
+const showCall = phone && contact.phoneHref && contact.phoneHref !== "tel:";
+const showWa = (wa || phone) && contact.whatsapp !== "https://wa.me/";
+const rows = hoursRows((negocio?.horarios || [])[0]);
+const withHours = rows.some((r) => r.times);
+const term = showCall || showWa || email || withHours;
+const day = (label) => label.toLowerCase().replace(/(segunda|terça|quarta|quinta|sexta)-feira/g, "$1");
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class:list={["container", "k-sp-grid", { "is-single": !term && !addr }]}>
+    <div class="k-sp-main">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="btn-row k-sp-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+    </div>
+    {(term || addr) && (
+      <div class="k-sp-side">
+        {term && (
+          <div class="k-sp-term">
+            <div class="k-sp-bar" aria-hidden="true"><span class="k-sp-dots"><i></i><i></i><i></i></span><span class="k-sp-title">suporte</span></div>
+            <dl class="k-sp-lines">
+              {showCall && (
+                <div class="k-sp-line"><dt>telefone:</dt><dd><a href={contact.phoneHref} {...cmsProfile("contactos.telefone")}>{contact.phoneSpoken || phone}</a></dd></div>
+              )}
+              {showWa && (
+                <div class="k-sp-line"><dt>whatsapp:</dt><dd><a href={contact.whatsapp} target="_blank" rel="noopener" {...cmsProfile(wa ? "contactos.whatsapp" : "contactos.telefone")}>Enviar mensagem</a></dd></div>
+              )}
+              {email && (
+                <div class="k-sp-line"><dt>email:</dt><dd><a href={`mailto:${email}`} {...cmsProfile("contactos.email")}>{email}</a></dd></div>
+              )}
+              {withHours && (
+                <div class="k-sp-line is-status"><dt>estado:</dt><dd><Today negocio={negocio} class="k-sp-today" /></dd></div>
+              )}
+            </dl>
+            {withHours && (
+              <div class="k-sp-hours" {...cmsProfile("horarios.0")}>
+                <p class="k-sp-comment">// horário de atendimento</p>
+                <ul>
+                  {rows.map((r) => (
+                    <li><span class="k-sp-day">{day(r.label)}:</span> <span>{r.times || "encerrado"}</span></li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <p class="k-sp-prompt" aria-hidden="true"><span>$</span><i></i></p>
+          </div>
+        )}
+        {addr && (
+          <div class="k-sp-where" {...cmsProfile(`moradas.${addrIndex}`)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="2" /><circle cx="12" cy="10" r="2.4" fill="currentColor" /></svg>
+            <div class="k-sp-where-text">
+              <p class="k-sp-label">{s(addr?.nome) || "Escritório"}</p>
+              {street && <p>{street}</p>}
+              {town && <p>{town}</p>}
+              {href && <a class="k-sp-map" href={href} target="_blank" rel="noopener">Como chegar</a>}
+            </div>
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  .k-sp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4.6vw, 72px); align-items: start; }
+  .k-sp-grid.is-single { grid-template-columns: minmax(0, 1fr); }
+  .k-sp-main { min-width: 0; }
+  .k-sp-main .section-head { margin-bottom: 0; }
+  .k-sp-cta { margin-top: clamp(22px, 2.8vw, 32px); }
+  .k-sp-side { display: grid; gap: clamp(14px, 1.6vw, 18px); min-width: 0; }
+  .k-sp-term {
+    min-width: 0; overflow: hidden; border-radius: var(--radius-card); background: var(--teal-900); color: #fff;
+    font-family: var(--font-mono, ui-monospace, monospace); font-size: calc(15px * var(--fs-body, 1)); line-height: 1.55;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 36px 70px -40px rgba(var(--teal-900-rgb), .9);
+  }
+  .k-sp-bar { display: flex; align-items: center; gap: 14px; min-height: 40px; padding: 0 16px; border-bottom: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .04); }
+  .k-sp-dots { display: flex; gap: 6px; }
+  .k-sp-dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, .25); }
+  .k-sp-dots i:last-child { background: var(--yellow); }
+  .k-sp-title { margin-inline: auto; padding-right: 42px; color: #fff; font-size: calc(13px * var(--fs-body, 1)); letter-spacing: .06em; }
+  .k-sp-lines { display: grid; gap: 2px; margin: 0; padding: clamp(18px, 2.2vw, 26px) clamp(18px, 2.4vw, 28px) 4px; }
+  .k-sp-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-width: 0; min-height: 44px; }
+  .k-sp-line dt { flex: none; min-width: 9ch; color: var(--yellow); }
+  .k-sp-line dd { flex: 1 1 12ch; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+  .k-sp-line a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .4); text-underline-offset: 4px; overflow-wrap: anywhere; min-width: 0; }
+  .k-sp-line a:hover { color: #fff; text-decoration-color: var(--yellow); }
+  .k-sp-term a:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; border-radius: 3px; }
+  .k-sp-today { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .k-sp-today .teia-today-label::after { content: " ·"; }
+  .k-sp-today .teia-today-open { display: inline-flex; align-items: center; gap: 7px; color: var(--yellow); }
+  .k-sp-today .teia-today-open::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 3px color-mix(in oklab, var(--yellow) 30%, transparent); }
+  .k-sp-today .teia-today-open[hidden] { display: none; }
+  .k-sp-hours { padding: 10px clamp(18px, 2.4vw, 28px) 0; }
+  .k-sp-comment { margin: 0 0 4px; color: rgba(255, 255, 255, .78); }
+  .k-sp-hours li { display: flex; flex-wrap: wrap; gap: 0 10px; overflow-wrap: anywhere; }
+  .k-sp-day { color: var(--yellow); }
+  .k-sp-prompt { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px clamp(18px, 2.4vw, 28px) clamp(18px, 2.2vw, 24px); color: var(--yellow); }
+  .k-sp-prompt i { width: 9px; height: 1.1em; background: var(--yellow); opacity: .85; }
+  .k-sp-where {
+    display: flex; gap: 14px; min-width: 0; padding: clamp(18px, 2.2vw, 24px); border-radius: var(--radius-card);
+    background: var(--card); color: var(--body); box-shadow: 0 0 0 1px var(--hairline);
+  }
+  .k-sp-where > svg { flex: none; width: 22px; height: 22px; margin-top: 2px; color: var(--teal); }
+  .k-sp-where-text { min-width: 0; }
+  .k-sp-where p { margin: 0; overflow-wrap: anywhere; }
+  .k-sp-label { color: var(--ink); font-family: var(--font-head); font-weight: 600; font-size: calc(18px * var(--fs-head, 1)); margin-bottom: 4px !important; }
+  .k-sp-map { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; color: var(--teal); font-weight: 600; text-decoration: none; }
+  .k-sp-map::after { content: "→"; }
+  .k-sp-map:hover { text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 900px) {
+    .k-sp-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .k-sp-cta .btn { flex: 1 1 auto; }
+    .k-sp-term { font-size: calc(14.5px * var(--fs-body, 1)); }
+    .k-sp-line dt { min-width: 0; }
+  }
+</style>

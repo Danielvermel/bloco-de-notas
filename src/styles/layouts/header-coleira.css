@@ -1,0 +1,66 @@
+/* Header style "coleira" (src/components/page/Header.astro, one markup): a pet's collar. A
+   warm cream sticky bar (the page colour) closed at the bottom by a collar band in the main
+   colour studded with small accent dots; the initials on a bone-shaped name tag in the
+   accent, hanging a little crooked; links are bold and take a rounded accent underline when
+   hovered; the header button is a pill with a paw. On phones the menu is a cream sheet with
+   a collar band on top. Patinha.
+
+   Pairs: the headings and the main colour on the page colour (CONTRAST_CHECKS); the text on
+   the accent (--ink-on-accent on --yellow); white on the main colour (LOOK_CHECKS). */
+
+.site-header--coleira {
+  position: sticky; top: 0; background: var(--paper);
+  box-shadow: 0 14px 28px -24px rgba(var(--shade-rgb), .55);
+}
+/* the collar band with its studs, along the bottom edge (decoration, takes its own room) */
+.site-header--coleira::after {
+  content: ""; display: block; height: 9px;
+  background-color: var(--teal);
+  background-image: radial-gradient(circle, var(--yellow) 0 2px, transparent 2.6px);
+  background-size: 22px 9px; background-position: 11px 50%; background-repeat: repeat-x;
+}
+.site-header--coleira .site-header-inner { min-height: 74px; }
+/* the bone-shaped tag: four round knuckles and a bar between them */
+.site-header--coleira .brand-mark {
+  width: 60px; height: 38px; border-radius: 0; color: var(--ink-on-accent); font-family: var(--font-head); font-weight: 800;
+  font-size: calc(15px * var(--fs-head, 1)); letter-spacing: .02em; rotate: -6deg;
+  background:
+    radial-gradient(circle at 9px 9px, var(--yellow) 0 8.6px, transparent 9px),
+    radial-gradient(circle at 9px calc(100% - 9px), var(--yellow) 0 8.6px, transparent 9px),
+    radial-gradient(circle at calc(100% - 9px) 9px, var(--yellow) 0 8.6px, transparent 9px),
+    radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), var(--yellow) 0 8.6px, transparent 9px),
+    linear-gradient(var(--yellow), var(--yellow)) center / calc(100% - 14px) 66% no-repeat;
+  filter: drop-shadow(0 3px 0 color-mix(in oklab, var(--yellow) 60%, var(--ink)));
+}
+.site-header--coleira .brand-mark:has(img) { width: 44px; height: 44px; rotate: 0deg; background: transparent; filter: none; border-radius: 50%; }
+.site-header--coleira .brand-mark img { border-radius: 50%; }
+.site-header--coleira .brand-name { font-size: calc(clamp(18px, 1.6vw, 22px) * var(--fs-head, 1)); letter-spacing: -.005em; }
+.site-header--coleira .site-nav-links > li > a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 4px 2px; color: var(--ink); font-weight: 700; text-decoration: none;
+  background-image: linear-gradient(var(--yellow), var(--yellow)); background-repeat: no-repeat; background-position: 50% calc(100% - 7px); background-size: 0 5px;
+  transition: background-size .22s var(--ease-out);
+}
+.site-header--coleira .site-nav-links > li > a:hover,
+.site-header--coleira .site-nav-links > li > a[aria-current="page"] { color: var(--ink); text-decoration: none; background-size: 100% 5px; }
+.site-header--coleira .site-header-cta .btn { min-height: 46px; padding: 10px 20px; gap: 8px; border-radius: 999px; }
+.site-header--coleira .site-header-cta .btn-primary::before {
+  content: ""; width: 17px; height: 17px; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.4'/%3E%3Cellipse cx='5.2' cy='10.2' rx='2.3' ry='2.9'/%3E%3Cellipse cx='9.6' cy='5.6' rx='2.3' ry='2.9'/%3E%3Cellipse cx='14.4' cy='5.6' rx='2.3' ry='2.9'/%3E%3Cellipse cx='18.8' cy='10.2' rx='2.3' ry='2.9'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.4'/%3E%3Cellipse cx='5.2' cy='10.2' rx='2.3' ry='2.9'/%3E%3Cellipse cx='9.6' cy='5.6' rx='2.3' ry='2.9'/%3E%3Cellipse cx='14.4' cy='5.6' rx='2.3' ry='2.9'/%3E%3Cellipse cx='18.8' cy='10.2' rx='2.3' ry='2.9'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.site-header--coleira .site-nav-sub { border-radius: 16px; border-top: 4px solid var(--teal); }
+.site-header--coleira .site-nav-menu summary { border-radius: 999px; border: 2px solid var(--teal); color: var(--ink); }
+.site-header--coleira .site-nav-menu nav {
+  margin-top: 14px; border: 0; border-top: 6px solid var(--teal); border-radius: 0 0 18px 18px; background: var(--paper);
+  box-shadow: 0 24px 44px -24px rgba(var(--shade-rgb), .55), 0 0 0 1px var(--hairline);
+}
+.site-header--coleira .site-nav-menu nav a { font-weight: 700; }
+.site-header--coleira .site-nav-menu nav a:hover { background: var(--card); color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header--coleira .site-nav-links > li > a { transition: none; }
+}
+@media (max-width: 640px) {
+  .site-header--coleira .site-header-inner { min-height: 66px; }
+  .site-header--coleira .brand-mark { width: 52px; height: 34px; font-size: calc(13px * var(--fs-head, 1)); }
+}

@@ -1651,6 +1651,21 @@ content:
                 - { value: manrope, label: Manrope (moderna, arquitetónica) }
                 - { value: baloo, label: Baloo 2 (arredondada, escolar) }
                 - { value: saira, label: Saira (técnica, desportiva) }
+                - { value: bitter, label: Bitter (serifa de laje, de rótulo) }
+                - { value: cinzel, label: Cinzel (maiúsculas romanas, de rótulo de vinho) }
+                - { value: josefin, label: Josefin Sans (geométrica e elegante) }
+                - { value: lexend, label: Lexend (muito legível, prática) }
+                - { value: playfair, label: Playfair Display (serifa de convite) }
+                - { value: garamond, label: EB Garamond (serifa clássica de ementa) }
+                - { value: syne, label: Syne (moderna, de loja de autor) }
+                - { value: quicksand, label: Quicksand (suave e arredondada) }
+                - { value: grandstander, label: Grandstander (divertida, de traço grosso) }
+                - { value: bigshoulders, label: Big Shoulders Display (condensada, de cartaz) }
+                - { value: publicsans, label: Public Sans (cívica, sóbria) }
+                - { value: unbounded, label: Unbounded (larga, de cartaz) }
+                - { value: alegreya, label: Alegreya (serifa caligráfica, do campo) }
+                - { value: spacegrotesk, label: Space Grotesk (técnica, moderna) }
+                - { value: rubik, label: Rubik (robusta, de balcão) }
           - name: corpo
             label: Letra do texto
             type: select

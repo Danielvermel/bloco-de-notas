@@ -1,0 +1,146 @@
+---
+/**
+ * Services, layout "funcionalidades" (Circuito): each service as a feature card, like a
+ * product page. A photo on top when the service has one; else an icon tile picked from the
+ * title and text (security and backups: a shield; cloud, hosting and servers: a cloud;
+ * sites, apps and software: code; support and maintenance: a headset; networks, wifi and
+ * fibre: a network; computers, phones and repairs: a laptop; anything else: a spark), with
+ * the card's number (01, 02…) in a monospaced face beside it. Then the title, the text and
+ * a footer with the price (`rotuloPreco`, "Desde", before it) and a "Pedir proposta" link
+ * that opens WhatsApp with "Olá! Gostaria de pedir uma proposta: <título>." written (no
+ * phone in the profile: no link). A service marked `urgente` gets its label
+ * (`rotuloUrgente`) as a badge with a status light.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import { whatsappHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const wa = String(negocio?.contactos?.whatsapp || negocio?.contactos?.telefone || "").trim();
+const quote = (s) => (wa && filled(s.titulo) ? whatsappHref(wa, `Olá! Gostaria de pedir uma proposta: ${s.titulo.trim()}.`) : null);
+
+const ICONS = {
+  shield: '<path d="M12 2.8l7.6 2.9v5.6c0 4.9-3.2 8.6-7.6 10-4.4-1.4-7.6-5.1-7.6-10V5.7z"/><path d="M8.8 12.1l2.3 2.3 4.2-4.6"/>',
+  cloud: '<path d="M7 18.5h10.2a4.3 4.3 0 0 0 .5-8.6A6 6 0 0 0 6.2 9.4 4.6 4.6 0 0 0 7 18.5z"/>',
+  code: '<path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.4 5.5l-2.8 13"/>',
+  headset: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13" width="4" height="6" rx="1.6"/><rect x="16.5" y="13" width="4" height="6" rx="1.6"/><path d="M18.5 19c0 1.4-1.6 2.3-4.5 2.3"/>',
+  network: '<rect x="9.5" y="3" width="5" height="5" rx="1.2"/><rect x="3" y="16" width="5" height="5" rx="1.2"/><rect x="16" y="16" width="5" height="5" rx="1.2"/><path d="M12 8v4M5.5 16v-2h13v2"/>',
+  laptop: '<rect x="5" y="5" width="14" height="10" rx="1.6"/><path d="M2.8 18.8h18.4"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5"/>',
+};
+const RULES = [
+  ["shield", /segura|backup|c[oó]pia|prote|antiv[ií]rus|rgpd/],
+  ["cloud", /cloud|nuvem|aloja|servidor|hosting|email profissional/],
+  ["code", /\bsites?\b|web|\bapps?\b|aplica|software|desenvolv|loja online|e-?commerce|programa/],
+  ["headset", /suporte|assist[eê]ncia|helpdesk|manuten|avença|remot/],
+  ["network", /\brede|wi-?fi|internet|fibra|router|cablagem/],
+  ["laptop", /computador|port[aá]til|telem[oó]vel|repara|hardware|impressora|equipamento|pc\b/],
+];
+const iconFor = (s) => {
+  const t = `${s.titulo || ""} ${s.texto || ""}`.toLowerCase();
+  return (RULES.find(([, re]) => re.test(t)) || ["spark"])[0];
+};
+const num = (i) => String(i + 1).padStart(2, "0");
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ul class="k-fn-grid" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => {
+        const href = quote(s);
+        return (
+          <li class:list={["k-fn-card", { "has-photo": filled(s.imagem) }]} {...cmsItem(i)}>
+            {filled(s.imagem) && (
+              <img class="k-fn-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
+            )}
+            <div class="k-fn-top">
+              {!filled(s.imagem) && (
+                <span class="k-fn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" set:html={ICONS[iconFor(s)]} />
+                </span>
+              )}
+              <span class="k-fn-num" aria-hidden="true">{num(i)}</span>
+              {showUrgent(s) && <span class="k-fn-badge"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></span>}
+            </div>
+            <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+            {typeof s.texto === "string" && <Opt class="k-fn-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />}
+            {(showPrice(s) || href) && (
+              <div class="k-fn-foot">
+                {showPrice(s) && (
+                  <p class="k-fn-price">
+                    {showFrom && <Opt as="span" class="k-fn-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                    <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+                  </p>
+                )}
+                {href && (
+                  <a class="k-fn-quote" href={href} target="_blank" rel="noopener">Pedir proposta<span class="sr-only"> para {s.titulo}</span></a>
+                )}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-fn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: clamp(14px, 1.6vw, 22px); }
+  .k-fn-card {
+    position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: hidden;
+    padding: clamp(22px, 2.3vw, 28px); background: var(--card); color: var(--body); border-radius: var(--radius-card);
+    box-shadow: 0 0 0 1px var(--hairline); transition: box-shadow .25s var(--ease-out), transform .25s var(--ease-out);
+  }
+  /* a hairline of the main colour that lights up along the top */
+  .k-fn-card::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+    background: linear-gradient(90deg, var(--teal), var(--yellow)); transform: scaleX(.18); transform-origin: left; transition: transform .35s var(--ease-out);
+  }
+  .k-fn-card:is(:hover, :focus-within) { transform: translateY(-3px); box-shadow: 0 0 0 1px color-mix(in oklab, var(--teal) 40%, var(--hairline)), 0 26px 44px -30px rgba(var(--shade-rgb), .55); }
+  .k-fn-card:is(:hover, :focus-within)::before { transform: scaleX(1); }
+  .k-fn-photo {
+    width: calc(100% + 2 * clamp(22px, 2.3vw, 28px)); max-width: none; margin: calc(-1 * clamp(22px, 2.3vw, 28px)) calc(-1 * clamp(22px, 2.3vw, 28px)) 6px;
+    aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 1px solid var(--hairline);
+  }
+  .k-fn-top { display: flex; align-items: center; gap: 12px; min-width: 0; flex-wrap: wrap; }
+  .k-fn-icon {
+    display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: calc(var(--radius) + 4px);
+    background: color-mix(in oklab, var(--teal) 10%, var(--card)); color: var(--teal); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--teal) 22%, transparent);
+  }
+  .k-fn-icon svg { width: 24px; height: 24px; }
+  .k-fn-num { font-family: var(--font-mono, ui-monospace, monospace); font-size: calc(14px * var(--fs-body, 1)); color: var(--body); letter-spacing: .04em; }
+  .k-fn-badge { margin-left: auto; }
+  .k-fn-badge span {
+    display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 9px; border-radius: 999px; background: var(--ink); color: var(--paper);
+    font-weight: 600; font-size: calc(13px * var(--fs-body, 1)); line-height: 1.3; overflow-wrap: anywhere;
+  }
+  .k-fn-badge span::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 3px color-mix(in oklab, var(--yellow) 30%, transparent); }
+  .k-fn-card h3 { margin: 6px 0 0; color: var(--ink); font-size: calc(clamp(19px, 1.6vw, 22px) * var(--fs-head, 1)); line-height: 1.2; overflow-wrap: anywhere; }
+  .k-fn-text { margin: 0; font-size: calc(15px * var(--fs-body, 1)); }
+  .k-fn-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--hairline); }
+  .k-fn-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 0; min-width: 0; }
+  .k-fn-from { font-size: calc(14px * var(--fs-body, 1)); color: var(--body); }
+  .k-fn-price strong { font-family: var(--font-head); color: var(--ink); font-weight: 600; font-size: calc(clamp(19px, 1.6vw, 22px) * var(--fs-head, 1)); letter-spacing: -.02em; overflow-wrap: anywhere; }
+  .k-fn-quote {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: auto; padding: 0 4px; color: var(--teal);
+    font-weight: 600; font-size: calc(15px * var(--fs-body, 1)); text-decoration: none;
+  }
+  .k-fn-quote::after { content: "→"; transition: transform .2s var(--ease-out); }
+  .k-fn-quote:hover { color: var(--teal); text-decoration: underline; text-underline-offset: 4px; }
+  .k-fn-quote:hover::after { transform: translateX(3px); }
+  .k-fn-quote:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    .k-fn-card, .k-fn-card::before, .k-fn-quote::after { transition: none; }
+    .k-fn-card:is(:hover, :focus-within) { transform: none; }
+  }
+</style>

@@ -1,0 +1,70 @@
+---
+/**
+ * Testimonials, layout "livro" (Solar): the house's guest book lying open. One spread of
+ * two pages in the card colour, faintly ruled, with a fine accent gutter down the middle
+ * and a soft shadow at the fold; the entries fill the left page and then the right, each
+ * the guest's words, then the name signed after a dash and the detail ("Quarto do Lagar,
+ * maio") under it, small and spaced, with a short rule between entries. On phones the book
+ * closes to one page. One entry: a single page, centred.
+ * Same fields and keys as Testemunhos.astro: antetitulo?, titulo,
+ * testemunhos[] { texto, nome, detalhe? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsItem, cmsList } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const list = Array.isArray(item.testemunhos) ? item.testemunhos : [];
+const has = (o, k) => typeof o?.[k] === "string";
+---
+
+<section class:list={["section", "k-testemunhos", `k-testemunhos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="center" />
+    <div class:list={["k-lv-book", { "is-single": list.length === 1 }]} {...cmsList(file, at("testemunhos"))}>
+      {list.map((t, i) => (
+        <figure class="k-lv-entry" {...cmsItem(i)}>
+          <blockquote><p {...cms(file, at(`testemunhos.${i}.texto`))}>{t.texto}</p></blockquote>
+          <figcaption>
+            <span class="k-lv-nome" {...cms(file, at(`testemunhos.${i}.nome`))}>{t.nome}</span>
+            {has(t, "detalhe") && <Opt as="span" class="k-lv-detalhe" file={file} path={at(`testemunhos.${i}.detalhe`)} value={t.detalhe} placeholder="Quarto, data ou visita (opcional)" />}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /* Every line of text is one ruled line high (--k-lv-line), so the words sit on the rules. */
+  .k-lv-book {
+    --k-lv-line: calc(32px * var(--fs-body, 1));
+    --k-lv-rule: repeating-linear-gradient(transparent 0 calc(var(--k-lv-line) - 1px), rgba(var(--shade-rgb), .09) calc(var(--k-lv-line) - 1px) var(--k-lv-line));
+    position: relative; max-width: 1040px; margin-inline: auto;
+    column-count: 2; column-gap: clamp(64px, 9vw, 128px); column-fill: balance;
+    padding: calc(var(--k-lv-line) * 2) clamp(26px, 4.4vw, 64px) var(--k-lv-line);
+    background-color: var(--card); color: var(--body);
+    background-image:
+      linear-gradient(90deg, transparent calc(50% - 26px), rgba(var(--shade-rgb), .09) calc(50% - 1px), var(--yellow) calc(50% - 1px) calc(50% + 1px), rgba(var(--shade-rgb), .09) calc(50% + 1px), transparent calc(50% + 26px)),
+      var(--k-lv-rule);
+    box-shadow: 0 0 0 1px var(--hairline), 0 3px 0 4px var(--card), 0 3px 0 5px var(--hairline), 0 40px 70px -50px rgba(var(--shade-rgb), .6);
+  }
+  .k-lv-book::before { content: ""; position: absolute; left: 50%; top: calc(var(--k-lv-line) * .5); width: 8px; height: 8px; translate: -50% 0; rotate: 45deg; background: var(--yellow); }
+  .k-lv-book.is-single { column-count: 1; max-width: 640px; background-image: var(--k-lv-rule); }
+  .k-lv-book.is-single::before { display: none; }
+  .k-lv-entry { break-inside: avoid; margin: 0; padding-bottom: var(--k-lv-line); min-width: 0; }
+  .k-lv-entry blockquote { margin: 0; }
+  .k-lv-entry blockquote p { margin: 0; color: var(--ink); font-size: calc(clamp(16.5px, 1.4vw, 19px) * var(--fs-body, 1)); line-height: var(--k-lv-line); overflow-wrap: anywhere; }
+  .k-lv-entry figcaption { display: grid; justify-items: end; text-align: right; }
+  .k-lv-nome { font-style: italic; color: var(--ink); font-size: calc(18px * var(--fs-body, 1)); line-height: var(--k-lv-line); overflow-wrap: anywhere; }
+  .k-lv-nome::before { content: "— "; }
+  .k-lv-detalhe { color: var(--body); font-size: calc(14px * var(--fs-body, 1)); line-height: var(--k-lv-line); letter-spacing: .12em; text-transform: uppercase; overflow-wrap: anywhere; }
+
+  @media (max-width: 760px) {
+    .k-lv-book { column-count: 1; background-image: var(--k-lv-rule); }
+    .k-lv-book::before { display: none; }
+  }
+  @media (max-width: 520px) {
+    .k-lv-book { padding-inline: 20px; }
+  }
+</style>

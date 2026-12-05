@@ -1,0 +1,146 @@
+---
+/**
+ * Services, layout "checklist" (Zelo): each service as a card saying plainly what it
+ * includes. A photo on top when the service has one; the title; then the text, drawn as a
+ * list of ticks when it reads as a list ("Cozinha, casas de banho, pó e chão": two to six
+ * short items split on commas, semicolons and a last " e "; an opening "Semanal ou
+ * quinzenal:" stays as a lead line), else as a paragraph. The footer: the price (`rotuloPreco`,
+ * "Desde", before it) and a "Pedir orçamento" link that opens WhatsApp with "Olá! Gostaria
+ * de pedir um orçamento: <título>." written (no phone in the profile: no link). A service
+ * marked `urgente` gets its label (`rotuloUrgente`, e.g. "Urgências 24h") as an accent
+ * badge on the card's corner.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }. The text stays one field:
+ * the CMS preview shows it as a paragraph, so it can be edited in place, and the live site
+ * draws the ticks.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import { whatsappHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const wa = String(negocio?.contactos?.whatsapp || negocio?.contactos?.telefone || "").trim();
+const quote = (s) => (wa && filled(s.titulo) ? whatsappHref(wa, `Olá! Gostaria de pedir um orçamento: ${s.titulo.trim()}.`) : null);
+
+// The text as { lead, items } when it is a short list, else null. Only one sentence: a
+// text of several sentences is prose.
+const checklist = (t) => {
+  if (!filled(t)) return null;
+  let text = t.trim().replace(/[.!]$/, "");
+  if (/[.!?]\s/.test(text)) return null;
+  let lead = "";
+  const colon = text.indexOf(":");
+  if (colon > 0 && colon < 50) {
+    lead = text.slice(0, colon).trim();
+    text = text.slice(colon + 1).trim();
+  }
+  const parts = text.split(/\s*[,;]\s*/);
+  const last = parts.pop() ?? "";
+  const split = last.split(/\s+e\s+/);
+  if (split.length === 2) parts.push(split[0], split[1]);
+  else parts.push(last);
+  const items = parts.map((p) => p.trim()).filter(Boolean);
+  if (items.length < 2 || items.length > 6 || items.some((p) => p.length > 60)) return null;
+  return { lead, items: items.map((p) => p.charAt(0).toUpperCase() + p.slice(1)) };
+};
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ul class="k-zc-grid" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => {
+        const href = quote(s);
+        const list = cmsOn ? null : checklist(s.texto);
+        return (
+          <li class:list={["k-zc-card", { "has-photo": filled(s.imagem), "is-urgent": showUrgent(s) }]} {...cmsItem(i)}>
+            {filled(s.imagem) && (
+              <img class="k-zc-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
+            )}
+            {showUrgent(s) && <p class="k-zc-badge"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+            <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+            {list ? (
+              <div class="k-zc-included">
+                {list.lead && <p class="k-zc-lead">{list.lead}</p>}
+                <ul class="k-zc-list">
+                  {list.items.map((x) => (
+                    <li>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" /><path d="M7.6 12.3l2.9 2.9 5.9-6.3" fill="none" stroke="var(--on-teal)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                      <span>{x}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              typeof s.texto === "string" && <Opt class="k-zc-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />
+            )}
+            {(showPrice(s) || href) && (
+              <div class="k-zc-foot">
+                {showPrice(s) && (
+                  <p class="k-zc-price">
+                    {showFrom && <Opt as="span" class="k-zc-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                    <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+                  </p>
+                )}
+                {href && (
+                  <a class="k-zc-quote" href={href} target="_blank" rel="noopener">Pedir orçamento<span class="sr-only"> para {s.titulo}</span></a>
+                )}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-zc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: clamp(14px, 1.8vw, 24px); }
+  .k-zc-card {
+    position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+    padding: clamp(22px, 2.4vw, 28px); background: var(--card); color: var(--body); border-radius: var(--radius-card);
+    border: 1.5px solid var(--hairline); border-top: 5px solid var(--teal);
+    transition: box-shadow .25s var(--ease-out), transform .25s var(--ease-out);
+  }
+  .k-zc-card:is(:hover, :focus-within) { transform: translateY(-3px); box-shadow: 0 24px 44px -30px rgba(var(--shade-rgb), .55); }
+  .k-zc-card.has-photo { border-top-width: 1.5px; }
+  .k-zc-photo {
+    width: calc(100% + 2 * clamp(22px, 2.4vw, 28px)); max-width: none; margin: calc(-1 * clamp(22px, 2.4vw, 28px)) calc(-1 * clamp(22px, 2.4vw, 28px)) 4px;
+    aspect-ratio: 16 / 10; object-fit: cover; border-radius: calc(var(--radius-card) - 2px) calc(var(--radius-card) - 2px) 0 0; border-bottom: 5px solid var(--teal);
+  }
+  .k-zc-badge { margin: 0; }
+  .k-zc-card.has-photo .k-zc-badge { position: absolute; top: 14px; right: 14px; }
+  .k-zc-badge span {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 10px; border-radius: 999px; background: var(--yellow); color: var(--ink-on-accent);
+    font-weight: 700; font-size: calc(13px * var(--fs-body, 1)); letter-spacing: .01em; line-height: 1.3;
+  }
+  .k-zc-badge span::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: currentColor; }
+  .k-zc-card h3 { margin: 2px 0 0; color: var(--ink); font-size: calc(clamp(20px, 1.7vw, 23px) * var(--fs-head, 1)); line-height: 1.2; overflow-wrap: anywhere; }
+  .k-zc-text { margin: 0; font-size: calc(15px * var(--fs-body, 1)); }
+  .k-zc-included { display: grid; gap: 8px; }
+  .k-zc-lead { margin: 0; color: var(--ink); font-weight: 600; font-size: calc(14.5px * var(--fs-body, 1)); }
+  .k-zc-list { display: grid; gap: 7px; }
+  .k-zc-list li { display: flex; align-items: flex-start; gap: 9px; font-size: calc(15px * var(--fs-body, 1)); line-height: 1.4; color: var(--body); }
+  .k-zc-list li span { min-width: 0; overflow-wrap: anywhere; }
+  .k-zc-list svg { flex: none; width: 19px; height: 19px; margin-top: 1px; color: var(--teal); }
+  .k-zc-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: auto; padding-top: 16px; border-top: 1.5px dashed var(--hairline); }
+  .k-zc-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 0; min-width: 0; }
+  .k-zc-from { font-size: calc(13px * var(--fs-body, 1)); color: var(--body); }
+  .k-zc-price strong { font-family: var(--font-head); color: var(--ink); font-weight: 700; font-size: calc(clamp(19px, 1.6vw, 22px) * var(--fs-head, 1)); overflow-wrap: anywhere; }
+  .k-zc-quote {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: auto; padding: 0 16px; border-radius: var(--btn-radius, var(--radius));
+    background: var(--teal); color: var(--on-teal); font-weight: 700; font-size: calc(14.5px * var(--fs-body, 1)); text-decoration: none;
+  }
+  .k-zc-quote::after { content: "→"; transition: transform .2s var(--ease-out); }
+  .k-zc-quote:hover { background: var(--teal-dark); color: var(--on-teal); text-decoration: none; }
+  .k-zc-quote:hover::after { transform: translateX(3px); }
+  .k-zc-quote:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .k-zc-card, .k-zc-quote::after { transition: none; } .k-zc-card:is(:hover, :focus-within) { transform: none; } }
+</style>

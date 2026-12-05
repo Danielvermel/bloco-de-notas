@@ -1,0 +1,82 @@
+/* The Ribalta design's own skin (src/designs/ribalta.js): the whole page dark, like a stage
+   at night, under html[data-template="ribalta"] only, so it is drawn in that design and no
+   other. Built like Pixel's skin (src/styles/designs/pixel.css).
+
+   The page takes the variables of the "escura" section scheme (looks.config.js ESQUEMAS):
+   the background is the main colour's darkest shade (--teal-900), headings white, text the
+   footer-text shade, and the accent (--yellow, the client's "Cor de destaque") stands in
+   for the main colour wherever a layout draws text or a line in it. Every one of those pairs
+   is checked at build (DESIGN_CHECKS, CONTRAST_CHECKS), for this palette and any the client
+   picks. Text on the accent is the client's heading colour (--ink-on-accent), a pair the
+   build checks too ("--ink" on "--yellow").
+
+   The values before the swap are kept on <html> (--rb-*), so the "clara" scheme can bring
+   back the light page (the client's "Fundo") for one section. A soft stage-light glow sits
+   at the top of the page; nothing here moves. */
+
+html[data-template="ribalta"] {
+  --ink-on-accent: var(--ink);
+  --rb-paper: var(--paper);
+  --rb-paper-rgb: var(--paper-rgb);
+  --rb-ink: var(--ink);
+  --rb-body: var(--body);
+  --rb-teal: var(--teal);
+  --rb-shade-rgb: var(--shade-rgb);
+  background-color: var(--teal-900);
+  color-scheme: dark;
+}
+
+html[data-template="ribalta"] body {
+  --paper: var(--teal-900);
+  --paper-rgb: var(--teal-900-rgb);
+  --ink: #fff;
+  --body: var(--footer-text);
+  --teal: var(--yellow); --on-teal: var(--ink-on-accent);
+  --mint: color-mix(in oklab, var(--teal-900), #fff 5%);
+  --card: color-mix(in oklab, var(--teal-900), #fff 7%);
+  --shade-rgb: 255, 255, 255;
+  --hairline: rgba(255, 255, 255, .14);
+  --eyebrow-c: var(--yellow);
+  --hl-c: var(--yellow);
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, .04), 0 24px 48px -28px rgba(0, 0, 0, .9);
+  /* the stage light: a faint warm glow from the top of the page */
+  background-image: radial-gradient(ellipse 70% 520px at 50% -120px, color-mix(in oklab, var(--yellow) 12%, transparent), transparent 70%);
+  background-repeat: no-repeat;
+}
+html[data-template="ribalta"] ::selection { background: var(--yellow); color: var(--ink-on-accent); }
+
+/* Filled with the accent: dark text, not white. */
+html[data-template="ribalta"] :is(.btn-primary, .skip-link, .xs-cta-box, .k-servicos-bento .is-big, .k-numeros--blocos .k-numeros-item:nth-child(4n + 3), .k-porque-nos--cartoes .k-porque-nos-pledge, .k-pr-pledge, .teia-cbar-btn.is-primary) {
+  --ink: var(--ink-on-accent); --body: var(--ink-on-accent); color: var(--ink-on-accent);
+}
+html[data-template="ribalta"] :is(.k-numeros--blocos .k-numeros-item:nth-child(4n + 3) .k-numeros-value, .k-servicos-bento .is-big :is(h3, p)) { color: var(--ink-on-accent); }
+html[data-template="ribalta"] .btn.btn-primary { background: var(--yellow); color: var(--ink-on-accent); }
+html[data-template="ribalta"] .btn.btn-primary:hover { background: var(--yellow-soft); box-shadow: 0 0 26px 2px color-mix(in oklab, var(--yellow) 32%, transparent); }
+html[data-template="ribalta"] :is(.k-encontro-cta, .k-cartaz-cta) .btn.btn-primary { background: var(--teal-900); color: #fff; }
+html[data-template="ribalta"] .btn-outline { border-color: rgba(255, 255, 255, .42); }
+html[data-template="ribalta"] .btn-outline:hover { background: rgba(255, 255, 255, .05); border-color: var(--yellow); color: #fff; }
+
+/* Footer: a shade darker than the page, under a hairline. */
+html[data-template="ribalta"] .site-footer--colunas { background: color-mix(in oklab, var(--teal-900), #000 32%); border-top: 1px solid var(--hairline); }
+
+/* Shared pieces drawn white or in pale tints for light pages. */
+html[data-template="ribalta"] :is(.xs-card, .xs-form, .xs-project, .xs-cred, .xs-reg-box, .xs-partner-inner, .xs-course, .xs-faq-item, .xs-embed-facade, .xs-embed-linkbox, .xs-review, .xs-social-link) { background: var(--card); }
+html[data-template="ribalta"] .xs-field :is(input, select, textarea) { background: var(--teal-900); color: #fff; border-color: rgba(255, 255, 255, .24); }
+html[data-template="ribalta"] .xs-field :is(input, select, textarea):focus { border-color: var(--yellow); outline: 2px solid color-mix(in oklab, var(--yellow) 40%, transparent); outline-offset: 0; }
+html[data-template="ribalta"] .teia-hours-badge { background: color-mix(in oklab, var(--yellow) 14%, var(--teal-900)); color: var(--yellow); }
+html[data-template="ribalta"] .xs-guarantee { background: var(--mint); border: 1px solid var(--hairline); border-left: 3px solid var(--yellow); }
+html[data-template="ribalta"] .k-head--split { border-top-color: rgba(255, 255, 255, .22); }
+
+/* The "clara" scheme brings the light page back for a section; "destaque" (a pale tint of
+   the accent) takes dark text. */
+html[data-template="ribalta"] [data-esquema="clara"] {
+  --paper: var(--rb-paper); --paper-rgb: var(--rb-paper-rgb); --ink: var(--rb-ink); --body: var(--rb-body); --teal: var(--rb-teal); --teal-dark: var(--rb-teal); --on-teal: #fff;
+  --shade-rgb: var(--rb-shade-rgb); --hairline: rgba(var(--rb-shade-rgb), .14); --card: #fff; --mint: var(--rb-paper); --eyebrow-c: var(--rb-teal); --hl-c: var(--rb-teal);
+  color: var(--rb-body);
+}
+html[data-template="ribalta"] [data-esquema="clara"] .btn-primary { background: var(--rb-teal); color: #fff; }
+html[data-template="ribalta"] [data-esquema="clara"] .btn-outline { border-color: rgba(var(--rb-shade-rgb), .35); }
+html[data-template="ribalta"] [data-esquema="destaque"] { --ink: var(--ink-on-accent); --body: var(--ink-on-accent); --teal: var(--ink-on-accent); --on-teal: var(--yellow); --eyebrow-c: var(--ink-on-accent); --hl-c: var(--ink-on-accent); color: var(--ink-on-accent); }
+
+/* Unbounded has no italic: headings and the pledge stay upright rather than slanted by the browser. */
+html[data-template="ribalta"] :is(h1, h2, h3, .k-porque-nos-pledge-text, blockquote) { font-synthesis: none; }

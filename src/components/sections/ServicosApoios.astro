@@ -1,0 +1,117 @@
+---
+/**
+ * Services, layout "apoios" (Partilha): the ways to help or take part ("Ser sócio",
+ * "Voluntariado", "Donativo", "Consignar o IRS"…) as cards, each led by a numbered ribbon
+ * folded over its edge (the second in the accent). A photo on top when the item has one;
+ * the title and the text; the footer: the amount as a quota chip (`rotuloPreco`, e.g.
+ * "Quota", before it: "Quota 12 € / ano") and a "Quero ajudar" link that opens WhatsApp with
+ * "Olá! Gostaria de ajudar: <título>." written (no phone in the profile: no link). An item
+ * marked `urgente` gets its label (`rotuloUrgente`, e.g. "Precisamos já") as an accent badge.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import { whatsappHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const wa = String(negocio?.contactos?.whatsapp || negocio?.contactos?.telefone || "").trim();
+const help = (s) => (wa && filled(s.titulo) ? whatsappHref(wa, `Olá! Gostaria de ajudar: ${s.titulo.trim()}.`) : null);
+const pad = (n) => String(n).padStart(2, "0");
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ul class="k-ap-grid" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => {
+        const href = help(s);
+        return (
+          <li class:list={["k-ap-card", { "has-photo": filled(s.imagem), "is-urgent": showUrgent(s), "is-alt": i % 3 === 1 }]} {...cmsItem(i)}>
+            {filled(s.imagem) && (
+              <img class="k-ap-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
+            )}
+            <div class="k-ap-top">
+              <span class="k-ap-ribbon" aria-hidden="true">{pad(i + 1)}</span>
+              {showUrgent(s) && <p class="k-ap-badge"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+            </div>
+            <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+            {typeof s.texto === "string" && <Opt class="k-ap-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva como ajudar (opcional)" />}
+            {(showPrice(s) || href) && (
+              <div class="k-ap-foot">
+                {showPrice(s) && (
+                  <p class="k-ap-quota">
+                    {showFrom && <Opt as="span" class="k-ap-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="Quota" />}
+                    <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Valor (opcional)" />
+                  </p>
+                )}
+                {href && (
+                  <a class="k-ap-help" href={href} target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-8-4.9-8-10.6A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 8 2.6c0 5.7-8 10.6-8 10.6z" fill="currentColor" /></svg>
+                    Quero ajudar<span class="sr-only">: {s.titulo}</span>
+                  </a>
+                )}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-ap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: clamp(16px, 2vw, 26px); }
+  .k-ap-card {
+    position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    padding: clamp(22px, 2.4vw, 28px); background: var(--card); color: var(--body); border-radius: var(--radius-card);
+    box-shadow: 0 0 0 1px var(--hairline), 0 18px 36px -30px rgba(var(--shade-rgb), .6);
+    transition: box-shadow .25s var(--ease-out), transform .25s var(--ease-out);
+  }
+  .k-ap-card:is(:hover, :focus-within) { transform: translateY(-3px); box-shadow: 0 0 0 1px var(--hairline), 0 26px 46px -28px rgba(var(--shade-rgb), .6); }
+  .k-ap-photo {
+    width: calc(100% + 2 * clamp(22px, 2.4vw, 28px)); max-width: none; margin: calc(-1 * clamp(22px, 2.4vw, 28px)) calc(-1 * clamp(22px, 2.4vw, 28px)) 6px;
+    aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-card) var(--radius-card) 0 0;
+  }
+  .k-ap-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  /* the ribbon: a tab of the main colour folded over the card's left edge */
+  .k-ap-ribbon {
+    position: relative; display: inline-flex; align-items: center; min-height: 34px; margin-left: calc(-1 * clamp(22px, 2.4vw, 28px) - 8px);
+    padding: 0 18px 0 calc(clamp(22px, 2.4vw, 28px) + 8px); background: var(--teal); color: var(--on-teal);
+    font-family: var(--font-head); font-weight: 750; font-size: calc(15px * var(--fs-body, 1)); letter-spacing: .04em;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 8px 100%, 8px calc(100% + 8px), 0 100%);
+    border-radius: 3px 0 0 0;
+  }
+  .k-ap-ribbon::after { content: ""; position: absolute; left: 0; bottom: -8px; width: 8px; height: 8px; background: var(--teal-dark); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+  .k-ap-card.is-alt .k-ap-ribbon { background: var(--yellow); color: var(--ink-on-accent); }
+  .k-ap-badge { margin: 0; }
+  .k-ap-badge span {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 10px; border-radius: 999px; background: var(--yellow); color: var(--ink-on-accent);
+    font-weight: 700; font-size: calc(13px * var(--fs-body, 1)); line-height: 1.3;
+  }
+  .k-ap-badge span::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: currentColor; }
+  .k-ap-card h3 { margin: 6px 0 0; color: var(--ink); font-size: calc(clamp(20px, 1.7vw, 23px) * var(--fs-head, 1)); line-height: 1.2; overflow-wrap: anywhere; }
+  .k-ap-text { margin: 0; font-size: calc(15.5px * var(--fs-body, 1)); line-height: 1.6; }
+  .k-ap-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--hairline); }
+  .k-ap-quota {
+    display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; margin: 0; min-width: 0; padding: 6px 14px; border-radius: 999px;
+    background: var(--mint); color: var(--body); box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+  .k-ap-from { font-size: calc(13.5px * var(--fs-body, 1)); }
+  .k-ap-quota strong { font-family: var(--font-head); color: var(--ink); font-weight: 750; font-size: calc(17px * var(--fs-head, 1)); overflow-wrap: anywhere; }
+  .k-ap-help {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; padding: 0 16px; border-radius: var(--btn-radius, var(--radius));
+    background: var(--teal); color: var(--on-teal); font-weight: 700; font-size: calc(15px * var(--fs-body, 1)); text-decoration: none;
+  }
+  .k-ap-help svg { flex: none; width: 16px; height: 16px; }
+  .k-ap-help:hover { background: var(--teal-dark); color: var(--on-teal); text-decoration: none; }
+  .k-ap-help:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .k-ap-card { transition: none; } .k-ap-card:is(:hover, :focus-within) { transform: none; } }
+</style>

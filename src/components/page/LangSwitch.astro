@@ -1,0 +1,91 @@
+---
+/**
+ * F19 (Idiomas, src/data/idiomas.js): the language switcher, drawn by Header.astro only on a
+ * site with other languages (src/content/idiomas.json). Each choice goes to this page in that
+ * language, or to that language's home page when this page has no version there.
+ *
+ *   where="cta"   in the header's button area: with one other language a link with a globe
+ *                 and its short name ("EN"); with more, a disclosure (<details>, no
+ *                 JavaScript) listing every language, the current one marked
+ *   where="menu"  in the phone menu: the languages as a list under the links
+ *
+ * Every target is at least 44x44 px. Where the header takes its phone layout the button
+ * area may give way ("is-tight", the 520px breakpoint): the phone menu has the list then. A
+ * header without a phone menu (no links) keeps the switcher alone in the button area.
+ *
+ * The styles are inline and once per page, and only on a site with languages, so a site
+ * without them carries none of it (its pages stay byte for byte as they were).
+ */
+import { IDIOMAS, langOf, switchOptions } from "../../data/idiomas-site.js";
+import { languageOf, uiWords } from "../../data/idiomas.js";
+
+const { where = "cta" } = Astro.props;
+const path = Astro.url.pathname;
+const words = uiWords(langOf(path));
+const options = IDIOMAS.length ? switchOptions(path).map((o) => ({ ...o, language: languageOf(o.code) })) : [];
+const current = options.find((o) => o.current) ?? options[0];
+const others = options.filter((o) => !o.current);
+
+// The page's own colours are kept before a header style repaints its bar (a dark header sets
+// --ink to white for its links), so the open list reads like the menu's card.
+const CSS = [
+  "body{--teia-lang-ink:var(--ink);--teia-lang-card:var(--card);--teia-lang-hover:var(--mint)}",
+  ".site-header-cta>.site-lang{margin-inline-end:10px;vertical-align:middle}",
+  ".site-lang{position:relative;display:inline-block;flex:none}",
+  ".site-lang-link,.site-lang-pick>summary{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 10px;border:1.5px solid color-mix(in srgb,currentColor 32%,transparent);border-radius:var(--btn-radius,var(--radius));background:transparent;color:inherit;font-family:var(--font-body);font-weight:700;font-size:calc(14px * var(--fs-body,1));line-height:1;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;white-space:nowrap;cursor:pointer;list-style:none}",
+  ".site-lang-pick>summary::-webkit-details-marker{display:none}",
+  ".site-lang-link:hover,.site-lang-pick>summary:hover,.site-lang-pick[open]>summary{border-color:currentColor;text-decoration:none}",
+  ".site-lang svg{width:18px;height:18px;flex:none}",
+  ".site-lang-caret{width:12px!important;height:12px!important;transition:transform .15s}",
+  ".site-lang-pick[open] .site-lang-caret{transform:rotate(180deg)}",
+  ".site-lang-list{position:absolute;right:0;top:calc(100% + 8px);z-index:70;box-sizing:border-box;min-width:180px;max-width:calc(100vw - 24px);margin:0;padding:8px;list-style:none;background:var(--teia-lang-card);color:var(--teia-lang-ink);border:1px solid var(--hairline);border-radius:var(--radius-card);box-shadow:var(--shadow-card);text-align:start}",
+  ".site-lang-list li{margin:0}",
+  ".site-lang-list a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:var(--radius);color:var(--teia-lang-ink)!important;font-family:var(--font-body);font-weight:600;font-size:calc(15px * var(--fs-body,1));letter-spacing:normal;text-transform:none;text-decoration:none;white-space:nowrap}",
+  ".site-lang-list a:hover{background:var(--teia-lang-hover)}",
+  // In the phone menu the languages look like its other links (each design styles those).
+  ".site-lang-menu a{display:flex!important;align-items:center;gap:10px;min-height:44px;box-sizing:border-box}",
+  ".site-lang-list a[aria-current]::after,.site-lang-menu a[aria-current]::after{content:\"\";width:8px;height:8px;margin-inline-start:auto;border-radius:50%;background:currentColor}",
+  ".site-lang-menu{display:block;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--hairline)}",
+  ".site-lang-menu ul{display:block;margin:0;padding:0;list-style:none}",
+  ".site-lang-menu-title{display:block;padding:4px 12px;opacity:.72;font-family:var(--font-body);font-weight:700;font-size:calc(12.5px * var(--fs-body,1));letter-spacing:.08em;text-transform:uppercase}",
+  // Where the header has no phone menu (no links), the switcher stays when the buttons go.
+  ".site-header.has-langs.is-tight:not(:has(.site-nav-menu)) .site-header-cta{display:block!important;margin-left:auto}",
+  ".site-header.has-langs.is-tight:not(:has(.site-nav-menu)) .site-header-cta>:not(.site-lang){display:none!important}",
+  ".site-header.has-langs.is-tight:not(:has(.site-nav-menu)) .site-header-cta>.site-lang{margin:0}",
+  // "centrado" has no button area: the switcher alone, beside the menu.
+  ".site-header--centrado.has-langs .site-header-cta{display:block}",
+  ".site-header--centrado.has-langs .site-header-cta>:not(.site-lang){display:none}",
+  ".site-header--centrado.has-langs .site-header-cta>.site-lang{margin:0}",
+  ".site-header--centrado.has-langs.is-compact:has(.site-nav-menu) .site-header-cta{display:none}",
+  "@media (max-width:900px){.site-header--centrado.has-langs:has(.site-nav-menu) .site-header-cta{display:none}}",
+  "@media (max-width:520px){.site-header.has-langs:not(:has(.site-nav-menu)) .site-header-cta{display:block;margin-left:auto}.site-header.has-langs:not(:has(.site-nav-menu)) .site-header-cta>:not(.site-lang){display:none}.site-header.has-langs:not(:has(.site-nav-menu)) .site-header-cta>.site-lang{margin:0}}",
+].join("");
+const locals = Astro.locals as Record<string, unknown>;
+const css = options.length && !locals.teiaLangCss ? CSS : "";
+if (css) locals.teiaLangCss = true;
+
+const globe = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const caret = '<svg class="site-lang-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+---
+
+{css && <style is:inline set:html={css} />}
+{options.length > 1 && where === "cta" && (others.length === 1 ? (
+  <a class="site-lang site-lang-link" href={others[0].href} hreflang={others[0].language.hreflang} lang={others[0].language.hreflang} aria-label={others[0].language.nome} title={others[0].language.nome}>
+    <Fragment set:html={globe} /><span aria-hidden="true">{others[0].language.short}</span>
+  </a>
+) : (
+  <details class="site-lang site-lang-pick">
+    <summary aria-label={`${words.language}: ${current.language.nome}`} title={words.language}><Fragment set:html={globe} /><span aria-hidden="true">{current.language.short}</span><Fragment set:html={caret} /></summary>
+    <ul class="site-lang-list">
+      {options.map((o) => <li><a href={o.href} hreflang={o.language.hreflang} lang={o.language.hreflang} aria-current={o.current ? "true" : undefined}>{o.language.nome}</a></li>)}
+    </ul>
+  </details>
+))}
+{options.length > 1 && where === "menu" && (
+  <div class="site-lang-menu" role="group" aria-label={words.languages}>
+    <span class="site-lang-menu-title" aria-hidden="true">{words.languages}</span>
+    <ul>
+      {options.map((o) => <li><a href={o.href} hreflang={o.language.hreflang} lang={o.language.hreflang} aria-current={o.current ? "true" : undefined}>{o.language.nome}</a></li>)}
+    </ul>
+  </div>
+)}

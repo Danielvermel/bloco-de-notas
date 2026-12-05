@@ -1,0 +1,49 @@
+/* Header style "brisa" (src/components/page/Header.astro, one markup): an airy sticky bar in
+   the page colour, closed by a fine horizon line that fades at both ends; the initials in a
+   circle of the main colour inside two soft rings, like a breath held; menu links in a calm
+   weight, marked by a small dot under them when hovered or current; the header button as a
+   pill. On phones the menu opens as a rounded card. Sopro.
+
+   Pairs: the headings on the page colour and white on the main colour (checked by the site's
+   CONTRAST_CHECKS and LOOK_CHECKS). */
+
+.site-header--brisa { position: sticky; top: 0; background: var(--paper); }
+.site-header--brisa::after {
+  content: ""; display: block; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hairline) 15%, var(--hairline) 85%, transparent);
+}
+.site-header--brisa .site-header-inner { min-height: 76px; }
+.site-header--brisa .brand-mark {
+  border-radius: 50%; background: var(--teal); color: var(--on-teal); font-family: var(--font-head); font-weight: 600; letter-spacing: .02em;
+  box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px color-mix(in oklab, var(--teal) 30%, transparent), 0 0 0 9px var(--paper), 0 0 0 10px color-mix(in oklab, var(--teal) 14%, transparent);
+  margin-inline: 10px 4px;
+}
+.site-header--brisa .brand-mark:has(img) { background: transparent; box-shadow: none; margin-inline: 0; }
+.site-header--brisa .brand-name { font-family: var(--font-head); font-weight: 600; letter-spacing: .01em; font-size: calc(clamp(17px, 1.5vw, 20px) * var(--fs-head, 1)); }
+.site-header--brisa .site-nav-links { gap: clamp(2px, .8vw, 12px); }
+.site-header--brisa .site-nav-links > li > a {
+  position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 6px 10px; color: var(--ink);
+  font-weight: 500; text-decoration: none; border-radius: 999px;
+}
+.site-header--brisa .site-nav-links > li > a::after {
+  content: ""; position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%;
+  background: var(--teal); opacity: 0; transform: scale(.4); transition: opacity .3s var(--ease-out), transform .3s var(--ease-out);
+}
+.site-header--brisa .site-nav-links > li > a:hover,
+.site-header--brisa .site-nav-links > li > a[aria-current="page"] { color: var(--ink); text-decoration: none; }
+.site-header--brisa .site-nav-links > li > a:hover::after,
+.site-header--brisa .site-nav-links > li > a[aria-current="page"]::after { opacity: 1; transform: none; }
+.site-header--brisa .site-nav-links a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.site-header--brisa .site-header-cta .btn { min-height: 48px; padding: 11px 22px; border-radius: 999px; }
+.site-header--brisa .site-nav-menu summary { border-radius: 999px; border-color: var(--hairline); }
+.site-header--brisa .site-nav-menu nav { border-radius: 24px; margin-top: 12px; box-shadow: 0 0 0 1px var(--hairline), 0 24px 48px -28px rgba(var(--shade-rgb), .5); }
+.site-header--brisa .site-nav-menu nav a { border-radius: 14px; }
+.site-header--brisa .site-nav-menu nav a:hover { background: var(--mint); color: var(--ink); }
+.site-header--brisa .site-nav-sub { border-radius: 18px; }
+@media (prefers-reduced-motion: reduce) {
+  .site-header--brisa .site-nav-links > li > a::after { transition: none; }
+}
+@media (max-width: 640px) {
+  .site-header--brisa .site-header-inner { min-height: 66px; }
+  .site-header--brisa .brand-mark { margin-inline: 8px 2px; }
+}

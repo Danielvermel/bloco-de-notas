@@ -1,0 +1,141 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "esplanada" (Bica): the till slip. On the
+ * left the heading, the text, the buttons (order, call, WhatsApp) and the phone set large
+ * under a "Encomendas" label. On the right a paper receipt with a torn, zig-zag bottom edge:
+ * the business's name between rows of stars, the opening hours as receipt lines with dotted
+ * leaders ("Segunda a Sexta ........ 08:00–19:00", closed days as "Encerrado"), then, under
+ * a dashed rule, where to find the café (place, street, postcode and town, "Como chegar")
+ * and the other details (email, social links). A business with no public address shows its
+ * service areas there instead (ContactDetails).
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The
+ * address, hours, phone and email are the business profile's (negocio.json,
+ * SITE-CONTRACT 2c), edited in "O meu negócio".
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import ContactDetails from "../ContactDetails.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+import { hoursRows, mapsHref, publicAddress } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const s = (v) => String(v || "").trim();
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const place = s(addr?.nome);
+const street = s(addr?.rua);
+const town = [s(addr?.codigoPostal), s(addr?.localidade)].filter(Boolean).join(" ");
+const href = mapsHref(addr);
+const phone = s(negocio?.contactos?.telefone);
+const nome = s(negocio?.identidade?.nome);
+const rows = hoursRows((negocio?.horarios || [])[0]);
+const notas = s((negocio?.horarios || [])[0]?.notas);
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-ep-grid">
+    <div class="k-ep-copy">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="btn-row k-ep-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+      {phone && contact.phoneHref && (
+        <p class="k-ep-phone" {...cmsProfile("contactos.telefone")}>
+          <span>Encomendas</span>
+          <a href={contact.phoneHref}>{phone}</a>
+        </p>
+      )}
+    </div>
+    <div class="k-ep-slip-wrap">
+      <div class="k-ep-slip">
+        {nome && <p class="k-ep-name" {...cmsProfile("identidade.nome")}>{nome}</p>}
+        {rows.length > 0 && (
+          <div class="k-ep-hours" {...cmsProfile("horarios.0")}>
+            <p class="k-ep-label">Horário</p>
+            <dl>
+              {rows.map((r) => (
+                <div class:list={{ "is-closed": !r.times }}><dt>{r.label}</dt><dd>{r.times || "Encerrado"}</dd></div>
+              ))}
+            </dl>
+            {notas && <p class="k-ep-note">{notas}</p>}
+          </div>
+        )}
+        {addr && (
+          <div class="k-ep-where" {...cmsProfile(`moradas.${addrIndex}`)}>
+            <p class="k-ep-label">Onde estamos</p>
+            {place && <p class="k-ep-place">{place}</p>}
+            {street && <p>{street}</p>}
+            {town && <p>{town}</p>}
+            {href && <a class="k-ep-map" href={href} target="_blank" rel="noopener">Como chegar</a>}
+          </div>
+        )}
+        <ContactDetails negocio={negocio} hours={false} class="k-ep-dl" />
+        <p class="k-ep-thanks" aria-hidden="true">Obrigado e volte sempre</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-ep-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .k-ep-copy { min-width: 0; }
+  .k-ep-copy .section-head { margin-bottom: 0; }
+  .k-ep-cta { margin-top: clamp(24px, 3vw, 34px); }
+  .k-ep-phone { display: grid; gap: 2px; margin: clamp(26px, 3vw, 40px) 0 0; }
+  .k-ep-phone span { font-size: calc(13px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--body); }
+  .k-ep-phone a {
+    justify-self: start; display: inline-flex; align-items: center; min-height: 48px; color: var(--ink); font-family: var(--font-head); font-weight: 800;
+    font-size: calc(clamp(28px, 3.2vw, 42px) * var(--fs-head, 1)); line-height: 1.15; text-decoration: none; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+    background-image: linear-gradient(var(--yellow), var(--yellow)); background-repeat: no-repeat; background-size: 100% .22em; background-position: 0 88%;
+  }
+  .k-ep-phone a:hover { color: var(--teal); }
+
+  .k-ep-slip-wrap { min-width: 0; padding-bottom: 14px; filter: drop-shadow(0 18px 22px rgba(var(--shade-rgb), .18)) drop-shadow(0 0 1px rgba(var(--shade-rgb), .35)); rotate: 1.2deg; }
+  .k-ep-slip {
+    position: relative; display: grid; gap: 20px; padding: clamp(26px, 3vw, 36px) clamp(22px, 2.6vw, 32px) clamp(22px, 2.6vw, 30px);
+    background: var(--card); color: var(--body); font-size: calc(15px * var(--fs-body, 1));
+  }
+  /* the torn bottom edge */
+  .k-ep-slip::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px;
+    background: linear-gradient(-45deg, transparent 8px, var(--card) 8.5px) 0 0 / 16px 12px repeat-x, linear-gradient(45deg, transparent 8px, var(--card) 8.5px) 0 0 / 16px 12px repeat-x;
+  }
+  .k-ep-name {
+    margin: 0; padding-bottom: 14px; border-bottom: 2px dashed var(--hairline); text-align: center; color: var(--ink);
+    font-family: var(--font-head); font-weight: 800; font-size: calc(clamp(19px, 1.7vw, 22px) * var(--fs-head, 1)); letter-spacing: .04em; text-transform: uppercase; overflow-wrap: anywhere;
+  }
+  .k-ep-name::before, .k-ep-name::after { content: "★"; display: inline-block; margin-inline: .5em; color: var(--teal); font-size: .7em; vertical-align: .15em; }
+  .k-ep-label { margin: 0 0 8px; font-size: calc(13px * var(--fs-body, 1)); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); }
+  .k-ep-hours dl { display: grid; gap: 6px; margin: 0; }
+  .k-ep-hours dl div { display: flex; align-items: baseline; gap: 8px; }
+  .k-ep-hours dt { color: var(--body); min-width: 0; }
+  .k-ep-hours dt::after { content: none; }
+  .k-ep-hours dl div::after { content: ""; order: 1; flex: 1 1 16px; min-width: 16px; border-bottom: 2px dotted color-mix(in oklab, var(--body) 45%, transparent); translate: 0 -4px; }
+  .k-ep-hours dd { order: 2; margin: 0; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+  .k-ep-hours .is-closed dd { font-style: italic; font-weight: 600; }
+  .k-ep-note { margin: 10px 0 0; font-size: calc(14px * var(--fs-body, 1)); }
+  .k-ep-where { padding-top: 18px; border-top: 2px dashed var(--hairline); }
+  .k-ep-where p { margin: 0; }
+  .k-ep-place { color: var(--ink); font-weight: 700; }
+  .k-ep-map {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; padding: 0 16px; border-radius: 999px;
+    background: var(--yellow); color: var(--ink-on-accent); font-weight: 700; text-decoration: none;
+  }
+  .k-ep-map::after { content: "→"; }
+  .k-ep-map:hover { background: var(--teal); color: var(--on-teal); text-decoration: none; }
+  .k-contactos--esplanada .k-ep-dl { gap: 12px 24px; padding-top: 18px; border-top: 2px dashed var(--hairline); }
+  .k-ep-slip:has(.k-ep-where) .k-ep-dl .is-address { display: none; }
+  .k-contactos--esplanada .k-ep-dl a[href] { color: var(--teal); font-weight: 600; }
+  [data-esquema="escura"] .k-contactos--esplanada .k-ep-dl a[href], [data-esquema="escura"] .k-ep-label, [data-esquema="escura"] .k-ep-name::before, [data-esquema="escura"] .k-ep-name::after { color: var(--yellow); }
+  .k-ep-thanks { margin: 0; text-align: center; font-size: calc(14px * var(--fs-body, 1)); letter-spacing: .1em; text-transform: uppercase; color: var(--body); }
+
+  @media (max-width: 900px) {
+    .k-ep-grid { grid-template-columns: minmax(0, 1fr); }
+    .k-ep-slip-wrap { max-width: 480px; rotate: 0deg; }
+  }
+  @media (max-width: 520px) {
+    .k-ep-cta .btn { flex: 1 1 auto; }
+  }
+</style>

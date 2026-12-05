@@ -1,0 +1,117 @@
+---
+/**
+ * Hero (kind "hero"), layout "cloche" (Mesa): the dish on a dark stage. The whole section is
+ * the darkest shade of the main colour (var(--teal-900)) with a soft spotlight falling on
+ * the photo, which is cut round like a plate inside a fine accent ring, as if the cloche had
+ * just been lifted. Beside it the eyebrow, the title with its highlighted words, the text
+ * and the buttons, in white and the accent (as the dark section scheme draws them). The
+ * labels (chips) are the evening's moments: a narrow menu card in the card colour resting on
+ * the plate's lower edge, each label on its own line under a Roman numeral, between short
+ * rules. On phones the copy comes first and the plate, with its card, under it.
+ * Same fields and keys as Hero.astro: antetitulo?, titulo, destaque?, texto?, chips[]
+ * { texto }, botoes, imagem, alt.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const showMark = destaque || (cmsOn && has("destaque"));
+const showChips = chips.length > 0 || cmsOn;
+const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, "k-clo", { "k-first": first, "has-menu": showChips }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-clo-grid">
+    <div class="k-clo-copy">
+      {has("antetitulo") && <Opt as="span" class="eyebrow k-rise" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" />}
+      <h1 class="k-hero-title k-rise" id={`${id}-titulo`}>
+        {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+        {showMark && " "}
+        {showMark && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+      </h1>
+      {has("texto") && <Opt class="lede k-clo-text k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+      <div class="btn-row k-clo-cta k-rise">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+      </div>
+    </div>
+    <div class="k-clo-stage">
+      <figure class="k-clo-plate">
+        <img src={item.imagem} alt={item.alt || ""} width="720" height="720" fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
+      </figure>
+      {showChips && (
+        <div class="k-clo-menu">
+          <span class="k-clo-orn" aria-hidden="true"></span>
+          <ol class="k-clo-list" {...cmsList(file, at("chips"))}>
+            {chips.map((c, i) => (
+              <li {...cmsItem(i)}>
+                <span class="k-clo-num" aria-hidden="true">{ROMAN[i] ?? i + 1}</span>
+                <span class="k-clo-chip" {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span>
+              </li>
+            ))}
+          </ol>
+          <span class="k-clo-orn" aria-hidden="true"></span>
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-clo {
+    position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(56px, 8vw, 120px) clamp(64px, 8vw, 128px);
+    background-color: var(--teal-900);
+    background-image: radial-gradient(circle at 74% 44%, color-mix(in oklab, var(--teal-900), #fff 13%) 0, color-mix(in oklab, var(--teal-900), #fff 5%) 26%, var(--teal-900) 58%);
+  }
+  /* The copy is drawn as the dark scheme draws a section: white headings, the accent for the
+     main colour. */
+  .k-clo-copy {
+    --ink: #FFFFFF; --body: var(--footer-text); --eyebrow-c: var(--yellow); --hairline: rgba(255, 255, 255, .18);
+    --teal: var(--yellow); --teal-dark: var(--yellow-soft); --on-teal: var(--ink-on-accent);
+    --hl-c: var(--yellow); --hl-size: .08em; --hl-pos: 100%; --hl-from: 92%;
+    min-width: 0; color: var(--body);
+  }
+  .k-clo-copy .btn-outline { border-color: rgba(255, 255, 255, .45); color: #FFFFFF; }
+  .k-clo-copy .btn-outline:hover { border-color: var(--yellow); color: var(--yellow); background: transparent; }
+  .k-clo-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: clamp(36px, 6vw, 96px); }
+  .k-clo .k-hero-title { margin: .25em 0 .4em; color: var(--ink); max-width: 15ch; overflow-wrap: anywhere; hyphens: manual; }
+  .k-clo-text { max-width: 46ch; margin: 0; color: var(--body); }
+  .k-clo-cta { margin-top: clamp(26px, 3vw, 38px); }
+  .k-clo-cta .btn { min-height: 50px; padding-inline: 26px; }
+
+  .k-clo-stage { position: relative; min-width: 0; display: grid; justify-items: center; }
+  .k-clo-plate {
+    position: relative; width: min(100%, 520px); aspect-ratio: 1; margin: 0; border-radius: 50%;
+    box-shadow: 0 0 0 clamp(10px, 1.4vw, 16px) color-mix(in oklab, var(--teal-900), #fff 8%), 0 0 0 calc(clamp(10px, 1.4vw, 16px) + 1px) var(--yellow), 0 50px 90px -30px rgba(0, 0, 0, .75);
+  }
+  .k-clo-plate img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .k-clo-menu {
+    position: relative; z-index: 1; width: min(88%, 300px); margin-top: -64px; justify-self: start; margin-left: clamp(0px, 2vw, 24px);
+    padding: 22px 26px; background: var(--card); color: var(--body); text-align: center;
+    border: 1px solid var(--yellow); outline: 1px solid var(--yellow); outline-offset: -7px;
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .7);
+  }
+  .k-clo-orn { display: block; width: 72px; height: 9px; margin-inline: auto; background: linear-gradient(var(--yellow), var(--yellow)) left 50% / 28px 1px no-repeat, linear-gradient(var(--yellow), var(--yellow)) right 50% / 28px 1px no-repeat, radial-gradient(circle, var(--yellow) 3px, transparent 3.5px) center / 9px 9px no-repeat; }
+  .k-clo-list { display: grid; gap: 12px; margin: 14px 0; padding: 0; list-style: none; }
+  .k-clo-list li { display: grid; gap: 2px; min-width: 0; }
+  .k-clo-num { color: var(--teal); font-family: var(--font-head); font-size: calc(14px * var(--fs-body, 1)); letter-spacing: .14em; }
+  .k-clo-chip { color: var(--ink); font-family: var(--font-head); font-size: calc(clamp(17px, 1.4vw, 19px) * var(--fs-head, 1)); line-height: 1.25; overflow-wrap: anywhere; }
+  .k-clo:not(.has-menu) .k-clo-plate { margin-block: 12px; }
+
+  @media (max-width: 900px) {
+    .k-clo { background-image: radial-gradient(circle at 50% 74%, color-mix(in oklab, var(--teal-900), #fff 12%) 0, var(--teal-900) 62%); }
+    .k-clo-grid { grid-template-columns: minmax(0, 1fr); }
+    .k-clo-plate { width: min(86%, 440px); }
+    .k-clo-menu { justify-self: center; margin-left: 0; margin-top: -48px; }
+  }
+  @media (max-width: 520px) {
+    .k-clo { padding-block: 44px 56px; }
+    .k-clo .k-hero-title { font-size: calc(clamp(34px, 10vw, 46px) * var(--fs-head, 1)); }
+    .k-clo-cta .btn { flex: 1 1 auto; }
+    .k-clo-plate { width: min(82%, 340px); }
+    .k-clo-menu { width: min(92%, 300px); padding: 20px 20px; }
+  }
+</style>

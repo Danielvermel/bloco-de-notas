@@ -1,0 +1,142 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "embarque" (Rumo): where to meet before
+ * setting out, as a harbour's departures board. On the left the heading, the text and the
+ * buttons. On the right a dark board headed "Partidas" (with a small compass) whose rows read
+ * like the board's lines, a label then its value: the meeting point ("Ponto de encontro", the
+ * public address with a "Como chegar" link), the phone (a call link, set large), WhatsApp
+ * and email. Under it a card with the opening hours ("Aberto agora", closures). Without a
+ * phone, address or email the board is left out; without hours, the card.
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The address,
+ * phone, WhatsApp, email and hours are the business profile's (SITE-CONTRACT 2c), edited in
+ * "O meu negócio".
+ *
+ * The board is the main colour's darkest shade (--teal-900) with white and the accent on it
+ * (DESIGN_CHECKS: white and --yellow on --teal-900); inside a dark section it turns a shade
+ * lighter so it still reads as a board.
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import Hours from "../Hours.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+import { hoursRows, mapsHref, publicAddress } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const s = (v) => String(v || "").trim();
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const street = s(addr?.rua);
+const town = [s(addr?.codigoPostal), s(addr?.localidade)].filter(Boolean).join(" ");
+const href = mapsHref(addr);
+const phone = s(negocio?.contactos?.telefone);
+const wa = s(negocio?.contactos?.whatsapp);
+const email = s(negocio?.contactos?.email);
+const showCall = phone && contact.phoneHref && contact.phoneHref !== "tel:";
+const showWa = (wa || phone) && contact.whatsapp !== "https://wa.me/";
+const board = addr || showCall || showWa || email;
+const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class:list={["container", "k-re-grid", { "is-single": !board && !withHours }]}>
+    <div class="k-re-main">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="btn-row k-re-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+    </div>
+    {(board || withHours) && (
+      <div class="k-re-side">
+        {board && (
+          <div class="k-re-board">
+            <p class="k-re-board-head">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M12 4.5l2.2 7.5L12 19.5 9.8 12z" fill="currentColor" /></svg>
+              <span>Partidas</span>
+            </p>
+            <dl class="k-re-rows">
+              {addr && (
+                <div class="k-re-row" {...cmsProfile(`moradas.${addrIndex}`)}>
+                  <dt>{s(addr?.nome) || "Ponto de encontro"}</dt>
+                  <dd>
+                    {street && <span class="k-re-line">{street}</span>}
+                    {town && <span class="k-re-line">{town}</span>}
+                    {href && <a class="k-re-map" href={href} target="_blank" rel="noopener">Como chegar</a>}
+                  </dd>
+                </div>
+              )}
+              {showCall && (
+                <div class="k-re-row">
+                  <dt>Telefone</dt>
+                  <dd><a class="k-re-phone" href={contact.phoneHref} {...cmsProfile("contactos.telefone")}>{contact.phoneSpoken || phone}</a></dd>
+                </div>
+              )}
+              {showWa && (
+                <div class="k-re-row">
+                  <dt>WhatsApp</dt>
+                  <dd><a class="k-re-link" href={contact.whatsapp} target="_blank" rel="noopener" {...cmsProfile(wa ? "contactos.whatsapp" : "contactos.telefone")}>Enviar mensagem</a></dd>
+                </div>
+              )}
+              {email && (
+                <div class="k-re-row">
+                  <dt>Email</dt>
+                  <dd><a class="k-re-link" href={`mailto:${email}`} {...cmsProfile("contactos.email")}>{email}</a></dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        )}
+        {withHours && (
+          <div class="k-re-card">
+            <Hours negocio={negocio} title="Horário" badge />
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  .k-re-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4.4vw, 64px); align-items: start; }
+  .k-re-grid.is-single { grid-template-columns: minmax(0, 1fr); }
+  .k-re-main { min-width: 0; }
+  .k-re-main .section-head { margin-bottom: 0; }
+  .k-re-cta { margin-top: clamp(22px, 2.8vw, 32px); }
+  .k-re-side { display: grid; gap: clamp(14px, 1.8vw, 20px); min-width: 0; }
+  .k-re-board {
+    min-width: 0; padding: clamp(20px, 2.6vw, 30px); border-radius: var(--radius-card);
+    background: var(--teal-900); color: #fff; box-shadow: 0 30px 60px -40px rgba(0, 0, 0, .7);
+  }
+  [data-esquema="escura"] .k-re-board { background: color-mix(in oklab, var(--teal-900), #fff 9%); }
+  .k-re-board-head {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding-bottom: 12px; border-bottom: 2px solid var(--yellow);
+    color: var(--yellow); font-family: var(--font-head); font-weight: 800; font-size: calc(26px * var(--fs-head, 1)); letter-spacing: .06em; text-transform: uppercase; line-height: 1;
+  }
+  .k-re-board-head svg { flex: none; width: 24px; height: 24px; }
+  .k-re-rows { display: grid; margin: 0; }
+  .k-re-row { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr); gap: 6px 18px; padding-block: 12px; border-bottom: 1px dashed rgba(255, 255, 255, .22); }
+  .k-re-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .k-re-row dt { padding-top: 3px; color: var(--yellow); font-size: calc(14px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; overflow-wrap: anywhere; }
+  .k-re-row dd { display: grid; justify-items: start; margin: 0; min-width: 0; color: #fff; overflow-wrap: anywhere; }
+  .k-re-line { display: block; }
+  .k-re-board a { color: #fff; }
+  .k-re-phone {
+    display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-head); font-weight: 800;
+    font-size: calc(clamp(28px, 3vw, 38px) * var(--fs-head, 1)); line-height: 1; letter-spacing: .02em; font-variant-numeric: tabular-nums; text-decoration: none;
+  }
+  .k-re-link, .k-re-map { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--yellow); }
+  .k-re-map::after { content: "→"; margin-left: 6px; text-decoration: none; }
+  .k-re-phone:hover, .k-re-link:hover, .k-re-map:hover { color: var(--yellow); }
+  .k-re-board :focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+  .k-re-card { min-width: 0; padding: clamp(20px, 2.4vw, 28px); border-radius: var(--radius-card); background: var(--card); color: var(--body); border: 1.5px solid var(--hairline); }
+  .k-re-card .teia-hours-title { font-size: calc(22px * var(--fs-head, 1)); }
+  .k-re-card .teia-hours-table { max-width: none; }
+  @media (max-width: 900px) {
+    .k-re-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 420px) {
+    .k-re-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .k-re-cta .btn { flex: 1 1 auto; }
+  }
+</style>

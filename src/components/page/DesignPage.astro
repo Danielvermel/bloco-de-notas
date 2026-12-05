@@ -10,11 +10,16 @@
  * /#id), required (by default `home`: whether kinds marked `required` are, so the client's
  * own pages may drop the contacts). Content in the slot follows the sections (a blog post's
  * article).
+ *
+ * F19 (Idiomas): a page in another language passes its translated sections and `fileOf`
+ * (section id -> the file its text tags point to: the translated copy, or the original for
+ * a section the copy does not have yet). The section list itself (data-cms-sections) stays
+ * the original's: the order and the sections are the same in every language.
  */
 import Header from "./Header.astro";
 import Footer from "./Footer.astro";
 import Section from "./Section.astro";
-import { cmsOn } from "../../data/cms.js";
+import { cmsOn, sourceFileOf } from "../../data/cms.js";
 import { PAGE_PATH, pageProblems, pageSections } from "../../data/page.js";
 import "../../styles/base.css";
 import "../../styles/page.css";
@@ -30,6 +35,7 @@ import "../../styles/layouts/header-pousada.css";
 import "../../styles/layouts/numeros-metricas.css";
 import "../../styles/layouts/header-indice.css";
 import "../../styles/designs/pixel.css";
+import "../../styles/designs/ribalta.css";
 import "../../styles/layouts/numeros-ondulacao.css";
 import "../../styles/layouts/header-legenda.css";
 import "../../styles/layouts/fornada-formas.css";
@@ -49,8 +55,23 @@ import "../../styles/layouts/numeros-odometro.css";
 import "../../styles/layouts/header-lapis.css";
 import "../../styles/layouts/numeros-regua.css";
 import "../../styles/layouts/header-clinica.css";
+import "../../styles/layouts/header-chavena.css";
+import "../../styles/layouts/header-brasao.css";
+import "../../styles/layouts/header-petala.css";
+import "../../styles/layouts/header-selo.css";
+import "../../styles/layouts/header-serpentina.css";
+import "../../styles/layouts/header-toalha.css";
+import "../../styles/layouts/header-etiqueta.css";
+import "../../styles/layouts/header-brisa.css";
+import "../../styles/layouts/header-coleira.css";
+import "../../styles/layouts/header-bussola.css";
+import "../../styles/layouts/header-laco.css";
+import "../../styles/layouts/header-holofote.css";
+import "../../styles/layouts/header-cesto.css";
+import "../../styles/layouts/header-terminal.css";
+import "../../styles/layouts/header-senha.css";
 
-const { design, file, seccoes = [], menuFrom = seccoes, home = true, required = home } = Astro.props;
+const { design, file, seccoes = [], menuFrom = seccoes, home = true, required = home, fileOf } = Astro.props;
 const sections = pageSections(seccoes, { preview: cmsOn });
 const menu = menuFrom === seccoes ? sections : pageSections(menuFrom);
 // Like a broken button destination: a warning in the build log, once per page, never a
@@ -63,8 +84,8 @@ if (file && !locals.teiaPageChecked) {
 ---
 
 <Header design={design} sections={menu} home={home} />
-<main id="conteudo" {...(cmsOn && file ? { "data-cms-sections": `${file}#${PAGE_PATH}` } : {})}>
-  {sections.map((s, i) => <Section item={s.item} kind={s.kind} design={design} file={file} first={i === 0} sections={sections} required={required} />)}
+<main id="conteudo" {...(cmsOn && file ? { "data-cms-sections": `${sourceFileOf(file)}#${PAGE_PATH}` } : {})}>
+  {sections.map((s, i) => <Section item={s.item} kind={s.kind} design={design} file={fileOf ? fileOf(s.id) : file} first={i === 0} sections={sections} required={required} />)}
   <slot />
 </main>
 <Footer design={design} />

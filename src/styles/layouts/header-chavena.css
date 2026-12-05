@@ -1,0 +1,57 @@
+/* Header style "chavena" (src/components/page/Header.astro, one markup): the top of a bag
+   of coffee. A warm sticky bar of oat paper (the page colour with a hint of the accent),
+   closed at the bottom by a crimped band of the main colour with a stitched seam above
+   it, like the folded top of a coffee bag. The initials sit in a round rubber stamp (a
+   double ring in the main colour, a little crooked); links are bold and take a honey
+   underline when hovered; the header button is a pill. On phones the menu is a sheet of
+   the same paper. Bica.
+
+   Pairs: the headings and the main colour on the oat paper (a light mix of the page colour
+   and the accent, checked through --ink on --yellow-soft and --teal on --paper). */
+
+.site-header--chavena {
+  position: sticky; top: 0;
+  background: color-mix(in oklab, var(--paper) 86%, var(--yellow));
+  box-shadow: 0 12px 26px -24px rgba(var(--shade-rgb), .6);
+}
+/* the crimped fold and its stitched seam, under the bar (decoration, takes no room) */
+.site-header--chavena::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 0; pointer-events: none;
+  border-top: 2px dashed color-mix(in oklab, var(--teal) 50%, transparent);
+}
+.site-header--chavena::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--teal) 0 6px, color-mix(in oklab, var(--teal) 75%, #000) 6px 8px);
+}
+.site-header--chavena .site-header-inner { min-height: 78px; padding-bottom: 6px; }
+.site-header--chavena .brand-mark {
+  border-radius: 50%; background: transparent; color: var(--teal); font-family: var(--font-head); font-weight: 800; letter-spacing: .02em;
+  box-shadow: inset 0 0 0 2px var(--teal), inset 0 0 0 4px transparent, inset 0 0 0 5px var(--teal); rotate: -8deg;
+}
+.site-header--chavena .brand-mark:has(img) { box-shadow: none; rotate: 0deg; }
+.site-header--chavena .brand-mark img { border-radius: 50%; }
+.site-header--chavena .brand-name { font-size: calc(clamp(19px, 1.7vw, 23px) * var(--fs-head, 1)); letter-spacing: -.005em; }
+.site-header--chavena .site-nav-links { gap: clamp(8px, 1.4vw, 20px); }
+.site-header--chavena .site-nav-links > li > a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 4px 2px; font-weight: 700; text-decoration: none;
+  background-image: linear-gradient(var(--yellow), var(--yellow)); background-repeat: no-repeat; background-position: 0 calc(100% - 6px); background-size: 0 4px;
+  transition: background-size .22s var(--ease-out);
+}
+.site-header--chavena .site-nav-links > li > a:hover,
+.site-header--chavena .site-nav-links > li > a[aria-current="page"] { color: var(--ink); text-decoration: none; background-size: 100% 4px; }
+.site-header--chavena .site-header-cta .btn { min-height: 44px; padding: 10px 20px; border-radius: 999px; }
+.site-header--chavena .site-nav-sub { border-radius: 12px; }
+.site-header--chavena .site-nav-menu summary { border-radius: 999px; border: 2px solid var(--teal); color: var(--teal); }
+.site-header--chavena .site-nav-menu nav {
+  margin-top: 14px; border-radius: 14px; border: 1px solid var(--hairline); box-shadow: 0 22px 40px -24px rgba(var(--shade-rgb), .6);
+  background: color-mix(in oklab, var(--paper) 86%, var(--yellow));
+}
+.site-header--chavena .site-nav-menu nav a { font-weight: 700; }
+.site-header--chavena .site-nav-menu nav a:hover { background: var(--card); }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header--chavena .site-nav-links > li > a { transition: none; }
+}
+@media (max-width: 640px) {
+  .site-header--chavena .site-header-inner { min-height: 68px; }
+}

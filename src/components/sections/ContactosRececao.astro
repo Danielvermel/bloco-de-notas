@@ -137,5 +137,7 @@ const L = en
   @media (max-width: 520px) {
     .k-rc-cta .btn { flex: 1 1 auto; }
     .k-rc-phone { display: grid; }
+    /* The number stays on one line on the narrowest phones, in every heading face. */
+    .k-rc-phone-number { font-size: calc(min(24px, 6.6vw) * var(--fs-head, 1)); }
   }
 </style>

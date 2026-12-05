@@ -1,0 +1,141 @@
+---
+/**
+ * Services, layout "alinhamento" (Ribalta): the services as a setlist, one row each between
+ * hairlines. The row starts with its track number (01, 02…) set large in the accent, or,
+ * when the title begins with a date ("Sáb 14 jun · Teatro Aveirense", "14 de junho -
+ * Coimbra", "3 ago: Festival"), with that date as a small calendar block (the day large,
+ * the month and weekday small) and the rest of the title as the row's title, so the same
+ * list is the agenda of the next shows. Then the title, the text, a small round photo when
+ * the item has one, and on the right the price or fee (`rotuloPreco`, "Desde", before it)
+ * and a "Reservar" link that opens WhatsApp with "Olá! Gostaria de reservar: <título>."
+ * (no phone in the profile: no link). An item marked `urgente` shows its label
+ * (`rotuloUrgente`, e.g. "Últimos bilhetes") as an accent tag.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }. The CMS preview shows
+ * the whole title (edited in place); only the live site splits the date off.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import { whatsappHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const wa = String(negocio?.contactos?.whatsapp || negocio?.contactos?.telefone || "").trim();
+const book = (s) => (wa && filled(s.titulo) ? whatsappHref(wa, `Olá! Gostaria de reservar: ${s.titulo.trim()}.`) : null);
+
+// "Sáb 14 jun · Teatro" → { dia: "14", mes: "jun", semana: "sáb", resto: "Teatro" }, else null.
+const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const DATE = /^(?:(seg|ter|qua|qui|sex|s[áa]b|dom)[a-zçá-]*\.?,?\s+)?(\d{1,2})(?:\s+de)?\s+(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?(?:\s+(?:de\s+)?\d{4})?\s*(?:[·•|:,–—-]\s*)?(.*)$/i;
+const dateOf = (t) => {
+  if (!filled(t)) return null;
+  const m = t.trim().match(DATE);
+  if (!m || Number(m[2]) < 1 || Number(m[2]) > 31 || !m[4].trim()) return null;
+  return { dia: m[2], mes: MONTHS[MONTHS.indexOf(m[3].toLowerCase().slice(0, 3))], semana: (m[1] || "").toLowerCase().replace("sab", "sáb"), resto: m[4].trim() };
+};
+const pad = (n) => String(n + 1).padStart(2, "0");
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ol class="k-al-list" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => {
+        const date = cmsOn ? null : dateOf(s.titulo);
+        const href = book(s);
+        return (
+          <li class:list={["k-al-row", { "is-dated": date, "has-photo": filled(s.imagem) }]} {...cmsItem(i)}>
+            {date ? (
+              <p class="k-al-date"><span class="k-al-day">{date.dia}</span><span class="k-al-month">{date.mes}{date.semana && <span class="k-al-week"> · {date.semana}</span>}</span></p>
+            ) : (
+              <p class="k-al-num" aria-hidden="true">{pad(i)}</p>
+            )}
+            <div class="k-al-body">
+              {filled(s.imagem) && (
+                <img class="k-al-photo" src={s.imagem} alt={s.alt || ""} width="72" height="72" loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
+              )}
+              <div class="k-al-text">
+                {showUrgent(s) && <p class="k-al-badge"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+                {date ? <h3>{date.resto}</h3> : <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>}
+                {typeof s.texto === "string" && <Opt class="k-al-desc" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço ou o concerto (opcional)" />}
+              </div>
+            </div>
+            {(showPrice(s) || href) && (
+              <div class="k-al-side">
+                {showPrice(s) && (
+                  <p class="k-al-price">
+                    {showFrom && <Opt as="span" class="k-al-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                    <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+                  </p>
+                )}
+                {href && <a class="k-al-book" href={href} target="_blank" rel="noopener">Reservar<span class="sr-only">: {s.titulo}</span></a>}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>
+
+<style is:global>
+  .k-al-list { display: grid; border-top: 1px solid var(--hairline); counter-reset: none; }
+  .k-al-row {
+    display: grid; grid-template-columns: minmax(64px, 92px) minmax(0, 1fr) auto; align-items: center; gap: clamp(14px, 2.4vw, 36px);
+    padding: clamp(18px, 2.2vw, 28px) clamp(4px, 1vw, 14px); border-bottom: 1px solid var(--hairline);
+    transition: background-color .2s var(--ease-out);
+  }
+  .k-al-row:is(:hover, :focus-within) { background: color-mix(in oklab, var(--teal) 7%, transparent); }
+  .k-al-num {
+    margin: 0; color: var(--teal); font-family: var(--font-head); font-weight: 700; line-height: 1;
+    font-size: calc(clamp(28px, 3.4vw, 46px) * var(--fs-head, 1)); font-variant-numeric: tabular-nums; letter-spacing: -.04em;
+  }
+  .k-al-date {
+    display: grid; justify-items: start; gap: 4px; margin: 0; padding-left: 12px; border-left: 3px solid var(--teal); line-height: 1;
+  }
+  .k-al-day { color: var(--ink); font-family: var(--font-head); font-weight: 700; font-size: calc(clamp(28px, 3.2vw, 42px) * var(--fs-head, 1)); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .k-al-month { color: var(--teal); font-weight: 700; font-size: calc(13px * var(--fs-body, 1)); letter-spacing: .14em; text-transform: uppercase; }
+  .k-al-week { letter-spacing: .08em; }
+  .k-al-body { display: flex; align-items: center; gap: clamp(12px, 1.6vw, 20px); min-width: 0; }
+  .k-al-photo { flex: none; width: 72px; height: 72px; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--teal); }
+  .k-al-text { min-width: 0; }
+  .k-al-text h3 { margin: 0; color: var(--ink); font-size: calc(clamp(18px, 1.7vw, 23px) * var(--fs-head, 1)); line-height: 1.22; overflow-wrap: anywhere; }
+  .k-al-desc { margin: 6px 0 0; font-size: calc(15px * var(--fs-body, 1)); max-width: 62ch; }
+  .k-al-badge { margin: 0 0 6px; }
+  .k-al-badge span {
+    display: inline-flex; align-items: center; padding: 3px 10px; background: var(--yellow); color: var(--ink-on-accent);
+    font-weight: 700; font-size: calc(12.5px * var(--fs-body, 1)); letter-spacing: .08em; text-transform: uppercase; line-height: 1.4;
+  }
+  .k-al-side { display: flex; align-items: center; justify-content: flex-end; gap: 10px 18px; flex-wrap: wrap; min-width: 0; }
+  .k-al-price { display: grid; justify-items: end; gap: 2px; margin: 0; text-align: right; min-width: 0; }
+  .k-al-from { font-size: calc(13px * var(--fs-body, 1)); color: var(--body); }
+  .k-al-price strong { color: var(--ink); font-family: var(--font-head); font-weight: 650; font-size: calc(clamp(17px, 1.5vw, 21px) * var(--fs-head, 1)); overflow-wrap: anywhere; white-space: nowrap; }
+  .k-al-book {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--teal);
+    color: var(--ink); font-weight: 700; font-size: calc(13.5px * var(--fs-body, 1)); letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
+    border-radius: var(--btn-radius, var(--radius)); transition: background-color .2s var(--ease-out), color .2s var(--ease-out);
+  }
+  .k-al-book::after { content: "→"; }
+  .k-al-book:hover { background: var(--teal); color: var(--on-teal); text-decoration: none; }
+  .k-al-book:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .k-al-row, .k-al-book { transition: none; } }
+  @media (max-width: 760px) {
+    .k-al-row { grid-template-columns: 54px minmax(0, 1fr); align-items: start; gap: 12px 12px; }
+    .k-al-num, .k-al-day { font-size: calc(28px * var(--fs-head, 1)); }
+    .k-al-date { padding-left: 8px; }
+    .k-al-side { grid-column: 2; justify-content: space-between; }
+    .k-al-price { justify-items: start; text-align: left; }
+    .k-al-price strong { white-space: normal; }
+    .k-al-photo { width: 56px; height: 56px; }
+  }
+  @media (max-width: 340px) {
+    .k-al-row { grid-template-columns: minmax(0, 1fr); }
+    .k-al-side { grid-column: auto; }
+    .k-al-body { align-items: flex-start; }
+  }
+</style>

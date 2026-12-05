@@ -55,7 +55,7 @@ main { overflow-x: clip; }
    instead of turning white on white. Pixel's cards are dark, and so is its card ink. The list
    is every card, sheet, note and label the kit draws on --card (or white) inside a section. */
 body { --card-ink: var(--ink); --card-body: var(--body); --card-mint: var(--mint); --card-paper: var(--paper); }
-[data-esquema="escura"] :is(
+[data-esquema="escura"] :where(
   .k-blog-card, .k-post-card, .k-contactos--colunas .k-contactos-details, .k-enc-ticket, .k-enc-sign, .k-encontro-note,
   .k-gab-card, .k-contactos--mapa .k-mapa-dl, .k-mapa-compass, .k-mapa-label, .k-mapa-areas li, .k-mapa-foot, .k-mc-card,
   .k-min-sheet, .k-rc-phone, .k-vi-card, .k-am-n, .k-polaroide figure, .k-hero:not(.k-hero--titulo, .k-hero--assimetrico, .k-hero--fotografia) .k-hero-chips li, .k-cartaz-tabs, .k-hc-card,
@@ -100,6 +100,8 @@ mark.hl {
   background: none; color: inherit; padding: 0 .06em;
   background-image: linear-gradient(var(--yellow), var(--yellow)); background-repeat: no-repeat; background-size: 100% var(--hl-size, .3em); background-position: 0 var(--hl-pos, 85%);
 }
+/* The dark scheme's light words too, over a design's own band size (html[data-template] mark.hl). */
+:root [data-esquema="escura"] mark.hl { --hl-size: .1em; --hl-pos: 100%; --hl-from: 90%; }
 :is(.k-hero--sinal, .k-hero--emblema, .k-cartaz-poster, .k-hero--letreiro, .k-hero--diagonal, .k-hero--onda, .k-hero--fotografia, .k-hero--cartao) { --hl-size: .1em; --hl-pos: 100%; --hl-from: 90%; --hl-c: var(--yellow); }
 
 .btn {

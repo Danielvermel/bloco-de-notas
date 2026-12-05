@@ -39,7 +39,7 @@ const cols = razoes.length % 3 === 0 ? 3 : razoes.length % 2 === 0 ? 2 : 3;
           ))}
         </ol>
         {(pledge || photo) && (
-          <div class="k-porque-nos-aside">
+          <div class:list={["k-porque-nos-aside", { "is-photo-only": photo && !pledge }]}>
             {photo && (
               <figure class="k-porque-nos-media">
                 <img src={item.imagem} alt={item.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
@@ -77,6 +77,9 @@ const cols = razoes.length % 3 === 0 ? 3 : razoes.length % 2 === 0 ? 2 : 3;
   .k-porque-nos--cartoes .k-porque-nos-pledge { display: flex; flex-direction: column; justify-content: center; padding: clamp(26px, 3vw, 40px); border-radius: var(--radius-card); background: var(--teal); color: var(--on-teal); }
   .k-porque-nos--cartoes .k-porque-nos-pledge :is(.k-porque-nos-pledge-title, .k-porque-nos-pledge-text) { color: var(--on-teal); }
   .k-porque-nos--cartoes .k-porque-nos-media img { height: 100%; min-height: 220px; }
+  /* a photo with no pledge beside it spans the row: a wide band, not a 4:3 photo as tall as the page is wide */
+  .k-porque-nos--cartoes .k-porque-nos-aside.is-photo-only img { height: auto; min-height: 0; aspect-ratio: 21 / 9; max-height: 440px; }
+  @media (max-width: 600px) { .k-porque-nos--cartoes .k-porque-nos-aside.is-photo-only img { aspect-ratio: 4 / 3; } }
 
   /* lista: numbered reasons in ruled columns */
   .k-porque-nos--lista .k-porque-nos-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(40px, 6vw, 80px); }

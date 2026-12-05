@@ -1,0 +1,166 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "sede" (Partilha): where the association
+ * lives and how to reach it, with its details in view. On the left the heading, the text
+ * and the buttons, then the phone and email as plain links. On the right the seat drawn as
+ * a member card in the main colour (the initials in a ringed disc, the name, "Sede" and
+ * the public address with a "Como chegar" link) and under it a card with the office hours
+ * ("Aberto agora", closures) and a transparency line with the legal details the profile
+ * has (NIF, registration). Without an address, hours or legal details the right column
+ * shrinks to what there is; with none of them the heading stands alone.
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The name,
+ * address, hours, phone, email and legal details are the business profile's
+ * (SITE-CONTRACT 2c), edited in "O meu negócio".
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import Hours from "../Hours.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+import { initials } from "../../data/blocks.js";
+import { hoursRows, mapsHref, publicAddress } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const s = (v) => String(v || "").trim();
+const nome = s(negocio?.identidade?.nome);
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const street = s(addr?.rua);
+const town = [s(addr?.codigoPostal), s(addr?.localidade)].filter(Boolean).join(" ");
+const href = mapsHref(addr);
+const phone = s(negocio?.contactos?.telefone);
+const email = s(negocio?.contactos?.email);
+const showCall = phone && contact.phoneHref && contact.phoneHref !== "tel:";
+const nif = s(negocio?.legal?.nif);
+const registo = s(negocio?.legal?.registo);
+const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
+const legal = nif || registo;
+const member = Boolean(addr);
+const card = withHours || legal;
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class:list={["container", "k-sd-grid", { "is-single": !member && !card }]}>
+    <div class="k-sd-main">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="btn-row k-sd-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+      {(showCall || email) && (
+        <ul class="k-sd-direct">
+          {showCall && (
+            <li>
+              <span class="k-sd-key">Telefone</span>
+              <a href={contact.phoneHref} {...cmsProfile("contactos.telefone")}>{contact.phoneSpoken || phone}</a>
+            </li>
+          )}
+          {email && (
+            <li>
+              <span class="k-sd-key">Email</span>
+              <a href={`mailto:${email}`} {...cmsProfile("contactos.email")}>{email}</a>
+            </li>
+          )}
+        </ul>
+      )}
+    </div>
+    {(member || card) && (
+      <div class="k-sd-side">
+        {member && (
+          <div class="k-sd-member" {...cmsProfile(`moradas.${addrIndex}`)}>
+            <div class="k-sd-member-head">
+              <span class="k-sd-seal" aria-hidden="true">{initials(nome)}</span>
+              <div class="k-sd-member-id">
+                <p class="k-sd-member-name">{nome}</p>
+                <p class="k-sd-member-role">{s(addr?.nome) || "Sede"}</p>
+              </div>
+            </div>
+            <div class="k-sd-address">
+              {street && <p>{street}</p>}
+              {town && <p>{town}</p>}
+            </div>
+            {href && <a class="k-sd-map" href={href} target="_blank" rel="noopener">Como chegar</a>}
+          </div>
+        )}
+        {card && (
+          <div class="k-sd-card">
+            {withHours && <Hours negocio={negocio} title="Horário de atendimento" badge />}
+            {legal && (
+              <p class="k-sd-legal" {...cmsProfile(nif ? "legal.nif" : "legal.registo")}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v13H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><path d="M10 12h5M10 15.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                <span>
+                  <strong>Transparência</strong>
+                  {nif && <span class="k-sd-legal-line">NIF {nif}</span>}
+                  {registo && <span class="k-sd-legal-line">{registo}</span>}
+                </span>
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  .k-sd-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 4.4vw, 64px); align-items: start; }
+  .k-sd-grid.is-single { grid-template-columns: minmax(0, 1fr); }
+  .k-sd-main { min-width: 0; }
+  .k-sd-main .section-head { margin-bottom: 0; }
+  .k-sd-cta { margin-top: clamp(22px, 2.8vw, 32px); }
+  .k-sd-direct { display: grid; gap: 4px; margin-top: clamp(26px, 3.2vw, 40px); padding-top: clamp(18px, 2.2vw, 24px); border-top: 1px solid var(--hairline); }
+  .k-sd-direct li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; min-width: 0; }
+  .k-sd-key { min-width: 86px; color: var(--body); font-size: calc(14px * var(--fs-body, 1)); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .k-sd-direct a {
+    display: inline-flex; align-items: center; min-height: 44px; min-width: 0; color: var(--ink); font-family: var(--font-head); font-weight: 700;
+    font-size: calc(clamp(18px, 1.6vw, 21px) * var(--fs-head, 1)); text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 3px; text-underline-offset: 6px; overflow-wrap: anywhere;
+  }
+  .k-sd-direct a:hover { color: var(--teal); }
+  .k-sd-side { display: grid; gap: clamp(14px, 1.8vw, 20px); min-width: 0; }
+  /* the member card: the main colour, a sash in the accent across its top, a faint ring */
+  .k-sd-member {
+    position: relative; overflow: hidden; isolation: isolate; display: grid; gap: 16px;
+    padding: clamp(24px, 3vw, 34px); border-radius: var(--radius-card); background: var(--teal); color: var(--on-teal);
+    box-shadow: inset 0 6px 0 var(--yellow), 0 24px 46px -30px rgba(var(--shade-rgb), .7);
+  }
+  .k-sd-member::after {
+    content: ""; position: absolute; z-index: -1; right: -60px; bottom: -70px; width: 200px; height: 200px; border-radius: 50%;
+    border: 26px solid rgba(255, 255, 255, .07);
+  }
+  .k-sd-member p { margin: 0; color: var(--on-teal); }
+  .k-sd-member-head { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .k-sd-seal {
+    flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
+    background: var(--yellow); color: var(--ink-on-accent); font-family: var(--font-head); font-weight: 750; font-size: calc(17px * var(--fs-head, 1));
+    box-shadow: 0 0 0 4px var(--teal), 0 0 0 6px rgba(255, 255, 255, .45);
+  }
+  .k-sd-member-id { min-width: 0; }
+  .k-sd-member-name { font-family: var(--font-head); font-weight: 750; font-size: calc(clamp(18px, 1.6vw, 21px) * var(--fs-head, 1)); line-height: 1.2; overflow-wrap: anywhere; }
+  .k-sd-member-role { font-size: calc(14px * var(--fs-body, 1)); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  .k-sd-address { padding-top: 14px; border-top: 1px dashed rgba(255, 255, 255, .4); font-size: calc(16px * var(--fs-body, 1)); line-height: 1.5; overflow-wrap: anywhere; }
+  .k-sd-map {
+    justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--btn-radius, var(--radius));
+    background: var(--card); color: var(--ink); font-weight: 700; text-decoration: none;
+  }
+  .k-sd-map::after { content: "→"; }
+  .k-sd-map:hover { background: var(--yellow); color: var(--ink-on-accent); text-decoration: none; }
+  .k-sd-member :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  .k-sd-card {
+    display: grid; gap: 18px; min-width: 0; padding: clamp(22px, 2.6vw, 30px); border-radius: var(--radius-card);
+    background: var(--card); color: var(--body); box-shadow: 0 0 0 1px var(--hairline);
+  }
+  .k-sd-card .teia-hours-title { font-size: calc(19px * var(--fs-head, 1)); }
+  .k-sd-card .teia-hours-table { max-width: none; }
+  .k-sd-legal { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding-top: 16px; border-top: 1px solid var(--hairline); font-size: calc(14.5px * var(--fs-body, 1)); line-height: 1.5; color: var(--body); }
+  .k-sd-card > .k-sd-legal:first-child { padding-top: 0; border-top: 0; }
+  .k-sd-legal svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--teal); }
+  .k-sd-legal > span { display: grid; gap: 2px; min-width: 0; }
+  .k-sd-legal strong { color: var(--ink); font-weight: 700; }
+  .k-sd-legal-line { overflow-wrap: anywhere; }
+  @media (max-width: 900px) {
+    .k-sd-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .k-sd-cta .btn { flex: 1 1 auto; }
+  }
+</style>

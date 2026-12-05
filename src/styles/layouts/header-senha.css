@@ -1,0 +1,55 @@
+/* Header style "senha" (src/components/page/Header.astro, one markup): a compact sticky bar
+   in the card colour closed by a stitched seam (a dashed line of the main colour, like a
+   hem), the initials on a counter ticket in the main colour with a punched hole and a
+   notched edge, a tiny "N.º" over them; links underlined with a dashed stitch when hovered,
+   the header button square and sturdy. On phones the menu is a card panel with a stitched
+   top. Arranjo.
+
+   Pairs: the main colour and the headings on the card (the site's CONTRAST_CHECKS); white
+   on the main colour (LOOK_CHECKS). */
+
+.site-header--senha {
+  position: sticky; top: 0; background: var(--card);
+  box-shadow: 0 1px 0 var(--hairline), 0 12px 24px -22px rgba(var(--shade-rgb), .5);
+}
+/* the stitched seam along the bottom edge */
+.site-header--senha::after {
+  content: ""; display: block; height: 6px;
+  background:
+    repeating-linear-gradient(90deg, var(--teal) 0 9px, transparent 9px 15px) 0 2px / 100% 2px no-repeat,
+    var(--card);
+  border-bottom: 1px solid var(--hairline);
+}
+.site-header--senha .site-header-inner { min-height: 66px; }
+.site-header--senha .brand-mark {
+  position: relative; width: 56px; height: 38px; border-radius: 4px; background: var(--teal); color: var(--on-teal); font-weight: 700;
+  font-size: calc(14px * var(--fs-head, 1)); letter-spacing: .02em; padding-left: 11px;
+  /* the ticket's notches, left and right, and the punched hole */
+  -webkit-mask: radial-gradient(circle 5px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 5px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+}
+.site-header--senha .brand-mark::before {
+  content: ""; position: absolute; left: 9px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: var(--yellow);
+}
+.site-header--senha .brand-mark:has(img) { -webkit-mask: none; mask: none; background: transparent; padding: 0; width: 44px; height: 44px; }
+.site-header--senha .brand-mark:has(img)::before { content: none; }
+.site-header--senha .brand-name { font-size: calc(clamp(17px, 1.5vw, 20px) * var(--fs-head, 1)); letter-spacing: -.015em; }
+.site-header--senha .site-nav-links a {
+  display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 600;
+  text-decoration: underline dashed; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 7px;
+  transition: text-decoration-color .2s var(--ease-out);
+}
+.site-header--senha .site-nav-links a:hover,
+.site-header--senha .site-nav-links a[aria-current="page"] { color: var(--ink); text-decoration-color: var(--teal); }
+.site-header--senha .site-header-cta .btn { min-height: 44px; padding: 10px 18px; border-radius: var(--btn-radius, var(--radius)); }
+.site-header--senha .site-nav-menu summary { border-width: 2px; border-color: var(--teal); color: var(--ink); }
+.site-header--senha .site-nav-menu nav { border: 0; border-top: 3px dashed var(--teal); margin-top: 12px; box-shadow: 0 24px 48px -26px rgba(var(--shade-rgb), .55), 0 0 0 1px var(--hairline); }
+.site-header--senha .site-nav-menu nav a:hover { background: var(--mint); color: var(--ink); }
+.site-header--senha .site-nav-sub { border-top: 3px dashed var(--teal); }
+@media (prefers-reduced-motion: reduce) {
+  .site-header--senha .site-nav-links a { transition: none; }
+}
+@media (max-width: 640px) {
+  .site-header--senha .site-header-inner { min-height: 60px; }
+  .site-header--senha .brand-mark { width: 44px; height: 34px; font-size: calc(13px * var(--fs-head, 1)); }
+}

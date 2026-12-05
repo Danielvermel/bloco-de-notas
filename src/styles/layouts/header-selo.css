@@ -1,0 +1,59 @@
+/* Header style "selo" (src/components/page/Header.astro, one markup): a clean sticky bar in
+   the card colour over a band of the main colour that carries a row of small ticks, like
+   the edge of a certificate; the initials in a shield, like a trust seal, with a small
+   accent tick on its corner; links underlined in the accent when hovered, and the header
+   button square and sturdy with a shield-and-tick mark. On phones the menu is a white
+   panel ruled in the main colour. Zelo.
+
+   Pairs: the main colour and the headings on the card (checked by the site's
+   CONTRAST_CHECKS); white on the main colour (LOOK_CHECKS). */
+
+.site-header--selo {
+  position: sticky; top: 0; background: var(--card);
+  box-shadow: 0 1px 0 var(--hairline), 0 14px 28px -24px rgba(var(--shade-rgb), .5);
+}
+/* the band of ticks along the bottom edge */
+.site-header--selo::after {
+  content: ""; display: block; height: 8px; background-color: var(--teal);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8'%3E%3Cpath d='M9 4.2l1.9 1.7L15 2.3' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 24px 8px; background-repeat: repeat-x;
+}
+.site-header--selo .site-header-inner { min-height: 72px; }
+.site-header--selo .brand-mark {
+  position: relative; width: 44px; height: 48px; border-radius: 0; background: var(--teal); color: var(--on-teal); font-weight: 700;
+  font-size: calc(15px * var(--fs-head, 1)); padding-bottom: 4px;
+  clip-path: path("M22 0L44 8V24C44 36 34 45 22 48C10 45 0 36 0 24V8Z");
+}
+.site-header--selo .brand-mark:has(img) { clip-path: none; border-radius: var(--radius); background: transparent; padding: 0; }
+.site-header--selo .brand { position: relative; }
+.site-header--selo .brand:not(:has(.brand-mark img))::before {
+  content: ""; position: absolute; left: 30px; top: -2px; z-index: 1; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.3l2.6 2.5L13 6.4' fill='none' stroke='%23000' stroke-opacity='.75' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+  box-shadow: 0 0 0 2px var(--card);
+}
+.site-header--selo .brand-name { font-size: calc(clamp(18px, 1.6vw, 21px) * var(--fs-head, 1)); letter-spacing: -.015em; }
+.site-header--selo .site-nav-links a {
+  display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 600;
+  text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 3px; text-underline-offset: 8px;
+  transition: text-decoration-color .2s var(--ease-out);
+}
+.site-header--selo .site-nav-links a:hover,
+.site-header--selo .site-nav-links a[aria-current="page"] { color: var(--ink); text-decoration-color: var(--teal); }
+.site-header--selo .site-header-cta .btn { min-height: 46px; padding: 11px 20px; gap: 8px; border-radius: var(--btn-radius, var(--radius)); }
+.site-header--selo .site-header-cta .btn-primary::before {
+  content: ""; width: 17px; height: 17px; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.8l7.6 2.9v5.6c0 4.9-3.2 8.6-7.6 10-4.4-1.4-7.6-5.1-7.6-10V5.7z'/%3E%3Cpath d='M8.6 12.2l2.4 2.4 4.4-4.8'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.8l7.6 2.9v5.6c0 4.9-3.2 8.6-7.6 10-4.4-1.4-7.6-5.1-7.6-10V5.7z'/%3E%3Cpath d='M8.6 12.2l2.4 2.4 4.4-4.8'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.site-header--selo .site-nav-menu summary { border-width: 2px; border-color: var(--teal); color: var(--ink); }
+.site-header--selo .site-nav-menu nav { border: 0; border-top: 4px solid var(--teal); border-radius: 0 0 var(--radius-card) var(--radius-card); margin-top: 14px; box-shadow: 0 24px 48px -26px rgba(var(--shade-rgb), .55), 0 0 0 1px var(--hairline); }
+.site-header--selo .site-nav-menu nav a:hover { background: var(--mint); color: var(--ink); }
+.site-header--selo .site-nav-sub { border-top: 3px solid var(--teal); }
+@media (prefers-reduced-motion: reduce) {
+  .site-header--selo .site-nav-links a { transition: none; }
+}
+@media (max-width: 640px) {
+  .site-header--selo .site-header-inner { min-height: 64px; }
+  .site-header--selo .brand-mark { width: 38px; height: 42px; font-size: calc(13px * var(--fs-head, 1)); clip-path: path("M19 0L38 7V21C38 31.5 29.5 39.4 19 42C8.5 39.4 0 31.5 0 21V7Z"); }
+  .site-header--selo .brand:not(:has(.brand-mark img))::before { left: 25px; }
+}

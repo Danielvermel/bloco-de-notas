@@ -1,0 +1,144 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "disponibilidade" (Brinde): "is our date
+ * free?". On the left a panel in the main colour's darkest shade with a sparse scatter of
+ * confetti in the accent: the heading, the text, the buttons, then a large link "Saber se a
+ * minha data está livre" that opens WhatsApp with "Olá! Gostaria de saber a disponibilidade
+ * para a data: " already written, and the phone and email under small spaced labels. On the
+ * right a card (var(--card)) framed by a fine double rule in the accent: the opening hours
+ * and, under a hairline, where to find the venue (place, street, postcode and town, "Como
+ * chegar") and the other details; with no public address, the service areas.
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The phone,
+ * email, hours and address are the business profile's (negocio.json, SITE-CONTRACT 2c).
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import ContactDetails from "../ContactDetails.astro";
+import Hours from "../Hours.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+import { hoursRows, mapsHref, publicAddress, whatsappHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const s = (v) => String(v || "").trim();
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const place = s(addr?.nome);
+const street = s(addr?.rua);
+const town = [s(addr?.codigoPostal), s(addr?.localidade)].filter(Boolean).join(" ");
+const href = mapsHref(addr);
+const phone = s(negocio?.contactos?.telefone);
+const email = s(negocio?.contactos?.email);
+const wa = s(negocio?.contactos?.whatsapp) || phone;
+const dateHref = wa ? whatsappHref(wa, "Olá! Gostaria de saber a disponibilidade para a data: ") : null;
+const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-dp-grid">
+    <div class="k-dp-panel">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="btn-row k-dp-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+      {dateHref && (
+        <a class="k-dp-date" href={dateHref} target="_blank" rel="noopener" {...cmsProfile("contactos.whatsapp")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M8 3v4M16 3v4M3.5 10h17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /><path d="M12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="currentColor" /></svg>
+          <span>Saber se a minha data está livre</span>
+        </a>
+      )}
+      {(phone || email) && (
+        <dl class="k-dp-lines">
+          {phone && contact.phoneHref && <div data-k-dp="phone" {...cmsProfile("contactos.telefone")}><dt>Telefone</dt><dd><a href={contact.phoneHref}>{phone}</a></dd></div>}
+          {email && <div data-k-dp="email" {...cmsProfile("contactos.email")}><dt>Email</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>}
+        </dl>
+      )}
+    </div>
+    <div class="k-dp-card">
+      {withHours && <Hours negocio={negocio} title="Horário" badge />}
+      {addr && (
+        <div class="k-dp-where" {...cmsProfile(`moradas.${addrIndex}`)}>
+          <p class="k-dp-label">Onde estamos</p>
+          {place && <p class="k-dp-place">{place}</p>}
+          {street && <p>{street}</p>}
+          {town && <p>{town}</p>}
+          {href && <a class="k-dp-map" href={href} target="_blank" rel="noopener">Como chegar</a>}
+        </div>
+      )}
+      <ContactDetails negocio={negocio} hours={false} class="k-dp-dl" />
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-dp-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(18px, 2.4vw, 32px); align-items: stretch; }
+  .k-dp-panel {
+    position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; min-width: 0;
+    padding: clamp(34px, 4.6vw, 64px) clamp(24px, 4vw, 60px); border-radius: calc(var(--radius-card) * .6);
+    background: var(--teal-900); color: var(--footer-text); box-shadow: 0 0 0 1px var(--hairline);
+  }
+  /* a few flecks of confetti, kept to the panel's top-right corner, clear of the text */
+  .k-dp-panel::before {
+    content: ""; position: absolute; z-index: -1; right: 0; top: 0; width: 120px; height: 90px; pointer-events: none; opacity: .7;
+    background:
+      radial-gradient(circle at 70% 26%, var(--yellow) 0 3px, transparent 4px),
+      radial-gradient(circle at 40% 14%, rgba(255, 255, 255, .7) 0 2px, transparent 3px),
+      radial-gradient(circle at 88% 62%, rgba(255, 255, 255, .6) 0 1.5px, transparent 2.5px),
+      linear-gradient(35deg, transparent 44%, var(--yellow) 44% 56%, transparent 56%) 52% 52% / 14px 6px no-repeat,
+      linear-gradient(-30deg, transparent 44%, rgba(255, 255, 255, .6) 44% 56%, transparent 56%) 90% 18% / 12px 5px no-repeat;
+  }
+  .k-dp-panel .section-head { margin-bottom: 0; }
+  .k-contactos--disponibilidade .k-dp-panel h2 { color: #fff; }
+  .k-contactos--disponibilidade .k-dp-panel .lede { color: var(--footer-text); }
+  .k-contactos--disponibilidade .k-dp-panel .eyebrow { --eyebrow-c: var(--yellow); }
+  .k-dp-cta { margin-top: clamp(24px, 3vw, 34px); }
+  .k-contactos--disponibilidade .k-dp-cta .btn.btn-primary { background: var(--yellow); color: var(--ink-on-accent); border-color: var(--yellow); }
+  .k-contactos--disponibilidade .k-dp-cta .btn.btn-primary:hover { background: #fff; color: var(--ink-on-accent); border-color: #fff; }
+  .k-contactos--disponibilidade .k-dp-cta .btn.btn-outline { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .6); }
+  .k-contactos--disponibilidade .k-dp-cta .btn.btn-outline:hover { background: #fff; color: var(--ink-on-accent); border-color: #fff; }
+  .k-dp-panel :focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+  .k-dp-date {
+    display: flex; align-items: center; gap: 14px; margin-top: clamp(26px, 3.4vw, 42px); padding: 16px 0; min-height: 56px;
+    border-block: 1px solid rgba(255, 255, 255, .22); color: var(--yellow); text-decoration: none;
+    font-family: var(--font-head); font-weight: 600; font-size: calc(clamp(21px, 2.3vw, 30px) * var(--fs-head, 1)); line-height: 1.2; overflow-wrap: anywhere;
+  }
+  .k-dp-date svg { flex: none; width: 30px; height: 30px; }
+  .k-dp-date span { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .18em; text-decoration-thickness: 1px; transition: text-decoration-color .2s var(--ease-out); }
+  .k-dp-date:hover span { text-decoration-color: currentColor; }
+  .k-dp-lines { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: auto 0 0; padding-top: clamp(22px, 3vw, 34px); }
+  .k-dp-lines div { display: grid; gap: 2px; min-width: 0; }
+  .k-dp-lines dt { font-size: calc(13px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--footer-text); }
+  .k-dp-lines dd { margin: 0; min-width: 0; }
+  .k-dp-lines a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; word-break: break-word; }
+  .k-dp-lines a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  .k-dp-card {
+    display: grid; align-content: start; gap: 22px; min-width: 0;
+    padding: clamp(32px, 3.4vw, 46px) clamp(26px, 3vw, 42px); border-radius: calc(var(--radius-card) * .6); background: var(--card); color: var(--body);
+    box-shadow: inset 0 0 0 9px var(--card), inset 0 0 0 10px var(--yellow), inset 0 0 0 13px var(--card), inset 0 0 0 14px var(--yellow), 0 24px 48px -36px rgba(var(--shade-rgb), .5);
+  }
+  .k-dp-card .teia-hours-title { font-size: calc(22px * var(--fs-head, 1)); }
+  .k-dp-card .teia-hours-table { max-width: none; }
+  .k-dp-where { padding-top: 20px; border-top: 1px solid var(--hairline); }
+  .k-dp-where p { margin: 0; }
+  .k-dp-label { margin-bottom: 6px !important; font-size: calc(13px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--body); }
+  .k-dp-place { color: var(--ink); font-family: var(--font-head); font-weight: 600; font-size: calc(19px * var(--fs-head, 1)); }
+  .k-dp-map {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 10px; color: var(--ink); font-weight: 700;
+    text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 2px; text-underline-offset: 6px;
+  }
+  .k-dp-map::after { content: "→"; }
+  .k-contactos--disponibilidade .k-dp-dl { gap: 12px 24px; }
+  .k-dp-card:has(.k-dp-where) .k-dp-dl .is-address { display: none; }
+  .k-dp-grid:has(.k-dp-lines [data-k-dp="phone"]) .k-dp-dl .is-phone, .k-dp-grid:has(.k-dp-lines [data-k-dp="email"]) .k-dp-dl .is-email { display: none; }
+  .k-contactos--disponibilidade .k-dp-dl a[href] { color: var(--ink); font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .k-dp-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .k-dp-cta .btn { flex: 1 1 auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { .k-dp-date span { transition: none; } }
+</style>

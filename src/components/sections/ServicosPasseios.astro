@@ -1,0 +1,125 @@
+---
+/**
+ * Services, layout "passeios" (Rumo): the trips, tours, classes or rentals as tickets. Each
+ * card: the photo on top when the service has one (a service marked `urgente` gets its label,
+ * `rotuloUrgente`, e.g. "Últimos lugares", as a badge on it), the duration when the text names
+ * one ("2 h", "90 min", "1h30", "meio dia", "dia inteiro", "3 dias") as a small tag with a
+ * clock, the title and the text; then a perforated line with two notches, and the stub: the
+ * price (`rotuloPreco`, e.g. "Por pessoa", before it) and a "Reservar" link that opens
+ * WhatsApp with "Olá! Gostaria de reservar: <título>." written (no phone in the profile: no
+ * link).
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import { whatsappHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const wa = String(negocio?.contactos?.whatsapp || negocio?.contactos?.telefone || "").trim();
+const book = (s) => (wa && filled(s.titulo) ? whatsappHref(wa, `Olá! Gostaria de reservar: ${s.titulo.trim()}.`) : null);
+const DUR = /(\d+\s?h\s?\d{2}|\d+(?:[.,]\d+)?\s?(?:min(?:utos)?|h(?:oras?)?|dias?)\b|meio[- ]dia|dia inteiro)/i;
+const duration = (s) => (typeof s.texto === "string" ? (s.texto.match(DUR)?.[1] ?? "").replace(/\s+/g, " ").trim() : "");
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ul class="k-rp-grid" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => {
+        const href = book(s);
+        const dur = duration(s);
+        return (
+          <li class:list={["k-rp-card", { "has-photo": filled(s.imagem) }]} {...cmsItem(i)}>
+            {filled(s.imagem) && (
+              <div class="k-rp-photo">
+                <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
+              </div>
+            )}
+            <div class="k-rp-body">
+              {(showUrgent(s) || dur) && (
+                <p class="k-rp-tags">
+                  {dur && (
+                    <span class="k-rp-dur">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 7v5l3.2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                      {dur}
+                    </span>
+                  )}
+                  {showUrgent(s) && <span class="k-rp-badge" {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span>}
+                </p>
+              )}
+              <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+              {typeof s.texto === "string" && <Opt class="k-rp-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o passeio (opcional)" />}
+            </div>
+            {(showPrice(s) || href) && (
+              <div class="k-rp-stub">
+                {showPrice(s) && (
+                  <p class="k-rp-price">
+                    {showFrom && <Opt as="span" class="k-rp-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="Por pessoa" />}
+                    <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+                  </p>
+                )}
+                {href && (
+                  <a class="k-rp-book" href={href} target="_blank" rel="noopener">Reservar<span class="sr-only"> {s.titulo}</span></a>
+                )}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-rp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: clamp(16px, 2vw, 26px); }
+  .k-rp-card {
+    position: relative; display: flex; flex-direction: column; min-width: 0;
+    background: var(--card); color: var(--body); border-radius: var(--radius-card); border: 1.5px solid var(--hairline);
+    transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out);
+  }
+  .k-rp-card:is(:hover, :focus-within) { transform: translateY(-3px); box-shadow: 0 26px 46px -30px rgba(var(--shade-rgb), .6); }
+  .k-rp-photo { position: relative; margin: -1.5px -1.5px 0; }
+  .k-rp-photo img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-card) var(--radius-card) 0 0; }
+  .k-rp-body { display: grid; align-content: start; gap: 10px; flex: 1; min-width: 0; padding: clamp(18px, 2vw, 24px) clamp(18px, 2vw, 24px) 20px; }
+  .k-rp-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+  .k-rp-dur, .k-rp-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: var(--radius);
+    font-weight: 700; font-size: calc(14px * var(--fs-body, 1)); line-height: 1.3; letter-spacing: .02em;
+  }
+  .k-rp-dur { background: var(--mint); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline); }
+  .k-rp-dur svg { flex: none; width: 16px; height: 16px; color: var(--teal); }
+  .k-rp-badge { background: var(--yellow); color: var(--ink-on-accent); text-transform: uppercase; letter-spacing: .06em; }
+  .k-rp-card h3 { margin: 0; color: var(--ink); font-size: calc(clamp(24px, 2.2vw, 30px) * var(--fs-head, 1)); line-height: 1.05; overflow-wrap: anywhere; }
+  .k-rp-text { margin: 0; font-size: calc(15px * var(--fs-body, 1)); }
+  .k-rp-stub {
+    position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 16px clamp(18px, 2vw, 24px) 18px;
+    border-top: 2px dashed var(--hairline);
+  }
+  /* the perforation's notches, cut in the section's colour */
+  .k-rp-stub::before, .k-rp-stub::after {
+    content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--hairline);
+  }
+  .k-rp-stub::before { left: -12px; clip-path: inset(0 0 0 50%); }
+  .k-rp-stub::after { right: -12px; clip-path: inset(0 50% 0 0); }
+  .k-rp-price { display: flex; flex-direction: column; gap: 0; margin: 0; min-width: 0; }
+  .k-rp-from { font-size: calc(14px * var(--fs-body, 1)); color: var(--body); }
+  .k-rp-price strong { font-family: var(--font-head); color: var(--ink); font-weight: 800; font-size: calc(clamp(26px, 2.4vw, 32px) * var(--fs-head, 1)); line-height: 1.05; overflow-wrap: anywhere; }
+  .k-rp-book {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 46px; margin-left: auto; padding: 0 20px; border-radius: var(--btn-radius, var(--radius));
+    background: var(--teal); color: var(--on-teal); font-weight: 700; font-size: calc(15px * var(--fs-body, 1)); text-decoration: none;
+  }
+  .k-rp-book::after { content: "→"; transition: transform .2s var(--ease-out); }
+  .k-rp-book:hover { background: var(--teal-dark); color: var(--on-teal); text-decoration: none; }
+  .k-rp-book:hover::after { transform: translateX(3px); }
+  .k-rp-book:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .k-rp-card, .k-rp-book::after { transition: none; } .k-rp-card:is(:hover, :focus-within) { transform: none; } }
+</style>

@@ -1,0 +1,71 @@
+/* Header style "holofote" (src/components/page/Header.astro, one markup): a dark sticky bar
+   (the main colour's darkest shade, a touch deeper) with a warm spotlight glow behind the
+   name, like the edge of a stage; the initials on a vinyl record (grooves, the accent label in
+   the middle), the name in the heading face, the menu links in small spaced white capitals
+   with an accent bar that lights under them, and the header button in the accent. Only white
+   and the accent sit on the dark bar (DESIGN_CHECKS: white and --yellow on --teal-900); text
+   on the accent is the headings colour (--ink-on-accent on --yellow). The phone menu and the
+   sub-menus take the page's card and ink, so they are dark in Ribalta and light elsewhere. */
+
+.site-header--holofote {
+  position: sticky; top: 0; color: #fff;
+  background-color: color-mix(in oklab, var(--teal-900), #000 18%);
+  background-image:
+    radial-gradient(ellipse 360px 120% at 6% 0%, color-mix(in oklab, var(--yellow) 22%, transparent), transparent 70%),
+    linear-gradient(90deg, transparent, color-mix(in oklab, var(--yellow) 55%, transparent) 30%, color-mix(in oklab, var(--yellow) 55%, transparent) 70%, transparent);
+  background-size: 100% 100%, 100% 1px;
+  background-position: 0 0, 0 100%;
+  background-repeat: no-repeat;
+  box-shadow: 0 18px 36px -26px rgba(0, 0, 0, .9);
+}
+.site-header--holofote .site-header-inner { min-height: 76px; }
+.site-header--holofote .brand { color: #fff; }
+.site-header--holofote .brand-mark {
+  width: 46px; height: 46px; border-radius: 50%; color: var(--ink-on-accent); font-family: var(--font-head); font-weight: 700;
+  font-size: calc(13px * var(--fs-head, 1)); letter-spacing: -.02em;
+  background:
+    radial-gradient(circle, var(--yellow) 0 14.5px, #0b0710 15px 16px, transparent 16.5px),
+    repeating-radial-gradient(circle, #14101b 0 1.6px, #261d33 1.6px 2.6px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 8px 18px -8px rgba(0, 0, 0, .9);
+}
+.site-header--holofote .brand-mark:has(img) { background: transparent; box-shadow: none; }
+.site-header--holofote .brand-mark img { border-radius: 50%; }
+.site-header--holofote .brand-name {
+  color: #fff; font-family: var(--font-head); font-weight: 650; letter-spacing: -.02em;
+  font-size: calc(clamp(16px, 1.4vw, 19px) * var(--fs-head, 1));
+}
+.site-header--holofote .site-nav-links a {
+  position: relative; display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-weight: 600;
+  font-size: calc(13px * var(--fs-body, 1)); letter-spacing: .12em; text-transform: uppercase;
+}
+.site-header--holofote .site-nav-links > li > a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 2px; background: var(--yellow);
+  box-shadow: 0 0 10px var(--yellow); opacity: 0; transition: opacity .2s var(--ease-out);
+}
+.site-header--holofote .site-nav-links a:hover { color: #fff; text-decoration: none; }
+.site-header--holofote .site-nav-links > li > a:is(:hover, :focus-visible, [aria-current="page"])::after { opacity: 1; }
+.site-header--holofote .site-header-cta .btn.btn-primary { background: var(--yellow); color: var(--ink-on-accent); border-color: var(--yellow); }
+.site-header--holofote .site-header-cta .btn.btn-primary:hover { background: #fff; color: var(--ink-on-accent); border-color: #fff; }
+.site-header--holofote .site-header-cta .btn.btn-outline { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .5); }
+.site-header--holofote .site-header-cta .btn.btn-outline:hover { background: #fff; color: var(--ink-on-accent); }
+.site-header--holofote :focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+.site-header--holofote .site-nav-menu summary { color: #fff; border-color: rgba(255, 255, 255, .45); }
+.site-header--holofote .site-nav-menu nav { border-top: 3px solid var(--yellow); }
+.site-header--holofote .site-nav-menu nav :focus-visible { outline-color: var(--teal); }
+.site-header--holofote .site-nav-menu .site-nav-menu-group { color: var(--nav-ink); }
+
+.site-header--holofote .site-header-cta .btn { letter-spacing: .06em; padding-inline: 18px; }
+@media (min-width: 1181px) { .site-header--holofote .site-header-cta .btn { white-space: nowrap; } }
+@media (prefers-reduced-motion: reduce) {
+  .site-header--holofote .site-nav-links > li > a::after { transition: none; }
+}
+@media (max-width: 1180px) {
+  .site-header--holofote .site-nav-links { gap: 16px; }
+  .site-header--holofote .site-nav-links a { letter-spacing: .08em; }
+}
+@media (max-width: 900px) { .site-header--holofote .brand { min-width: 0; } }
+@media (max-width: 520px) {
+  .site-header--holofote .site-header-inner { min-height: 64px; }
+  .site-header--holofote .brand-mark { width: 40px; height: 40px; background: radial-gradient(circle, var(--yellow) 0 12.5px, #0b0710 13px 14px, transparent 14.5px), repeating-radial-gradient(circle, #14101b 0 1.6px, #261d33 1.6px 2.6px); }
+  .site-header--holofote .brand-name { font-size: calc(15px * var(--fs-head, 1)); }
+}

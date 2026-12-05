@@ -82,6 +82,9 @@ const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
   .k-contactos--marcar .k-mc-cta .btn.btn-primary:hover { background: var(--card-mint, var(--mint)); color: var(--card-ink, var(--ink)); }
   .k-contactos--marcar .k-mc-cta .btn.btn-outline { background: transparent; color: var(--on-teal); border-color: currentColor; }
   .k-contactos--marcar .k-mc-cta .btn.btn-outline:hover { background: #fff; color: var(--card-ink, var(--ink)); border-color: #fff; }
+  /* the dark scheme turns the card ink light: the white buttons keep a dark label */
+  .k-contactos--marcar[data-esquema="escura"] .k-mc-cta .btn:is(.btn-primary, .btn-outline:hover) { color: var(--ink-on-accent); }
+  .k-contactos--marcar[data-esquema="escura"] .k-mc-cta .btn.btn-primary:hover { background: #fff; }
   .k-mc-desk :focus-visible { outline-color: currentColor; }
   .k-mc-phone { display: grid; gap: 2px; margin: auto 0 0; padding-top: clamp(26px, 3vw, 40px); }
   .k-mc-phone span { font-size: calc(13px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }

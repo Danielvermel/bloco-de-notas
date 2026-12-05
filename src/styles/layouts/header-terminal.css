@@ -1,0 +1,59 @@
+/* Header style "terminal" (src/components/page/Header.astro, one markup): a crisp sticky bar
+   in the card colour, slightly frosted, closed by a fine dotted rule like a grid line; the
+   initials in a rounded tile of the main colour with a small status light (the accent) on
+   its corner; quiet links that take a faint tile of the main colour when hovered, and the
+   header button with a small arrow. On phones the menu is a light panel ruled in the main
+   colour. Circuito.
+
+   Pairs: the headings colour and the main colour on the card (CONTRAST_CHECKS); white on the
+   main colour (LOOK_CHECKS). The accent is decoration only here. */
+
+.site-header--terminal {
+  position: sticky; top: 0;
+  background: color-mix(in oklab, var(--card) 92%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+/* the dotted rule along the bottom edge */
+.site-header--terminal::after {
+  content: ""; display: block; height: 1px;
+  background-image: linear-gradient(90deg, rgba(var(--shade-rgb), .32) 0 2px, transparent 2px 6px);
+  background-size: 6px 1px;
+}
+.site-header--terminal .site-header-inner { min-height: 70px; }
+.site-header--terminal .brand { position: relative; }
+.site-header--terminal .brand-mark {
+  border-radius: calc(var(--radius) + 4px); background: var(--teal); color: var(--on-teal);
+  font-family: var(--font-head); font-weight: 600; letter-spacing: -.02em;
+  box-shadow: 0 6px 14px -8px rgba(var(--shade-rgb), .6);
+}
+.site-header--terminal .brand-mark:has(img) { background: transparent; box-shadow: none; }
+.site-header--terminal .brand-mark:has(img)::after { display: none; }
+.site-header--terminal .brand-mark { position: relative; overflow: visible; }
+.site-header--terminal .brand-mark::after {
+  content: ""; position: absolute; right: -4px; top: -4px; z-index: 1; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--yellow); box-shadow: 0 0 0 2px var(--card), 0 0 10px 1px color-mix(in oklab, var(--yellow) 60%, transparent);
+}
+.site-header--terminal .brand-name { font-weight: 600; letter-spacing: -.025em; font-size: calc(clamp(18px, 1.6vw, 21px) * var(--fs-head, 1)); }
+.site-header--terminal .site-nav-links { gap: 2px; }
+.site-header--terminal .site-nav-links a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: var(--radius);
+  color: var(--ink); font-weight: 500; transition: background-color .18s var(--ease-out);
+}
+.site-header--terminal .site-nav-links a:hover,
+.site-header--terminal .site-nav-links a[aria-current="page"] { color: var(--ink); text-decoration: none; background: color-mix(in oklab, var(--teal) 9%, transparent); }
+.site-header--terminal .site-header-cta .btn { min-height: 44px; padding: 10px 18px; gap: 8px; white-space: nowrap; }
+.site-header--terminal .site-header-cta .btn-primary::after { content: "→"; transition: transform .2s var(--ease-out); }
+.site-header--terminal .site-header-cta .btn-primary:hover::after { transform: translateX(3px); }
+.site-header--terminal .site-nav-menu summary { border-color: rgba(var(--shade-rgb), .25); color: var(--ink); }
+.site-header--terminal .site-nav-menu nav { border-top: 3px solid var(--teal); box-shadow: 0 24px 48px -26px rgba(var(--shade-rgb), .5), 0 0 0 1px var(--hairline); }
+.site-header--terminal .site-nav-menu nav a:hover { background: var(--mint); color: var(--ink); }
+.site-header--terminal .site-nav-sub { border-top: 3px solid var(--teal); }
+@media (prefers-reduced-motion: reduce) {
+  .site-header--terminal .site-nav-links a, .site-header--terminal .site-header-cta .btn-primary::after { transition: none; }
+}
+@media (max-width: 1180px) {
+  .site-header--terminal .site-nav-links a { padding: 0 8px; }
+}
+@media (max-width: 640px) {
+  .site-header--terminal .site-header-inner { min-height: 62px; }
+}

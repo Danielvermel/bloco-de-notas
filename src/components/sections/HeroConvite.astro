@@ -1,0 +1,99 @@
+---
+/**
+ * Hero (kind "hero"), layout "convite" (Brinde): the front page as an invitation. The photo
+ * fills the section, darkened towards the bottom; over it, centred, a card in the page's
+ * own ivory (var(--card)) with a double rule in the accent and a small flourish in each
+ * corner, like a printed wedding invitation: the eyebrow in spaced capitals between two
+ * short rules, the title with its highlighted words, the text, the buttons, and the labels
+ * (chips) as one line separated by small diamonds ("Casamentos ◆ Batizados ◆ Empresas").
+ * On phones the photo is a band on top and the card rises over its lower edge.
+ * Same fields and keys as Hero.astro: antetitulo?, titulo, destaque?, texto?, chips[]
+ * { texto }, botoes, imagem, alt.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const showMark = destaque || (cmsOn && has("destaque"));
+const showChips = chips.length > 0 || cmsOn;
+const corner = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 30V2h28" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7 20V7h13" fill="none" stroke="currentColor" stroke-width=".8"/><path d="M13 9l4 4-4 4-4-4z" fill="currentColor"/></svg>';
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, "k-cv", { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <figure class="k-cv-media">
+    <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
+  </figure>
+  <div class="container k-cv-wrap">
+    <div class="k-cv-card">
+      <span class="k-cv-corner is-tl" set:html={corner} />
+      <span class="k-cv-corner is-tr" set:html={corner} />
+      <span class="k-cv-corner is-bl" set:html={corner} />
+      <span class="k-cv-corner is-br" set:html={corner} />
+      {has("antetitulo") && <Opt as="span" class="eyebrow k-cv-eyebrow k-rise" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" />}
+      <h1 class="k-hero-title k-rise" id={`${id}-titulo`}>
+        {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+        {showMark && " "}
+        {showMark && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+      </h1>
+      {has("texto") && <Opt class="lede k-cv-text k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+      <div class="btn-row k-cv-cta k-rise">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+      </div>
+      {showChips && (
+        <ul class="k-cv-chips" {...cmsList(file, at("chips"))}>
+          {chips.map((c, i) => <li {...cmsItem(i)}><span {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span></li>)}
+        </ul>
+      )}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-cv { position: relative; isolation: isolate; display: grid; min-height: min(88vh, 860px); padding-block: clamp(56px, 8vw, 120px); background: var(--teal-900); }
+  .k-cv-media { position: absolute; inset: 0; z-index: -1; margin: 0; }
+  .k-cv-media img { width: 100%; height: 100%; object-fit: cover; }
+  .k-cv-media::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(var(--teal-900-rgb), .35), rgba(var(--teal-900-rgb), .78)), linear-gradient(rgba(var(--teal-900-rgb), .2), rgba(var(--teal-900-rgb), .55));
+  }
+  .k-cv-wrap { display: grid; place-items: center; }
+  .k-cv-card {
+    position: relative; width: min(100%, 760px); padding: clamp(40px, 5.4vw, 76px) clamp(26px, 6vw, 84px);
+    background: var(--card); color: var(--body); text-align: center; border-radius: calc(var(--radius-card) * .5);
+    box-shadow: inset 0 0 0 10px var(--card), inset 0 0 0 11px var(--yellow), inset 0 0 0 15px var(--card), inset 0 0 0 16px var(--yellow), 0 40px 80px -40px rgba(0, 0, 0, .7);
+  }
+  .k-cv-corner { position: absolute; width: 40px; height: 40px; color: var(--teal); opacity: .9; pointer-events: none; }
+  .k-cv-corner svg { width: 100%; height: 100%; }
+  .k-cv-corner.is-tl { left: 20px; top: 20px; }
+  .k-cv-corner.is-tr { right: 20px; top: 20px; transform: scaleX(-1); }
+  .k-cv-corner.is-bl { left: 20px; bottom: 20px; transform: scaleY(-1); }
+  .k-cv-corner.is-br { right: 20px; bottom: 20px; transform: scale(-1, -1); }
+  .k-cv-eyebrow { justify-content: center; max-width: 100%; }
+  .k-cv .k-hero-title { margin: 0 auto .4em; max-width: 18ch; overflow-wrap: anywhere; hyphens: manual; }
+  .k-cv-text { max-width: 54ch; margin: 0 auto; }
+  .k-cv-cta { justify-content: center; margin-top: clamp(24px, 3vw, 36px); }
+  .k-cv-cta .btn { min-height: 50px; padding-inline: 26px; }
+  .k-cv-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 0; margin-top: clamp(26px, 3vw, 36px); padding-top: 20px; border-top: 1px solid var(--hairline); }
+  .k-cv-chips li { display: inline-flex; align-items: center; color: var(--ink); font-size: calc(14px * var(--fs-body, 1)); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; overflow-wrap: anywhere; }
+  .k-cv-chips li + li::before { content: ""; width: 6px; height: 6px; margin-inline: 14px; background: var(--teal); transform: rotate(45deg); flex: none; }
+
+  @media (max-width: 640px) {
+    .k-cv { min-height: 0; padding-block: 0 40px; background: var(--paper); }
+    .k-cv-media { position: relative; inset: auto; height: 300px; }
+    .k-cv-media::after { background: linear-gradient(rgba(var(--teal-900-rgb), .1), rgba(var(--teal-900-rgb), .45)); }
+    .k-cv-wrap { margin-top: -90px; }
+    .k-cv-card { padding: 46px 22px 36px; }
+    .k-cv .k-hero-title { font-size: calc(clamp(32px, 9.4vw, 44px) * var(--fs-head, 1)); }
+    .k-cv-corner { width: 28px; height: 28px; }
+    .k-cv-corner.is-tl, .k-cv-corner.is-bl { left: 16px; }
+    .k-cv-corner.is-tr, .k-cv-corner.is-br { right: 16px; }
+    .k-cv-corner.is-tl, .k-cv-corner.is-tr { top: 16px; }
+    .k-cv-corner.is-bl, .k-cv-corner.is-br { bottom: 16px; }
+    .k-cv-cta .btn { flex: 1 1 auto; }
+    .k-cv-chips li + li::before { margin-inline: 10px; }
+  }
+</style>

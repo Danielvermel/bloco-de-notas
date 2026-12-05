@@ -1,0 +1,150 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "zonas" (Zelo): where the business works and
+ * how to reach it fast. On the left the heading, the text and the buttons, then the service
+ * areas (negocio.json `areas`) as pins under "Zonas onde trabalhamos". On the right a direct
+ * line panel in the main colour: the phone set large, WhatsApp and email as plain links;
+ * under it a card with the opening hours ("Aberto agora", closures) and, when the address
+ * is public, the office with a "Como chegar" link. A business with no areas shows the
+ * heading and buttons alone on the left.
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The areas,
+ * phone, WhatsApp, email, hours and address are the business profile's (SITE-CONTRACT 2c),
+ * edited in "O meu negócio".
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import Hours from "../Hours.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+import { hoursRows, mapsHref, publicAddress } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const s = (v) => String(v || "").trim();
+const areas = (Array.isArray(negocio?.areas) ? negocio.areas : []).map(s).filter(Boolean);
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const street = s(addr?.rua);
+const town = [s(addr?.codigoPostal), s(addr?.localidade)].filter(Boolean).join(" ");
+const href = mapsHref(addr);
+const phone = s(negocio?.contactos?.telefone);
+const wa = s(negocio?.contactos?.whatsapp);
+const email = s(negocio?.contactos?.email);
+const showCall = phone && contact.phoneHref && contact.phoneHref !== "tel:";
+const showWa = (wa || phone) && contact.whatsapp !== "https://wa.me/";
+const line = showCall || showWa || email;
+const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
+const card = withHours || addr;
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class:list={["container", "k-zz-grid", { "is-single": !line && !card }]}>
+    <div class="k-zz-main">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="btn-row k-zz-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+      {areas.length > 0 && (
+        <div class="k-zz-areas" {...cmsProfile("areas")}>
+          <p class="k-zz-label">Zonas onde trabalhamos</p>
+          <ul>
+            {areas.map((a) => (
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z" fill="currentColor" /><circle cx="12" cy="10" r="2.4" fill="var(--card)" /></svg>
+                <span>{a}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+    {(line || card) && (
+      <div class="k-zz-side">
+        {line && (
+          <div class="k-zz-line">
+            <p class="k-zz-line-label">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l7.6 2.9v5.6c0 4.9-3.2 8.6-7.6 10-4.4-1.4-7.6-5.1-7.6-10V5.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><path d="M8.6 12.2l2.4 2.4 4.4-4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              Linha direta
+            </p>
+            {showCall && <a class="k-zz-phone" href={contact.phoneHref} {...cmsProfile("contactos.telefone")}>{contact.phoneSpoken || phone}</a>}
+            <div class="k-zz-links">
+              {showWa && <a href={contact.whatsapp} target="_blank" rel="noopener" {...cmsProfile(wa ? "contactos.whatsapp" : "contactos.telefone")}>WhatsApp</a>}
+              {email && <a href={`mailto:${email}`} {...cmsProfile("contactos.email")}>{email}</a>}
+            </div>
+          </div>
+        )}
+        {card && (
+          <div class="k-zz-card">
+            {withHours && <Hours negocio={negocio} title="Horário" badge />}
+            {addr && (
+              <div class="k-zz-where" {...cmsProfile(`moradas.${addrIndex}`)}>
+                <p class="k-zz-label">{s(addr?.nome) || "Onde estamos"}</p>
+                {street && <p>{street}</p>}
+                {town && <p>{town}</p>}
+                {href && <a class="k-zz-map" href={href} target="_blank" rel="noopener">Como chegar</a>}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  .k-zz-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(28px, 4.4vw, 64px); align-items: start; }
+  .k-zz-grid.is-single { grid-template-columns: minmax(0, 1fr); }
+  .k-zz-main { min-width: 0; }
+  .k-zz-main .section-head { margin-bottom: 0; }
+  .k-zz-cta { margin-top: clamp(22px, 2.8vw, 32px); }
+  .k-zz-areas { margin-top: clamp(28px, 3.4vw, 44px); padding-top: clamp(20px, 2.4vw, 28px); border-top: 1.5px dashed var(--hairline); }
+  .k-zz-label { margin: 0 0 12px; color: var(--ink); font-size: calc(14px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .k-zz-areas ul { display: flex; flex-wrap: wrap; gap: 10px; }
+  .k-zz-areas li {
+    display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; padding: 8px 15px 8px 10px; border-radius: 999px;
+    background: var(--card); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--teal);
+  }
+  .k-zz-areas li span { min-width: 0; overflow-wrap: anywhere; }
+  .k-zz-areas svg { flex: none; width: 18px; height: 18px; color: var(--teal); }
+  .k-zz-side { display: grid; gap: clamp(14px, 1.8vw, 20px); min-width: 0; }
+  .k-zz-line {
+    position: relative; overflow: hidden; isolation: isolate; display: grid; gap: 6px;
+    padding: clamp(24px, 3vw, 36px); border-radius: var(--radius-card); background: var(--teal); color: var(--on-teal);
+  }
+  .k-zz-line::after {
+    content: ""; position: absolute; z-index: -1; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, .12) 0 40%, transparent 41%), radial-gradient(circle, transparent 0 58%, rgba(255, 255, 255, .1) 59% 62%, transparent 63%);
+  }
+  .k-zz-line-label { display: flex; align-items: center; gap: 8px; margin: 0; font-size: calc(14px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--on-teal); }
+  .k-zz-line-label svg { flex: none; width: 20px; height: 20px; }
+  .k-zz-phone {
+    justify-self: start; display: inline-flex; align-items: center; min-height: 48px; color: var(--on-teal); text-decoration: none;
+    font-family: var(--font-head); font-weight: 700; font-variant-numeric: tabular-nums; font-size: calc(clamp(28px, 3vw, 40px) * var(--fs-head, 1)); line-height: 1.15; overflow-wrap: anywhere;
+  }
+  .k-zz-phone:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .14em; }
+  .k-zz-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .k-zz-links a { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; color: var(--on-teal); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+  .k-zz-line :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+  .k-zz-card {
+    display: grid; gap: 20px; min-width: 0; padding: clamp(22px, 2.6vw, 32px); border-radius: var(--radius-card);
+    background: var(--card); color: var(--body); border: 1.5px solid var(--hairline);
+  }
+  .k-zz-card .teia-hours-title { font-size: calc(20px * var(--fs-head, 1)); }
+  .k-zz-card .teia-hours-table { max-width: none; }
+  .k-zz-where { padding-top: 18px; border-top: 1px solid var(--hairline); }
+  .k-zz-card > .k-zz-where:first-child { padding-top: 0; border-top: 0; }
+  .k-zz-where p { margin: 0; }
+  .k-zz-where .k-zz-label { margin-bottom: 6px; }
+  .k-zz-map {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 10px; padding: 0 16px; border-radius: var(--btn-radius, var(--radius));
+    background: var(--mint); color: var(--ink); font-weight: 700; text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--hairline);
+  }
+  .k-zz-map::after { content: "→"; }
+  .k-zz-map:hover { background: var(--teal); color: var(--on-teal); text-decoration: none; }
+  @media (max-width: 900px) {
+    .k-zz-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .k-zz-cta .btn { flex: 1 1 auto; }
+  }
+</style>

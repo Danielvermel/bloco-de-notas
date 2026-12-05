@@ -1,0 +1,114 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "lugares" (Mesa): the reservation, as a
+ * restaurant takes it. On the left the heading, the text and the buttons, then the phone
+ * for bookings set large in the heading face under a "Reservas" label. On the right a
+ * reservation card in the card colour inside a double accent rule, a small ornament on its
+ * top edge like a place card: the service hours ("Aberto agora", closures), then, under a
+ * rule, where to find the restaurant (place, street, postcode and town, "Como chegar") and
+ * the other details (email, social links). A business with no public address shows its
+ * service areas there instead (ContactDetails). On phones the card comes under the copy.
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The
+ * address, hours and phone are the business profile's (negocio.json, SITE-CONTRACT 2c),
+ * edited in "O meu negócio".
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import ContactDetails from "../ContactDetails.astro";
+import Hours from "../Hours.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+import { hoursRows, mapsHref, publicAddress } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const s = (v) => String(v || "").trim();
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const place = s(addr?.nome);
+const street = s(addr?.rua);
+const town = [s(addr?.codigoPostal), s(addr?.localidade)].filter(Boolean).join(" ");
+const href = mapsHref(addr);
+const phone = s(negocio?.contactos?.telefone);
+const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-lug-grid">
+    <div class="k-lug-intro">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="btn-row k-lug-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+      {phone && contact.phoneHref && (
+        <p class="k-lug-phone" {...cmsProfile("contactos.telefone")}>
+          <span class="k-lug-label">Reservas</span>
+          <a href={contact.phoneHref}>{phone}</a>
+        </p>
+      )}
+    </div>
+    <div class="k-lug-card">
+      <span class="k-lug-orn" aria-hidden="true"></span>
+      {withHours && <Hours negocio={negocio} title="Serviço" badge />}
+      {addr && (
+        <div class="k-lug-where" {...cmsProfile(`moradas.${addrIndex}`)}>
+          <p class="k-lug-label">Onde estamos</p>
+          {place && <p class="k-lug-place">{place}</p>}
+          {street && <p>{street}</p>}
+          {town && <p>{town}</p>}
+          {href && <a class="k-lug-map" href={href} target="_blank" rel="noopener">Como chegar</a>}
+        </div>
+      )}
+      <ContactDetails negocio={negocio} hours={false} class:list={["k-lug-dl", { "has-where": Boolean(addr) }]} />
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-lug-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
+  .k-lug-intro { min-width: 0; }
+  .k-lug-intro .section-head { margin-bottom: 0; }
+  .k-lug-cta { margin-top: clamp(24px, 3vw, 34px); }
+  .k-lug-phone { display: grid; gap: 4px; margin: clamp(28px, 3.6vw, 44px) 0 0; padding-top: 22px; border-top: 1px solid var(--hairline); max-width: 420px; }
+  .k-lug-label { margin: 0; color: var(--body); font-size: calc(14px * var(--fs-body, 1)); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+  .k-lug-phone a {
+    display: inline-flex; align-items: center; min-height: 44px; width: fit-content; max-width: 100%;
+    color: var(--ink); font-family: var(--font-head); font-size: calc(clamp(28px, 3vw, 40px) * var(--fs-head, 1)); line-height: 1.1; text-decoration: none; overflow-wrap: anywhere;
+    background: linear-gradient(var(--yellow), var(--yellow)) 0 100% / 100% 1px no-repeat;
+  }
+  .k-lug-phone a:hover { color: var(--teal); text-decoration: none; }
+  .k-lug-card {
+    position: relative; display: grid; gap: 22px; min-width: 0; margin-top: 12px;
+    padding: clamp(40px, 4.4vw, 56px) clamp(22px, 3.6vw, 48px) clamp(28px, 3.4vw, 44px);
+    background: var(--card); color: var(--body);
+    border: 1px solid var(--yellow); outline: 1px solid var(--yellow); outline-offset: -9px;
+    box-shadow: 0 34px 70px -50px rgba(var(--shade-rgb), .55);
+  }
+  .k-lug-orn {
+    position: absolute; left: 50%; top: 0; width: 22px; height: 22px; translate: -50% -50%; border-radius: 50%;
+    background: var(--card); border: 1px solid var(--yellow); box-shadow: inset 0 0 0 5px var(--card), inset 0 0 0 11px var(--yellow);
+  }
+  .k-lug-card .teia-hours-title { font-size: calc(22px * var(--fs-head, 1)); }
+  .k-lug-card .teia-hours-table { max-width: none; }
+  .k-lug-where { padding-top: 22px; border-top: 1px solid var(--hairline); }
+  .k-lug-card > .k-lug-where:first-of-type:nth-child(2) { padding-top: 0; border-top: 0; }
+  .k-lug-where p { margin: 0; overflow-wrap: anywhere; }
+  .k-lug-where .k-lug-label { margin-bottom: 8px; }
+  .k-lug-place { color: var(--ink); font-family: var(--font-head); font-size: calc(21px * var(--fs-head, 1)); }
+  .k-lug-map {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 10px; padding: 0 2px;
+    color: var(--ink); font-weight: 600; font-size: calc(14px * var(--fs-body, 1)); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid var(--yellow);
+  }
+  .k-lug-map::after { content: "→"; letter-spacing: 0; }
+  .k-lug-map:hover { color: var(--teal); text-decoration: none; }
+  .k-lug-dl.has-where .is-address { display: none; }
+  .k-contactos--lugares .k-lug-dl a[href] { color: var(--ink); font-weight: 600; text-decoration-color: var(--yellow); text-underline-offset: .2em; }
+
+  @media (max-width: 860px) {
+    .k-lug-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .k-lug-cta .btn { flex: 1 1 auto; }
+    .k-lug-card { outline-offset: -7px; }
+  }
+</style>

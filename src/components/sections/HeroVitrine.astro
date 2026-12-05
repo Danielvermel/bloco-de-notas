@@ -1,0 +1,149 @@
+---
+/**
+ * Hero (kind "hero"), layout "vitrine" (Bazar): the shop window. The text and the buttons on
+ * the left, the labels (chips) under the headline as swing tags (a pointed card with a
+ * punched hole, each a little crooked). On the right the photo framed as a shop window: a
+ * thick frame in the headings colour, a fascia across the top, a soft reflection on the
+ * glass, and a sign hanging on two strings that reads "Aberto" or "Fechado" with today's
+ * hours, worked out in the visitor's browser on the business's time zone (a static page
+ * cannot know when it is read: without JavaScript the sign shows "Horário" and the first
+ * group of days instead). On phones the window follows the text.
+ * Same fields and keys as Hero.astro: antetitulo?, titulo, destaque?, texto?, chips[]
+ * { texto }, botoes, imagem, alt. The hours are the business profile's (negocio.json,
+ * SITE-CONTRACT 2c), edited in "O meu negócio": without them there is no sign.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional, cmsProfile } from "../../data/cms.js";
+import { hoursRows, timeZoneFor } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const showMark = destaque || (cmsOn && has("destaque"));
+const set = (negocio?.horarios || [])[0];
+const rows = hoursRows(set);
+const firstOpen = rows.find((r) => r.times);
+const tz = timeZoneFor(negocio);
+// Once per page: turns every sign to "Aberto" / "Fechado" with today's hours.
+const locals = Astro.locals as Record<string, unknown>;
+const withScript = rows.length > 0 && !locals.teiaVitrineToday;
+if (withScript) locals.teiaVitrineToday = true;
+const script = `(function(){function run(){var els=document.querySelectorAll("[data-bv-dias]");for(var i=0;i<els.length;i++){try{var e=els[i];var d=JSON.parse(e.getAttribute("data-bv-dias"));var p={};var parts=new Intl.DateTimeFormat("en-GB",{timeZone:e.getAttribute("data-bv-tz"),weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());for(var j=0;j<parts.length;j++)p[parts[j].type]=parts[j].value;var k=["dom","seg","ter","qua","qui","sex","sab"][["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday)];var r=(d&&d[k])||[];var t=[];var open=false;var m=Number(p.hour)*60+Number(p.minute);for(var n=0;n<r.length;n++){if(!r[n]||!/^\\d\\d:\\d\\d$/.test(r[n][0])||!/^\\d\\d:\\d\\d$/.test(r[n][1]))continue;t.push(r[n][0]+"\\u2013"+r[n][1]);var o=Number(r[n][0].slice(0,2))*60+Number(r[n][0].slice(3));var c=Number(r[n][1].slice(0,2))*60+Number(r[n][1].slice(3));if(c>o?m>=o&&m<c:m>=o)open=true}var s=e.querySelector("[data-bv-state]");var l=e.querySelector("[data-bv-label]");var v=e.querySelector("[data-bv-times]");if(s)s.textContent=open?"Aberto":"Fechado";if(l)l.textContent="Hoje";if(v)v.textContent=t.length?t.join(", "):"Encerrado";e.classList.toggle("is-open",open);e.classList.toggle("is-closed",!open)}catch(x){}}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",run):run()})();`;
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, "k-bv", { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-bv-grid">
+    <div class="k-bv-copy">
+      {has("antetitulo") && <Opt as="span" class="eyebrow k-rise" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" />}
+      <h1 class="k-hero-title k-rise" id={`${id}-titulo`}>
+        {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+        {showMark && " "}
+        {showMark && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+      </h1>
+      {has("texto") && <Opt class="lede k-bv-text k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+      {(chips.length > 0 || cmsOn) && (
+        <ul class="k-bv-tags k-rise" {...cmsList(file, at("chips"))}>
+          {chips.map((c, i) => (
+            <li {...cmsItem(i)}><span {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span></li>
+          ))}
+        </ul>
+      )}
+      <div class="btn-row k-bv-cta k-rise">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+      </div>
+    </div>
+    <div class="k-bv-visual">
+      <div class="k-bv-window">
+        <figure class="k-bv-glass">
+          <img src={item.imagem} alt={item.alt || ""} width="720" height="820" fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
+        </figure>
+        {rows.length > 0 && (
+          <div class="k-bv-sign" data-bv-dias={JSON.stringify(set?.dias || {})} data-bv-tz={tz} {...cmsProfile("horarios.0")}>
+            <p class="k-bv-state" data-bv-state>Horário</p>
+            <p class="k-bv-today"><span data-bv-label>{firstOpen ? firstOpen.label : rows[0].label}</span> <span class="k-bv-times" data-bv-times>{firstOpen ? firstOpen.times : "Encerrado"}</span></p>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+{withScript && <script is:inline set:html={script} />}
+
+<style is:global>
+  .k-bv { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(36px, 6vw, 96px) calc(var(--pad-y) * .7 * var(--space-scale, 1)); }
+  .k-bv-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .k-bv-copy { max-width: 660px; min-width: 0; }
+  .k-bv .k-hero-title { margin-bottom: .4em; overflow-wrap: break-word; }
+  .k-bv-text { margin-bottom: 0; }
+  /* the labels as swing tags: a pointed card with a punched hole */
+  .k-bv-tags { display: flex; flex-wrap: wrap; gap: 12px 16px; margin-top: clamp(22px, 2.6vw, 30px); }
+  .k-bv-tags li {
+    position: relative; display: inline-flex; align-items: center; min-height: 36px; max-width: 100%; padding: 6px 14px 6px 30px;
+    background: var(--yellow); color: var(--ink-on-accent); font-weight: 700; font-size: calc(14.5px * var(--fs-body, 1)); line-height: 1.25;
+    clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); border-radius: 0 6px 6px 0; overflow-wrap: anywhere;
+  }
+  .k-bv-tags li::before {
+    content: ""; position: absolute; left: 12px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
+    background: var(--paper); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ink-on-accent) 35%, transparent);
+  }
+  .k-bv-tags li:nth-child(odd) { rotate: -2deg; }
+  .k-bv-tags li:nth-child(even) { rotate: 1.5deg; }
+  .k-bv-cta { margin-top: clamp(24px, 3vw, 34px); }
+  .k-bv-cta .btn { min-height: 52px; padding-inline: 26px; }
+
+  .k-bv-visual { position: relative; min-width: 0; padding-top: 34px; }
+  /* a block of the accent behind the window, like the shop's painted wall */
+  .k-bv-visual::before {
+    content: ""; position: absolute; z-index: -1; inset: 12% -6% -4% 14%; border-radius: var(--radius-card);
+    background: color-mix(in oklab, var(--yellow) 55%, var(--paper));
+  }
+  .k-bv-window {
+    --bv-frame: color-mix(in oklab, var(--ink) 88%, var(--teal));
+    position: relative; width: min(100%, 540px); margin-inline: auto; padding: 30px 12px 12px;
+    background: var(--bv-frame); border-radius: 18px 18px 6px 6px; box-shadow: 0 34px 60px -34px rgba(var(--shade-rgb), .7);
+  }
+  [data-esquema="escura"] .k-bv-window { --bv-frame: color-mix(in oklab, var(--paper), #fff 22%); }
+  /* the fascia's two rivets */
+  .k-bv-window::before {
+    content: ""; position: absolute; top: 11px; left: 18px; right: 18px; height: 8px;
+    background: radial-gradient(circle, var(--yellow) 3px, transparent 3.5px) left center / 8px 8px no-repeat, radial-gradient(circle, var(--yellow) 3px, transparent 3.5px) right center / 8px 8px no-repeat;
+  }
+  .k-bv-glass { position: relative; margin: 0; overflow: hidden; border-radius: 4px; }
+  .k-bv-glass img { display: block; width: 100%; height: auto; aspect-ratio: 36 / 41; object-fit: cover; }
+  /* a soft reflection across the glass */
+  .k-bv-glass::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 0 30%, rgba(255, 255, 255, .22) 30% 38%, transparent 38% 44%, rgba(255, 255, 255, .14) 44% 47%, transparent 47%);
+  }
+  /* the sign hanging on two strings from the fascia */
+  .k-bv-sign {
+    position: absolute; z-index: 2; top: -8px; left: 50%; translate: -50% 0; width: max-content; max-width: calc(100% - 40px);
+    margin-top: 60px; padding: 10px 18px 11px; border-radius: 10px; text-align: center; rotate: -3deg;
+    background: var(--card); color: var(--ink); box-shadow: 0 0 0 2px var(--bv-frame), 0 14px 26px -16px rgba(var(--shade-rgb), .8);
+  }
+  .k-bv-sign::before, .k-bv-sign::after {
+    content: ""; position: absolute; bottom: 100%; width: 2px; height: 58px; background: var(--yellow);
+  }
+  .k-bv-sign::before { left: 22%; rotate: 14deg; transform-origin: bottom; }
+  .k-bv-sign::after { right: 22%; rotate: -14deg; transform-origin: bottom; }
+  .k-bv-sign p { margin: 0; }
+  .k-bv-state {
+    font-family: var(--font-head); font-weight: 800; font-size: calc(clamp(22px, 2.2vw, 28px) * var(--fs-head, 1)); line-height: 1.1; letter-spacing: .02em; text-transform: uppercase;
+  }
+  .k-bv-sign.is-open .k-bv-state { color: var(--teal); }
+  .k-bv-today { margin-top: 2px; font-size: calc(14px * var(--fs-body, 1)); font-weight: 600; line-height: 1.35; color: var(--body); }
+  .k-bv-times { font-variant-numeric: tabular-nums; color: var(--ink); }
+
+  @media (max-width: 900px) {
+    .k-bv-grid { grid-template-columns: minmax(0, 1fr); }
+    .k-bv-copy { max-width: none; }
+    .k-bv-visual { justify-self: center; width: min(100%, 460px); }
+  }
+  @media (max-width: 520px) {
+    .k-bv-cta .btn { flex: 1 1 auto; }
+    .k-bv-window { padding: 26px 9px 9px; }
+  }
+</style>

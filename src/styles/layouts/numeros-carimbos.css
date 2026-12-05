@@ -34,6 +34,8 @@
 }
 .k-numeros--carimbos .k-numeros-value { color: var(--ink-on-accent); font-size: min(calc(clamp(30px, 3vw, 40px) * var(--fs-head, 1)), calc(100cqi / (var(--chars, 3) * .6))); white-space: nowrap; }
 .k-numeros--carimbos .k-numeros-suffix { color: color-mix(in oklab, var(--teal-dark, var(--teal)) 72%, var(--ink-on-accent)); }
+/* The dark scheme turns --teal-dark light: the units then take the stamp's own dark ink. */
+:is(.k-numeros--carimbos[data-esquema="escura"], [data-esquema="escura"] .k-numeros--carimbos) .k-numeros-suffix { color: var(--ink-on-accent); }
 .k-numeros--carimbos .k-numeros-label { color: var(--ink-on-accent); font-weight: 700; font-size: calc(14px * var(--fs-body, 1)); line-height: 1.2; }
 
 /* five or six stamps: three to a row (3 + 3, 3 + 2) rather than 4 + 2 */

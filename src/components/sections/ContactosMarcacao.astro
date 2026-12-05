@@ -1,0 +1,147 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "marcacao" (Orvalho): booking in one tap.
+ * On the left a blush panel with an arched top: the heading, the text, the buttons, then a
+ * large "Marcar por WhatsApp" link (WhatsApp opens with "Olá! Gostaria de fazer uma
+ * marcação." written) and the phone under a "Ou ligue" label. On the right a card with the
+ * opening hours ("Aberto agora", closures), where to find the salon (place, street,
+ * postcode and town, "Como chegar") and the other details (email, social links). A
+ * business with no public address shows its service areas there instead (ContactDetails).
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The
+ * address, hours, phone and WhatsApp are the business profile's (negocio.json,
+ * SITE-CONTRACT 2c), edited in "O meu negócio".
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import ContactDetails from "../ContactDetails.astro";
+import Hours from "../Hours.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+import { hoursRows, mapsHref, publicAddress, whatsappHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const s = (v) => String(v || "").trim();
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const place = s(addr?.nome);
+const street = s(addr?.rua);
+const town = [s(addr?.codigoPostal), s(addr?.localidade)].filter(Boolean).join(" ");
+const href = mapsHref(addr);
+const phone = s(negocio?.contactos?.telefone);
+const waNumber = s(negocio?.contactos?.whatsapp) || phone;
+const wa = waNumber ? whatsappHref(waNumber, "Olá! Gostaria de fazer uma marcação.") : null;
+const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-om-grid">
+    <div class="k-om-panel">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="btn-row k-om-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+      {(wa || (phone && contact.phoneHref)) && (
+        <div class="k-om-direct">
+          {wa && (
+            <a class="k-om-wa" href={wa} target="_blank" rel="noopener" {...cmsProfile(s(negocio?.contactos?.whatsapp) ? "contactos.whatsapp" : "contactos.telefone")}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.2-4A8 8 0 1 1 9 18.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><path d="M9.2 9.3c.3 2.3 2.2 4.3 4.6 4.8l1-1.2 1.8.9c-.2 1-1 1.7-2 1.7-3.2-.3-6-3-6.3-6.3 0-1 .7-1.8 1.7-2l.9 1.8z" fill="currentColor" /></svg>
+              <span>Marcar por WhatsApp</span>
+            </a>
+          )}
+          {phone && contact.phoneHref && (
+            <p class="k-om-phone" {...cmsProfile("contactos.telefone")}>
+              <span>Ou ligue</span>
+              <a href={contact.phoneHref}>{phone}</a>
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+    <div class="k-om-card">
+      {withHours && <Hours negocio={negocio} title="Horário" badge />}
+      {addr && (
+        <div class="k-om-where" {...cmsProfile(`moradas.${addrIndex}`)}>
+          <p class="k-om-label">Onde estamos</p>
+          {place && <p class="k-om-place">{place}</p>}
+          {street && <p>{street}</p>}
+          {town && <p>{town}</p>}
+          {href && <a class="k-om-map" href={href} target="_blank" rel="noopener">Como chegar</a>}
+        </div>
+      )}
+      <ContactDetails negocio={negocio} hours={false} class="k-om-dl" />
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-om-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(18px, 2.6vw, 36px); align-items: stretch; }
+  .k-om-panel {
+    position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; min-width: 0;
+    padding: clamp(40px, 5.4vw, 76px) clamp(24px, 4vw, 60px) clamp(30px, 4vw, 54px);
+    border-radius: clamp(120px, 18vw, 240px) clamp(120px, 18vw, 240px) var(--radius-card) var(--radius-card);
+    background: var(--yellow); color: var(--ink-on-accent);
+  }
+  /* dewdrops in the panel's corner */
+  .k-om-panel::after {
+    content: ""; position: absolute; z-index: -1; right: 8%; bottom: 10%; width: 120px; height: 120px; pointer-events: none; opacity: .5;
+    background:
+      radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .9) 0 6px, transparent 7px),
+      radial-gradient(circle at 70% 55%, rgba(255, 255, 255, .8) 0 9px, transparent 10px),
+      radial-gradient(circle at 40% 80%, rgba(255, 255, 255, .7) 0 4px, transparent 5px);
+  }
+  .k-om-panel .section-head { margin-bottom: 0; }
+  .k-contactos--marcacao .k-om-panel :is(h2, .lede) { color: var(--ink-on-accent); }
+  .k-contactos--marcacao .k-om-panel .eyebrow { --eyebrow-c: var(--ink-on-accent); }
+  .k-om-cta { margin-top: clamp(22px, 3vw, 32px); }
+  .k-contactos--marcacao .k-om-cta .btn.btn-outline { background: transparent; color: var(--ink-on-accent); border-color: currentColor; }
+  .k-contactos--marcacao .k-om-cta .btn.btn-outline:hover { background: var(--ink-on-accent); color: var(--yellow); border-color: var(--ink-on-accent); }
+  .k-om-panel :focus-visible { outline-color: var(--ink-on-accent); }
+  .k-om-direct { display: grid; gap: 18px; margin-top: auto; padding-top: clamp(26px, 3vw, 40px); }
+  .k-om-wa {
+    justify-self: start; display: inline-flex; align-items: center; gap: 12px; min-height: 56px; max-width: 100%; padding: 10px 26px 10px 20px; border-radius: 999px;
+    background: var(--card); color: var(--ink); font-weight: 700; font-size: calc(clamp(16px, 1.4vw, 18px) * var(--fs-body, 1)); text-decoration: none;
+    box-shadow: 0 16px 30px -20px rgba(var(--shade-rgb), .6); transition: transform .25s var(--ease-out);
+  }
+  .k-om-wa svg { flex: none; width: 24px; height: 24px; color: var(--teal); }
+  .k-om-wa:hover { transform: translateY(-2px); text-decoration: none; }
+  @media (prefers-reduced-motion: reduce) { .k-om-wa { transition: none; } .k-om-wa:hover { transform: none; } }
+  .k-om-phone { display: grid; gap: 0; margin: 0; }
+  .k-om-phone span { font-size: calc(13px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .k-om-phone a {
+    justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-on-accent); font-family: var(--font-head); font-weight: 600;
+    font-size: calc(clamp(24px, 2.6vw, 34px) * var(--fs-head, 1)); line-height: 1.15; text-decoration: none; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+  }
+  .k-om-phone a:hover { text-decoration: underline; text-underline-offset: .14em; text-decoration-thickness: 2px; }
+
+  .k-om-card {
+    display: grid; align-content: start; gap: 22px; min-width: 0;
+    padding: clamp(26px, 3vw, 40px); border-radius: var(--radius-card); background: var(--card); color: var(--body);
+    box-shadow: 0 0 0 1px var(--hairline), 0 24px 48px -36px rgba(var(--shade-rgb), .5);
+  }
+  .k-om-card .teia-hours-title { font-size: calc(21px * var(--fs-head, 1)); }
+  .k-om-card .teia-hours-table { max-width: none; }
+  .k-om-where { padding-top: 20px; border-top: 1px solid var(--hairline); }
+  .k-om-card > .k-om-where:first-child { padding-top: 0; border-top: 0; }
+  .k-om-where p { margin: 0; }
+  .k-om-label { margin-bottom: 6px !important; font-size: calc(13px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--body); }
+  .k-om-place { color: var(--ink); font-weight: 700; }
+  .k-om-map {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; padding: 0 18px; border-radius: 999px;
+    background: var(--yellow); color: var(--ink-on-accent); font-weight: 700; text-decoration: none;
+  }
+  .k-om-map::after { content: "→"; }
+  .k-om-map:hover { background: var(--teal); color: var(--on-teal); text-decoration: none; }
+  .k-contactos--marcacao .k-om-dl { gap: 12px 24px; }
+  .k-om-card:has(.k-om-where) .k-om-dl .is-address { display: none; }
+  .k-contactos--marcacao .k-om-dl a[href] { color: var(--ink); font-weight: 600; text-decoration-color: var(--teal); }
+
+  @media (max-width: 900px) {
+    .k-om-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .k-om-cta .btn { flex: 1 1 auto; }
+    .k-om-wa { justify-self: stretch; justify-content: center; }
+    .k-om-panel { border-radius: 110px 110px var(--radius-card) var(--radius-card); padding-top: 52px; }
+  }
+</style>
