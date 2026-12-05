@@ -70,11 +70,11 @@ const anyPhoto = servicos.some((s) => filled(s.imagem));
   .k-st-side { display: grid; justify-items: end; gap: 8px; text-align: right; }
   .k-st-badge { margin: 0; }
   .k-st-badge span {
-    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--ink); color: #fff;
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--ink); color: var(--paper);
     font-weight: 700; font-size: calc(12.5px * var(--fs-body, 1)); letter-spacing: .06em; text-transform: uppercase; border-radius: var(--radius);
   }
   .k-st-badge span::before { content: ""; width: 8px; height: 8px; background: var(--yellow); flex: none; }
-  .k-st-price { margin: 0; display: grid; justify-items: end; line-height: 1.1; }
+  .k-st-price { margin: 0; display: grid; justify-items: end; gap: 4px; line-height: 1.15; }
   .k-st-from { font-size: calc(13px * var(--fs-body, 1)); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--body); }
   .k-st-price strong { font-family: var(--font-head); font-weight: var(--head-weight); font-size: calc(clamp(24px, 2.4vw, 32px) * var(--fs-head, 1)); color: var(--ink); white-space: nowrap; }
 

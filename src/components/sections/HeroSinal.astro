@@ -45,7 +45,7 @@ const img = { src: item.imagem, alt: item.alt || "", ...cmsImg(file, at("imagem"
 </section>
 
 <style is:global>
-  .k-hero--sinal { position: relative; isolation: isolate; background: var(--teal-900); color: var(--footer-text); overflow: hidden; }
+  .k-hero--sinal { position: relative; isolation: isolate; background: var(--teal-900); color: var(--footer-text); overflow: hidden; overflow: clip; }
   .k-hs-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); min-height: min(calc(100svh - 112px), 760px); }
   .k-hs-copy {
     display: flex; flex-direction: column; justify-content: center; min-width: 0;
@@ -64,10 +64,10 @@ const img = { src: item.imagem, alt: item.alt || "", ...cmsImg(file, at("imagem"
   @keyframes k-hs-blink { 50% { opacity: .35; } }
 
   .k-hero--sinal .k-hero-cta { margin-top: 32px; }
-  .k-hero--sinal .btn-primary { background: var(--yellow); color: var(--ink); }
-  .k-hero--sinal .btn-primary:hover { background: var(--yellow-soft); }
-  .k-hero--sinal .btn-outline { color: #fff; border-color: rgba(255, 255, 255, .7); }
-  .k-hero--sinal .btn-outline:hover { background: #fff; color: var(--ink); border-color: #fff; }
+  .k-hero--sinal .btn.btn-primary { background: var(--yellow); color: var(--ink-on-accent); }
+  .k-hero--sinal .btn.btn-primary:hover { background: var(--yellow-soft); }
+  .k-hero--sinal .btn.btn-outline { color: #fff; border-color: rgba(255, 255, 255, .7); }
+  .k-hero--sinal .btn.btn-outline:hover { background: #fff; color: var(--ink); border-color: #fff; }
   .k-hero--sinal :focus-visible { outline-color: var(--yellow); }
 
   .k-hs-chips { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 30px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .16); }

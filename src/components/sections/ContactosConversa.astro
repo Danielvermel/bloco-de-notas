@@ -59,7 +59,7 @@ const lines = [
   /* Dark in every design: the darkest shade, white headings, footer-text and the accent. */
   .k-contactos--conversa {
     --k-cv-on: var(--ink-on-accent, var(--ink));
-    position: relative; isolation: isolate; overflow: hidden; background: var(--teal-900); color: var(--footer-text);
+    position: relative; isolation: isolate; overflow: hidden; overflow: clip; background: var(--teal-900); color: var(--footer-text);
   }
   .k-cv-inner { --ink: #fff; --body: var(--footer-text); position: relative; }
   .k-cv-glow {
@@ -74,7 +74,7 @@ const lines = [
   .k-contactos--conversa .section-head { max-width: none; margin-bottom: clamp(28px, 4vw, 48px); }
   .k-contactos--conversa h2 { max-width: 14ch; font-size: calc(clamp(46px, 8.4vw, 132px) * var(--fs-head, 1)); line-height: .9; letter-spacing: -.05em; color: #fff; }
   .k-contactos--conversa .lede { color: var(--footer-text); }
-  .k-contactos--conversa .eyebrow { color: var(--footer-text); }
+  .k-contactos--conversa .eyebrow { --eyebrow-c: var(--footer-text); }
 
   .k-cv-lines { border-top: 1px solid rgba(255, 255, 255, .16); }
   .k-cv-lines li { border-bottom: 1px solid rgba(255, 255, 255, .16); }
@@ -93,10 +93,10 @@ const lines = [
   .k-cv-link:hover .k-cv-arrow { transform: translate(4px, -4px); }
 
   .k-cv-cta { margin-top: clamp(28px, 3.4vw, 40px); }
-  .k-contactos--conversa .btn-primary { background: var(--yellow); color: var(--k-cv-on); }
-  .k-contactos--conversa .btn-primary:hover { background: var(--yellow-soft); box-shadow: 0 0 28px 2px color-mix(in oklab, var(--yellow) 38%, transparent); }
-  .k-contactos--conversa .btn-outline { color: #fff; border-color: rgba(255, 255, 255, .45); }
-  .k-contactos--conversa .btn-outline:hover { color: var(--yellow); border-color: var(--yellow); }
+  .k-contactos--conversa .btn.btn-primary { background: var(--yellow); color: var(--k-cv-on); }
+  .k-contactos--conversa .btn.btn-primary:hover { background: var(--yellow-soft); box-shadow: 0 0 28px 2px color-mix(in oklab, var(--yellow) 38%, transparent); }
+  .k-contactos--conversa .btn.btn-outline { color: #fff; border-color: rgba(255, 255, 255, .45); }
+  .k-contactos--conversa .btn.btn-outline:hover { color: var(--yellow); border-color: var(--yellow); }
   .k-contactos--conversa :focus-visible { outline-color: var(--yellow); }
 
   .k-cv-details {

@@ -61,7 +61,7 @@ const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco =
     box-shadow: 0 1px 0 rgba(var(--shade-rgb), .12), 0 18px 28px -20px rgba(var(--shade-rgb), .55);
     transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out);
   }
-  .k-mural-note:nth-child(4n + 2) { --tilt: 1.4deg; background: var(--yellow); color: var(--ink); }
+  .k-mural-note:nth-child(4n + 2) { --tilt: 1.4deg; --ink: var(--ink-on-accent); --body: var(--ink-on-accent); background: var(--yellow); color: var(--ink-on-accent); }
   .k-mural-note:nth-child(4n + 3) { --tilt: -.6deg; }
   .k-mural-note:nth-child(4n + 4) { --tilt: 2deg; background: var(--paper); }
   .k-mural-note:hover { transform: rotate(0deg) translateY(-3px); box-shadow: 0 1px 0 rgba(var(--shade-rgb), .12), 0 26px 34px -22px rgba(var(--shade-rgb), .6); }
@@ -87,9 +87,11 @@ const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco =
   .k-mural-price strong { font-family: var(--font-head); font-weight: 800; font-size: 1.12em; letter-spacing: -.01em; }
   .k-mural-from { font-weight: 700; }
   .k-mural-urgent {
-    order: 7; position: absolute; right: -8px; top: 18px; margin: 0; padding: 5px 12px; background: var(--ink); color: #fff;
+    order: 7; position: absolute; right: -8px; top: 18px; margin: 0; padding: 5px 12px; background: var(--ink); color: var(--paper);
     font-weight: 800; font-size: calc(12.5px * var(--fs-body, 1)); letter-spacing: .06em; text-transform: uppercase;
   }
+  /* on the accent note, where --ink is the dark text on the accent */
+  .k-mural-note:nth-child(4n + 2) .k-mural-urgent { color: var(--yellow); }
 
   @media (prefers-reduced-motion: reduce) {
     .k-mural-note, .k-mural-note:hover { transition: none; }

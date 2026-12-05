@@ -8,9 +8,19 @@
 .k-numeros--carimbos .k-numeros-list {
   display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(14px, 3vw, 44px); margin: 0; padding: 0; list-style: none;
 }
+/* The stamps stay light on any page or scheme, a dark one included (their tints are mixed with
+   the page colour made light), so their text is always the dark heading colour. */
+.k-numeros.k-numeros--carimbos {
+  --stamp-paper: var(--paper);
+  --fz-blush: color-mix(in oklab, var(--teal) 16%, var(--stamp-paper));
+  --fz-pistachio: color-mix(in oklab, #a9c98a 48%, var(--stamp-paper));
+}
+@supports (color: oklch(from red l c h)) {
+  .k-numeros.k-numeros--carimbos { --stamp-paper: oklch(from var(--paper) max(l, .95) min(c, .04) h); }
+}
 .k-numeros--carimbos .k-numeros-item {
   --stamp: var(--fz-blush); --tilt: -4deg;
-  position: relative; isolation: isolate; width: clamp(170px, 17vw, 210px); aspect-ratio: 1; padding: 34px;
+  position: relative; isolation: isolate; container-type: inline-size; width: clamp(170px, 17vw, 210px); aspect-ratio: 1; padding: 34px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; rotate: var(--tilt);
 }
 .k-numeros--carimbos .k-numeros-item:nth-child(3n + 2) { --stamp: var(--yellow-soft); --tilt: 3deg; }
@@ -20,15 +30,18 @@
   -webkit-mask: var(--fz-stamp) center / contain no-repeat; mask: var(--fz-stamp) center / contain no-repeat;
 }
 .k-numeros--carimbos .k-numeros-item::after {
-  content: ""; position: absolute; inset: 11%; z-index: -1; border-radius: 50%; border: 2px dashed color-mix(in oklab, var(--ink) 28%, transparent);
+  content: ""; position: absolute; inset: 11%; z-index: -1; border-radius: 50%; border: 2px dashed color-mix(in oklab, var(--ink-on-accent) 28%, transparent);
 }
-.k-numeros--carimbos .k-numeros-value { color: var(--ink); font-size: calc(clamp(30px, 3vw, 40px) * var(--fs-head, 1)); white-space: nowrap; }
-.k-numeros--carimbos .k-numeros-suffix { color: var(--teal); }
-.k-numeros--carimbos .k-numeros-label { color: var(--ink); font-weight: 700; font-size: calc(13.5px * var(--fs-body, 1)); line-height: 1.25; }
+.k-numeros--carimbos .k-numeros-value { color: var(--ink-on-accent); font-size: min(calc(clamp(30px, 3vw, 40px) * var(--fs-head, 1)), calc(100cqi / (var(--chars, 3) * .6))); white-space: nowrap; }
+.k-numeros--carimbos .k-numeros-suffix { color: color-mix(in oklab, var(--teal-dark, var(--teal)) 72%, var(--ink-on-accent)); }
+.k-numeros--carimbos .k-numeros-label { color: var(--ink-on-accent); font-weight: 700; font-size: calc(14px * var(--fs-body, 1)); line-height: 1.2; }
+
+/* five or six stamps: three to a row (3 + 3, 3 + 2) rather than 4 + 2 */
+.k-numeros--carimbos .k-numeros-list:has(> :nth-child(5)) { max-width: 46rem; margin-inline: auto; }
 
 @media (max-width: 520px) {
   .k-numeros--carimbos .k-numeros-list { gap: 10px; }
-  .k-numeros--carimbos .k-numeros-item { width: calc(50% - 5px); max-width: 190px; padding: 28px; }
-  .k-numeros--carimbos .k-numeros-value { font-size: calc(27px * var(--fs-head, 1)); }
-  .k-numeros--carimbos .k-numeros-label { font-size: calc(12.5px * var(--fs-body, 1)); }
+  .k-numeros--carimbos .k-numeros-item { width: calc(50% - 5px); max-width: 190px; padding: 22px; }
+  .k-numeros--carimbos .k-numeros-value { font-size: min(calc(27px * var(--fs-head, 1)), calc(100cqi / (var(--chars, 3) * .6))); }
+  .k-numeros--carimbos .k-numeros-label { font-size: calc(14px * var(--fs-body, 1)); }
 }

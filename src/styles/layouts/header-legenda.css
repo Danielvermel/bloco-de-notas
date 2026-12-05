@@ -19,13 +19,13 @@
 .site-header--legenda .brand-place { display: inline-flex; align-items: center; gap: 14px; color: var(--body); font-size: calc(12.5px * var(--fs-body, 1)); font-style: italic; white-space: nowrap; }
 .site-header--legenda .brand-place::before { content: ""; width: 26px; height: 1px; background: currentColor; opacity: .7; }
 .site-header--legenda .site-nav-links { gap: clamp(16px, 2.2vw, 32px); }
-.site-header--legenda .site-nav-links a { font-weight: 500; font-size: calc(11.5px * var(--fs-body, 1)); letter-spacing: .2em; text-transform: uppercase; }
+.site-header--legenda .site-nav-links a { font-weight: 500; font-size: calc(12px * var(--fs-body, 1)); letter-spacing: .2em; text-transform: uppercase; }
 .site-header--legenda .site-nav-links a:hover { color: var(--ink); text-decoration: none; box-shadow: inset 0 -1px 0 currentColor; }
 .site-header--legenda .site-header-cta .btn {
   min-height: 38px; padding: 9px 16px; background: transparent; color: var(--ink); border: 1px solid var(--ink); border-radius: 0;
-  font-weight: 500; font-size: calc(11.5px * var(--fs-body, 1)); letter-spacing: .16em; text-transform: uppercase;
+  font-weight: 500; font-size: calc(12px * var(--fs-body, 1)); letter-spacing: .16em; text-transform: uppercase;
 }
-.site-header--legenda .site-header-cta .btn:hover { background: var(--ink); color: #fff; }
+.site-header--legenda .site-header-cta .btn:hover { background: var(--ink); color: var(--paper); }
 .site-header--legenda .site-header-cta .btn + .btn { display: none; }
 .site-header--legenda .site-nav-menu summary { border-radius: 0; border-width: 1px; font-weight: 500; font-size: calc(12px * var(--fs-body, 1)); letter-spacing: .16em; text-transform: uppercase; min-height: 40px; }
 

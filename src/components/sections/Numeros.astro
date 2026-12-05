@@ -15,6 +15,9 @@ const stats = Array.isArray(item.stats) ? item.stats : [];
 const titulo = typeof item.titulo === "string" ? item.titulo.trim() : "";
 const withTitle = Boolean(titulo) || (cmsOn && typeof item.titulo === "string");
 const filled = (v) => typeof v === "string" && v.trim() !== "";
+// How wide a figure is, in characters (the suffix is drawn at about half size): layouts that
+// draw it in a fixed shape cap its size with this, so a long one ("12.400+") still fits.
+const chars = (s) => Math.max(2, [...String(s.valor ?? "").trim()].length + (filled(s.sufixo) ? [...s.sufixo.trim()].length * 0.5 + 0.2 : 0));
 ---
 
 <section
@@ -35,7 +38,7 @@ const filled = (v) => typeof v === "string" && v.trim() !== "";
     <ul class="k-numeros-list" {...cmsList(file, at("stats"))}>
       {stats.map((s, i) => (
         <li class="k-numeros-item" {...cmsItem(i)}>
-          <span class="k-numeros-value">
+          <span class="k-numeros-value" style={`--chars: ${Math.round(chars(s) * 10) / 10}`}>
             {cmsOn ? <span {...cms(file, at(`stats.${i}.valor`))}>{s.valor}</span> : s.valor}
             {(filled(s.sufixo) || (cmsOn && typeof s.sufixo === "string")) && (
               <span class="k-numeros-suffix" {...cms(file, at(`stats.${i}.sufixo`))} {...(filled(s.sufixo) ? {} : cmsOptional("+"))}>{s.sufixo}</span>
@@ -85,12 +88,19 @@ const filled = (v) => typeof v === "string" && v.trim() !== "";
   .k-numeros--blocos .k-numeros-item { min-height: 180px; justify-content: space-between; padding: clamp(22px, 2.6vw, 32px); border-radius: var(--radius-card); background: var(--teal-900); color: var(--footer-text); }
   .k-numeros--blocos .k-numeros-value { font-size: calc(clamp(40px, 4.6vw, 64px) * var(--fs-head, 1)); color: var(--yellow); }
   .k-numeros--blocos .k-numeros-label { font-weight: 700; font-size: calc(15.5px * var(--fs-body, 1)); }
-  .k-numeros--blocos .k-numeros-item:nth-child(4n + 2) { background: var(--yellow); color: var(--ink); }
-  .k-numeros--blocos .k-numeros-item:nth-child(4n + 2) .k-numeros-value { color: var(--ink); }
-  .k-numeros--blocos .k-numeros-item:nth-child(4n + 3) { background: var(--teal); color: #fff; }
-  .k-numeros--blocos .k-numeros-item:nth-child(4n + 3) .k-numeros-value { color: #fff; }
+  .k-numeros--blocos .k-numeros-item:nth-child(4n + 2) { background: var(--yellow); color: var(--ink-on-accent); }
+  .k-numeros--blocos .k-numeros-item:nth-child(4n + 2) .k-numeros-value { color: var(--ink-on-accent); }
+  .k-numeros--blocos .k-numeros-item:nth-child(4n + 3) { background: var(--teal); color: var(--on-teal); }
+  .k-numeros--blocos .k-numeros-item:nth-child(4n + 3) .k-numeros-value { color: var(--on-teal); }
   .k-numeros--blocos .k-numeros-item:nth-child(4n) { background: var(--mint); color: var(--body); }
   .k-numeros--blocos .k-numeros-item:nth-child(4n) .k-numeros-value { color: var(--ink); }
+
+  /* Five or six facts: three to a row on wide screens (3 + 3 or 3 + 2), never a long row of
+     cramped figures or a lone one left on a second row. Ondulação and carimbos place their
+     own items. */
+  @media (min-width: 901px) {
+    .k-numeros:not(.k-numeros--ondulacao, .k-numeros--carimbos) .k-numeros-list:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
 
   @media (max-width: 900px) {
     .k-numeros-list { grid-template-columns: 1fr 1fr; }

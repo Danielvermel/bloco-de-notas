@@ -68,10 +68,11 @@ const single = servicos.length < 4;
   .k-ementa-item { display: flex; gap: 18px; align-items: flex-start; }
   .k-ementa-photo { flex: none; width: 76px; height: 76px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px color-mix(in oklab, var(--teal) 60%, transparent); }
   .k-ementa-body { flex: 1; min-width: 0; }
-  .k-ementa-line { display: flex; align-items: baseline; gap: 10px; }
-  .k-ementa-line h3 { margin: 0; font-size: calc(clamp(19px, 1.7vw, 23px) * var(--fs-head, 1)); line-height: 1.25; }
+  .k-ementa-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  /* A long name takes its own line(s); the leader and the price then follow on the next. */
+  .k-ementa-line h3 { flex: 0 1 auto; min-width: 0; margin: 0; font-size: calc(clamp(19px, 1.7vw, 23px) * var(--fs-head, 1)); line-height: 1.25; }
   .k-ementa-dots { flex: 1 1 24px; min-width: 24px; border-bottom: 2px dotted color-mix(in oklab, var(--ink) 40%, transparent); transform: translateY(-5px); }
-  .k-ementa-price { margin: 0; flex: none; white-space: nowrap; color: var(--teal); }
+  .k-ementa-price { margin: 0 0 0 auto; flex: none; max-width: 100%; color: var(--teal); }
   .k-ementa-price strong { font-family: var(--font-head); font-size: calc(clamp(18px, 1.6vw, 21px) * var(--fs-head, 1)); font-weight: 600; font-variant-numeric: tabular-nums; }
   .k-ementa-from { margin-right: 6px; color: var(--body); font-size: calc(13px * var(--fs-body, 1)); }
   .k-ementa-text { margin: 6px 0 0; font-style: italic; color: var(--body); max-width: 52ch; }

@@ -58,7 +58,7 @@ const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
 </section>
 
 <style is:global>
-  .k-hero--arco { position: relative; overflow: hidden; padding-top: clamp(36px, 5vw, 72px); }
+  .k-hero--arco { position: relative; overflow: hidden; overflow: clip; padding-top: clamp(36px, 5vw, 72px); }
   .k-arco-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(32px, 5vw, 80px); align-items: center; padding-bottom: clamp(56px, 7vw, 104px); }
   .k-arco-title { font-size: calc(clamp(36px, 4.4vw, 64px) * var(--fs-head, 1)); line-height: 1.04; margin-bottom: .4em; }
   .k-arco-destaque { font-style: italic; color: var(--teal); font-weight: inherit; }

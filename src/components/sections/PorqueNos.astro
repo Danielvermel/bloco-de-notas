@@ -71,11 +71,11 @@ const cols = razoes.length % 3 === 0 ? 3 : razoes.length % 2 === 0 ? 2 : 3;
   .k-porque-nos--cartoes { background: var(--mint); }
   .k-porque-nos--cartoes .k-porque-nos-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
   .k-porque-nos--cartoes .k-porque-nos-item { background: var(--card); border: 1px solid var(--hairline); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: clamp(22px, 2.4vw, 30px); }
-  .k-porque-nos-mark { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 16px; border-radius: 50%; background: var(--yellow-soft); color: var(--ink); }
+  .k-porque-nos-mark { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 16px; border-radius: 50%; background: var(--yellow-soft); color: var(--ink-on-accent); }
   .k-porque-nos-mark svg { width: 22px; height: 22px; }
   .k-porque-nos--cartoes .k-porque-nos-aside { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 18px; align-items: stretch; }
-  .k-porque-nos--cartoes .k-porque-nos-pledge { display: flex; flex-direction: column; justify-content: center; padding: clamp(26px, 3vw, 40px); border-radius: var(--radius-card); background: var(--teal); color: #fff; }
-  .k-porque-nos--cartoes .k-porque-nos-pledge :is(.k-porque-nos-pledge-title, .k-porque-nos-pledge-text) { color: #fff; }
+  .k-porque-nos--cartoes .k-porque-nos-pledge { display: flex; flex-direction: column; justify-content: center; padding: clamp(26px, 3vw, 40px); border-radius: var(--radius-card); background: var(--teal); color: var(--on-teal); }
+  .k-porque-nos--cartoes .k-porque-nos-pledge :is(.k-porque-nos-pledge-title, .k-porque-nos-pledge-text) { color: var(--on-teal); }
   .k-porque-nos--cartoes .k-porque-nos-media img { height: 100%; min-height: 220px; }
 
   /* lista: numbered reasons in ruled columns */
@@ -95,15 +95,15 @@ const cols = razoes.length % 3 === 0 ? 3 : razoes.length % 2 === 0 ? 2 : 3;
   .k-porque-nos--painel .k-porque-nos-frame { background: var(--teal-900); color: var(--footer-text); border-radius: calc(var(--radius-card) * 1.4); padding: clamp(32px, 6vw, 80px) clamp(22px, 5vw, 72px); }
   .k-porque-nos--painel :is(h2, h3) { color: #fff; }
   .k-porque-nos--painel :is(.lede, .k-porque-nos-item p) { color: var(--footer-text); }
-  .k-porque-nos--painel .eyebrow { color: var(--yellow); }
+  .k-porque-nos--painel .eyebrow { --eyebrow-c: var(--yellow); }
   .k-porque-nos--painel .k-porque-nos-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .k-porque-nos--painel.has-photo .k-porque-nos-body { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
   .k-porque-nos--painel .k-porque-nos-list { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 30px clamp(28px, 4vw, 56px); }
   .k-porque-nos--painel.has-photo .k-porque-nos-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .k-porque-nos--painel .k-porque-nos-num { display: block; margin-bottom: 12px; color: var(--yellow); font-size: calc(clamp(30px, 3vw, 42px) * var(--fs-head, 1)); font-weight: var(--head-weight); letter-spacing: -.02em; line-height: 1; }
   .k-porque-nos--painel .k-porque-nos-aside { display: grid; gap: 18px; align-content: start; }
-  .k-porque-nos--painel .k-porque-nos-pledge { padding: clamp(22px, 3vw, 34px); border-radius: var(--radius-card); background: var(--yellow); color: var(--ink); }
-  .k-porque-nos--painel .k-porque-nos-pledge :is(.k-porque-nos-pledge-title, .k-porque-nos-pledge-text) { color: var(--ink); }
+  .k-porque-nos--painel .k-porque-nos-pledge { padding: clamp(22px, 3vw, 34px); border-radius: var(--radius-card); background: var(--yellow); color: var(--ink-on-accent); }
+  .k-porque-nos--painel .k-porque-nos-pledge :is(.k-porque-nos-pledge-title, .k-porque-nos-pledge-text) { color: var(--ink-on-accent); }
   .k-porque-nos--painel :focus-visible { outline-color: var(--yellow); }
 
   @media (max-width: 900px) {

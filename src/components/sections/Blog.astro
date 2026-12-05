@@ -72,7 +72,7 @@ const withAll = typeof item.rotuloTodos === "string" && (allLabel !== "" || cmsO
   /* cartoes: cards with photos; the whole card opens the post */
   .k-blog-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: clamp(18px, 2.4vw, 28px); }
   .k-blog-card {
-    position: relative; display: flex; flex-direction: column; overflow: hidden;
+    position: relative; display: flex; flex-direction: column; overflow: hidden; overflow: clip;
     background: var(--card); border: 1px solid var(--hairline); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
     transition: transform .2s var(--ease-out), box-shadow .2s var(--ease-out);
   }

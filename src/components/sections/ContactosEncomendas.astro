@@ -68,7 +68,7 @@ const sets = (negocio?.horarios || []).map((h, i) => ({ i, rows: hoursRows(h) })
 </section>
 
 <style is:global>
-  .k-contactos--encomendas { background: var(--fz-blush); }
+  .k-contactos--encomendas { background: var(--fz-blush); --eyebrow-c: color-mix(in oklab, var(--teal) 78%, var(--ink)); }
   .k-enc-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(36px, 6vw, 88px); align-items: start; }
   .k-enc-main .section-head { margin-bottom: 28px; }
 
@@ -123,7 +123,7 @@ const sets = (negocio?.horarios || []).map((h, i) => ({ i, rows: hoursRows(h) })
   .k-enc-sign .teia-hours-table td { text-align: right; font-variant-numeric: tabular-nums; }
   .k-enc-sign .teia-hours-table tr + tr :is(th, td) { border-top: 1px dashed var(--hairline); }
   .k-enc-sign .teia-hours-table :is(th, td) { padding-block: .5em; }
-  .k-enc-sign .teia-hours-badge { background: var(--yellow); color: var(--ink); }
+  .k-enc-sign .teia-hours-badge { background: var(--yellow); color: var(--ink-on-accent); }
   .k-enc-sign :is(.teia-hours-notes, .teia-hours-closures) { font-size: calc(14.5px * var(--fs-body, 1)); text-align: center; }
 
   @media (max-width: 900px) {

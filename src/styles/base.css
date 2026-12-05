@@ -29,12 +29,14 @@ body {
   margin: 0; background: var(--paper); color: var(--body); font-family: var(--font-body);
   font-size: calc(clamp(15.5px, 1.3vw, 17.5px) * var(--fs-body, 1)); line-height: 1.6;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  /* A long word (a town, a trade, an email) breaks rather than overflow a narrow column. */
+  overflow-wrap: break-word;
 }
 img { max-width: 100%; display: block; }
 svg { display: block; }
 a { color: var(--teal); }
 p { margin: 0 0 1em; }
-h1, h2, h3 { font-family: var(--font-head); color: var(--ink); margin: 0 0 .5em; font-weight: var(--head-weight); letter-spacing: var(--head-tracking); text-wrap: balance; }
+h1, h2, h3 { font-family: var(--font-head); color: var(--ink); margin: 0 0 .5em; font-weight: var(--head-weight); letter-spacing: var(--head-tracking); text-wrap: balance; hyphens: auto; }
 h1 { font-size: calc(var(--h1-size) * var(--fs-head, 1)); line-height: var(--h1-leading); }
 h2 { font-size: calc(var(--h2-size) * var(--fs-head, 1)); line-height: 1.08; }
 h3 { font-size: calc(clamp(17px, 1.6vw, 21px) * var(--fs-head, 1)); line-height: 1.2; letter-spacing: -.01em; }
@@ -46,9 +48,15 @@ main { overflow-x: clip; }
 .bg-mint { background: var(--mint); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
+/* Two colours a dark panel can set for what it holds: --eyebrow-c, the eyebrow's colour where a
+   design leaves it bare (no background of its own); and --ink-on-accent, text on the accent
+   colour, fixed here at the root so a panel that turns --ink white for its headings does not
+   turn the text on its yellow buttons and labels white too. --on-teal is text on the main
+   colour (white, unless a design such as Pixel turns the main colour light). */
+:root { --ink-on-accent: var(--ink); --on-teal: #fff; }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 10px; margin-bottom: 18px;
-  font-size: calc(12.5px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--teal);
+  font-size: calc(12.5px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--eyebrow-c, var(--teal));
 }
 .eyebrow::before { content: ""; width: 22px; height: 2px; border-radius: 2px; background: var(--yellow); flex: none; }
 
@@ -58,26 +66,46 @@ main { overflow-x: clip; }
 .lede { font-size: calc(clamp(16px, 1.4vw, 18.5px) * var(--fs-body, 1)); color: var(--body); max-width: 56ch; }
 .section-head.is-centered .lede { margin-inline: auto; }
 
+/* The highlighted words: a band of the accent behind their lower part. A dark panel, where the
+   words are light, makes the band a thin underline below the letters (--hl-size, --hl-pos, and
+   --hl-from for the designs that draw the band as a gradient), never behind them. */
 mark.hl {
   background: none; color: inherit; padding: 0 .06em;
-  background-image: linear-gradient(var(--yellow), var(--yellow)); background-repeat: no-repeat; background-size: 100% .3em; background-position: 0 85%;
+  background-image: linear-gradient(var(--yellow), var(--yellow)); background-repeat: no-repeat; background-size: 100% var(--hl-size, .3em); background-position: 0 var(--hl-pos, 85%);
 }
+:is(.k-hero--sinal, .k-hero--emblema, .k-cartaz-poster, .k-hero--letreiro, .k-hero--diagonal, .k-hero--onda, .k-hero--fotografia, .k-hero--cartao) { --hl-size: .1em; --hl-pos: 100%; --hl-from: 90%; --hl-c: var(--yellow); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 14px 24px;
-  font-family: var(--font-body); font-weight: 700; font-size: calc(15px * var(--fs-body, 1)); line-height: 1; white-space: nowrap; text-decoration: none;
+  font-family: var(--font-body); font-weight: 700; font-size: calc(15px * var(--fs-body, 1)); line-height: 1.2; text-decoration: none;
+  /* A long label wraps inside the button instead of pushing it past its column. */
+  max-width: 100%; text-align: center; overflow-wrap: break-word;
   border: 1.5px solid transparent; border-radius: var(--btn-radius, var(--radius)); cursor: pointer;
   transition: background-color .16s ease, color .16s ease, border-color .16s ease, transform .16s ease;
 }
 .btn svg { width: 18px; height: 18px; }
-.btn-primary { background: var(--teal); color: #fff; }
+.btn-primary { background: var(--teal); color: var(--on-teal); }
 .btn-primary:hover { background: var(--teal-dark); }
 .btn-outline { background: transparent; color: var(--ink); border-color: rgba(var(--shade-rgb), .35); }
 .btn-outline:hover { border-color: var(--teal); color: var(--teal); }
 .btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
 
+/* Phones: a link that stands on its own (a phone number, an email, "Ver no mapa", "Ver todos
+   os artigos", a strip's contact) is at least 44px tall to tap. The extra height is padding
+   taken back by a negative margin, so nothing on the page moves. */
+@media (max-width: 760px) {
+  :is(.teia-contact a, .k-blog-all a, .xs-cred-link, .k-prt-place a, .k-gab-link, .hh-contact a, .hb-contact a, .site-strip-item, .hs-phone) {
+    padding-block: 12px; margin-block: -12px;
+  }
+  .teia-contact .is-address .teia-contact-map { margin-top: calc(.25em - 12px); }
+  a.k-gab-link { margin-top: 2px; }
+  .site-header .brand { min-height: 44px; }
+  /* phone numbers set large: a little more room above and below, the underline kept at the text */
+  :is(.k-gab-phone, .k-enc-number, .k-reservas-phone a) { padding-block: 8px; margin-block: -8px; background-origin: content-box; }
+}
+
 .skip-link {
-  position: absolute; left: 0; top: 0; z-index: 1000; padding: 10px 18px; background: var(--teal); color: #fff;
+  position: absolute; left: 0; top: 0; z-index: 1000; padding: 10px 18px; background: var(--teal); color: var(--on-teal);
   border-radius: 0 0 8px 0; font-weight: 600; text-decoration: none; transform: translateY(-120%); transition: transform .15s ease;
 }
 .skip-link:focus { transform: translateY(0); }
@@ -87,7 +115,7 @@ mark.hl {
 .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
 .brand-mark {
   display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: var(--radius);
-  background: var(--teal); color: #fff; font-family: var(--font-head); font-weight: 800; font-size: 16px; letter-spacing: .02em;
+  background: var(--teal); color: var(--on-teal); font-family: var(--font-head); font-weight: 800; font-size: 16px; letter-spacing: .02em;
 }
 .brand-mark img { width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
 .brand-name { font-family: var(--font-head); font-weight: var(--head-weight); font-size: calc(18px * var(--fs-head, 1)); letter-spacing: -.01em; line-height: 1.15; }

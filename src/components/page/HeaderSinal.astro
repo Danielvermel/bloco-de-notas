@@ -58,22 +58,22 @@ const L = en ? { areas: "Areas", call: "Call" } : { areas: "Zonas", call: "Ligue
   }
   .site-header--sinal .site-header-inner { min-height: var(--header-h); }
   .site-header--sinal .brand, .site-header--sinal .site-nav-links a { color: #fff; }
-  .site-header--sinal .brand-mark { background: var(--yellow); color: var(--ink); border-radius: var(--radius); }
+  .site-header--sinal .brand-mark { background: var(--yellow); color: var(--ink-on-accent); border-radius: var(--radius); }
   .site-header--sinal .brand-name { text-transform: uppercase; letter-spacing: .01em; }
   @media (min-width: 521px) { .site-header--sinal .brand-name { white-space: nowrap; } }
   .site-header--sinal .brand { min-width: 0; }
   .site-header--sinal .site-nav-links { gap: clamp(12px, 1.6vw, 24px); }
   .site-header--sinal .site-nav-links a { font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; font-size: calc(13.5px * var(--fs-body, 1)); }
   .site-header--sinal .site-nav-links a:hover { color: var(--yellow); text-decoration-thickness: 3px; }
-  .site-header--sinal .site-header-cta .btn-primary { background: var(--yellow); color: var(--ink); }
-  .site-header--sinal .site-header-cta .btn-primary:hover { background: var(--yellow-soft); }
-  .site-header--sinal .site-header-cta .btn-outline { color: #fff; border-color: rgba(255, 255, 255, .6); }
+  .site-header--sinal .site-header-cta .btn.btn-primary { background: var(--yellow); color: var(--ink-on-accent); }
+  .site-header--sinal .site-header-cta .btn.btn-primary:hover { background: var(--yellow-soft); }
+  .site-header--sinal .site-header-cta .btn.btn-outline { color: #fff; border-color: rgba(255, 255, 255, .6); }
   .site-header--sinal .site-nav-menu summary { color: #fff; border-color: rgba(255, 255, 255, .5); }
   .site-header--sinal :focus-visible { outline-color: var(--yellow); }
   .site-header--sinal .site-nav-menu nav { color: var(--ink); }
 
   /* The strip: the areas and the phone, on the accent colour. */
-  .hs-strip { height: var(--hs-strip); background: var(--yellow); color: var(--ink); font-size: calc(14px * var(--fs-body, 1)); }
+  .hs-strip { height: var(--hs-strip); background: var(--yellow); color: var(--ink-on-accent); font-size: calc(14px * var(--fs-body, 1)); }
   .hs-strip-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 100%; }
   .hs-areas { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; }
   .hs-areas svg { flex: none; }
@@ -89,7 +89,7 @@ const L = en ? { areas: "Areas", call: "Call" } : { areas: "Zonas", call: "Ligue
   .site-header--sinal .teia-cbar-spacer { display: none; }
   .site-header.site-header--sinal .teia-cbar { background: var(--teal-900); box-shadow: 0 -3px 0 var(--yellow); }
   .site-header.site-header--sinal .teia-cbar-btn { color: #fff; border-color: rgba(255, 255, 255, .6); border-radius: var(--radius); text-transform: uppercase; letter-spacing: .04em; }
-  .site-header.site-header--sinal .teia-cbar-btn.is-primary { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+  .site-header.site-header--sinal .teia-cbar-btn.is-primary { background: var(--yellow); border-color: var(--yellow); color: var(--ink-on-accent); }
   @media (max-width: 899px) {
     .site-header--sinal ~ .site-footer { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   }

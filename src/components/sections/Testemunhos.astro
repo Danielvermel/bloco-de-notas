@@ -71,8 +71,8 @@ const has = (o, k) => typeof o?.[k] === "string";
   /* faixa: colour tiles */
   .k-testemunhos--faixa .k-testemunhos-list { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; }
   .k-testemunhos--faixa .k-testemunhos-item { padding: clamp(24px, 3vw, 36px); border-radius: var(--radius-card); background: var(--mint); color: var(--body); }
-  .k-testemunhos--faixa .k-testemunhos-item:nth-child(even) { background: var(--yellow); color: var(--ink); }
-  .k-testemunhos--faixa .k-testemunhos-item:nth-child(even) .k-testemunhos-detalhe { color: var(--ink); }
+  .k-testemunhos--faixa .k-testemunhos-item:nth-child(even) { background: var(--yellow); color: var(--ink-on-accent); }
+  .k-testemunhos--faixa .k-testemunhos-item:nth-child(even) :is(.k-testemunhos-detalhe, .k-testemunhos-nome) { color: var(--ink-on-accent); }
   .k-testemunhos--faixa .k-testemunhos-item blockquote p { font-weight: 600; color: inherit; }
   .k-testemunhos--faixa .k-testemunhos-item:first-child { grid-column: span 2; grid-row: span 2; background: var(--teal-900); color: #fff; }
   .k-testemunhos--faixa .k-testemunhos-item:first-child blockquote p {

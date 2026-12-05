@@ -67,7 +67,7 @@ const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco =
   }
   .k-quadro-inner .section-head { margin-bottom: clamp(30px, 4vw, 48px); }
   .k-quadro-inner .section-head h2 { color: #fff; }
-  .k-quadro-inner .eyebrow { color: var(--yellow); }
+  .k-quadro-inner .eyebrow { --eyebrow-c: var(--yellow); }
   .k-quadro-inner .lede { color: var(--footer-text); margin-inline: auto; }
   .k-quadro-inner :focus-visible { outline-color: var(--yellow); }
 
@@ -76,10 +76,11 @@ const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco =
   .k-quadro-row { display: flex; gap: 16px; align-items: flex-start; padding-block: 18px; border-bottom: 1px solid rgba(255, 255, 255, .1); }
   .k-quadro-thumb { flex: none; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--teal-900), 0 0 0 3px var(--yellow); }
   .k-quadro-body { flex: 1; min-width: 0; }
-  .k-quadro-line { display: flex; align-items: baseline; gap: 12px; }
-  .k-quadro-line h3 { margin: 0; color: #fff; font-size: calc(clamp(19px, 1.7vw, 23px) * var(--fs-head, 1)); }
+  .k-quadro-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .k-quadro-line h3 { flex: 0 1 auto; min-width: 0; margin: 0; color: #fff; font-size: calc(clamp(19px, 1.7vw, 23px) * var(--fs-head, 1)); }
   .k-quadro-dots { flex: 1; min-width: 18px; border-bottom: 2px dotted color-mix(in oklab, var(--yellow) 70%, transparent); transform: translateY(-.28em); }
-  .k-quadro-price { margin: 0; display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  .k-quadro-price { margin: 0 0 0 auto; display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 0 8px; max-width: 100%; }
+  .k-quadro-price strong { white-space: nowrap; }
   .k-quadro-from { font-size: calc(12px * var(--fs-body, 1)); letter-spacing: .14em; text-transform: uppercase; color: var(--footer-soft); }
   .k-quadro-price strong { font-family: var(--font-head); font-weight: var(--head-weight); font-size: calc(clamp(21px, 2vw, 26px) * var(--fs-head, 1)); color: var(--yellow); font-variant-numeric: tabular-nums; }
   .k-quadro-tag { margin: 8px 0 0; }

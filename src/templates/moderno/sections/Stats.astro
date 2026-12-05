@@ -27,7 +27,12 @@ const stats = Array.isArray(item.stats) ? item.stats : [];
 
 <style is:global>
   :where(html) {
-    & .mo-stats { position: relative; z-index: 2; margin-top: clamp(-56px, -4vw, -32px); }
+    /* The card is pulled up over the hero's rounded bottom edge only when it follows the
+       hero directly. Anywhere else (after another section, or a second numbers section) it
+       keeps its own space, so it never covers the section before it. */
+    & .mo-stats { position: relative; z-index: 2; padding-block: clamp(28px, 4vw, 48px); }
+    & :is(.hero, .ed-hero, .mo-hero, .k-hero) + .mo-stats,
+    & :is(.hero, .ed-hero, .mo-hero, .k-hero) + [hidden] + .mo-stats { margin-top: clamp(-56px, -4vw, -32px); padding-block: 0; }
     & .mo-stats-card {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px;
       background: #fff; border-radius: var(--radius-card); padding: 10px;

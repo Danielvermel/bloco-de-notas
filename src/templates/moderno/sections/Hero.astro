@@ -54,8 +54,9 @@ const texto2 = item.texto2 || (cmsOn && typeof item.texto2 === "string");
       min-height: min(92svh, 900px); display: flex; align-items: flex-end;
       background: var(--teal-900);
     }
-    /* The photo runs up under the floating header (main clips a negative margin). */
-    &:has(.mo-hero) .mo-header { margin-bottom: calc(-1 * var(--header-h) - 12px); }
+    /* The photo runs up under the floating header (main clips a negative margin), only when
+       the hero is the page's first section: anywhere else the header would cover another. */
+    &:has(main > .mo-hero:first-child) .mo-header { margin-bottom: calc(-1 * var(--header-h) - 12px); }
     & .mo-hero-img {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2;
       animation: mo-zoom 1.4s var(--ease-out) both;

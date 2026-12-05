@@ -63,13 +63,13 @@ const centred = layout === "centrado";
   }
   .k-contactos--banda :is(h2, .teia-contact dt, .teia-hours-title, .teia-hours-table th, .teia-hours-closures-title) { color: #fff; }
   .k-contactos--banda .lede { color: var(--footer-text); }
-  .k-contactos--banda .eyebrow { color: var(--yellow); }
+  .k-contactos--banda .eyebrow { --eyebrow-c: var(--yellow); }
   .k-contactos--banda .eyebrow::before { background: var(--yellow); }
   .k-contactos--banda .k-contactos-details .teia-contact a[href] { color: var(--yellow); }
-  .k-contactos--banda .btn-primary { background: var(--yellow); color: var(--ink); }
-  .k-contactos--banda .btn-primary:hover { background: var(--yellow-soft); }
-  .k-contactos--banda .btn-outline { color: #fff; border-color: rgba(255, 255, 255, .6); }
-  .k-contactos--banda .btn-outline:hover { background: #fff; color: var(--ink); border-color: #fff; }
+  .k-contactos--banda .btn.btn-primary { background: var(--yellow); color: var(--ink-on-accent); }
+  .k-contactos--banda .btn.btn-primary:hover { background: var(--yellow-soft); }
+  .k-contactos--banda .btn.btn-outline { color: #fff; border-color: rgba(255, 255, 255, .6); }
+  .k-contactos--banda .btn.btn-outline:hover { background: #fff; color: var(--ink); border-color: #fff; }
   .k-contactos--banda :focus-visible { outline-color: var(--yellow); }
   /* ContactDetails and Hours colour their labels with --ink (scoped rules that beat a class
      override), so the band sets --ink to white for them. */

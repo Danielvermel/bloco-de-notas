@@ -63,7 +63,7 @@ const L = en ? { call: "Call", areas: "Areas we serve" } : { call: "Ligue", area
   .k-contactos--linha .section-head { margin-bottom: 0; }
   .k-contactos--linha :is(h2, .teia-hours-title, .teia-hours-table th, .teia-hours-closures-title) { color: #fff; }
   .k-contactos--linha .lede { color: var(--footer-text); }
-  .k-contactos--linha .eyebrow { color: var(--yellow); }
+  .k-contactos--linha .eyebrow { --eyebrow-c: var(--yellow); }
 
   .k-cl-phone { display: inline-grid; gap: 4px; margin-top: clamp(26px, 3.4vw, 40px); color: var(--yellow); text-decoration: none; }
   .k-cl-phone-label { font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: calc(13px * var(--fs-body, 1)); color: var(--footer-text); }
@@ -73,10 +73,10 @@ const L = en ? { call: "Call", areas: "Areas we serve" } : { call: "Ligue", area
   }
   .k-cl-phone:hover .k-cl-phone-number { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .12em; }
   .k-cl-cta { margin-top: 28px; }
-  .k-contactos--linha .btn-primary { background: var(--yellow); color: var(--ink); }
-  .k-contactos--linha .btn-primary:hover { background: var(--yellow-soft); }
-  .k-contactos--linha .btn-outline { color: #fff; border-color: rgba(255, 255, 255, .65); }
-  .k-contactos--linha .btn-outline:hover { background: #fff; color: var(--ink); border-color: #fff; }
+  .k-contactos--linha .btn.btn-primary { background: var(--yellow); color: var(--ink-on-accent); }
+  .k-contactos--linha .btn.btn-primary:hover { background: var(--yellow-soft); }
+  .k-contactos--linha .btn.btn-outline { color: #fff; border-color: rgba(255, 255, 255, .65); }
+  .k-contactos--linha .btn.btn-outline:hover { background: #fff; color: var(--ink); border-color: #fff; }
   .k-contactos--linha :focus-visible { outline-color: var(--yellow); }
 
   .k-cl-side { display: grid; gap: 28px; align-content: start; padding-left: clamp(0px, 3vw, 40px); border-left: 1px solid rgba(255, 255, 255, .16); }

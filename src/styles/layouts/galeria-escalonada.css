@@ -13,7 +13,7 @@
 .k-galeria--escalonada .k-galeria-item:hover img { transform: none; }
 .k-galeria--escalonada .k-galeria-item::after {
   content: counter(k-foto, decimal-leading-zero); display: block; margin-top: 12px;
-  font-size: calc(11.5px * var(--fs-body, 1)); letter-spacing: .2em; color: var(--body); font-variant-numeric: tabular-nums;
+  font-size: calc(12px * var(--fs-body, 1)); letter-spacing: .2em; color: var(--body); font-variant-numeric: tabular-nums;
 }
 
 .k-galeria--escalonada .k-galeria-item:nth-child(6n + 1) { grid-column: 1 / span 7; }

@@ -71,27 +71,31 @@ const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
   .k-encontro-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
   .k-encontro-where { display: grid; gap: 28px; }
 
+  /* The plate is dark on any page, a dark scheme included: the heading colour that sits on the
+     accent (always dark enough for it), its text the page colour made light. */
+  .k-encontro-plate { --plate-bg: var(--ink-on-accent); --plate-fg: var(--paper); }
+  @supports (color: oklch(from red l c h)) { .k-encontro-plate { --plate-fg: oklch(from var(--paper) max(l, .95) min(c, .04) h); } }
   .k-encontro-plate {
     position: relative; padding: clamp(24px, 3vw, 34px) clamp(22px, 3vw, 34px) clamp(26px, 3vw, 34px); border-radius: 8px;
-    background: var(--ink); color: #fff; box-shadow: inset 0 0 0 6px var(--ink), inset 0 0 0 8px #fff, 6px 6px 0 var(--yellow);
+    background: var(--plate-bg); color: var(--plate-fg); box-shadow: inset 0 0 0 6px var(--plate-bg), inset 0 0 0 8px #fff, 6px 6px 0 var(--yellow);
   }
   .k-encontro-plate p { margin: 0; }
   .k-encontro-plate-label { font-size: calc(12px * var(--fs-body, 1)); font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--yellow); margin-bottom: 14px !important; }
   .k-encontro-place { font-weight: 700; font-size: calc(15px * var(--fs-body, 1)); }
   .k-encontro-street {
     margin-top: 4px !important; font-family: var(--font-head); font-weight: var(--head-weight); letter-spacing: var(--head-tracking);
-    font-size: calc(clamp(26px, 2.8vw, 36px) * var(--fs-head, 1)); line-height: 1.05; color: #fff;
+    font-size: calc(clamp(26px, 2.8vw, 36px) * var(--fs-head, 1)); line-height: 1.05; color: var(--plate-fg);
   }
   .k-encontro-town { margin-top: 6px !important; font-weight: 700; letter-spacing: .04em; }
   .k-encontro-map {
     display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 18px; padding: 0 16px; border-radius: 4px;
-    background: var(--yellow); color: var(--ink); font-weight: 800; text-decoration: none;
+    background: var(--yellow); color: var(--ink-on-accent); font-weight: 800; text-decoration: none;
   }
   .k-encontro-map::after { content: "→"; }
   .k-encontro-map:hover { background: #fff; }
   .k-encontro-plate :focus-visible { outline-color: var(--yellow); }
   .k-encontro-areas { display: flex; flex-wrap: wrap; gap: 8px; }
-  .k-encontro-areas li { padding: 5px 12px; border-radius: 4px; background: var(--yellow); color: var(--ink); font-weight: 700; }
+  .k-encontro-areas li { padding: 5px 12px; border-radius: 4px; background: var(--yellow); color: var(--ink-on-accent); font-weight: 700; }
 
   .k-encontro-note {
     position: relative; padding: 30px 26px 24px; background: var(--card); color: var(--body); border-radius: 3px; transform: rotate(-1deg);
@@ -114,22 +118,22 @@ const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
 
   .k-encontro-poster {
     position: relative; padding: clamp(36px, 5vw, 64px) clamp(26px, 4vw, 56px) clamp(32px, 4vw, 52px); border-radius: var(--radius-card);
-    background: var(--teal); color: #fff;
+    background: var(--teal); color: var(--on-teal);
   }
   .k-encontro-pin {
     position: absolute; left: clamp(26px, 4vw, 56px); top: -14px; width: 30px; height: 30px; border-radius: 50%; background: var(--yellow);
     box-shadow: inset -5px -5px 0 rgba(0, 0, 0, .18), 0 8px 8px -4px rgba(var(--shade-rgb), .5);
   }
   .k-encontro-poster .section-head { margin-bottom: 0; }
-  .k-contactos--encontro .k-encontro-poster h2 { color: #fff; font-size: calc(clamp(36px, 5vw, 66px) * var(--fs-head, 1)); }
+  .k-contactos--encontro .k-encontro-poster h2 { color: var(--on-teal); font-size: calc(clamp(36px, 5vw, 66px) * var(--fs-head, 1)); }
   .k-contactos--encontro .k-encontro-poster h2::after { background: var(--yellow); }
-  .k-contactos--encontro .k-encontro-poster .lede { color: #fff; }
-  .k-contactos--encontro .k-encontro-poster .eyebrow { color: var(--ink); }
+  .k-contactos--encontro .k-encontro-poster .lede { color: var(--on-teal); }
+  .k-contactos--encontro .k-encontro-poster .eyebrow { --eyebrow-c: var(--on-teal); }
   .k-encontro-cta { margin-top: 30px; }
-  .k-contactos--encontro .k-encontro-cta .btn-primary { background: var(--ink); color: #fff; box-shadow: 4px 4px 0 var(--yellow); }
-  .k-contactos--encontro .k-encontro-cta .btn-primary:hover { background: var(--ink); box-shadow: 6px 6px 0 var(--yellow); }
-  .k-contactos--encontro .k-encontro-cta .btn-outline { color: #fff; border: 2px solid #fff; background: transparent; }
-  .k-contactos--encontro .k-encontro-cta .btn-outline:hover { background: #fff; color: var(--ink); }
+  .k-contactos--encontro .k-encontro-cta .btn.btn-primary { background: var(--ink); color: var(--paper); box-shadow: 4px 4px 0 var(--yellow); }
+  .k-contactos--encontro .k-encontro-cta .btn.btn-primary:hover { background: var(--ink); box-shadow: 6px 6px 0 var(--yellow); }
+  .k-contactos--encontro .k-encontro-cta .btn.btn-outline { color: var(--on-teal); border: 2px solid var(--on-teal); background: transparent; }
+  .k-contactos--encontro .k-encontro-cta .btn.btn-outline:hover { background: #fff; color: var(--ink); }
   .k-encontro-poster :focus-visible { outline-color: var(--yellow); }
 
   @media (max-width: 900px) {

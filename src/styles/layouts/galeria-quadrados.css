@@ -14,7 +14,7 @@
 .k-galeria--quadrados .k-galeria-item:hover img { filter: none; transform: scale(1.04); }
 .k-galeria--quadrados .k-galeria-item::after {
   content: "Nº " counter(k-cut, decimal-leading-zero); position: absolute; left: 0; bottom: 0; padding: 5px 10px 4px;
-  background: var(--ink); color: #fff; font-family: var(--font-head); font-weight: 500; font-size: calc(12.5px * var(--fs-body, 1)); letter-spacing: .16em;
+  background: var(--ink); color: var(--paper); font-family: var(--font-head); font-weight: 500; font-size: calc(12.5px * var(--fs-body, 1)); letter-spacing: .16em;
   pointer-events: none;
 }
 
@@ -30,5 +30,5 @@
   .k-galeria--quadrados .k-galeria-list > .k-galeria-item:last-child img { aspect-ratio: 1 !important; }
   .k-galeria--quadrados .k-galeria-list > .k-galeria-item:nth-child(2n + 1):last-child:not(:first-child) { grid-column: 1 / -1 !important; }
   .k-galeria--quadrados .k-galeria-list > .k-galeria-item:nth-child(2n + 1):last-child:not(:first-child) img { aspect-ratio: 2 / 1 !important; }
-  .k-galeria--quadrados .k-galeria-item::after { font-size: calc(11.5px * var(--fs-body, 1)); padding: 4px 8px 3px; }
+  .k-galeria--quadrados .k-galeria-item::after { font-size: calc(12px * var(--fs-body, 1)); padding: 4px 8px 3px; }
 }

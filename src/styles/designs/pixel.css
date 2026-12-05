@@ -31,7 +31,7 @@ html[data-template="pixel"] body {
   --paper-rgb: var(--teal-900-rgb);
   --ink: #fff;
   --body: var(--footer-text);
-  --teal: var(--yellow);
+  --teal: var(--yellow); --on-teal: var(--ink-on-accent);
   --mint: color-mix(in oklab, var(--teal-900), #fff 4%);
   --card: color-mix(in oklab, var(--teal-900), #fff 6%);
   --shade-rgb: 255, 255, 255;
@@ -51,8 +51,9 @@ html[data-template="pixel"] :is(.btn-primary, .skip-link, .brand-mark, .xs-cta-b
   --ink: var(--ink-on-accent); --body: var(--ink-on-accent); color: var(--ink-on-accent);
 }
 html[data-template="pixel"] :is(.k-numeros--blocos .k-numeros-item:nth-child(4n + 3) .k-numeros-value, .k-servicos-bento .is-big :is(h3, p)) { color: var(--ink-on-accent); }
-html[data-template="pixel"] .btn-primary { background: var(--yellow); }
-html[data-template="pixel"] .btn-primary:hover { background: var(--yellow-soft); box-shadow: 0 0 28px 2px color-mix(in oklab, var(--yellow) 34%, transparent); }
+html[data-template="pixel"] .btn.btn-primary { background: var(--yellow); color: var(--ink-on-accent); }
+html[data-template="pixel"] .btn.btn-primary:hover { background: var(--yellow-soft); box-shadow: 0 0 28px 2px color-mix(in oklab, var(--yellow) 34%, transparent); }
+html[data-template="pixel"] :is(.k-encontro-cta, .k-cartaz-cta) .btn.btn-primary { background: var(--teal-900); color: #fff; }
 html[data-template="pixel"] .btn-outline:hover { background: rgba(255, 255, 255, .04); }
 
 
@@ -88,9 +89,9 @@ html[data-template="pixel"] .xs-step h3 { font-size: calc(clamp(19px, 1.7vw, 23p
 /* The "clara" scheme brings the light page back for a section; "destaque" (a pale tint of
    the accent) takes dark text. */
 html[data-template="pixel"] [data-esquema="clara"] {
-  --paper: var(--px-paper); --paper-rgb: var(--px-paper-rgb); --ink: var(--px-ink); --body: var(--px-body); --teal: var(--px-teal);
+  --paper: var(--px-paper); --paper-rgb: var(--px-paper-rgb); --ink: var(--px-ink); --body: var(--px-body); --teal: var(--px-teal); --on-teal: #fff;
   --shade-rgb: var(--px-shade-rgb); --hairline: rgba(var(--px-shade-rgb), .14); --card: #fff; --mint: var(--px-paper);
   color: var(--px-body);
 }
 html[data-template="pixel"] [data-esquema="clara"] .btn-primary { background: var(--px-teal); color: #fff; }
-html[data-template="pixel"] [data-esquema="destaque"] { --ink: var(--ink-on-accent); --body: var(--ink-on-accent); --teal: var(--ink-on-accent); color: var(--ink-on-accent); }
+html[data-template="pixel"] [data-esquema="destaque"] { --ink: var(--ink-on-accent); --body: var(--ink-on-accent); --teal: var(--ink-on-accent); --on-teal: var(--yellow); color: var(--ink-on-accent); }

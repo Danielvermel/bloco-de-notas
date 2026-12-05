@@ -55,7 +55,7 @@ const img = { src: item.imagem, alt: item.alt || "", ...cmsImg(file, at("imagem"
 <style is:global>
   .k-hero--diagonal {
     --k-dg-cut: 14%;
-    position: relative; isolation: isolate; overflow: hidden; background: var(--teal-900); color: var(--footer-text);
+    position: relative; isolation: isolate; overflow: hidden; overflow: clip; background: var(--teal-900); color: var(--footer-text);
     padding-bottom: clamp(36px, 4vw, 56px);
   }
   /* Thin slanted speed lines over the dark side. */
@@ -82,7 +82,7 @@ const img = { src: item.imagem, alt: item.alt || "", ...cmsImg(file, at("imagem"
   .k-dg-title mark.hl { display: inline; }
   .k-dg-text { margin: 0; max-width: 40ch; color: var(--footer-text); }
   .k-dg-cta { margin-top: 32px; gap: 18px; }
-  .k-hero--diagonal .btn-outline { color: #fff; }
+  .k-hero--diagonal .btn.btn-outline { color: #fff; }
   .k-hero--diagonal :focus-visible { outline-color: var(--yellow); }
 
   /* The band: slanted tape across the page with the labels. */

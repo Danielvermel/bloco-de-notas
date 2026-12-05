@@ -68,7 +68,7 @@ const COPIES = 3;
      shade for text and the accent (all pairs the build checks). */
   .k-hero--letreiro {
     --k-lt-on: var(--ink-on-accent, var(--ink));
-    position: relative; isolation: isolate; overflow: hidden; background-color: var(--teal-900); color: var(--footer-text);
+    position: relative; isolation: isolate; overflow: hidden; overflow: clip; background-color: var(--teal-900); color: var(--footer-text);
     background-image:
       linear-gradient(rgba(255, 255, 255, .055) 1px, transparent 1px),
       linear-gradient(90deg, rgba(255, 255, 255, .055) 1px, transparent 1px);
@@ -85,7 +85,7 @@ const COPIES = 3;
   }
   .k-lt-grid, .k-lt-marquee { --ink: #fff; --body: var(--footer-text); }
   .k-lt-grid { padding-block: clamp(40px, 5vw, 80px) clamp(40px, 5vw, 72px); }
-  .k-hero--letreiro .eyebrow { color: var(--footer-text); }
+  .k-hero--letreiro .eyebrow { --eyebrow-c: var(--footer-text); }
   .k-lt-title {
     max-width: 15ch; margin: 0 0 clamp(28px, 3.4vw, 52px); color: #fff;
     font-size: calc(clamp(46px, 7.4vw, 124px) * var(--fs-head, 1)); line-height: .9; letter-spacing: -.05em;
@@ -95,10 +95,10 @@ const COPIES = 3;
   .k-lt-copy { padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .18); }
   .k-lt-text { margin: 0; color: var(--footer-text); max-width: 46ch; }
   .k-lt-cta { margin-top: 28px; }
-  .k-hero--letreiro .btn-primary { background: var(--yellow); color: var(--k-lt-on); box-shadow: 0 0 0 0 color-mix(in oklab, var(--yellow) 40%, transparent); transition: box-shadow .2s ease, transform .16s ease, background-color .16s ease; }
-  .k-hero--letreiro .btn-primary:hover { background: var(--yellow-soft); box-shadow: 0 0 28px 2px color-mix(in oklab, var(--yellow) 38%, transparent); }
-  .k-hero--letreiro .btn-outline { color: #fff; border-color: rgba(255, 255, 255, .45); }
-  .k-hero--letreiro .btn-outline:hover { color: var(--yellow); border-color: var(--yellow); }
+  .k-hero--letreiro .btn.btn-primary { background: var(--yellow); color: var(--k-lt-on); box-shadow: 0 0 0 0 color-mix(in oklab, var(--yellow) 40%, transparent); transition: box-shadow .2s ease, transform .16s ease, background-color .16s ease; }
+  .k-hero--letreiro .btn.btn-primary:hover { background: var(--yellow-soft); box-shadow: 0 0 28px 2px color-mix(in oklab, var(--yellow) 38%, transparent); }
+  .k-hero--letreiro .btn.btn-outline { color: #fff; border-color: rgba(255, 255, 255, .45); }
+  .k-hero--letreiro .btn.btn-outline:hover { color: var(--yellow); border-color: var(--yellow); }
   .k-hero--letreiro :focus-visible { outline-color: var(--yellow); }
 
   .k-lt-media { position: relative; margin: 0; padding: 10px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .03); border-radius: calc(var(--radius-img) + 6px); }

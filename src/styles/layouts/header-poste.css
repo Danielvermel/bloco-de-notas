@@ -6,7 +6,7 @@
    usual light card. Navalha. */
 
 .site-header--poste {
-  position: sticky; top: 0; background: var(--ink); color: #fff;
+  position: sticky; top: 0; background: var(--ink); color: var(--paper);
   box-shadow: 0 14px 30px -22px rgba(0, 0, 0, .7);
 }
 .site-header--poste::after {
@@ -22,7 +22,7 @@
 .site-header--poste .site-header-inner { min-height: 74px; }
 .site-header--poste .brand { color: #fff; }
 .site-header--poste .brand-mark {
-  width: 46px; height: 46px; border-radius: 50%; background: var(--teal); color: #fff;
+  width: 46px; height: 46px; border-radius: 50%; background: var(--teal); color: var(--on-teal);
   font-family: var(--font-head); font-weight: 600; font-size: 16px; letter-spacing: .04em;
   box-shadow: 0 0 0 2px var(--ink), 0 0 0 3.5px var(--yellow);
 }
@@ -38,10 +38,10 @@
 }
 .site-header--poste .site-nav-links a:hover { color: #fff; text-decoration: none; }
 .site-header--poste .site-nav-links a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
-.site-header--poste .site-header-cta .btn-primary { background: var(--yellow); color: var(--ink); box-shadow: none; }
-.site-header--poste .site-header-cta .btn-primary:hover { background: #fff; color: var(--ink); }
-.site-header--poste .site-header-cta .btn-outline { color: #fff; border-color: rgba(255, 255, 255, .55); }
-.site-header--poste .site-header-cta .btn-outline:hover { color: var(--ink); background: #fff; border-color: #fff; }
+.site-header--poste .site-header-cta .btn.btn-primary { background: var(--yellow); color: var(--ink-on-accent); box-shadow: none; }
+.site-header--poste .site-header-cta .btn.btn-primary:hover { background: #fff; color: var(--ink); }
+.site-header--poste .site-header-cta .btn.btn-outline { color: #fff; border-color: rgba(255, 255, 255, .55); }
+.site-header--poste .site-header-cta .btn.btn-outline:hover { color: var(--ink); background: #fff; border-color: #fff; }
 .site-header--poste :focus-visible { outline-color: var(--yellow); }
 .site-header--poste .site-nav-menu summary { color: #fff; border-color: rgba(255, 255, 255, .45); border-radius: 0; font-family: var(--font-head); font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
 .site-header--poste .site-nav-menu nav { border-radius: 0; border: 2px solid var(--ink); }

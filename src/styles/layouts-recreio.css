@@ -31,7 +31,7 @@
 @keyframes rec-wiggle { 0%, 100% { transform: rotate(var(--tilt, 0deg)); } 35% { transform: rotate(calc(var(--tilt, 0deg) - 3deg)) scale(1.03); } 70% { transform: rotate(calc(var(--tilt, 0deg) + 2deg)) scale(1.03); } }
 
 /* ---- hero: bolha ---------------------------------------------------------------------- */
-.k-hero--bolha { isolation: isolate; overflow: hidden; padding-block: clamp(36px, 6vw, 84px) calc(var(--pad-y) * .8 * var(--space-scale, 1)); }
+.k-hero--bolha { isolation: isolate; overflow: hidden; overflow: clip; padding-block: clamp(36px, 6vw, 84px) calc(var(--pad-y) * .8 * var(--space-scale, 1)); }
 .k-hero--bolha::before {
   content: ""; position: absolute; z-index: -1; width: clamp(260px, 38vw, 560px); aspect-ratio: 1; left: -12%; top: -18%;
   border-radius: var(--rec-blob-2); background: var(--rec-sky); opacity: .55;
@@ -44,7 +44,7 @@
 }
 .k-hero--bolha .k-hero-chips { gap: 12px 10px; }
 .k-hero--bolha .k-hero-chips li {
-  --tilt: -2.5deg; transform: rotate(var(--tilt)); padding: 9px 16px 9px 12px; border: 0; background: var(--yellow); color: var(--ink);
+  --tilt: -2.5deg; transform: rotate(var(--tilt)); padding: 9px 16px 9px 12px; border: 0; background: var(--yellow); color: var(--ink-on-accent);
   box-shadow: 0 2px 0 rgba(var(--shade-rgb), .18), 0 10px 18px -12px rgba(var(--shade-rgb), .5); font-weight: 800;
 }
 .k-hero--bolha .k-hero-chips li:nth-child(3n + 2) { --tilt: 2deg; background: var(--mint); }
@@ -96,14 +96,14 @@
 .k-numeros--autocolantes .k-numeros-list { gap: clamp(14px, 2vw, 24px); padding-block: 8px; }
 .k-numeros--autocolantes .k-numeros-item {
   --tilt: -2deg; position: relative; justify-content: center; align-items: center; text-align: center; min-height: 190px;
-  padding: clamp(24px, 2.8vw, 34px) clamp(18px, 2vw, 26px); border-radius: var(--rec-blob); background: var(--yellow); color: var(--ink);
+  padding: clamp(24px, 2.8vw, 34px) clamp(18px, 2vw, 26px); border-radius: var(--rec-blob); background: var(--yellow); color: var(--ink-on-accent);
   transform: rotate(var(--tilt)); box-shadow: 0 3px 0 rgba(var(--shade-rgb), .16), 0 18px 30px -22px rgba(var(--shade-rgb), .6);
 }
 /* the sticker's die-cut edge */
 .k-numeros--autocolantes .k-numeros-item::before { content: ""; position: absolute; inset: 9px; border-radius: inherit; border: 2px dashed currentColor; opacity: .28; pointer-events: none; }
-.k-numeros--autocolantes .k-numeros-item:nth-child(4n + 2) { --tilt: 2.5deg; border-radius: var(--rec-blob-2); background: var(--teal); color: #fff; }
-.k-numeros--autocolantes .k-numeros-item:nth-child(4n + 3) { --tilt: -1deg; background: var(--mint); }
-.k-numeros--autocolantes .k-numeros-item:nth-child(4n) { --tilt: 1.5deg; border-radius: var(--rec-blob-2); background: var(--ink); color: #fff; }
+.k-numeros--autocolantes .k-numeros-item:nth-child(4n + 2) { --tilt: 2.5deg; border-radius: var(--rec-blob-2); background: var(--teal); color: var(--on-teal); }
+.k-numeros--autocolantes .k-numeros-item:nth-child(4n + 3) { --tilt: -1deg; background: var(--mint); color: var(--ink); }
+.k-numeros--autocolantes .k-numeros-item:nth-child(4n) { --tilt: 1.5deg; border-radius: var(--rec-blob-2); background: var(--ink); color: var(--paper); }
 .k-numeros--autocolantes .k-numeros-value { color: inherit; font-size: calc(clamp(38px, 4.4vw, 58px) * var(--fs-head, 1)); }
 .k-numeros--autocolantes .k-numeros-label { color: inherit; font-weight: 700; max-width: 22ch; }
 .k-numeros--autocolantes .k-numeros-item:hover { animation: rec-wiggle .5s ease-in-out; }
@@ -114,7 +114,7 @@
 @media (max-width: 600px) { .k-numeros--autocolantes .k-numeros-item { min-height: 150px; padding-inline: 14px; } }
 
 /* ---- porque-nos: recortes ------------------------------------------------------------ */
-.k-porque-nos--recortes { background: var(--mint); position: relative; isolation: isolate; overflow: hidden; }
+.k-porque-nos--recortes { background: var(--mint); position: relative; isolation: isolate; overflow: hidden; overflow: clip; }
 .k-porque-nos--recortes::before {
   content: ""; position: absolute; z-index: -1; right: -8%; bottom: -14%; width: clamp(240px, 32vw, 480px); aspect-ratio: 1;
   border-radius: var(--rec-blob); background: var(--rec-leaf); opacity: .7;
@@ -141,7 +141,7 @@
 .k-porque-nos--recortes .k-porque-nos-item:nth-child(even)::before { transform: rotate(5deg); background: var(--rec-sky); }
 .k-porque-nos--recortes .k-porque-nos-num {
   display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 14px; padding: 0; border-radius: var(--rec-blob-2);
-  background: var(--teal); color: #fff; font-weight: 800; font-size: calc(15px * var(--fs-body, 1)); letter-spacing: 0;
+  background: var(--teal); color: var(--on-teal); font-weight: 800; font-size: calc(15px * var(--fs-body, 1)); letter-spacing: 0;
 }
 .k-porque-nos--recortes .k-porque-nos-mark { margin-bottom: 14px; }
 .k-porque-nos--recortes .k-porque-nos-item h3 { font-size: calc(clamp(18px, 1.7vw, 22px) * var(--fs-head, 1)); }
@@ -150,16 +150,16 @@
 .k-porque-nos--recortes .k-porque-nos-media::before { content: ""; position: absolute; inset: 0 6% 6% 0; border-radius: var(--rec-blob-2); background: var(--yellow); }
 .k-porque-nos--recortes .k-porque-nos-media img { position: relative; aspect-ratio: 1 / 1; border-radius: var(--rec-blob); }
 .k-porque-nos--recortes .k-porque-nos-pledge {
-  --tilt: 1.5deg; transform: rotate(var(--tilt)); padding: clamp(22px, 3vw, 32px); border-radius: var(--radius-card); background: var(--teal); color: #fff;
+  --tilt: 1.5deg; transform: rotate(var(--tilt)); padding: clamp(22px, 3vw, 32px); border-radius: var(--radius-card); background: var(--teal); color: var(--on-teal);
 }
-.k-porque-nos--recortes .k-porque-nos-pledge :is(.k-porque-nos-pledge-title, .k-porque-nos-pledge-text) { color: #fff; }
+.k-porque-nos--recortes .k-porque-nos-pledge :is(.k-porque-nos-pledge-title, .k-porque-nos-pledge-text) { color: var(--on-teal); }
 .k-porque-nos--recortes:not(.has-photo) .k-porque-nos-aside { max-width: 720px; margin-inline: auto; }
 @supports (animation-timeline: view()) {
   .k-porque-nos--recortes .k-porque-nos-item { animation: rec-pop linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
 }
 @media (max-width: 900px) {
   .k-porque-nos--recortes.has-photo .k-porque-nos-body { grid-template-columns: 1fr; }
-  .k-porque-nos--recortes .k-porque-nos-media { max-width: 440px; margin-inline: auto; }
+  .k-porque-nos--recortes .k-porque-nos-media { max-width: 440px; margin-inline: auto; width: 100%; }
 }
 
 /* ---- testemunhos: baloes ------------------------------------------------------------- */
@@ -187,6 +187,8 @@
   background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20.5s-7-4.4-9.3-8.8A5.2 5.2 0 0 1 12 6.4a5.2 5.2 0 0 1 9.3 5.3c-2.3 4.4-9.3 8.8-9.3 8.8z' fill='white'/%3E%3C/svg%3E") center / 20px no-repeat;
 }
 .k-testemunhos--baloes .k-testemunhos-item:nth-child(3n + 2) figcaption::before { background-color: var(--ink); }
+/* the accent-tinted bubble keeps dark text even where a dark scheme turns --ink white */
+.k-testemunhos--baloes .k-testemunhos-item:nth-child(3n + 2) blockquote { color: var(--ink-on-accent); }
 @supports (animation-timeline: view()) {
   .k-testemunhos--baloes .k-testemunhos-item { animation: rec-pop linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; --tilt: 0deg; }
 }
@@ -195,7 +197,7 @@
 }
 
 /* ---- footer: ondas ------------------------------------------------------------------- */
-.site-footer--ondas { position: relative; margin-top: clamp(40px, 5vw, 64px); background: var(--ink); color: #fff; }
+.site-footer--ondas { position: relative; margin-top: clamp(40px, 5vw, 64px); background: var(--ink); color: var(--paper); }
 .site-footer--ondas::before {
   content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: clamp(22px, 3vw, 40px); background: var(--ink);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 40' preserveAspectRatio='none'%3E%3Cpath d='M0 22C20 6 40 6 60 18s40 16 60 2 30-14 40-4V40H0z'/%3E%3C/svg%3E") bottom / clamp(160px, 18vw, 260px) 100% repeat-x;

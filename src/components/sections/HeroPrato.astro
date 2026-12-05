@@ -72,7 +72,7 @@ const strip = withHours || chips.length > 0 || cmsOn;
 </section>
 
 <style is:global>
-  .k-hero--prato { position: relative; overflow: hidden; padding-top: clamp(28px, 5vw, 72px); }
+  .k-hero--prato { position: relative; overflow: hidden; overflow: clip; padding-top: clamp(28px, 5vw, 72px); }
   .k-prato-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 5vw, 72px); align-items: center; padding-bottom: clamp(40px, 5vw, 72px); }
   .k-prato-title { margin-bottom: .32em; }
   .k-prato-text { margin: 0; }
@@ -98,7 +98,7 @@ const strip = withHours || chips.length > 0 || cmsOn;
   }
   .k-prato-stamp {
     position: absolute; right: 2%; top: 4%; width: clamp(96px, 11vw, 136px); aspect-ratio: 1; rotate: 12deg;
-    display: grid; place-content: center; text-align: center; gap: 2px; color: #fff; background: var(--teal);
+    display: grid; place-content: center; text-align: center; gap: 2px; color: var(--on-teal); background: var(--teal);
     -webkit-mask: var(--fz-stamp) center / contain no-repeat; mask: var(--fz-stamp) center / contain no-repeat;
   }
   .k-prato-stamp::before { content: ""; position: absolute; inset: 13%; border-radius: 50%; border: 1.5px dashed rgba(255, 255, 255, .7); }
@@ -106,7 +106,7 @@ const strip = withHours || chips.length > 0 || cmsOn;
   .k-prato-stamp-year { font-family: var(--font-head); font-weight: var(--head-weight); font-size: calc(clamp(24px, 2.6vw, 34px) * var(--fs-head, 1)); line-height: 1; }
 
   /* The strip: butter, a scalloped top edge, today's hours and the labels in a row. */
-  .k-prato-fita { position: relative; background: var(--yellow); color: var(--ink); }
+  .k-prato-fita { position: relative; background: var(--yellow); color: var(--ink-on-accent); }
   .k-prato-fita::before {
     content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 10px;
     background: radial-gradient(circle at 10px 10px, var(--yellow) 9.5px, transparent 10px) 0 0 / 20px 10px repeat-x;

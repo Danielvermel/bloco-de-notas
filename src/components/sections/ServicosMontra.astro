@@ -52,7 +52,7 @@ const letter = (s) => (String(s.titulo || "").trim().charAt(0) || "·").toLocale
 </section>
 
 <style is:global>
-  .k-servicos--montra { background: var(--fz-blush); }
+  .k-servicos--montra { background: var(--fz-blush); --eyebrow-c: color-mix(in oklab, var(--teal) 78%, var(--ink)); }
   .k-montra-list {
     --gap: clamp(22px, 2.6vw, 34px);
     display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: calc(var(--gap) + 18px) var(--gap);
@@ -86,11 +86,11 @@ const letter = (s) => (String(s.titulo || "").trim().charAt(0) || "·").toLocale
   /* The price tag hangs off the top right corner on a string. */
   .k-montra-tag {
     position: absolute; right: -8px; top: 18px; z-index: 1; display: grid; justify-items: start; gap: 0; margin: 0; rotate: 6deg; transform-origin: 0 50%;
-    padding: 8px 14px 9px 24px; background: var(--teal); color: #fff; line-height: 1.15;
+    padding: 8px 14px 9px 24px; background: var(--teal); color: var(--on-teal); line-height: 1.2; row-gap: 3px;
     clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%);
   }
   .k-montra-tag::before { content: ""; position: absolute; left: 9px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--card); }
-  .k-montra-from { font-size: calc(11.5px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .k-montra-from { font-size: calc(12px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
   .k-montra-tag strong { font-family: var(--font-head); font-weight: var(--head-weight); font-size: calc(clamp(18px, 1.6vw, 21px) * var(--fs-head, 1)); white-space: nowrap; }
   .k-montra-body { display: flex; flex-direction: column; gap: 8px; padding: 18px clamp(18px, 2vw, 24px) 24px; }
   .k-montra-body h3 { margin: 0; font-size: calc(clamp(20px, 1.8vw, 24px) * var(--fs-head, 1)); }

@@ -104,12 +104,12 @@ if (withScript) locals.teiaAgenda = true;
   }
   .k-ag-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 96px); align-items: start; }
   .k-contactos--agenda .section-head { margin-bottom: 0; }
-  .k-contactos--agenda .eyebrow { color: var(--yellow); }
+  .k-contactos--agenda .eyebrow { --eyebrow-c: var(--yellow); }
   .k-ag-cta { margin-top: 30px; }
-  .k-contactos.k-contactos--agenda .k-ag-panel .btn-primary { background: #fff; color: var(--teal-900); border-color: #fff; }
-  .k-contactos.k-contactos--agenda .k-ag-panel .btn-primary:hover { background: var(--yellow); border-color: var(--yellow); color: var(--teal-900); }
-  .k-contactos.k-contactos--agenda .k-ag-panel .btn-outline { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .6); }
-  .k-contactos.k-contactos--agenda .k-ag-panel .btn-outline:hover { background: #fff; color: var(--teal-900); border-color: #fff; }
+  .k-contactos.k-contactos--agenda .k-ag-panel .btn.btn-primary { background: #fff; color: var(--teal-900); border-color: #fff; }
+  .k-contactos.k-contactos--agenda .k-ag-panel .btn.btn-primary:hover { background: var(--yellow); border-color: var(--yellow); color: var(--teal-900); }
+  .k-contactos.k-contactos--agenda .k-ag-panel .btn.btn-outline { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .6); }
+  .k-contactos.k-contactos--agenda .k-ag-panel .btn.btn-outline:hover { background: #fff; color: var(--teal-900); border-color: #fff; }
   .k-contactos--agenda :focus-visible { outline-color: var(--yellow); }
   .k-ag-dl { margin-top: clamp(32px, 4vw, 48px); padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .18); }
   .k-contactos.k-contactos--agenda .k-ag-dl a[href] { color: var(--yellow); }

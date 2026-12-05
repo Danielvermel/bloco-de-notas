@@ -87,7 +87,7 @@ const areas = addr ? [] : (negocio?.areas || []).map((a) => String(a || "").trim
   .k-contactos--mapa .k-mapa-dl a[href] { color: var(--teal); font-weight: 700; }
 
   .k-mapa-card {
-    position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; isolation: isolate; overflow: hidden; overflow: clip; display: flex; flex-direction: column; justify-content: space-between;
     min-height: clamp(360px, 38vw, 500px); border-radius: var(--radius-card); background: var(--mint);
     box-shadow: 0 34px 60px -36px rgba(var(--shade-rgb), .6), 0 0 0 1px var(--hairline);
   }
@@ -127,7 +127,7 @@ const areas = addr ? [] : (negocio?.areas || []).map((a) => String(a || "").trim
   }
   .k-mapa-coords { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); letter-spacing: .02em; font-size: calc(14.5px * var(--fs-body, 1)); }
   .k-mapa-open {
-    display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--teal); color: #fff;
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--teal); color: var(--on-teal);
     font-weight: 700; text-decoration: none; font-size: calc(14.5px * var(--fs-body, 1));
   }
   .k-mapa-open:hover { background: var(--teal-dark); }

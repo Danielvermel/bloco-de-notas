@@ -52,17 +52,20 @@ const caption = typeof item.alt === "string" ? item.alt.trim() : "";
 <style is:global>
   .k-hero--exposicao { padding: 0 var(--pad-x) clamp(28px, 4vw, 56px); }
   .k-exp-frame { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+  /* The photo and the label share the frame's first cell: the label sits on the photo's lower
+     left corner, and a long label makes the photo taller rather than running off its top. */
   .k-exp-print {
-    margin: 0; height: calc(100svh - var(--header-h) - clamp(56px, 7vw, 84px)); min-height: 520px; max-height: 1000px;
-    overflow: hidden; background: var(--mint);
+    grid-area: 1 / 1; position: relative; margin: 0; min-height: clamp(520px, calc(100svh - var(--header-h) - clamp(56px, 7vw, 84px)), 1000px);
+    overflow: hidden; overflow: clip; background: var(--mint);
   }
-  .k-exp-print img { width: 100%; height: 100%; object-fit: cover; }
+  .k-exp-print img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .k-first .k-exp-print img { animation: k-exp-develop 1.4s var(--ease-out) both; }
   @keyframes k-exp-develop { from { opacity: 0; filter: grayscale(1) brightness(1.15); } }
 
   /* The label: a small card on the photo's lower left corner. */
   .k-exp-label {
-    position: absolute; left: clamp(16px, 2.6vw, 40px); bottom: calc(clamp(16px, 2.6vw, 40px) + 40px); z-index: 1;
+    grid-area: 1 / 1; align-self: end; justify-self: start; position: relative; z-index: 1;
+    margin: clamp(16px, 2.6vw, 40px); margin-bottom: calc(clamp(16px, 2.6vw, 40px) + 40px);
     width: min(480px, calc(100% - 32px)); padding: clamp(22px, 2.4vw, 32px); background: var(--paper); color: var(--body);
   }
   .k-exp-label .eyebrow { margin-bottom: 14px; }
@@ -83,9 +86,9 @@ const caption = typeof item.alt === "string" ? item.alt.trim() : "";
   .k-exp-no { margin-right: 10px; font-style: normal; letter-spacing: .14em; font-variant-numeric: tabular-nums; }
 
   @media (max-width: 760px) {
-    .k-exp-print { height: 50svh; min-height: 300px; }
-    .k-exp-label { position: static; width: auto; padding: 22px 0 4px; background: none; order: 1; }
-    .k-exp-caption { order: 2; padding-top: 22px; min-height: 0; font-size: calc(11.5px * var(--fs-body, 1)); }
+    .k-exp-print { min-height: max(50svh, 300px); }
+    .k-exp-label { grid-area: auto; margin: 0; position: static; width: auto; padding: 22px 0 4px; background: none; order: 1; }
+    .k-exp-caption { order: 2; padding-top: 22px; min-height: 0; font-size: calc(12px * var(--fs-body, 1)); }
     .k-exp-chips li + li::before { margin-inline: 8px; }
     .k-exp-fig { display: none; }
   }
