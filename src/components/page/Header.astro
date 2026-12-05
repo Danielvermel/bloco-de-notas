@@ -94,7 +94,7 @@ const contactId = sections.find(({ kind }) => kind.tipo === "contactos")?.id ?? 
   .site-header-inner { display: flex; align-items: center; gap: clamp(16px, 3vw, 36px); min-height: var(--header-h); }
   .site-nav { margin-left: auto; }
   .site-nav-links { display: flex; gap: clamp(14px, 2vw, 28px); }
-  .site-nav-links a, .site-nav-menu a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: calc(15px * var(--fs-body, 1)); }
+  .site-nav-links a, .site-nav-menu a { white-space: nowrap; color: var(--ink); text-decoration: none; font-weight: 600; font-size: calc(15px * var(--fs-body, 1)); }
   .site-nav-links a:hover { color: var(--teal); text-decoration: underline; text-underline-offset: 6px; }
   .site-header-cta .btn { min-height: 44px; padding: 11px 20px; }
   .site-nav-menu { display: none; position: relative; }
