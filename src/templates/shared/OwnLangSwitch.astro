@@ -9,7 +9,7 @@
  * Props: where ("cta" | "menu").
  */
 import LangSwitch from "../../components/page/LangSwitch.astro";
-import { IDIOMAS } from "../../data/idiomas-site.js";
+import { IDIOMAS, langOf } from "../../data/idiomas-site.js";
 
 const { where = "cta" } = Astro.props;
 const locals = Astro.locals as Record<string, unknown>;
@@ -20,13 +20,31 @@ const CSS = [
   ".ed-header-row>.site-lang{flex:none;margin-left:-16px}",
   // Moderno: in the bar's right side, before the button.
   ".mo-bar-r>.site-lang{flex:none;margin-left:6px}",
+  // Where the bar gets tight (the kit's 520px, LangSwitch.astro "is-tight") the phone menu,
+  // which every one of these headers has there, lists the languages instead, so the name keeps
+  // its room.
+  "@media (max-width:520px){.header-actions>.site-lang,.ed-header-row>.site-lang,.mo-bar-r>.site-lang{display:none}}",
   // The phone panels: the list sits under the links, styled like them.
   ".mobile-panel .site-lang-menu,.ed-menu .site-lang-menu,.mo-menu .site-lang-menu{margin-top:4px}",
   ".ed-menu .site-lang-menu li a{font-size:calc(clamp(22px, 6vw, 28px) * var(--fs-head, 1))}",
   ".mo-menu .site-lang-menu li a{font-size:calc(20px * var(--fs-head, 1))}",
   ".site-lang-menu li{border-bottom:0!important}",
+  // Translated words run longer than the Portuguese ones these designs were drawn for (a French
+  // heading, a one-word stat): the stats' and footers' columns may shrink and a long word
+  // breaks, so no column pushes the page sideways on a phone.
+  ".stats .stat,.ed-stats-list>li,.mo-stats-card>li,.footer-grid>*,.ed-footer-top>*,.mo-footer-grid>*{min-width:0}",
+  ".stat-num,.stat-label,.ed-stat-num,.ed-stat-label,.mo-stat-num,.mo-stat-label,.site-footer :is(h3,a,strong,p),.ed-footer :is(h2,a,strong,p),.mo-footer :is(h2,a,strong,p){overflow-wrap:anywhere}",
 ].join("");
-const css = IDIOMAS.length && !locals.teiaOwnLangCss ? CSS : "";
+// A translated page's menu runs longer than the Portuguese one the bars were sized for: Editorial
+// and Moderno take their phone menu up to 1180px there (as they do at 1020px), so the name and
+// the links never crowd the bar.
+const TRANSLATED = [
+  "@media (max-width:1180px){",
+  ".ed-nav{display:none}.ed-menu-btn{display:inline-flex}",
+  ".mo-bar{grid-template-columns:auto 1fr;padding-left:14px}.mo-nav{display:none}.mo-menu-btn{display:inline-flex}",
+  "}",
+].join("");
+const css = IDIOMAS.length && !locals.teiaOwnLangCss ? CSS + (langOf(Astro.url.pathname) !== "pt" ? TRANSLATED : "") : "";
 if (css) locals.teiaOwnLangCss = true;
 ---
 
