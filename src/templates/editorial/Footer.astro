@@ -8,6 +8,7 @@
 import { cms, cmsOn, cmsProfile, SITE, TEXTOS } from "../../data/cms.js";
 import { footerNav, negocio, site, textos } from "../../data/site.js";
 import LegalFooter from "../../components/LegalFooter.astro";
+import { footerLegal } from "../shared/legal.js";
 import { customFooter } from "../../data/menu.js";
 import ClientFooterCols from "../shared/ClientFooterCols.astro";
 
@@ -69,7 +70,7 @@ const grid = columns.length ? { class: `ed-footer-top own-footer-grid${columns.l
       <p><a href="/privacidade" {...cms(TEXTOS, "rodape.privacidade")}>{textos.rodape.privacidade}</a></p>
       <p>{cmsOn ? <span {...cms(TEXTOS, "rodape.desenvolvidoPor")}>{textos.rodape.desenvolvidoPor}</span> : textos.rodape.desenvolvidoPor} <a href={site.developer.url} target="_blank" rel="noopener">{site.developer.name}</a></p>
     </div>
-    <LegalFooter negocio={negocio} class="ed-footer-legal" />
+    <LegalFooter negocio={negocio} class="ed-footer-legal" {...footerLegal} />
   </div>
 </footer>
 

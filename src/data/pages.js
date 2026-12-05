@@ -30,7 +30,7 @@ export const TITLE_MAX = 80;
 export const RESERVED_ADDRESSES = [
   "index", "home", "inicio", "blog", "404", "500", "rss", "rss-xml", "sitemap", "sitemap-xml", "robots", "robots-txt",
   "img", "_img", "fonts", "_astro", "favicon", "api", "admin", "cms", "stress", "servicos", "artigos", "pagina", "paginas",
-  "privacidade", "cookies", "termos", "en", "es", "fr",
+  "privacidade", "cookies", "termos", "resolucao-de-litigios", "en", "es", "fr",
 ];
 
 /** "Sobre nós!" -> "sobre-nos" (empty when nothing usable is left). */

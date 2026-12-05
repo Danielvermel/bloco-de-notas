@@ -1,0 +1,76 @@
+---
+/**
+ * Redes sociais (F7): links to the business's pages on social networks, each with the
+ * network's name and a small glyph. Links only: no feeds, nothing loaded from the networks.
+ * The client's own links (redes[].url, recognised by socialOf in embeds.js; anything else is
+ * left out), else the business profile's networks (negocio.json `redes`, "O meu negócio");
+ * with neither, nothing live. Fields: titulo, intro?, redes[] { url? }.
+ */
+import Head from "./Head.astro";
+import SettingValue from "./SettingValue.astro";
+import negocio from "../../content/negocio.json";
+import { cmsItem, cmsList, cmsOn, cmsProfile, cmsSetting } from "../../data/cms.js";
+import { socialOf } from "../../data/embeds.js";
+import { socialLinks } from "../../data/negocio.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const redes = Array.isArray(item.redes) ? item.redes : [];
+const own = redes.map((r) => socialOf(r && r.url));
+const ownValid = own.filter(Boolean);
+for (const [i, r] of redes.entries()) if (r && typeof r.url === "string" && r.url.trim() && !own[i]) console.warn(`[seccoes] ${file}#${at(`redes.${i}.url`)}: not a social network profile, left out`);
+const profile = ownValid.length ? [] : socialLinks(negocio).map((l) => ({ id: l.key, name: l.label, url: l.url }));
+const drawn = cmsOn || ownValid.length > 0 || profile.length > 0;
+const ICONS = {
+  instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3"/>',
+  facebook: '<path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z"/>',
+  youtube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3z"/>',
+  tiktok: '<path d="M14.2 3c.3 2 1.6 3.4 3.6 3.6v2.8c-1.3 0-2.5-.4-3.6-1v6.1a5.5 5.5 0 11-5.5-5.5c.3 0 .7 0 1 .1V12a2.7 2.7 0 10 1.7 2.5V3z"/>',
+  linkedin: '<path d="M5 9h3v10H5zM6.5 4.5a1.7 1.7 0 110 3.4 1.7 1.7 0 010-3.4zM10 9h2.9v1.4c.5-.9 1.6-1.6 3.1-1.6 3 0 3.5 2 3.5 4.5V19h-3v-5c0-1.2 0-2.6-1.6-2.6s-1.9 1.2-1.9 2.5V19h-3z"/>',
+  x: '<path d="M4 4l6.4 8.5L4.3 20h2.1l5-5.9 4.4 5.9H20l-6.7-8.9L19.1 4H17l-4.6 5.5L8.2 4z"/>',
+};
+const GENERIC = '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.6 5.3 3.6 8.5s-1.1 6.1-3.6 8.5c-2.5-2.4-3.6-5.3-3.6-8.5S9.5 5.9 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.6"/>';
+const icon = (netId) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false">${ICONS[netId] || GENERIC}</svg>`;
+---
+
+{drawn && (
+  <section class="section xs xs-social" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+    <div class="container">
+      <Head item={item} id={id} at={at} file={file} />
+      {(ownValid.length > 0 || cmsOn) && <ul class="xs-social-list" {...cmsList(file, at("redes"))}>
+        {redes.map((r, i) => {
+          const net = own[i];
+          if (!net && !cmsOn) return null;
+          return (
+            <li {...cmsItem(i)}>
+              {net ? (
+                <a class={`xs-social-link is-${net.id}`} href={net.url} target="_blank" rel="noopener noreferrer me" {...cmsSetting(file, at(`redes.${i}.url`), "social")}>
+                  <span class="xs-social-icon" set:html={icon(net.id)} />
+                  <span class="xs-social-name">{net.name}</span><span class="xs-sr"> (abre noutro separador)</span>
+                  <SettingValue file={file} path={at(`redes.${i}.url`)} value={r.url} />
+                </a>
+              ) : (
+                <span class="xs-social-link is-empty" {...cmsSetting(file, at(`redes.${i}.url`), "social")}>
+                  <span class="xs-social-icon" set:html={icon("")} />
+                  <span class="xs-social-name">Cole o link da rede social</span>
+                  <SettingValue file={file} path={at(`redes.${i}.url`)} value={r && r.url} />
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>}
+      {profile.length > 0 && (
+        <ul class="xs-social-list" {...cmsProfile("redes")}>
+          {profile.map((net) => (
+            <li>
+              <a class={`xs-social-link is-${net.id}`} href={net.url} target="_blank" rel="noopener noreferrer me">
+                <span class="xs-social-icon" set:html={icon(net.id)} />
+                <span>{net.name}</span><span class="xs-sr"> (abre noutro separador)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+)}

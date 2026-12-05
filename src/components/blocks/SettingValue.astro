@@ -1,0 +1,13 @@
+---
+/**
+ * F7 (Incorporações): preview builds only, the value of a setting the visual editor edits
+ * in a panel (cmsSetting in src/data/cms.js), as a hidden tagged span, so the draft knows
+ * the key and its built value. Live builds get nothing.
+ */
+import { cms, cmsOn } from "../../data/cms.js";
+
+const { file, path, value } = Astro.props;
+const text = typeof value === "string" ? value : "";
+---
+
+{cmsOn && <span hidden {...cms(file, path)}>{text}</span>}

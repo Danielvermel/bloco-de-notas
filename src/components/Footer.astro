@@ -2,6 +2,7 @@
 import { cms, cmsOn, cmsProfile, SITE, TEXTOS } from "../data/cms.js";
 import { footerNav, negocio, site, textos } from "../data/site.js";
 import LegalFooter from "./LegalFooter.astro";
+import { footerLegal } from "../templates/shared/legal.js";
 import { customFooter } from "../data/menu.js";
 import ClientFooterCols from "../templates/shared/ClientFooterCols.astro";
 
@@ -90,7 +91,7 @@ const grid = columns.length ? { class: `footer-grid own-footer-grid${columns.len
     </div>
     {/* The legal lines and the Livro de Reclamações link, from src/content/negocio.json
         (SITE-CONTRACT 2c). The privacy link is already in the row above. */}
-    <LegalFooter negocio={negocio} class="footer-legal" />
+    <LegalFooter negocio={negocio} class="footer-legal" {...footerLegal} />
   </div>
 </footer>
 

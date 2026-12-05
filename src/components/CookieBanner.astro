@@ -1,0 +1,72 @@
+---
+/**
+ * The cookie banner (Teialoom F8), drawn ONLY when something on the site waits for consent
+ * (paginas-legais.json `cookies` with consentimento: true, src/data/legal.js needsConsent).
+ * A site without such a service (every site by default: fonts self-hosted, embeds load after
+ * a click, statistics without cookies) gets no markup and no script at all.
+ *
+ * Lei 41/2004, art. 5: "Aceitar" and "Recusar" are the same size and style, nothing is
+ * pre-ticked, closing it is not consent. The choice is kept in localStorage (no cookie is
+ * set for it) under CONSENT_KEY as { v, aceite, em }, and announced as a `teia:consent`
+ * event on window ({ detail: { aceite } }); window.teiaConsent() answers true, false or null
+ * (not chosen yet). Code that sets an optional cookie must wait for true. Any element with
+ * data-teia-consent-open (the footer's "Preferências de cookies") opens it again. It is
+ * marked data-teia-bottom, so the WhatsApp button (F7) moves up while it is open.
+ */
+import { CONSENT_KEY, consentServices, legalApplies, needsConsent } from "../data/legal.js";
+import { LEGAL, NEGOCIO } from "../data/legal-site.js";
+
+const show = legalApplies(NEGOCIO) && needsConsent(LEGAL);
+const services = show ? consentServices(LEGAL) : [];
+const script = `(function(){var K=${JSON.stringify(CONSENT_KEY)},b=document.getElementById("teia-cookies");if(!b)return;function read(){try{var v=JSON.parse(localStorage.getItem(K)||"null");return v&&typeof v.aceite==="boolean"?v.aceite:null}catch(e){return null}}window.teiaConsent=read;function save(a){try{localStorage.setItem(K,JSON.stringify({v:1,aceite:a,em:new Date().toISOString().slice(0,10)}))}catch(e){}b.hidden=true;window.dispatchEvent(new CustomEvent("teia:consent",{detail:{aceite:a}}))}b.querySelector("[data-teia-accept]").addEventListener("click",function(){save(true)});b.querySelector("[data-teia-refuse]").addEventListener("click",function(){save(false)});document.addEventListener("click",function(e){var t=e.target&&e.target.closest&&e.target.closest("[data-teia-consent-open]");if(!t)return;b.hidden=false;var f=b.querySelector("button");if(f)f.focus()});if(read()===null)b.hidden=false})();`;
+---
+
+{show && (
+  <>
+    <section id="teia-cookies" class="teia-cookies" aria-labelledby="teia-cookies-title" data-teia-bottom hidden>
+      <div class="teia-cookies-inner">
+        <div class="teia-cookies-text">
+          <h2 id="teia-cookies-title" class="teia-cookies-title">Cookies</h2>
+          <p>
+            Com a sua autorização, este site usa {services.map((s, i) => <>{i > 0 && (i === services.length - 1 ? " e " : ", ")}<strong>{s.nome}</strong></>)}.
+            Pode recusar sem perder nada do site. <a href="/cookies">Saber mais</a>
+          </p>
+        </div>
+        <div class="teia-cookies-buttons">
+          <button type="button" class="teia-cookies-btn" data-teia-refuse>Recusar</button>
+          <button type="button" class="teia-cookies-btn" data-teia-accept>Aceitar</button>
+        </div>
+      </div>
+    </section>
+    <script is:inline set:html={script} />
+  </>
+)}
+
+<style>
+  /* Its box reaches the bottom edge (the gap is padding) and it carries data-teia-bottom, so
+     the floating WhatsApp button (F7, WhatsAppFloat.astro) lifts above it while it shows. */
+  .teia-cookies { position: fixed; inset: auto 0 0 0; padding: 0 12px calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: flex; justify-content: center; pointer-events: none; }
+  .teia-cookies[hidden] { display: none; }
+  .teia-cookies-inner {
+    pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; width: min(100%, 880px);
+    padding: 16px 18px; border-radius: 14px; background: var(--paper, #fff); color: var(--ink, #111);
+    border: 1px solid rgba(var(--shade-rgb, 0, 0, 0), .25); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .45);
+    font-size: calc(15px * var(--fs-body, 1)); line-height: 1.45;
+  }
+  .teia-cookies-text { flex: 1 1 320px; min-width: 0; }
+  .teia-cookies-title { margin: 0 0 4px; font-size: calc(17px * var(--fs-head, 1)); }
+  .teia-cookies p { margin: 0; }
+  .teia-cookies a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .teia-cookies-buttons { display: flex; gap: 10px; flex: 0 0 auto; }
+  /* Same size, same style: neither choice is pushed. */
+  .teia-cookies-btn {
+    min-width: 112px; min-height: 44px; padding: 10px 18px; border-radius: 10px; cursor: pointer;
+    border: 2px solid currentColor; background: transparent; color: inherit; font: inherit; font-weight: 700;
+  }
+  .teia-cookies-btn:hover { background: rgba(var(--shade-rgb, 0, 0, 0), .08); }
+  .teia-cookies-btn:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+  @media (max-width: 520px) {
+    .teia-cookies-buttons { width: 100%; }
+    .teia-cookies-btn { flex: 1; }
+  }
+</style>

@@ -1,0 +1,163 @@
+---
+/**
+ * Formulário (Wix-class F6, block "contact-form"): a form the client builds in the CMS
+ * from field types (src/data/blocks.js FORM_FIELD_TYPES) or one of the ready-made forms
+ * (FORM_PRESETS: Contacto, Pedido de orçamento, Pedido de marcação, Subscrever novidades).
+ *
+ * It posts to the site's FORM_ACTION (src/data/forms.js), like the quote form, with
+ * `formulario` set to the form's name (the leads inbox's filter and settings key), `seccao`
+ * (the section's anchor), the honeypot `website` and, with a FORM_ACTION, `_t` (the fill
+ * time). Without a FORM_ACTION it falls back to mailto: and leaves out the photos field.
+ *
+ * Every field has a <label>; required ones carry `required` and a visual "*" (hidden from
+ * screen readers, which announce `required`); help and error lines are tied to the field
+ * with aria-describedby. A choice of up to 4 options is a group of radio buttons, a longer
+ * one a <select>; "várias escolhas" is a group of check boxes in a <fieldset>. On the live
+ * site a small script shows each problem under its field (FORM_SCRIPT) and checks required
+ * groups of check boxes (FORM_GROUP_SCRIPT).
+ *
+ * The consent box links to the privacy policy: PRIVACY_URL, else the client's page
+ * "privacidade" or "politica-de-privacidade" when there is one. Cloudflare Turnstile is
+ * added only when the site has a FORM_ACTION and a site key (forms.js TURNSTILE_SITE_KEY or
+ * the PUBLIC_TURNSTILE_SITE_KEY build variable), on the live site only.
+ *
+ * In a preview build the field labels are not edited in place (the CMS's form editor owns
+ * the list): a button "Editar campos do formulário" (data-cms-form) opens it.
+ */
+import Head from "./Head.astro";
+import Opt from "./Opt.astro";
+import { cms, cmsOn } from "../../data/cms.js";
+import { formTarget, privacyHref } from "../../data/blocks.js";
+import { FORM_GROUP_SCRIPT, FORM_SCRIPT, FORM_TIME_SCRIPT } from "../../data/block-scripts.js";
+import * as forms from "../../data/forms.js";
+import { contact } from "../../data/destinations.js";
+import { LIVE_PAGES } from "../../data/site-pages.js";
+
+const settings = forms as Record<string, unknown>;
+const { item, id, extra, at, file } = Astro.props;
+const formName = typeof item.formulario === "string" && /^[a-z][a-z0-9-]{0,39}$/.test(item.formulario) ? item.formulario : "formulario";
+const target = formTarget(settings.FORM_ACTION, contact.email, (typeof item.titulo === "string" && item.titulo.trim()) || settings.MAIL_SUBJECT);
+const privacyPage = LIVE_PAGES.find((p) => p.endereco === "privacidade" || p.endereco === "politica-de-privacidade");
+const privacy = privacyHref(settings.PRIVACY_URL) || (privacyPage ? privacyPage.path : "");
+const envKey = (import.meta.env && import.meta.env.PUBLIC_TURNSTILE_SITE_KEY) || "";
+const turnstileKey = String(settings.TURNSTILE_SITE_KEY || envKey || "").trim();
+const turnstile = !cmsOn && target.uploads && /^[A-Za-z0-9_-]{8,100}$/.test(turnstileKey);
+
+const str = (v) => (typeof v === "string" ? v : "");
+const fields = (Array.isArray(item.campos) ? item.campos : [])
+  .filter((c) => c && typeof c === "object" && /^[a-z][a-z0-9-]{0,39}$/.test(str(c.nome)))
+  // Photos only where they can be sent (a form service), and always in preview builds.
+  .filter((c) => c.campo !== "ficheiro" || target.uploads || cmsOn)
+  .map((c) => ({
+    ...c,
+    rotulo: str(c.rotulo),
+    ajuda: str(c.ajuda).trim(),
+    required: c.obrigatorio === true,
+    half: c.largura === "metade",
+    options: (Array.isArray(c.opcoes) ? c.opcoes : []).map((o) => str(o && o.texto).trim()).filter(Boolean),
+  }));
+const f = (name) => `${id}-${name}`;
+const AUTOCOMPLETE = { nome: "name", email: "email", telefone: "tel", localidade: "address-level2", "codigo-postal": "postal-code", empresa: "organization" };
+const autocomplete = (c) => AUTOCOMPLETE[c.nome] ?? (c.campo === "email" ? "email" : c.campo === "telefone" ? "tel" : undefined);
+const described = (c, withError = true) => [c.ajuda ? f(`${c.nome}-ajuda`) : "", withError ? f(`${c.nome}-erro`) : ""].filter(Boolean).join(" ") || undefined;
+const groups = fields.some((c) => c.campo === "varias" || (c.campo === "escolha" && c.options.length <= 4));
+
+// The scripts once per page, on the live site only.
+const locals = Astro.locals as Record<string, unknown>;
+const withScript = !cmsOn && !locals.teiaFormScript;
+if (withScript) locals.teiaFormScript = true;
+const withGroups = !cmsOn && groups && !locals.teiaFormGroups;
+if (withGroups) locals.teiaFormGroups = true;
+const withTurnstile = turnstile && !locals.teiaTurnstile;
+if (withTurnstile) locals.teiaTurnstile = true;
+---
+
+<section class="section xs xs-quote-form xs-form-section" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container xs-form-wrap">
+    <Head item={item} id={id} at={at} file={file} />
+    {cmsOn && <p class="xs-form-tools"><button type="button" class="btn btn-outline xs-form-edit" data-cms-form={`${file}#${at("campos")}`}>Editar campos do formulário</button></p>}
+    <form class="xs-form" action={target.action} method={target.method} enctype={target.enctype} accept-charset="UTF-8" data-teia-form={formName}>
+      <input type="hidden" name="formulario" value={formName} />
+      <input type="hidden" name="seccao" value={id} />
+      {target.uploads && <input type="hidden" name="_t" value="" data-teia-t />}
+      <div class="xs-fields">
+        {fields.map((c) => {
+          const req = c.required && <span class="xs-req" aria-hidden="true"> *</span>;
+          const help = c.ajuda && <p class="xs-help" id={f(`${c.nome}-ajuda`)}>{c.ajuda}</p>;
+          const error = <p class="xs-error" id={f(`${c.nome}-erro`)} hidden></p>;
+          const cls = ["xs-field", c.half ? "is-half" : "is-full"];
+          if (c.campo === "consentimento") {
+            return (
+              <div class:list={[...cls, "xs-consent"]}>
+                <label class="xs-choice" for={f(c.nome)}>
+                  <input id={f(c.nome)} name={c.nome} type="checkbox" value="Sim" required={c.required} aria-describedby={described(c)} data-teia-error={f(`${c.nome}-erro`)} />
+                  <span>{c.rotulo}{req}</span>
+                </label>
+                {help}
+                {privacy && <p class="xs-help">Leia a <a href={privacy}>política de privacidade</a> antes de enviar.</p>}
+                {cmsOn && !privacy && <p class="xs-help xs-form-warning">Ainda não há ligação para a política de privacidade: crie a página «privacidade» ou peça à Teialoom para a indicar.</p>}
+                {error}
+              </div>
+            );
+          }
+          if (c.campo === "varias" || (c.campo === "escolha" && c.options.length <= 4)) {
+            const multi = c.campo === "varias";
+            return (
+              <fieldset class:list={[...cls, "xs-group"]} aria-describedby={described(c)} {...(multi && c.required && !cmsOn ? { "data-teia-group": f(`${c.nome}-erro`), "data-teia-group-msg": "Escolha pelo menos uma opção." } : {})}>
+                <legend>{c.rotulo}{req}</legend>
+                {help}
+                <div class="xs-choices">
+                  {c.options.map((o, i) => (
+                    <label class="xs-choice" for={f(`${c.nome}-${i}`)}>
+                      <input id={f(`${c.nome}-${i}`)} name={c.nome} type={multi ? "checkbox" : "radio"} value={o} required={!multi && c.required} data-teia-error={f(`${c.nome}-erro`)} />
+                      <span>{o}</span>
+                    </label>
+                  ))}
+                </div>
+                {error}
+              </fieldset>
+            );
+          }
+          return (
+            <div class:list={cls}>
+              <label for={f(c.nome)}>{c.rotulo}{req}</label>
+              {help}
+              {c.campo === "texto-longo" && <textarea id={f(c.nome)} name={c.nome} rows="5" required={c.required} aria-describedby={described(c)} data-teia-error={f(`${c.nome}-erro`)}></textarea>}
+              {c.campo === "escolha" && (
+                <select id={f(c.nome)} name={c.nome} required={c.required} aria-describedby={described(c)} data-teia-error={f(`${c.nome}-erro`)}>
+                  <option value="">Escolha uma opção</option>
+                  {c.options.map((o) => <option value={o}>{o}</option>)}
+                </select>
+              )}
+              {c.campo === "ficheiro" && <input id={f(c.nome)} name={c.nome} type="file" accept="image/*" multiple aria-describedby={described(c, false)} />}
+              {["texto", "email", "telefone", "data", "numero"].includes(c.campo) && (
+                <input
+                  id={f(c.nome)}
+                  name={c.nome}
+                  type={{ texto: "text", email: "email", telefone: "tel", data: "date", numero: "number" }[c.campo]}
+                  inputmode={c.campo === "numero" ? "decimal" : undefined}
+                  step={c.campo === "numero" ? "any" : undefined}
+                  autocomplete={autocomplete(c)}
+                  required={c.required}
+                  aria-describedby={described(c)}
+                  data-teia-error={f(`${c.nome}-erro`)}
+                />
+              )}
+              {c.campo !== "ficheiro" && error}
+            </div>
+          );
+        })}
+      </div>
+      <div class="xs-hp" aria-hidden="true">
+        <label for={f("website")}>Website</label>
+        <input id={f("website")} name="website" type="text" tabindex="-1" autocomplete="off" data-teia-hp />
+      </div>
+      {turnstile && <div class="cf-turnstile xs-turnstile" data-sitekey={turnstileKey} data-language="pt-PT"></div>}
+      <Opt class="xs-form-note" file={file} path={at("nota")} value={item.nota} placeholder="Nota sobre os dados pessoais (opcional)" />
+      <button class="btn btn-primary" type="submit" {...cms(file, at("rotuloEnviar"))}>{item.rotuloEnviar}</button>
+    </form>
+  </div>
+</section>
+{withScript && <script is:inline set:html={target.uploads ? FORM_SCRIPT + FORM_TIME_SCRIPT : FORM_SCRIPT} />}
+{withGroups && <script is:inline set:html={FORM_GROUP_SCRIPT} />}
+{withTurnstile && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}

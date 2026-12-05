@@ -1,0 +1,89 @@
+---
+/**
+ * F7 (Incorporações): a map, video or booking calendar from an allowlisted provider
+ * (src/data/embeds.js), drawn as a facade until the visitor clicks: the provider's name, a
+ * button and a note on whose cookies loading accepts. EMBED_SCRIPT (block-scripts.js, once
+ * per live page, never in preview builds) then puts the provider's iframe in its place.
+ * Providers that do not allow framing (mode "link") get a button to their own page.
+ *
+ * Props:
+ *   kind      "mapa" | "video" | "marcacoes"
+ *   value     the stored link (validated here: a link that matches no provider draws nothing
+ *             live and warns in the build log)
+ *   file, path  the link's key (a panel in the visual editor edits it: cmsSetting)
+ *   fallback  { src, href } drawn when there is no link (the map of the profile's address)
+ *   title     the section's title, for the iframe's accessible name
+ *   openLabel, openPath   the text of the link to the provider's page under the frame
+ *                         (tagged when openPath is given), else a default text
+ *   buttonLabel, buttonPath  the button's text for link-only providers (booking)
+ *   poster    { src, alt, srcPath, altPath, holder } a photo behind the facade (video)
+ *   uid       a unique id prefix (the section's id)
+ */
+import SettingValue from "./SettingValue.astro";
+import { cms, cmsImg, cmsOn, cmsOptional, cmsSetting, EMPTY_IMAGE } from "../../data/cms.js";
+import { parseEmbed, providerById } from "../../data/embeds.js";
+import { EMBED_SCRIPT } from "../../data/block-scripts.js";
+
+const { kind, value = "", file, path, fallback = null, title = "", openLabel = "", openPath, buttonLabel = "", buttonPath, poster = null, uid = kind } = Astro.props;
+const link = typeof value === "string" ? value.trim() : "";
+const parsed = link ? parseEmbed(kind, link) : null;
+if (parsed && !parsed.ok) console.warn(`[seccoes] ${file}#${path}: link left out (${parsed.code})`);
+const shown = parsed && parsed.ok ? parsed : !link && fallback ? { ok: true, provider: providerById(fallback.provider || "google-maps"), mode: "iframe", src: fallback.src, href: fallback.href || "" } : null;
+const provider = shown?.provider || null;
+const mode = shown ? shown.mode : null;
+const of = (company) => (company === "Google" ? "da Google" : `do ${company}`);
+const WORDS = {
+  mapa: { load: "Carregar o mapa", what: "Mapa", open: "Abrir no mapa", empty: "Cole o link do mapa (Google Maps ou OpenStreetMap)" },
+  video: { load: "Ver o vídeo", what: "Vídeo", open: "Ver no", empty: "Cole o link do vídeo (YouTube ou Vimeo)" },
+  marcacoes: { load: "Abrir a agenda", what: "Marcações", open: "Abrir a página de marcações", empty: "Cole o link da sua página de marcações" },
+}[kind];
+const openText = (typeof openLabel === "string" && openLabel.trim()) || (kind === "video" && provider ? `${WORDS.open} ${provider.name}` : WORDS.open);
+const noteId = `${uid}-embed-nota`;
+const iframeTitle = provider ? `${WORDS.what} (${provider.name})${title ? `: ${title}` : ""}` : "";
+// The script once per page, on a live page that shows a facade.
+const locals = Astro.locals as Record<string, unknown>;
+const withScript = !cmsOn && mode === "iframe" && !locals.teiaEmbedScript;
+if (withScript) locals.teiaEmbedScript = true;
+const posterSrc = poster && typeof poster.src === "string" ? poster.src.trim() : "";
+const hasPoster = Boolean(posterSrc) || (cmsOn && poster);
+---
+
+{(mode || cmsOn) && (
+  <div class:list={["xs-embed", `xs-embed--${kind}`, { "is-link": mode === "link", "has-poster": hasPoster }]} {...cmsSetting(file, path, kind)}>
+    <SettingValue file={file} path={path} value={link} />
+    {mode === "iframe" && (
+      <div class="xs-embed-frame" data-teia-embed={cmsOn ? undefined : shown.src} data-teia-embed-title={cmsOn ? undefined : iframeTitle}>
+        {posterSrc ? (
+          <img class="xs-embed-poster" src={posterSrc} alt={poster.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, poster.srcPath, poster.altPath, poster.holder)} />
+        ) : cmsOn && poster ? (
+          <img class="xs-embed-poster is-empty" src={EMPTY_IMAGE} alt="" {...cmsImg(file, poster.srcPath, poster.altPath)} {...cmsOptional("Imagem de capa (opcional)")} />
+        ) : null}
+        <div class="xs-embed-facade">
+          <p class="xs-embed-provider">{WORDS.what} · {provider.name}</p>
+          <button type="button" class="btn btn-primary xs-embed-load" data-teia-embed-load aria-describedby={noteId}>{WORDS.load}</button>
+          <p class="xs-embed-note" id={noteId}>Ao carregar, aceita os cookies {of(provider.company)}.</p>
+        </div>
+      </div>
+    )}
+    {mode === "iframe" && shown.href && (
+      <p class="xs-embed-open">
+        <a href={shown.href} target="_blank" rel="noopener noreferrer">{openPath ? <span {...cms(file, openPath)}>{openLabel}</span> : openText}<span class="xs-sr"> (abre noutro separador)</span></a>
+      </p>
+    )}
+    {mode === "link" && (
+      <div class="xs-embed-linkbox">
+        <p class="xs-embed-provider">{WORDS.what} · {provider.name}</p>
+        <a class="btn btn-primary" href={shown.href} target="_blank" rel="noopener noreferrer">{buttonPath ? <span {...cms(file, buttonPath)}>{buttonLabel}</span> : buttonLabel || WORDS.open}<span class="xs-sr"> (abre {provider.name} noutro separador)</span></a>
+      </div>
+    )}
+    {!mode && cmsOn && (
+      <div class="xs-embed-frame is-empty">
+        <div class="xs-embed-facade">
+          <p class="xs-embed-provider">{WORDS.empty}</p>
+          <span class="btn btn-primary xs-embed-load">Escolher</span>
+        </div>
+      </div>
+    )}
+  </div>
+)}
+{withScript && <script is:inline set:html={EMBED_SCRIPT} />}

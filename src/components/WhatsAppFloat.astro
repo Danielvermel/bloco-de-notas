@@ -1,0 +1,42 @@
+---
+/**
+ * F7 (Incorporações): the floating WhatsApp button, from src/content/site.json `whatsapp`
+ * (src/data/embeds.js: whatsappFor). Site-wide, with a message per page and pages where it
+ * is hidden; `numero` empty uses the profile's WhatsApp, else its phone. Without the key, or
+ * switched off, the page is byte for byte as before (nothing here is drawn).
+ *
+ * It sits in a bottom corner clear of the iPhone's home indicator and rounded corners
+ * (safe-area insets), and above anything fixed to the bottom of the screen that is marked
+ * data-teia-bottom (the cookie notice of F8, a contact bar: .teia-cbar too), so the two
+ * never overlap: a few lines of script measure them and lift the button. The notices bar
+ * sits at the top and the pop-up is a modal dialog (top layer), so neither meets it.
+ * Put it last in <body>.
+ */
+import site from "../content/site.json";
+import negocio from "../content/negocio.json";
+import { whatsappFor } from "../data/embeds.js";
+
+const contactos = negocio?.contactos || {};
+const wa = whatsappFor(site?.whatsapp, contactos.whatsapp || contactos.telefone || "", Astro.url.pathname);
+const CSS = `.teia-wa{position:fixed;z-index:60;bottom:calc(16px + env(safe-area-inset-bottom, 0px) + var(--teia-wa-lift, 0px));display:inline-flex;align-items:center;gap:10px;min-height:56px;min-width:56px;padding:0 18px 0 16px;border-radius:999px;background:#075E54;color:#fff;font:700 16px/1.2 var(--font-body, system-ui, sans-serif);text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:transform .2s ease, bottom .2s ease}
+.teia-wa--direita{right:calc(16px + env(safe-area-inset-right, 0px))}.teia-wa--esquerda{left:calc(16px + env(safe-area-inset-left, 0px))}
+.teia-wa:hover{background:#054c44;transform:translateY(-2px)}.teia-wa:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #075E54}
+.teia-wa svg{width:28px;height:28px;flex:none}
+@media (max-width:600px){.teia-wa{padding:0;justify-content:center;width:56px}.teia-wa-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){.teia-wa{transition:none}.teia-wa:hover{transform:none}}
+@media print{.teia-wa{display:none}}`;
+// Lift the button above what is fixed to the bottom of the screen (marked data-teia-bottom).
+const SCRIPT = `(function(){var b=document.querySelector(".teia-wa");if(!b)return;var f=function(){var h=0,all=document.querySelectorAll("[data-teia-bottom],.teia-cbar");for(var i=0;i<all.length;i++){var e=all[i];if(e.hidden)continue;var s=getComputedStyle(e);if(s.display==="none"||s.visibility==="hidden"||(s.position!=="fixed"&&s.position!=="sticky"))continue;var r=e.getBoundingClientRect();if(r.height>0&&r.bottom>=window.innerHeight-2)h=Math.max(h,window.innerHeight-r.top);}var v=h?Math.ceil(h)+"px":"0px";if(v!==b.__lift){b.__lift=v;b.style.setProperty("--teia-wa-lift",v);}};
+f();addEventListener("resize",f);addEventListener("load",f);if(window.ResizeObserver)new ResizeObserver(f).observe(document.body);if(window.MutationObserver)new MutationObserver(f).observe(document.body,{attributes:true,subtree:true,childList:true,attributeFilter:["hidden","class","open"]});})();`;
+const ICON = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.3.6 4.5 1.8 6.5L3 29l6.9-1.8c1.9 1 4 1.6 6.1 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.5c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.1 1.1-4-.3-.4a10.4 10.4 0 01-1.6-5.6C5.3 10 10.1 5.3 16 5.3S26.7 10 26.7 15.8 21.9 26.5 16 26.5zm5.9-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.2 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>';
+---
+
+{wa && (
+  <Fragment>
+    <style is:inline set:html={CSS} />
+    <a class={`teia-wa teia-wa--${wa.side}`} href={wa.href} target="_blank" rel="noopener noreferrer" aria-label={`${wa.label}: enviar mensagem (abre o WhatsApp)`} data-teia-whatsapp>
+      <Fragment set:html={ICON} /><span class="teia-wa-text">{wa.label}</span>
+    </a>
+    <script is:inline set:html={SCRIPT} />
+  </Fragment>
+)}

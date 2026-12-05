@@ -62,3 +62,11 @@ export const EMPTY_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
 // data-cms tag. Preview builds mark it with the profile path it shows instead, so the editor
 // can send a click on it to that page. Live builds carry nothing.
 export const cmsProfile = (path) => (cmsOn ? { "data-cms-profile": path } : {});
+
+// F7 (Incorporações): a value the visual editor edits in a panel of its own instead of in
+// place (a map, video or booking link, a review's rating and source, a Google place ID, a
+// social link). The element carries data-cms-setting="<file>#<path>" and the panel's kind;
+// the value itself sits in a hidden tagged span inside it (blocks/SettingValue.astro), so
+// the draft accepts the key like any text. Live builds carry nothing.
+export const SETTING_KINDS = ["mapa", "video", "marcacoes", "nota", "fonte", "place-id", "social"];
+export const cmsSetting = (file, path, kind) => (cmsOn ? { "data-cms-setting": `${file}#${path}`, "data-cms-setting-kind": kind } : {});

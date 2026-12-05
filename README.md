@@ -38,7 +38,7 @@ src/
                    desenhados pelos componentes do kit (components/page, components/sections,
                    templates/kit). Copiados com: node <teia-cms>/site-kit/scripts/sync-designs.mjs .
                    (não editar à mão; voltar a correr quando o kit tiver desenhos novos)
-  pages/           index.astro · privacidade.astro · 404.astro · blog.astro ·
+  pages/           index.astro · [...legal].astro · 404.astro · blog.astro ·
                    blog/[slug].astro · servicos/[slug].astro · sitemap.xml.js e llms.txt.js
                    (gerados, incluem os artigos publicados)
 astro.config.mjs   configuração do build
@@ -65,7 +65,17 @@ e, sem ele, o site sai como antes):
   `dist/_redirects` e numa página em cada endereço antigo (`src/redirects.js`);
 - `navegacao` e `rodape` em `src/content/site.json`: o menu e as colunas do rodapé
   («Menu e rodapé»), lidos por `data/menu.js` nos cabeçalhos e rodapés dos desenhos;
-- `src/content/avisos.json`: a barra de aviso e o pop-up («Avisos», `components/Avisos.astro`).
+- `src/content/avisos.json`: a barra de aviso e o pop-up («Avisos», `components/Avisos.astro`);
+- `src/content/paginas-legais.json`: as páginas legais («Páginas legais», SITE-CONTRACT 2e)
+  em `/privacidade`, `/cookies` e `/resolucao-de-litigios`, desenhadas por
+  `pages/[...legal].astro`. `textos.privacidade` guarda a política de privacidade do
+  Bloco (Formspree, Gmail, contagem de cliques), que o texto-base não conhece; as outras
+  usam o texto-base de `data/legal.js`. Os rodapés mostram as ligações, a identificação e
+  o Livro de Reclamações (`components/LegalFooter.astro`, `templates/shared/legal.js`);
+- secções `formulario` (o editor de formulários do CMS, enviadas para o mesmo Formspree),
+  `mapa`, `video`, `marcacoes`, `avaliacoes` e `redes-sociais` (SITE-CONTRACT 6f), e
+  `whatsapp` em `src/content/site.json`: o botão flutuante de WhatsApp
+  (`components/WhatsAppFloat.astro`).
 
 As builds de pré-visualização (`CMS_PREVIEW=1`) dizem ao CMS o que o site suporta em
 `#cms-capabilities` (`data/capabilities.js`).

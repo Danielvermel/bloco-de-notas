@@ -39,6 +39,22 @@
   .xs-form-note { margin: 0; color: var(--body); font-size: calc(14px * var(--fs-body, 1)); }
   .xs-form .btn { justify-self: start; }
 
+  /* Formulário (F6): the same form, with half-width fields, help lines, groups of choices
+     and a consent box. */
+  .xs-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .xs-fields > .is-full { grid-column: 1 / -1; }
+  .xs-help { margin: 0; color: var(--body); font-size: calc(14px * var(--fs-body, 1)); }
+  .xs-help a { color: inherit; text-decoration: underline; }
+  .xs-group { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .xs-group legend { padding: 0; margin-bottom: 6px; font-weight: 700; color: var(--ink); }
+  .xs-choices { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .xs-field label.xs-choice, .xs-group label.xs-choice { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 0; box-sizing: border-box; font-weight: 400; color: var(--body); cursor: pointer; }
+  .xs-field .xs-choice input, .xs-group .xs-choice input { width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; flex: none; accent-color: var(--teal); }
+  .xs-field.xs-consent label.xs-choice { color: var(--ink); }
+  .xs-form-warning { color: #b42318; }
+  .xs-form-tools { margin: 0 0 12px; }
+  .xs-turnstile { min-height: 65px; }
+
   /* Urgências */
   .xs-emergency-box { background: var(--teal-dark, var(--teal)); color: #fff; border-radius: var(--radius-card); padding: clamp(24px, 4vw, 44px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; border-left: 8px solid var(--yellow); }
   .xs-emergency-box h2, .xs-emergency-box p { color: #fff; margin: 0; }
@@ -139,4 +155,59 @@
   .xs-price-value { grid-column: 3; color: var(--teal); font-weight: 700; white-space: nowrap; }
   .xs-price-note { grid-column: 1 / -1; color: var(--body); font-size: calc(14px * var(--fs-body, 1)); }
 
-  @media (max-width: 760px) { .xs-form-grid { grid-template-columns: 1fr; } .xs-ba-frame { grid-template-columns: 1fr; } }
+  /* F7 Incorporações: a map, video or booking calendar is a facade until the visitor clicks
+     (Embed.astro, EMBED_SCRIPT); reviews, social links. */
+  .xs-embed { display: grid; gap: 12px; }
+  .xs-embed-frame { position: relative; aspect-ratio: 16 / 9; width: 100%; border-radius: var(--radius-img, var(--radius-card)); overflow: hidden; background: var(--mint); border: 1px solid var(--hairline); display: grid; place-items: center; }
+  .xs-embed--mapa .xs-embed-frame { background-image: linear-gradient(var(--hairline) 1px, transparent 1px), linear-gradient(90deg, var(--hairline) 1px, transparent 1px); background-size: 48px 48px; }
+  .xs-embed--marcacoes .xs-embed-frame { aspect-ratio: auto; min-height: 320px; }
+  .xs-embed--marcacoes .xs-embed-frame.is-loaded { min-height: 0; height: 720px; }
+  .xs-embed-frame.is-loaded { background: #fff; }
+  .xs-embed-iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .xs-embed-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .xs-embed-poster.is-empty { position: absolute; }
+  .xs-embed-facade { position: relative; z-index: 1; margin: 16px; max-width: 440px; background: #fff; border: 1px solid var(--hairline); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: clamp(16px, 3vw, 24px); display: grid; justify-items: center; gap: 10px; text-align: center; }
+  .xs-embed-provider { margin: 0; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+  .xs-embed-note { margin: 0; color: var(--body); font-size: calc(14px * var(--fs-body, 1)); }
+  .xs-embed-load { min-height: 44px; }
+  .xs-embed-open { margin: 0; }
+  .xs-embed-open a { display: inline-flex; align-items: center; min-height: 44px; color: var(--teal); font-weight: 700; }
+  .xs-embed-linkbox { justify-self: start; display: grid; justify-items: start; gap: 12px; background: #fff; border: 1px solid var(--hairline); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: clamp(18px, 3vw, 28px); max-width: 100%; }
+  .xs-embed-linkbox .btn { max-width: 100%; white-space: normal; }
+  .xs-video-figure { margin: 0; display: grid; gap: 10px; max-width: 960px; }
+  .xs-video-caption { color: var(--body); font-size: calc(15px * var(--fs-body, 1)); }
+  .xs-booking-note { margin: 14px 0 0; color: var(--body); font-size: calc(15px * var(--fs-body, 1)); }
+
+  .xs-reviews-summary { margin: 0 0 18px; color: var(--ink); }
+  .xs-reviews-summary strong { font-family: var(--font-head); font-size: calc(28px * var(--fs-head, 1)); }
+  .xs-reviews-count { color: var(--body); }
+  .xs-reviews-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 18px; }
+  .xs-review { background: #fff; border: 1px solid var(--hairline); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 22px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .xs-review-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .xs-stars { margin: 0; line-height: 0; }
+  .xs-stars svg { width: 100px; height: 20px; }
+  .xs-stars .is-on { fill: var(--yellow); stroke: var(--ink); stroke-width: .8; }
+  .xs-stars .is-off { fill: none; stroke: var(--body); stroke-width: 1.2; }
+  .xs-review-source { margin: 0; font-size: calc(13px * var(--fs-body, 1)); font-weight: 700; color: var(--ink); border: 1px solid var(--hairline); border-radius: 999px; padding: 2px 10px; }
+  .xs-review-text { margin: 0; }
+  .xs-review-text p { margin: 0; color: var(--body); overflow-wrap: anywhere; }
+  .xs-review-meta { margin: auto 0 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  .xs-review-name { font-weight: 700; color: var(--ink); }
+  .xs-review-date { color: var(--body); font-size: calc(14px * var(--fs-body, 1)); }
+  .xs-review-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--teal); font-weight: 700; align-self: flex-start; }
+  .xs-reviews-check { margin-top: 24px; padding: 16px 18px; border-left: 3px solid var(--teal); background: var(--mint); border-radius: 0 var(--radius-card) var(--radius-card) 0; max-width: 820px; }
+  .xs-reviews-check h3 { margin: 0 0 6px; font-size: calc(16px * var(--fs-body, 1)); color: var(--ink); }
+  .xs-reviews-check p { margin: 0; color: var(--ink); font-size: calc(15px * var(--fs-body, 1)); }
+  .xs-reviews-write { margin: 20px 0 0; }
+  .xs-reviews-write .btn { max-width: 100%; white-space: normal; }
+
+  .xs-social-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+  .xs-social-link { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 18px 8px 10px; background: #fff; border: 1px solid var(--hairline); border-radius: 999px; color: var(--ink); font-weight: 700; text-decoration: none; }
+  .xs-social-link:hover { border-color: var(--teal); }
+  .xs-social-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--teal); color: var(--on-teal, #fff); flex: none; }
+  .xs-social-icon svg { width: 18px; height: 18px; }
+  .xs-social-link.is-empty { color: var(--body); border-style: dashed; }
+  @media (max-width: 600px) { .xs-embed--mapa .xs-embed-frame { aspect-ratio: 4 / 5; } .xs-embed--marcacoes .xs-embed-frame.is-loaded { height: 640px; } }
+  @media print { .xs-embed-facade .btn { display: none; } }
+
+  @media (max-width: 760px) { .xs-form-grid, .xs-fields { grid-template-columns: 1fr; } .xs-fields > .is-half { grid-column: 1 / -1; } .xs-ba-frame { grid-template-columns: 1fr; } }

@@ -1,0 +1,28 @@
+---
+/**
+ * Marcações online (F7, block "booking"): the business's booking page on Calendly, Cal.com,
+ * Google appointment schedules or SimplyBook.me (a calendar in the page, behind a click), or
+ * a button to Fresha, Treatwell, Booksy, TheFork or Doctoralia (they ask sites to link to
+ * them). Without a valid link, nothing live. Fields: titulo, intro?, linkMarcacoes?,
+ * rotuloBotao, observacoes?.
+ */
+import Head from "./Head.astro";
+import Embed from "./Embed.astro";
+import Opt from "./Opt.astro";
+import { cmsOn } from "../../data/cms.js";
+import { parseEmbed } from "../../data/embeds.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const link = typeof item.linkMarcacoes === "string" ? item.linkMarcacoes.trim() : "";
+const drawn = cmsOn || (link ? parseEmbed("marcacoes", link).ok : false);
+---
+
+{drawn && (
+  <section class="section xs xs-booking" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+    <div class="container">
+      <Head item={item} id={id} at={at} file={file} />
+      <Embed kind="marcacoes" value={link} file={file} path={at("linkMarcacoes")} title={item.titulo} buttonLabel={item.rotuloBotao} buttonPath={at("rotuloBotao")} uid={id} />
+      <Opt class="xs-booking-note" file={file} path={at("observacoes")} value={item.observacoes} placeholder="Uma nota, por exemplo sobre cancelamentos (opcional)" />
+    </div>
+  </section>
+)}

@@ -21,3 +21,10 @@ export const FORM_ACTION = formEndpoint;
 
 // The privacy policy the kit's designs link to from their footer and the quote form.
 export const PRIVACY_URL = "/privacidade";
+
+// The email subject when a form falls back to the visitor's email program (no FORM_ACTION).
+export const MAIL_SUBJECT = "Pedido de informações";
+
+// Optional Cloudflare Turnstile site key for the "Formulário" sections (SITE-CONTRACT,
+// Forms). Empty: nothing is added.
+export const TURNSTILE_SITE_KEY = "";

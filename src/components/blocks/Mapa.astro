@@ -1,0 +1,31 @@
+---
+/**
+ * Mapa (F7, block "location"): a Google Maps or OpenStreetMap map behind a click
+ * (Embed.astro). Without a link of its own, the map of the business profile's public
+ * address (negocio.json, "O meu negócio") on Google Maps; with neither, nothing live.
+ * Fields: titulo, intro?, linkMapa?, rotuloAbrir?.
+ */
+import Head from "./Head.astro";
+import Embed from "./Embed.astro";
+import negocio from "../../content/negocio.json";
+import { googleMapsForAddress, parseEmbed } from "../../data/embeds.js";
+import { mapsHref, publicAddress } from "../../data/negocio.js";
+import { cmsOn } from "../../data/cms.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const addr = publicAddress(negocio);
+const query = addr ? [addr.nome, addr.rua, addr.codigoPostal, addr.localidade].map((s) => (typeof s === "string" ? s.trim() : "")).filter(Boolean).join(", ") : "";
+const fallback = query ? { provider: "google-maps", src: googleMapsForAddress(query), href: mapsHref(addr) || "" } : null;
+const link = typeof item.linkMapa === "string" ? item.linkMapa.trim() : "";
+const label = typeof item.rotuloAbrir === "string" ? item.rotuloAbrir : "";
+const drawn = cmsOn || (link ? parseEmbed("mapa", link).ok : Boolean(fallback));
+---
+
+{drawn && (
+  <section class="section xs xs-map" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+    <div class="container">
+      <Head item={item} id={id} at={at} file={file} />
+      <Embed kind="mapa" value={link} file={file} path={at("linkMapa")} fallback={fallback} title={item.titulo} openLabel={label} openPath={label.trim() || cmsOn ? at("rotuloAbrir") : undefined} uid={id} />
+    </div>
+  </section>
+)}

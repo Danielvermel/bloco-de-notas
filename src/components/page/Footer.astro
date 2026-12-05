@@ -6,7 +6,9 @@
  *   banda     a contact band (textos.json rodape.chamada and a call button), then a
  *             compact dark footer
  * Every style ends with the legal lines and the Livro de Reclamações link (LegalFooter),
- * all from the business profile (negocio.json, SITE-CONTRACT 2c).
+ * all from the business profile (negocio.json, SITE-CONTRACT 2c), and (F8) the links to the
+ * legal pages, the "Preferências de cookies" button when something waits for consent, or
+ * the optional "Este site não usa cookies" line (src/data/legal.js, paginas-legais.json).
  * The client's own columns of links and short note (site.json `rodape`, src/data/menu.js,
  * SITE-CONTRACT 7b) are added to any style; without them the footer is drawn as before.
  *
@@ -21,6 +23,8 @@ import { cms, cmsProfile, TEXTOS } from "../../data/cms.js";
 import { contact } from "../../data/destinations.js";
 import { PRIVACY_URL } from "../../data/forms.js";
 import { customFooter } from "../../data/menu.js";
+import { legalFooterLinks, legalPagesFor, needsConsent } from "../../data/legal.js";
+import { LEGAL } from "../../data/legal-site.js";
 import MenuAssets from "./MenuAssets.astro";
 
 const { design } = Astro.props;
@@ -33,6 +37,10 @@ const privacy = /^(https:\/\/|\/(?!\/))/.test(PRIVACY_URL) ? PRIVACY_URL : undef
 // The client's footer links and note (site.json `rodape`, src/data/menu.js); null: none.
 const custom = customFooter(Astro.url.pathname);
 const columns = custom?.columns ?? [];
+// F8: the legal pages this site has (none for UK businesses: then the privacy link, as before).
+const legalLinks = legalPagesFor(negocio).length ? legalFooterLinks(negocio) : undefined;
+const consent = Boolean(legalLinks) && needsConsent(LEGAL);
+const noCookies = legalLinks && !consent && LEGAL.semCookiesNota ? "/cookies" : undefined;
 ---
 
 <footer class:list={["site-footer", `site-footer--${style}`]}>
@@ -74,7 +82,7 @@ const columns = custom?.columns ?? [];
   {custom && <MenuAssets />}
   <div class="container site-footer-legal">
     {custom?.note && <p class="site-footer-note">{custom.note}</p>}
-    <LegalFooter negocio={negocio} privacyHref={privacy} privacyLabel={rodape.privacidade} />
+    <LegalFooter negocio={negocio} pages={legalLinks} privacyHref={privacy} privacyLabel={rodape.privacidade} consent={consent} noCookies={noCookies} />
     <p class="site-footer-rights" {...cms(TEXTOS, "rodape.direitos")}>{rodape.direitos}</p>
   </div>
 </footer>

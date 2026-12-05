@@ -219,6 +219,21 @@ if (existsSync(path.join(root, AVISOS))) {
   }
   if (!capabilities.has("avisos")) failures.push(`${AVISOS} is there but the preview's #cms-capabilities does not list "avisos" (src/data/capabilities.js)`);
 }
+// Legal pages (Teialoom F8): paginas-legais.json, when there, parses and is an object, and
+// the preview lists "legal". No page links to the EU ODR platform (closed 20 July 2025).
+const LEGAL_FILE = "src/content/paginas-legais.json";
+if (existsSync(path.join(root, LEGAL_FILE))) {
+  try {
+    const l = JSON.parse(readFileSync(path.join(root, LEGAL_FILE), "utf8"));
+    if (!l || typeof l !== "object" || Array.isArray(l)) failures.push(`${LEGAL_FILE}: not a JSON object`);
+  } catch {
+    failures.push(`${LEGAL_FILE}: does not parse`);
+  }
+  if (!capabilities.has("legal")) failures.push(`${LEGAL_FILE} is there but the preview's #cms-capabilities does not list "legal" (src/data/capabilities.js)`);
+}
+for (const file of htmlFiles(live)) {
+  if (/ec\.europa\.eu\/consumers\/odr/i.test(readFileSync(file, "utf8"))) fail(file, "links to the EU ODR platform, closed on 20 July 2025: keep only the RAL information (Lei 144/2015 art. 18)");
+}
 if (previewTags === 0) failures.push("the preview build carries no data-cms tags: is CMS_PREVIEW=1 read by cms.js?");
 
 // 5. The business profile (contract 2c), only when the site has adopted it.

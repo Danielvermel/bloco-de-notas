@@ -1,0 +1,30 @@
+---
+/**
+ * Vídeo (F7): a YouTube (youtube-nocookie.com) or Vimeo (dnt=1) video behind a click
+ * (Embed.astro), with an optional cover photo of the client's own (nothing is fetched from
+ * the provider for it) and an optional caption. Without a valid link, nothing live.
+ * Fields: titulo, intro?, linkVideo?, capa?, alt?, legenda?.
+ */
+import Head from "./Head.astro";
+import Embed from "./Embed.astro";
+import Opt from "./Opt.astro";
+import { cmsOn } from "../../data/cms.js";
+import { parseEmbed } from "../../data/embeds.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const link = typeof item.linkVideo === "string" ? item.linkVideo.trim() : "";
+const drawn = cmsOn || (link ? parseEmbed("video", link).ok : false);
+const poster = { src: item.capa, alt: item.alt, srcPath: at("capa"), altPath: at("alt"), holder: item };
+---
+
+{drawn && (
+  <section class="section xs xs-video" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+    <div class="container">
+      <Head item={item} id={id} at={at} file={file} />
+      <figure class="xs-video-figure">
+        <Embed kind="video" value={link} file={file} path={at("linkVideo")} title={item.titulo} poster={poster} uid={id} />
+        <Opt as="figcaption" class="xs-video-caption" file={file} path={at("legenda")} value={item.legenda} placeholder="Legenda (opcional)" />
+      </figure>
+    </div>
+  </section>
+)}

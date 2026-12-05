@@ -320,8 +320,9 @@ const FORMS = {
 /**
  * The legal footer as lines of text, in the order the law lists them. A site renders
  * them as it likes; `livroReclamacoes` tells it to show the official icon and link.
+ * options.email adds the contact email (for a footer that does not show it elsewhere).
  */
-export const legalLines = (negocio) => {
+export const legalLines = (negocio, options = {}) => {
   const id = negocio?.identidade || {};
   const l = negocio?.legal || {};
   const lines = [];
@@ -330,6 +331,8 @@ export const legalLines = (negocio) => {
   const addr = publicAddress(negocio);
   if (clean(l.sede)) lines.push(`Sede: ${clean(l.sede)}`);
   else if (addr) lines.push([addr.rua, addr.codigoPostal, addr.localidade].map(clean).filter(Boolean).join(", "));
+  // F8: the direct contact email of DL 7/2004 art. 10, for footers that do not already show it.
+  if (options.email && clean(negocio?.contactos?.email)) lines.push(`Email: ${clean(negocio.contactos.email)}`);
   if (clean(l.nif)) lines.push(`NIF ${clean(l.nif)}`);
   if (clean(l.registo)) lines.push(clean(l.registo));
   if (clean(l.capitalSocial)) lines.push(`Capital social: ${clean(l.capitalSocial)}`);
@@ -338,6 +341,10 @@ export const legalLines = (negocio) => {
     if (clean(ident?.numero)) lines.push(`${clean(ident.rotulo) || "Registo"} n.º ${clean(ident.numero)}`);
   }
   if (clean(l.entidadeAutorizadora)) lines.push(`Atividade autorizada por: ${clean(l.entidadeAutorizadora)}`);
+  // F8: the professional body of a regulated profession (DL 7/2004 art. 10(3)): legal.ordem,
+  // else the trade questionnaire's free-text answer (the select answers are codes).
+  const ordem = clean(l.ordem) || clean(negocio?.respostas?.ordemProfissionalNome);
+  if (ordem) lines.push(`Ordem ou associação profissional: ${ordem}`);
   if (clean(l.ral?.nome)) lines.push(`Resolução alternativa de litígios: ${clean(l.ral.nome)}${clean(l.ral.url) ? ` (${clean(l.ral.url)})` : ""}`);
   return { lines, livroReclamacoes: id.pais === "PT" && l.livroReclamacoes !== false };
 };

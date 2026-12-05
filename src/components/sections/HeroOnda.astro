@@ -129,6 +129,10 @@ const area = String(addr?.nome || "").trim();
   }
   @media (max-width: 640px) {
     .k-onda-stage { min-height: 0; }
+    /* On a phone the words fill the photo from top to bottom: a deeper wash all the way up. */
+    .k-onda-stage::before {
+      background: linear-gradient(to top, rgba(var(--teal-900-rgb), .92) 0%, rgba(var(--teal-900-rgb), .8) 40%, rgba(var(--teal-900-rgb), .66) 100%);
+    }
     .k-onda-copy { padding-top: 140px; padding-bottom: 92px; }
     .k-onda-pill-wrap { margin-top: -44px; }
     .k-onda-seg { flex-basis: 100%; border-right: 0; margin-right: 0; padding-right: 0; min-height: 0; }

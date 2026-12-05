@@ -10,7 +10,8 @@
  *                                               validateSection() and by the CMS's selftest
  *                                               against site-kit/pages.yml
  *
- * Pure: no imports, so the CMS's tests read it as is. Field names at the top of a kind
+ * Pure: no content imports (only the embed rules, ./embeds.js, also plain), so the CMS's
+ * tests read it as is. Field names at the top of a kind
  * never reuse an older kind's name with another meaning (the CMS finds a section's field
  * by name across the kinds), which is why the optional introduction is `intro`, not `texto`.
  */
@@ -26,6 +27,155 @@
 //   "buttons"  a button group (SITE-CONTRACT 7)
 //   list(shape, min, max)   a list of objects of that shape
 export const list = (shape, min = 1, max = 12) => ({ list: shape, min, max });
+
+import { embedProblem, PLACE_ID, REVIEW_RATINGS, REVIEW_SOURCES, socialOf } from "./embeds.js";
+
+// ---- Formulários (Wix-class F6) ----------------------------------------------------------
+// The fields a "formulario" section can ask for. `campo` is the kind of field, `nome` the
+// name it is sent under (the leads inbox's column), `rotulo` its label. Everything is
+// sent to the site's FORM_ACTION (src/data/forms.js) like the quote form.
+export const FORM_FIELD_TYPES = [
+  { id: "texto", nome: "Texto curto" },
+  { id: "email", nome: "Email" },
+  { id: "telefone", nome: "Telefone" },
+  { id: "texto-longo", nome: "Texto longo" },
+  { id: "escolha", nome: "Escolha (uma opção)" },
+  { id: "varias", nome: "Várias escolhas" },
+  { id: "data", nome: "Data" },
+  { id: "numero", nome: "Número" },
+  { id: "ficheiro", nome: "Fotografias" },
+  { id: "consentimento", nome: "Consentimento (RGPD)" },
+];
+export const FORM_LIMITS = { fields: 20, options: 20, label: 200, help: 200, option: 80 };
+// A field's name: lower-case letters, digits and hyphens. The leads inbox drops names
+// starting with "_" and keeps these for itself.
+export const FORM_FIELD_NAME = /^[a-z][a-z0-9-]{0,39}$/;
+export const FORM_RESERVED_NAMES = ["website", "formulario", "seccao", "cf-turnstile-response"];
+// The form's own name (sent as `formulario`): the inbox's filter and its settings key.
+export const FORM_KEY = /^[a-z][a-z0-9-]{0,39}$/;
+const FORM_FIELD = {
+  campo: `select:${FORM_FIELD_TYPES.map((t) => t.id).join("|")}`,
+  nome: "text",
+  rotulo: "text",
+  obrigatorio: "bool?",
+  ajuda: "text?",
+  largura: "select:inteira|metade",
+  opcoes: list({ texto: "text" }, 0, FORM_LIMITS.options),
+};
+const field = (campo, nome, rotulo, extra = {}) => ({ campo, nome, rotulo, obrigatorio: false, ajuda: "", largura: "inteira", opcoes: [], ...extra });
+const opts = (...items) => items.map((texto) => ({ texto }));
+const CONSENT = field("consentimento", "consentimento", "Li e aceito a política de privacidade.", { obrigatorio: true });
+
+// The ready-made forms ("modelos") the CMS's form editor offers. Each sets the form's name,
+// texts and fields.
+export const FORM_PRESETS = [
+  {
+    id: "contacto",
+    nome: "Contacto",
+    descricao: "Nome, email, telefone e mensagem.",
+    form: {
+      formulario: "contacto",
+      titulo: "Fale connosco",
+      intro: "Envie-nos uma mensagem. Respondemos assim que possível.",
+      rotuloEnviar: "Enviar mensagem",
+      nota: "Usamos estes dados apenas para responder à sua mensagem.",
+      campos: [
+        field("texto", "nome", "Nome", { obrigatorio: true, largura: "metade" }),
+        field("email", "email", "Email", { obrigatorio: true, largura: "metade" }),
+        field("telefone", "telefone", "Telefone (opcional)"),
+        field("texto-longo", "mensagem", "Mensagem", { obrigatorio: true }),
+        CONSENT,
+      ],
+    },
+  },
+  {
+    id: "orcamento",
+    nome: "Pedido de orçamento",
+    descricao: "O que precisa, onde, com fotografias se quiser.",
+    form: {
+      formulario: "orcamento",
+      titulo: "Peça um orçamento",
+      intro: "Diga-nos o que precisa. Respondemos com um orçamento sem compromisso.",
+      rotuloEnviar: "Pedir orçamento",
+      nota: "Usamos estes dados apenas para responder ao seu pedido.",
+      campos: [
+        field("texto", "nome", "Nome", { obrigatorio: true, largura: "metade" }),
+        field("telefone", "telefone", "Telefone", { obrigatorio: true, largura: "metade" }),
+        field("email", "email", "Email", { largura: "metade" }),
+        field("texto", "localidade", "Código postal ou localidade", { largura: "metade" }),
+        field("escolha", "servico", "Serviço", { opcoes: opts("Reparação", "Instalação", "Manutenção", "Outro") }),
+        field("texto-longo", "mensagem", "O que precisa?", { obrigatorio: true }),
+        field("ficheiro", "fotos", "Fotografias (opcional)", { ajuda: "Até 5 fotografias." }),
+        CONSENT,
+      ],
+    },
+  },
+  {
+    id: "marcacao",
+    nome: "Pedido de marcação",
+    descricao: "Serviço, dia e período preferidos.",
+    form: {
+      formulario: "marcacao",
+      titulo: "Peça uma marcação",
+      intro: "Escolha o dia que lhe dá jeito. Confirmamos a hora por telefone ou email.",
+      rotuloEnviar: "Pedir marcação",
+      nota: "A marcação só fica feita depois da nossa confirmação.",
+      campos: [
+        field("texto", "nome", "Nome", { obrigatorio: true, largura: "metade" }),
+        field("telefone", "telefone", "Telefone", { obrigatorio: true, largura: "metade" }),
+        field("email", "email", "Email"),
+        field("escolha", "servico", "Serviço", { opcoes: opts("Consulta", "Avaliação", "Outro") }),
+        field("data", "data", "Dia preferido", { obrigatorio: true, largura: "metade" }),
+        field("escolha", "periodo", "Período", { largura: "metade", opcoes: opts("Manhã", "Tarde") }),
+        field("texto-longo", "mensagem", "Observações (opcional)"),
+        CONSENT,
+      ],
+    },
+  },
+  {
+    id: "novidades",
+    nome: "Subscrever novidades",
+    descricao: "Email e consentimento para receber novidades.",
+    form: {
+      formulario: "novidades",
+      titulo: "Receba as nossas novidades",
+      intro: "Promoções e notícias, no máximo uma vez por mês.",
+      rotuloEnviar: "Subscrever",
+      nota: "Pode cancelar a subscrição a qualquer momento.",
+      campos: [
+        field("texto", "nome", "Nome (opcional)", { largura: "metade" }),
+        field("email", "email", "Email", { obrigatorio: true, largura: "metade" }),
+        field("consentimento", "consentimento", "Aceito receber novidades por email. Li a política de privacidade.", { obrigatorio: true }),
+      ],
+    },
+  },
+];
+
+// Problems a form has beyond its shape: names unique and allowed, options where a choice
+// needs them, one photo field and one consent box at most.
+export const formProblems = (item, where = "section") => {
+  const problems = [];
+  if (!item || typeof item !== "object") return problems;
+  if (typeof item.formulario === "string" && !FORM_KEY.test(item.formulario)) problems.push(`${where}.formulario: lower-case letters, digits and hyphens, starting with a letter (at most 40)`);
+  const campos = Array.isArray(item.campos) ? item.campos : [];
+  const seen = new Set();
+  let photos = 0;
+  let consent = 0;
+  campos.forEach((c, i) => {
+    if (!c || typeof c !== "object") return;
+    const at = `${where}.campos.${i}`;
+    const nome = typeof c.nome === "string" ? c.nome : "";
+    if (!FORM_FIELD_NAME.test(nome) || FORM_RESERVED_NAMES.includes(nome)) problems.push(`${at}.nome: lower-case letters, digits and hyphens, starting with a letter; not ${FORM_RESERVED_NAMES.join(", ")}`);
+    else if (seen.has(nome)) problems.push(`${at}.nome: "${nome}" is used twice`);
+    seen.add(nome);
+    if ((c.campo === "escolha" || c.campo === "varias") && !(Array.isArray(c.opcoes) && c.opcoes.length)) problems.push(`${at}.opcoes: a choice needs at least one option`);
+    if (c.campo === "ficheiro") photos++;
+    if (c.campo === "consentimento") consent++;
+  });
+  if (photos > 1) problems.push(`${where}.campos: at most one photos field`);
+  if (consent > 1) problems.push(`${where}.campos: at most one consent box`);
+  return problems;
+};
 
 const BUTTON = { texto: "text", estilo: "select:principal|contorno", destino: "destination", mostrarNumero: "bool?" };
 
@@ -310,16 +460,121 @@ export const BLOCK_SECTION_TYPES = [
         { nome: "Grupo de serviços", precos: [{ nome: "Serviço", duracao: "30 min", preco: "20 €", nota: "" }, { nome: "Outro serviço", duracao: "1 h", preco: "35 €", nota: "" }] },
       ],
     },
+  },  {
+    tipo: "formulario",
+    block: "contact-form",
+    label: "Formulário",
+    description: "Um formulário à medida: contacto, pedido de orçamento, marcação ou subscrição de novidades.",
+    thumb: svg(head + repeat(2, (i) => box(10 + i * 52, 20, 48, 9, "#fff", ' stroke="#cfe6e0"')) + box(10, 33, 100, 14, "#fff", ' stroke="#cfe6e0"') + box(10, 51, 6, 6, "#fff", ' stroke="#2b8a7a"') + line(20, 52, 50) + box(80, 60, 30, 8, "#1f4e47")),
+    shape: {
+      titulo: "text", intro: "text?", formulario: "text", rotuloEnviar: "text", nota: "text?",
+      campos: list(FORM_FIELD, 1, FORM_LIMITS.fields),
+    },
+    defaults: (() => {
+      const { formulario, titulo, intro, rotuloEnviar, nota, campos } = FORM_PRESETS[0].form;
+      return { titulo, intro, formulario, rotuloEnviar, nota, campos };
+    })(),
+  },
+  // ---- F7 Incorporações (src/data/embeds.js has the rules; SITE-CONTRACT 6f) -------------
+  // A third-party iframe loads only after the visitor clicks; links are checked against
+  // each provider's patterns (embeds.js) and anything else is left out with a warning.
+  // `check` adds the problems a shape cannot say (validateSection, page.js sectionProblems).
+  {
+    tipo: "mapa",
+    block: "location",
+    en: "Map",
+    label: "Mapa",
+    description: "Um mapa do Google Maps ou do OpenStreetMap, que só carrega quando o visitante clica.",
+    thumb: svg(head + box(10, 18, 100, 46, "#cfe6e0") + `<path d="M10 44 C30 34 50 52 70 40 S100 36 110 30" stroke="#9fb8b2" stroke-width="3" fill="none"/><circle cx="62" cy="34" r="7" fill="#1f4e47"/><circle cx="62" cy="34" r="2.5" fill="#fff"/>`),
+    // Without a link, the map of the profile's public address (Google Maps).
+    shape: { titulo: "text", intro: "text?", linkMapa: "text?", rotuloAbrir: "text?" },
+    check: (item, where) => {
+      const code = embedProblem("mapa", item && item.linkMapa, { optional: true });
+      return code ? [`${where}.linkMapa: ${code}`] : [];
+    },
+    defaults: { titulo: "Onde estamos", intro: "", linkMapa: "", rotuloAbrir: "Abrir no mapa" },
+  },
+  {
+    tipo: "video",
+    en: "Video",
+    label: "Vídeo",
+    description: "Um vídeo do YouTube ou do Vimeo, que só carrega quando o visitante clica.",
+    thumb: svg(head + box(20, 18, 80, 46, "#1f4e47") + `<circle cx="60" cy="41" r="11" fill="#fff"/><path d="M56 35 L67 41 L56 47 Z" fill="#1f4e47"/>`),
+    shape: { titulo: "text", intro: "text?", linkVideo: "text?", capa: "image?", alt: "alt?", legenda: "text?" },
+    check: (item, where) => {
+      const code = embedProblem("video", item && item.linkVideo, { optional: true });
+      return code ? [`${where}.linkVideo: ${code}`] : [];
+    },
+    defaults: { titulo: "Veja como trabalhamos", intro: "", linkVideo: "", capa: "", alt: "", legenda: "" },
+  },
+  {
+    tipo: "marcacoes",
+    block: "booking",
+    en: "Online booking",
+    label: "Marcações online",
+    description: "A sua agenda do Calendly, Cal.com, Google, Fresha, Treatwell, Booksy, SimplyBook.me, TheFork ou Doctoralia.",
+    thumb: svg(head + card(10, 18, 100, 48) + repeat(4, (c) => repeat(2, (r) => box(16 + c * 18, 26 + r * 14, 14, 10, r === 1 && c === 2 ? "#1f4e47" : "#cfe6e0"))) + box(88, 50, 18, 10, "#f2c94c")),
+    shape: { titulo: "text", intro: "text?", linkMarcacoes: "text?", rotuloBotao: "text", observacoes: "text?" },
+    check: (item, where) => {
+      const code = embedProblem("marcacoes", item && item.linkMarcacoes, { optional: true });
+      return code ? [`${where}.linkMarcacoes: ${code}`] : [];
+    },
+    defaults: { titulo: "Marque online", intro: "Escolha o dia e a hora que lhe dão mais jeito.", linkMarcacoes: "", rotuloBotao: "Marcar online", observacoes: "" },
+  },
+  {
+    tipo: "avaliacoes",
+    block: "reviews",
+    en: "Reviews",
+    label: "Avaliações",
+    description: "Avaliações de clientes no Google, Facebook ou TripAdvisor, com a nota sobre como as verifica.",
+    thumb: svg(head + repeat(2, (i) => card(10 + i * 52, 18, 48, 40) + repeat(5, (s) => `<circle cx="${17 + i * 52 + s * 7}" cy="26" r="2.6" fill="#f2c94c"/>`) + line(14 + i * 52, 34, 38) + line(14 + i * 52, 42, 30) + box(14 + i * 52, 49, 16, 5, "#2b8a7a")) + line(10, 64, 70)),
+    shape: {
+      titulo: "text", intro: "text?",
+      avaliacoes: list({
+        nome: "text", texto: "text",
+        nota: `select:${REVIEW_RATINGS.join("|")}`,
+        fonte: `select:${REVIEW_SOURCES.map((s) => s.id).join("|")}`,
+        data: "text?", url: "url?",
+      }, 1, 24),
+      verificacao: "text?", googlePlaceId: "text?", rotuloEscrever: "text?",
+    },
+    check: (item, where) => {
+      const id = typeof item?.googlePlaceId === "string" ? item.googlePlaceId.trim() : "";
+      return id && !PLACE_ID.test(id) ? [`${where}.googlePlaceId: not a Google place ID`] : [];
+    },
+    defaults: {
+      titulo: "O que dizem os clientes",
+      intro: "",
+      avaliacoes: [
+        { nome: "Nome do cliente", texto: "Copie aqui o texto da avaliação, tal como foi escrito.", nota: "5", fonte: "google", data: "", url: "" },
+      ],
+      verificacao: "",
+      googlePlaceId: "",
+      rotuloEscrever: "Escrever uma avaliação no Google",
+    },
+  },
+  {
+    tipo: "redes-sociais",
+    en: "Social media",
+    label: "Redes sociais",
+    description: "Ligações para as suas páginas no Instagram, Facebook, TikTok, YouTube e outras redes.",
+    thumb: svg(head + repeat(4, (i) => `<circle cx="${22 + i * 26}" cy="40" r="9" fill="${i % 2 ? "#2b8a7a" : "#1f4e47"}"/>` + line(14 + i * 26, 56, 16))),
+    // Without links of its own (or only empty ones), the profile's networks (O meu negócio).
+    shape: { titulo: "text", intro: "text?", redes: list({ url: "text?" }, 1, 12) },
+    check: (item, where) => (Array.isArray(item?.redes) ? item.redes : [])
+      .map((r, i) => (r && typeof r.url === "string" && r.url.trim() && !socialOf(r.url) ? `${where}.redes.${i}.url: not a social network profile` : ""))
+      .filter(Boolean),
+    defaults: { titulo: "Siga-nos", intro: "", redes: [{ url: "" }] },
   },
 ];
 
 // Each section kind's building block (lib/trades/types.ts BLOCK_IDS), so the CMS can
 // suggest kinds by trade (lib/trades blocksFor). Kinds without a block (plain text,
-// image and text, quote, points, call to action) are left out.
+// image and text, quote, points, call to action, video, social media) are left out.
 export const BLOCK_OF_KIND = {
   galeria: "gallery",
   perguntas: "faq",
-  ...Object.fromEntries(BLOCK_SECTION_TYPES.map((t) => [t.tipo, t.block])),
+  ...Object.fromEntries(BLOCK_SECTION_TYPES.filter((t) => t.block).map((t) => [t.tipo, t.block])),
 };
 
 // ---- Helpers the components use ----------------------------------------------------------
@@ -344,12 +599,22 @@ export const serviceOptions = (sections, form) => {
 // Where a quote form posts. The site sets FORM_ACTION (src/data/forms.js) to an https:
 // or root-relative URL that accepts multipart posts (a form service, or later the CMS's
 // leads inbox). Without one the form falls back to the visitor's email program
-// (mailto:, plain text, no photos).
-export const formTarget = (action, email) => {
+// (mailto:, plain text, no photos), with `subject` as the email's subject (empty or
+// missing: DEFAULT_MAIL_SUBJECT).
+export const DEFAULT_MAIL_SUBJECT = "Pedido de orçamento";
+export const formTarget = (action, email, subject) => {
   const a = str(action).trim();
   if (/^(https:\/\/|\/(?!\/))/.test(a)) return { action: a, method: "post", enctype: "multipart/form-data", uploads: true };
   const to = str(email).trim();
-  return { action: `mailto:${to}?subject=${encodeURIComponent("Pedido de orçamento")}`, method: "post", enctype: "text/plain", uploads: false };
+  const s = str(subject).trim() || DEFAULT_MAIL_SUBJECT;
+  return { action: `mailto:${to}?subject=${encodeURIComponent(s)}`, method: "post", enctype: "text/plain", uploads: false };
+};
+
+// The privacy policy link under a form (PRIVACY_URL in src/data/forms.js): an https: or
+// root-relative URL, else nothing.
+export const privacyHref = (url) => {
+  const u = str(url).trim();
+  return /^(https:\/\/|\/(?!\/))/.test(u) ? u : "";
 };
 
 // Initials for a person without a photo ("Ana Sofia Reis" -> "AR").
@@ -365,8 +630,9 @@ export const regulatorySize = (v) => (REGULATORY_SIZES.includes(v) ? v : REGULAT
 // ---- Validation --------------------------------------------------------------------------
 
 const isList = (spec) => spec && typeof spec === "object" && "list" in spec;
-// The photo an optional description belongs to (credenciais and parceiros: logo; equipa: foto).
-const photoOf = (siblings) => Boolean(siblings && str(siblings.logo || siblings.foto).trim());
+// The photo an optional description belongs to (credenciais and parceiros: logo; equipa: foto;
+// a video's cover: capa).
+const photoOf = (siblings) => Boolean(siblings && str(siblings.logo || siblings.foto || siblings.imagem || siblings.capa).trim());
 
 const checkValue = (spec, value, where, siblings, problems) => {
   if (isList(spec)) {
@@ -446,7 +712,9 @@ export const validateSection = (item, where = "section") => {
   if (!type) return [];
   const problems = [];
   checkObject(type.shape, item, where, problems, ["tipo", "depois", "id"]);
+  if (type.check) problems.push(...type.check(item, where));
   if (typeof item.depois !== "string") problems.push(`${where}.depois: missing`);
   if (item.id !== undefined && !/^[a-z0-9-]*$/.test(String(item.id))) problems.push(`${where}.id: only lower-case letters, digits and hyphens`);
+  if (item.tipo === "formulario") problems.push(...formProblems(item, where));
   return problems;
 };

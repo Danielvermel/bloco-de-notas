@@ -63,7 +63,7 @@ html[data-template="pixel"] .site-footer-name { letter-spacing: -.03em; }
 html[data-template="pixel"] .site-footer-title { font-family: var(--font-mono); font-weight: 500; letter-spacing: .08em; }
 
 /* Shared pieces drawn white or in pale tints for light pages. */
-html[data-template="pixel"] :is(.xs-card, .xs-form, .xs-project, .xs-cred, .xs-reg-box, .xs-partner-inner, .xs-course, .xs-faq-item) { background: var(--card); }
+html[data-template="pixel"] :is(.xs-card, .xs-form, .xs-project, .xs-cred, .xs-reg-box, .xs-partner-inner, .xs-course, .xs-faq-item, .xs-embed-facade, .xs-embed-linkbox, .xs-review, .xs-social-link) { background: var(--card); }
 html[data-template="pixel"] .xs-field :is(input, select, textarea) { background: var(--teal-900); color: #fff; border-color: rgba(255, 255, 255, .22); }
 html[data-template="pixel"] .xs-field :is(input, select, textarea):focus { border-color: var(--yellow); outline: 2px solid color-mix(in oklab, var(--yellow) 40%, transparent); outline-offset: 0; }
 html[data-template="pixel"] .teia-hours-badge { background: color-mix(in oklab, var(--yellow) 14%, var(--teal-900)); color: var(--yellow); }

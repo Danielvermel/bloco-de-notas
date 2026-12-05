@@ -1086,6 +1086,250 @@ content:
                     label: Ponto
                     type: string
                     required: true
+          - name: formulario
+            label: Formulário
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: titulo
+                label: Título
+                type: string
+                required: true
+              - name: intro
+                label: Introdução (opcional)
+                type: text
+              - name: formulario
+                label: Nome interno do formulário
+                description: Separa os pedidos deste formulário na caixa de entrada. Só letras minúsculas, números e hífenes. Mude-o com cuidado.
+                type: string
+                required: true
+                pattern:
+                  regex: ^[a-z][a-z0-9-]{0,39}$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «contacto».
+              - name: rotuloEnviar
+                label: Texto do botão de envio
+                type: string
+                required: true
+              - name: nota
+                label: Nota sobre os dados pessoais (opcional)
+                type: text
+              - name: campos
+                label: Campos
+                description: Edite os campos no editor visual (botão «Editar campos do formulário»), onde pode escolher um modelo.
+                type: object
+                list:
+                  min: 1
+                  max: 20
+                  collapsible:
+                    collapsed: true
+                    summary: "{rotulo}"
+                fields:
+                  - name: campo
+                    label: Tipo de campo
+                    type: select
+                    required: true
+                    options:
+                      values:
+                        - { value: texto, label: Texto curto }
+                        - { value: email, label: Email }
+                        - { value: telefone, label: Telefone }
+                        - { value: texto-longo, label: Texto longo }
+                        - { value: escolha, label: Escolha (uma opção) }
+                        - { value: varias, label: Várias escolhas }
+                        - { value: data, label: Data }
+                        - { value: numero, label: Número }
+                        - { value: ficheiro, label: Fotografias }
+                        - { value: consentimento, label: Consentimento (RGPD) }
+                  - name: nome
+                    label: Nome interno
+                    description: Só letras minúsculas, números e hífenes, a começar por uma letra; diferente em cada campo.
+                    type: string
+                    required: true
+                    pattern:
+                      regex: ^[a-z][a-z0-9-]{0,39}$
+                      message: Use só letras minúsculas, números e hífenes, a começar por uma letra.
+                  - name: rotulo
+                    label: Pergunta
+                    type: string
+                    required: true
+                  - name: obrigatorio
+                    label: Obrigatório
+                    type: boolean
+                  - name: ajuda
+                    label: Ajuda (opcional)
+                    type: string
+                  - name: largura
+                    label: Largura
+                    type: select
+                    required: true
+                    options:
+                      values:
+                        - { value: inteira, label: Linha inteira }
+                        - { value: metade, label: Meia linha }
+                  - name: opcoes
+                    label: Opções (para escolhas)
+                    type: object
+                    list:
+                      min: 0
+                      max: 20
+                      collapsible:
+                        collapsed: true
+                        summary: "{texto}"
+                    fields:
+                      - name: texto
+                        label: Opção
+                        type: string
+                        required: true
+          - name: mapa
+            label: Mapa
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: intro, label: Introdução (opcional), type: text }
+              - { name: linkMapa, label: Link do mapa (opcional), description: "Cole o link do Google Maps (Partilhar › Copiar link, ou Incorporar um mapa) ou do OpenStreetMap. Vazio, mostra a morada de «O meu negócio» no Google Maps. O mapa só carrega quando o visitante clica.", type: string }
+              - { name: rotuloAbrir, label: Texto do link para abrir o mapa (opcional), description: "Por exemplo «Abrir no mapa».", type: string }
+          - name: video
+            label: Vídeo
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: intro, label: Introdução (opcional), type: text }
+              - { name: linkVideo, label: Link do vídeo, description: "Cole o link do vídeo no YouTube ou no Vimeo. O vídeo só carrega quando o visitante clica.", type: string }
+              - { name: capa, label: Imagem de capa (opcional), description: "Mostrada antes de o vídeo carregar. Nada é pedido ao YouTube ou ao Vimeo até o visitante clicar.", type: image }
+              - { name: alt, label: Descrição da imagem de capa, description: Obrigatória quando há imagem de capa., type: alt }
+              - { name: legenda, label: Legenda (opcional), type: string }
+          - name: marcacoes
+            label: Marcações online
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: intro, label: Introdução (opcional), type: text }
+              - { name: linkMarcacoes, label: Link da página de marcações, description: "Cole o link da sua página de marcações: Calendly, Cal.com, Google Calendar (agendamentos), Fresha, Treatwell, Booksy, SimplyBook.me, TheFork ou Doctoralia. No Fresha, as marcações feitas pelo link do próprio negócio não pagam comissão.", type: string }
+              - { name: rotuloBotao, label: Texto do botão, description: "Para os serviços que abrem noutra página (Fresha, Treatwell, Booksy, TheFork, Doctoralia).", type: string, required: true }
+              - { name: observacoes, label: Observações (opcional), description: Por exemplo sobre cancelamentos ou sinal., type: text }
+          - name: avaliacoes
+            label: Avaliações
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: intro, label: Introdução (opcional), type: text }
+              - name: avaliacoes
+                label: Avaliações
+                description: Copie as avaliações tal como foram escritas. Não ofereça nada em troca de avaliações.
+                type: object
+                list: { min: 1, max: 24, collapsible: { collapsed: true, summary: "{nome}" } }
+                fields:
+                  - { name: nome, label: Nome de quem escreveu, type: string, required: true }
+                  - { name: texto, label: Texto da avaliação, type: text, required: true }
+                  - { name: nota, label: Classificação, type: select, required: true, options: { values: [{ value: '5', label: 5 estrelas }, { value: '4', label: 4 estrelas }, { value: '3', label: 3 estrelas }, { value: '2', label: 2 estrelas }, { value: '1', label: 1 estrela }] } }
+                  - { name: fonte, label: Onde foi publicada, type: select, required: true, options: { values: [{ value: google, label: Google }, { value: facebook, label: Facebook }, { value: tripadvisor, label: TripAdvisor }, { value: outra, label: Outra }] } }
+                  - { name: data, label: Data (opcional), description: "Por exemplo «março de 2026».", type: string }
+                  - { name: url, label: Link para a avaliação (opcional), type: string, pattern: { regex: '^(|https?://.+|mailto:.+|tel:.+)$', message: "Escreva um endereço começado por https://." } }
+              - { name: verificacao, label: Como verificamos as avaliações, description: "A lei obriga a dizer se e como verifica as avaliações. Vazio, o site escreve um texto automático a partir das fontes usadas.", type: text }
+              - { name: googlePlaceId, label: ID do local no Google (opcional), description: "Para o botão «Escrever uma avaliação no Google». Encontre-o em developers.google.com/maps/documentation/places/web-service/place-id (começa normalmente por ChIJ).", type: string, pattern: { regex: '^(|[A-Za-z0-9_-]{16,300})$', message: "Cole só o ID do local, por exemplo ChIJ…" } }
+              - { name: rotuloEscrever, label: Texto do botão para escrever uma avaliação (opcional), type: string }
+          - name: redes-sociais
+            label: Redes sociais
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: intro, label: Introdução (opcional), type: text }
+              - name: redes
+                label: Redes sociais
+                description: Vazio, mostra as redes de «O meu negócio».
+                type: object
+                list: { min: 1, max: 12, collapsible: { collapsed: true, summary: "{url}" } }
+                fields:
+                  - { name: url, label: Link da página, description: "Por exemplo https://www.instagram.com/o-seu-negocio.", type: string }
 
   - name: servicos
     label: Serviços

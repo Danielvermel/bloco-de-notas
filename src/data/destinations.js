@@ -12,7 +12,8 @@
  * A page or section that no longer exists is not a build failure: it logs a warning
  * and the button falls back to the page itself (the CMS flags it in its panel).
  */
-import { services, site } from "./site.js";
+import { negocio, services, site } from "./site.js";
+import { legalPagesFor } from "./legal.js";
 import home from "../content/pages/home.json";
 import { sectionIds } from "./page.js";
 import { PAGES_BUILT } from "./site-pages.js";
@@ -27,7 +28,8 @@ const SERVICE_SECTIONS = ["faq", "contactos", "escolas"];
 export const PAGES = new Map([
   ["/", HOME_SECTIONS],
   ["/blog", ["topo"]],
-  ["/privacidade", []],
+  // The legal pages (src/pages/[...legal].astro).
+  ...legalPagesFor(negocio).map((p) => [p.path, []]),
   ...services.map((s) => [`/servicos/${s.slug}`, SERVICE_SECTIONS]),
   ...posts.map((slug) => [`/blog/${slug}`, []]),
   // The client's own pages (src/data/site-pages.js, SITE-CONTRACT 6e), with their sections.

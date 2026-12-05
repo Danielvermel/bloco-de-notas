@@ -1,0 +1,84 @@
+---
+/**
+ * Avaliações (F7, block "reviews"): reviews the client copies from Google, Facebook,
+ * TripAdvisor or elsewhere (never fetched: nothing is loaded from those sites), each with
+ * its rating, source badge, author, optional date and optional link to the original. Under
+ * them, always, "Como verificamos as avaliações" (DL 57/2008 as amended by DL 109-G/2021):
+ * the client's own text, else an automatic one from the sources used (embeds.js). With a
+ * Google place ID, a button to Google's "write a review" page.
+ * Fields: titulo, intro?, avaliacoes[] { nome, texto, nota, fonte, data?, url? },
+ * verificacao?, googlePlaceId?, rotuloEscrever?.
+ * No review markup in the JSON-LD: Google ignores a business's reviews of itself.
+ */
+import Head from "./Head.astro";
+import Opt from "./Opt.astro";
+import SettingValue from "./SettingValue.astro";
+import { cms, cmsItem, cmsList, cmsOn, cmsOptional, cmsSetting } from "../../data/cms.js";
+import { safeUrl } from "../../data/blocks.js";
+import { automaticReviewNote, reviewSource, reviewSummary, reviewWriteHref } from "../../data/embeds.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const reviews = Array.isArray(item.avaliacoes) ? item.avaliacoes : [];
+const summary = reviewSummary(reviews);
+const own = typeof item.verificacao === "string" ? item.verificacao.trim() : "";
+const automatic = automaticReviewNote(reviews);
+const write = reviewWriteHref(item.googlePlaceId);
+const writeLabel = typeof item.rotuloEscrever === "string" && item.rotuloEscrever.trim() ? item.rotuloEscrever : "Escrever uma avaliação no Google";
+const STAR = "M10 1.6l2.6 5.2 5.8.9-4.2 4.1 1 5.7L10 14.8l-5.2 2.7 1-5.7-4.2-4.1 5.8-.9z";
+const stars = (n) => Math.min(5, Math.max(0, Math.round(Number(n) || 0)));
+const plural = (n) => (n === 1 ? "1 avaliação" : `${n} avaliações`);
+---
+
+<section class="section xs xs-reviews" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <Head item={item} id={id} at={at} file={file} />
+    {summary && (
+      <p class="xs-reviews-summary">
+        <strong>{summary.text}</strong> de 5 <span class="xs-reviews-count">· {plural(summary.count)} nesta página</span>
+      </p>
+    )}
+    <ul class="xs-reviews-list" {...cmsList(file, at("avaliacoes"))}>
+      {reviews.map((r, i) => {
+        const n = stars(r.nota);
+        const source = reviewSource(r.fonte);
+        const url = safeUrl(r.url);
+        return (
+          <li class="xs-review" {...cmsItem(i)}>
+            <div class="xs-review-top">
+              <p class="xs-stars" role="img" aria-label={`${n} de 5 estrelas`} {...cmsSetting(file, at(`avaliacoes.${i}.nota`), "nota")}>
+                <svg viewBox="0 0 100 20" width="100" height="20" aria-hidden="true" focusable="false">
+                  {[0, 1, 2, 3, 4].map((s) => <path d={STAR} transform={`translate(${s * 20} 0)`} class={s < n ? "is-on" : "is-off"} />)}
+                </svg>
+                <SettingValue file={file} path={at(`avaliacoes.${i}.nota`)} value={r.nota} />
+              </p>
+              <p class={`xs-review-source is-${source.id}`} {...cmsSetting(file, at(`avaliacoes.${i}.fonte`), "fonte")}>
+                <span class="xs-sr">Avaliação publicada em </span><span class="xs-review-source-name">{source.name}</span>
+                <SettingValue file={file} path={at(`avaliacoes.${i}.fonte`)} value={r.fonte} />
+              </p>
+            </div>
+            <blockquote class="xs-review-text"><p {...cms(file, at(`avaliacoes.${i}.texto`))}>{r.texto}</p></blockquote>
+            <p class="xs-review-meta">
+              <span class="xs-review-name" {...cms(file, at(`avaliacoes.${i}.nome`))}>{r.nome}</span>
+              <Opt as="span" class="xs-review-date" file={file} path={at(`avaliacoes.${i}.data`)} value={r.data} placeholder="Data (opcional)" />
+            </p>
+            {url && (
+              <a class="xs-review-link" href={url} target="_blank" rel="noopener noreferrer">{source.id === "outra" ? "Ver o original" : `Ver no ${source.name}`}<span class="xs-sr">: avaliação de {r.nome} (abre noutro separador)</span></a>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+    <aside class="xs-reviews-check" aria-labelledby={`${id}-verificacao`}>
+      <h3 id={`${id}-verificacao`}>Como verificamos as avaliações</h3>
+      {own || !cmsOn
+        ? <p {...cms(file, at("verificacao"))}>{own || automatic}</p>
+        : <p {...cms(file, at("verificacao"))} {...cmsOptional(automatic)}></p>}
+    </aside>
+    {(write || cmsOn) && (
+      <p class="xs-reviews-write" {...cmsSetting(file, at("googlePlaceId"), "place-id")}>
+        <SettingValue file={file} path={at("googlePlaceId")} value={item.googlePlaceId} />
+        <a class="btn btn-outline" href={write || "#"} target={write ? "_blank" : undefined} rel={write ? "noopener noreferrer" : undefined}><span {...cms(file, at("rotuloEscrever"))}>{cmsOn ? item.rotuloEscrever : writeLabel}</span><span class="xs-sr"> (abre o Google noutro separador)</span></a>
+      </p>
+    )}
+  </div>
+</section>

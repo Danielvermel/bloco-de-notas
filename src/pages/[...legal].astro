@@ -1,0 +1,190 @@
+---
+/**
+ * The legal pages (Teialoom F8, "Páginas legais", SITE-CONTRACT 2e): /privacidade, /cookies,
+ * /resolucao-de-litigios and, if the centre ever sells through the site, /termos. Each is the
+ * client's own text saved in the CMS (src/content/paginas-legais.json `textos`) or, when
+ * that is empty, the base text written from the business profile and from what the site
+ * uses (src/data/legal.js, legal-site.js). Bloco de Notas keeps its own privacy policy (it
+ * names Formspree, Gmail and the anonymous click count, which the base text cannot know) as
+ * that client text; the cookie and dispute-resolution pages use the base texts.
+ *
+ * Drawn like the former src/pages/privacidade.astro: the chosen template's header and
+ * footer (@template), Bloco's legal page styles. A rest route so it never competes with the
+ * client's pages ([pagina].astro reserves these addresses, src/data/pages.js).
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "@template/Header.astro";
+import Footer from "@template/Footer.astro";
+import { site } from "../data/site.js";
+import { cmsOn } from "../data/cms.js";
+import { breadcrumbList, graph, webPage, website } from "../data/schema.js";
+import { legalPagesFor, longDate, pageText, renderLegal, showDraftNotice } from "../data/legal.js";
+import { LEGAL, NEGOCIO, USAGE } from "../data/legal-site.js";
+
+export function getStaticPaths() {
+  return legalPagesFor(NEGOCIO).map((p) => ({ params: { legal: p.path.slice(1) }, props: { page: p } }));
+}
+
+// The eyebrow above each page's heading, as on the former privacy page.
+const EYEBROWS = { privacidade: "Privacidade", cookies: "Cookies", litigios: "Reclamações", termos: "Condições" };
+// The former privacy page's title and description, kept for search results; the other pages
+// follow the same pattern.
+const TITLES = { privacidade: "Política de Privacidade" };
+const DESCRIPTIONS = {
+  privacidade: "Política de Privacidade do Bloco de Notas · Centro de Estudos em Vila Nova de Gaia. Como recolhemos, usamos e protegemos os seus dados pessoais ao abrigo do RGPD.",
+  cookies: "Política de cookies do Bloco de Notas · Centro de Estudos em Vila Nova de Gaia: o que este site guarda no seu equipamento.",
+  litigios: "Resolução alternativa de litígios de consumo e Livro de Reclamações do Bloco de Notas · Centro de Estudos em Vila Nova de Gaia.",
+  termos: "Termos e condições de compra do Bloco de Notas · Centro de Estudos.",
+};
+
+const { page } = Astro.props;
+const heading = TITLES[page.id] || page.titulo;
+const url = `${site.url}${page.path}`;
+const title = `${heading} — Bloco de Notas · Centro de Estudos`;
+const description = DESCRIPTIONS[page.id] || `${heading} do Bloco de Notas · Centro de Estudos.`;
+const html = renderLegal(pageText(page.id, NEGOCIO, USAGE, LEGAL));
+// The unreviewed notice shows only in the CMS preview, never to visitors.
+const draft = cmsOn && showDraftNotice(LEGAL);
+const updated = longDate(LEGAL.atualizado);
+
+const jsonLd = graph(
+  website,
+  webPage({ url, name: title, description, breadcrumb: true }),
+  breadcrumbList(url, [["Início", `${site.url}/`], [heading, url]]),
+);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={url}
+  jsonLd={[jsonLd]}
+  bodyId="topo"
+  bodyClass="page-legal"
+>
+  <Fragment slot="head">
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={`${heading} — Bloco de Notas`} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={site.url + site.ogImage} />
+    <meta property="og:locale" content="pt_PT" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </Fragment>
+  <Header prefix="/" homeHref="/" mobileCta />
+  <main id="conteudo" class="legal">
+    <div class="container" {...(cmsOn ? { "data-cms-legal": page.id } : {})}>
+      <a class="back-top" href="/">← Voltar</a>{" "}
+      <span class="eyebrow">{EYEBROWS[page.id] || "Informação legal"}</span>
+      <h1>{heading}</h1>
+      {updated && <p class="updated">Última atualização: {updated}</p>}
+      {draft && <p class="legal-draft" role="note">Texto-base — ainda não confirmado por um advogado.</p>}
+      <div class="legal-body" set:html={html} />
+
+      <a class="btn btn-primary back" href="/">Voltar ao início</a>
+    </div>
+  </main>
+  <Footer prefix="/" homeHref="/" />
+</BaseLayout>
+
+<style is:global>
+  /* This page keeps a flat 16px base instead of the homepage's fluid scale:
+     that scale sits on its 15.5px floor below ~1192px, which reads small for
+     dense legal prose. Class on <body>, so it beats the global `body` rule
+     regardless of stylesheet order. */
+  .page-legal {
+    font-size: calc(16px * var(--fs-body,1));
+  }
+  .page-legal .eyebrow {
+    margin-bottom: 16px;
+  }
+
+  .legal {
+    padding: clamp(40px, 6vw, 72px) 0 clamp(56px, 8vw, 96px);
+  }
+  .legal .container {
+    max-width: 820px;
+  }
+  .legal h1 {
+    font-family: var(--font-head);
+    color: var(--ink);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-size: calc(clamp(30px, 4.4vw, 44px) * var(--fs-head,1));
+    line-height: 1.08;
+    margin: 0 0 14px;
+    overflow-wrap: break-word;
+  }
+  .legal .updated {
+    font-size: calc(14px * var(--fs-body,1));
+    color: var(--body);
+    margin: 0 0 8px;
+  }
+  .legal .legal-draft {
+    margin: 12px 0 20px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px dashed var(--hairline);
+    color: var(--ink);
+    font-size: calc(14.5px * var(--fs-body,1));
+  }
+  .legal-body {
+    margin-top: 20px;
+    overflow-wrap: break-word;
+  }
+  .legal-body > p:first-child {
+    font-size: calc(clamp(16px, 1.4vw, 18px) * var(--fs-body,1));
+    color: var(--body);
+    max-width: 62ch;
+  }
+  .legal h2 {
+    font-family: var(--font-head);
+    color: var(--ink);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    font-size: calc(clamp(19px, 2.2vw, 23px) * var(--fs-head,1));
+    line-height: 1.2;
+    margin: 38px 0 12px;
+  }
+  .legal h3 {
+    font-family: var(--font-head);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: calc(clamp(17px, 1.8vw, 19px) * var(--fs-head,1));
+    margin: 28px 0 10px;
+  }
+  .legal p {
+    margin: 0 0 14px;
+    max-width: 70ch;
+  }
+  /* Restores the bullets the global `ul` reset strips. */
+  .legal ul {
+    list-style: disc;
+    margin: 0 0 14px;
+    padding-left: 22px;
+    max-width: 70ch;
+  }
+  .legal li {
+    margin-bottom: 8px;
+  }
+  .legal a {
+    color: var(--teal);
+    font-weight: 600;
+  }
+  .legal .back {
+    margin-top: 40px;
+    display: inline-flex;
+    color: #fff;
+  }
+  .legal .back-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    /* Was #fff (from the former privacy page), invisible on the page's light background. */
+    color: var(--teal);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: calc(15px * var(--fs-body,1));
+    margin-bottom: 18px;
+  }
+</style>

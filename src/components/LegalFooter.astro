@@ -1,54 +1,89 @@
 ---
 /**
  * The legal lines of the footer from src/content/negocio.json (SITE-CONTRACT.md, 2c):
- * legal name and form, registered office, NIF, registration, share capital, VAT, licence
- * numbers, authorising body and the dispute-resolution body, in the order the law lists
- * them. For Portuguese businesses it adds the Livro de Reclamações Eletrónico link, which
- * the law wants visible (Decreto-Lei 156/2005 as amended by DL 74/2017, art. 5-B(2)).
+ * the provider identification of Decreto-Lei 7/2004, art. 10 (legal name and form,
+ * registered office, email when asked, NIF, registration, share capital, VAT, licence
+ * numbers, authorising body, professional body) and the dispute-resolution body, in the
+ * order the law lists them; the links to the legal pages; and, for Portuguese businesses,
+ * the Livro de Reclamações Eletrónico, which the law wants "em local visível e de forma
+ * destacada" (Decreto-Lei 156/2005, art. 5.º-B).
  *
- *   <LegalFooter negocio={negocio} privacyHref="/privacidade" livroIcon="/img/livro-reclamacoes.png" />
+ *   <LegalFooter negocio={negocio} pages={legalFooterLinks(negocio)} />
  *
  * Props:
  *   negocio        the parsed negocio.json (required)
  *   lang           "pt" (default) or "en", for the link labels
+ *   pages          the legal pages' links, [{ href, label }] (src/data/legal.js
+ *                  legalFooterLinks). Without it, privacyHref and cookiesHref as before:
  *   privacyHref    optional link to the privacy policy; privacyLabel overrides its label
  *   cookiesHref    optional link to the cookie policy; cookiesLabel overrides its label
- *   livroIcon      optional path of the official Livro de Reclamações image, saved in the
- *                  site's public/ folder (see SITE-CONTRACT.md, 2c). Without it the link
- *                  is the text "Livro de Reclamações".
+ *   email          true to add the contact email to the lines (a footer that does not
+ *                  already show it)
+ *   noCookies      a href: adds a small "Este site não usa cookies" line linking there
+ *   consent        true: adds a "Preferências de cookies" button that reopens the cookie
+ *                  banner (CookieBanner.astro), so a choice can be changed as easily
+ *   livroIcon      optional path of the official Livro de Reclamações image. Without it,
+ *                  public/img/livro-reclamacoes.svg (or .png) is used when the site has
+ *                  one (the official file, saved unchanged, see SITE-CONTRACT.md 2c), else
+ *                  a drawn badge in the same spirit: a white chip with a red book and the
+ *                  words, outlined in the footer's text colour so it stands out on light
+ *                  and dark footers alike.
  *   class          optional extra class on the wrapper
  *
  * Not editable in place: preview builds mark it with data-cms-profile so the editor can
  * open "O meu negócio".
  */
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { cmsProfile } from "../data/cms.js";
 import { legalLines } from "../data/negocio.js";
+import { LIVRO_URL } from "../data/legal.js";
 
-const { negocio, lang = "pt", privacyHref, privacyLabel, cookiesHref, cookiesLabel, livroIcon, class: extraClass } = Astro.props;
+const { negocio, lang = "pt", pages, privacyHref, privacyLabel, cookiesHref, cookiesLabel, email = false, noCookies, consent = false, livroIcon, class: extraClass } = Astro.props;
 const en = lang === "en";
-const { lines, livroReclamacoes } = legalLines(negocio);
-const LIVRO_URL = "https://www.livroreclamacoes.pt";
-const links = [
+const { lines, livroReclamacoes } = legalLines(negocio, { email });
+const links = Array.isArray(pages) ? pages : [
   privacyHref && { href: privacyHref, label: privacyLabel || (en ? "Privacy policy" : "Política de privacidade") },
   cookiesHref && { href: cookiesHref, label: cookiesLabel || (en ? "Cookie policy" : "Política de cookies") },
 ].filter(Boolean);
 const linesPath = negocio?.legal ? "legal" : "identidade";
+const publicDir = path.join(process.cwd(), "public");
+const officialIcon = livroIcon || ["svg", "png"].map((ext) => `/img/livro-reclamacoes.${ext}`).find((p) => existsSync(path.join(publicDir, p)));
+const livroName = en ? "Complaints Book (Livro de Reclamações)" : "Livro de Reclamações";
+const newTab = en ? "(opens in a new tab)" : "(abre num novo separador)";
+const hasExtras = Boolean(noCookies) || consent;
 ---
 
-{(lines.length > 0 || links.length > 0 || livroReclamacoes) && (
+{(lines.length > 0 || links.length > 0 || livroReclamacoes || hasExtras) && (
   <div class:list={["teia-legal", extraClass]}>
     {lines.length > 0 && (
       <ul class="teia-legal-lines" {...cmsProfile(linesPath)}>
         {lines.map((line) => <li>{line}</li>)}
       </ul>
     )}
-    {(links.length > 0 || livroReclamacoes) && (
+    {(links.length > 0 || livroReclamacoes || hasExtras) && (
       <ul class="teia-legal-links">
         {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        {consent && <li><button type="button" class="teia-legal-consent" data-teia-consent-open>{en ? "Cookie preferences" : "Preferências de cookies"}</button></li>}
+        {noCookies && <li class="teia-legal-nocookies"><a href={noCookies}>{en ? "This site uses no cookies" : "Este site não usa cookies"}</a></li>}
         {livroReclamacoes && (
-          <li>
-            <a class="teia-legal-livro" href={LIVRO_URL} target="_blank" rel="noopener" {...cmsProfile("legal.livroReclamacoes")}>
-              {livroIcon ? <img src={livroIcon} alt="Livro de Reclamações" height="50" loading="lazy" decoding="async" /> : "Livro de Reclamações"}
+          <li class="teia-legal-livro-item">
+            <a class:list={["teia-legal-livro", !officialIcon && "teia-livro"]} href={LIVRO_URL} target="_blank" rel="noopener" aria-label={`${livroName} ${newTab}`} {...cmsProfile("legal.livroReclamacoes")}>
+              {officialIcon ? (
+                <img src={officialIcon} alt={`${livroName} ${newTab}`} height="50" loading="lazy" decoding="async" />
+              ) : (
+                <>
+                  <span class="teia-livro-chip">
+                    <svg class="teia-livro-book" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false">
+                      <path d="M4 7.5c3.6-1.4 7.6-1.2 12 1.4v17c-4.4-2.6-8.4-2.8-12-1.4z" fill="#C8102E" />
+                      <path d="M28 7.5c-3.6-1.4-7.6-1.2-12 1.4v17c4.4-2.6 8.4-2.8 12-1.4z" fill="#E33A4F" />
+                      <path d="M16 8.9v17" stroke="#fff" stroke-width="1.4" />
+                      <path d="M8 12.2c1.9-.4 3.8-.1 5.6.8M8 15.6c1.9-.4 3.8-.1 5.6.8M8 19c1.9-.4 3.8-.1 5.6.8" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" />
+                    </svg>
+                    <span class="teia-livro-text">{en ? <>Complaints<br />Book</> : <>Livro de<br />Reclamações</>}</span>
+                  </span>
+                </>
+              )}
             </a>
           </li>
         )}
@@ -62,6 +97,17 @@ const linesPath = negocio?.legal ? "legal" : "identidade";
   .teia-legal ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25em 1.25em; }
   .teia-legal .teia-legal-lines + .teia-legal-links { margin-top: 0.75em; }
   .teia-legal-links { align-items: center; }
+  .teia-legal-links a, .teia-legal-consent { display: inline-flex; align-items: center; min-height: 40px; }
   .teia-legal a { color: inherit; }
+  .teia-legal-consent { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
   .teia-legal-livro img { display: block; height: 50px; width: auto; }
+  .teia-legal-livro-item { flex-basis: 100%; }
+  /* The drawn badge: the link keeps the footer's text colour for its outline (contrast with
+     the footer, light or dark); the chip inside is always white with dark text. */
+  .teia-livro { padding: 2px; border: 2px solid currentColor; border-radius: 10px; text-decoration: none; width: max-content; max-width: 100%; }
+  .teia-livro-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px 4px 8px; border-radius: 7px; background: #fff; color: #1d1d1b; }
+  .teia-livro-book { flex: none; }
+  .teia-livro-text { font-weight: 700; font-size: 13px; line-height: 1.12; letter-spacing: .01em; text-align: left; }
+  .teia-livro:hover .teia-livro-chip { background: #fbeef0; }
+  .teia-livro:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 </style>

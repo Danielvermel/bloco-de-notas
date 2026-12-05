@@ -33,7 +33,7 @@
  * centre (src/data/sections.js). Unlike the kit's copy it imports sections.js, which reads
  * the services, so it is not pure.
  */
-import { BLOCK_OF_KIND, BLOCK_SECTION_TYPES, PLACEHOLDER_PHOTO, list, shapeProblems } from "./blocks.js";
+import { BLOCK_OF_KIND, BLOCK_SECTION_TYPES, PLACEHOLDER_PHOTO, formProblems, list, shapeProblems } from "./blocks.js";
 import { LIBRARY_DEFAULTS, TRADE_KINDS } from "./sections.js";
 import { KIT_LAYOUTS } from "../designs/kit/index.js";
 
@@ -298,12 +298,13 @@ const ONE_LAYOUT = [{ id: "padrao", nome: { pt: "Padrão", en: "Standard" } }];
 const trade = Object.fromEntries(BLOCK_SECTION_TYPES.map((t) => [t.tipo, t]));
 const fromTrade = (t, extra = {}) => ({
   tipo: t.tipo,
-  nome: { pt: t.label, en: t.block },
+  nome: { pt: t.label, en: t.en ?? t.block },
   description: t.description,
   thumb: t.thumb,
   shape: t.shape,
   defaults: t.defaults,
   layouts: ONE_LAYOUT,
+  ...(t.check ? { check: t.check } : {}),
   ...extra,
 });
 
@@ -345,9 +346,12 @@ export const sectionProblems = (item, where = "section") => {
   const kind = kindOf(item.tipo);
   if (!kind) return [`${where}.tipo: unknown kind ${JSON.stringify(item.tipo)}`];
   const problems = shapeProblems(kind.shape, item, where, COMMON);
+  if (kind.check) problems.push(...kind.check(item, where));
   if (typeof item.id !== "string" || !ID_PATTERN.test(item.id)) problems.push(`${where}.id: required, lower-case letters, digits and hyphens, starting with a letter`);
   if (item.layout !== undefined && item.layout !== "" && !kind.layouts.some((l) => l.id === item.layout)) problems.push(`${where}.layout: "${item.layout}" is not a layout of ${kind.tipo} (${kind.layouts.map((l) => l.id).join(", ")})`);
   if (item.oculta !== undefined && typeof item.oculta !== "boolean") problems.push(`${where}.oculta: must be true or false`);
+  // F6: a form's own rules (field names unique and allowed, options for a choice).
+  if (item.tipo === "formulario") problems.push(...formProblems(item, where));
   return problems;
 };
 

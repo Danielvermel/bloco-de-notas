@@ -5,8 +5,9 @@
  */
 import { cmsOn } from "../data/cms.js";
 import { capabilities } from "../data/capabilities.js";
+import { USAGE } from "../data/legal-site.js";
 
-const json = cmsOn ? JSON.stringify(capabilities()).replace(/</g, "\\u003c") : "";
+const json = cmsOn ? JSON.stringify(capabilities({ legalUsage: USAGE })).replace(/</g, "\\u003c") : "";
 ---
 
 {cmsOn && <script type="application/json" id="cms-capabilities" is:inline set:html={json} />}

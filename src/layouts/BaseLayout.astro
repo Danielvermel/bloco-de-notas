@@ -7,6 +7,8 @@ import JsonLd from "../components/JsonLd.astro";
 import CmsCapabilities from "../components/CmsCapabilities.astro";
 import Avisos from "../components/Avisos.astro";
 import AvisosMenuTop from "../components/AvisosMenuTop.astro";
+import CookieBanner from "../components/CookieBanner.astro";
+import WhatsAppFloat from "../components/WhatsAppFloat.astro";
 import { negocio, site } from "../data/site.js";
 import { ids } from "../data/schema.js";
 import { templateAttrs } from "../templates/registry.js";
@@ -118,5 +120,7 @@ const {
       import "../scripts/clicks.js";
       import "../scripts/reveal.js";
     </script>
+    <CookieBanner />
+    <WhatsAppFloat />
   </body>
 </html>

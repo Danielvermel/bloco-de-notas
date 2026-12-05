@@ -80,6 +80,23 @@ const SITE_BLOCKS = {
       opcoesServico: interesses.map((texto) => ({ texto })),
     },
   },
+  // F6 Formulários: a form built field by field (the CMS's form editor), to the same
+  // Formspree inbox as the Contactos form (forms.js FORM_ACTION).
+  formulario: {
+    description: "Um formulário à medida: pedido de informações, inscrição, marcação de visita ou novidades.",
+    defaults: {
+      formulario: "informacoes",
+      titulo: "Peça informações",
+      intro: "Conte-nos o ano de escolaridade e o que procura. Entramos em contacto consigo.",
+      rotuloEnviar: "Enviar pedido",
+    },
+  },
+  // F7 Incorporações
+  mapa: { description: "Um mapa do Google Maps ou do OpenStreetMap com a morada do centro, que só carrega quando o visitante clica.", defaults: {} },
+  video: { description: "Um vídeo do YouTube ou do Vimeo (uma visita ao espaço, uma mensagem aos pais), que só carrega quando o visitante clica.", defaults: {} },
+  marcacoes: { label: "Marcações online", description: "A agenda online do centro (Calendly, Cal.com, Google), para os pais marcarem uma visita ou uma reunião.", defaults: {} },
+  avaliacoes: { description: "Avaliações de pais no Google ou no Facebook, com a nota sobre como as verifica.", defaults: {} },
+  "redes-sociais": { description: "Ligações para as páginas do centro no Instagram e no Facebook.", defaults: {} },
 };
 
 /** The trade blocks this site offers, with this site's labels and starting texts. */
