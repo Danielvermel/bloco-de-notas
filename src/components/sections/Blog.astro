@@ -6,16 +6,22 @@
  *   lista    an editorial ruled list, dates on the left (Editorial)
  * Fields: antetitulo?, titulo, intro?, quantos ("2" | "3" | "4"), rotuloTodos? (the link
  * to /blog). Post titles and summaries are Markdown frontmatter, edited in the form, so
- * they are not tagged. With no posts the live site shows nothing; a preview build shows
- * the heading, so the section can still be edited and moved.
+ * they are not tagged. With no published posts the live site shows nothing (no empty
+ * heading); a preview build shows the heading and a note that the first article will
+ * appear here, so the section can still be edited and moved. A preview build also shows
+ * drafts and scheduled articles, marked as such (src/data/posts.js POSTS).
  */
 import SectionHead from "./SectionHead.astro";
+import StatusBadge from "../blog/StatusBadge.astro";
 import { cms, cmsOn, cmsOptional } from "../../data/cms.js";
 import { dateLabel, isoDate, POSTS } from "../../data/posts.js";
+import { responsiveImage } from "../../images.js";
 
 const { item, id, layout, file, at, extra, first } = Astro.props;
 const count = Math.max(1, Number(item.quantos) || 3);
-const posts = POSTS.slice(0, count);
+const posts = await Promise.all(
+  POSTS.slice(0, count).map(async (p) => ({ ...p, img: p.image ? await responsiveImage(p.image, { sizes: "(min-width: 1100px) 360px, (min-width: 700px) 45vw, 100vw" }) : null })),
+);
 const show = posts.length > 0 || cmsOn;
 const allLabel = typeof item.rotuloTodos === "string" ? item.rotuloTodos.trim() : "";
 const withAll = typeof item.rotuloTodos === "string" && (allLabel !== "" || cmsOn) && (posts.length > 0 || cmsOn);
@@ -33,6 +39,7 @@ const withAll = typeof item.rotuloTodos === "string" && (allLabel !== "" || cmsO
               <div class="k-blog-row-body">
                 <h3><a class="k-blog-link" href={`/blog/${p.slug}`}>{p.title}</a></h3>
                 {p.description && <p>{p.description}</p>}
+                <StatusBadge post={p} />
               </div>
               <span class="k-blog-arrow" aria-hidden="true">→</span>
             </li>
@@ -43,15 +50,21 @@ const withAll = typeof item.rotuloTodos === "string" && (allLabel !== "" || cmsO
         <ul class="k-blog-cards">
           {posts.map((p) => (
             <li class="k-blog-card">
-              {p.image && <img class="k-blog-img" src={p.image} alt={p.imageAlt} loading="lazy" decoding="async" />}
+              {p.img && <img class="k-blog-img" src={p.img.src} srcset={p.img.srcset} sizes={p.img.sizes} width={p.img.width} height={p.img.height} alt={p.imageAlt} loading="lazy" decoding="async" />}
               <div class="k-blog-card-body">
                 <time class="k-blog-date" datetime={isoDate(p.date)}>{dateLabel(p.date)}</time>
                 <h3><a class="k-blog-link" href={`/blog/${p.slug}`}>{p.title}</a></h3>
                 {p.description && <p>{p.description}</p>}
+                <StatusBadge post={p} />
               </div>
             </li>
           ))}
         </ul>
+      )}
+      {posts.length === 0 && cmsOn && (
+        <div class="k-blog-placeholder">
+          <p><strong>Ainda não há artigos.</strong> Os três mais recentes aparecem aqui assim que publicar o primeiro (Blog, «Novo artigo»). Enquanto não houver nenhum, esta secção não aparece no site.</p>
+        </div>
       )}
       {withAll && (
         <p class="k-blog-all">
@@ -67,6 +80,9 @@ const withAll = typeof item.rotuloTodos === "string" && (allLabel !== "" || cmsO
   .k-blog-link { color: var(--ink); text-decoration: none; }
   .k-blog-link:hover { color: var(--teal); text-decoration: underline; text-underline-offset: 4px; }
   .k-blog-all { margin: clamp(28px, 4vw, 44px) 0 0; }
+  .k-blog-placeholder { padding: clamp(22px, 3vw, 32px); border: 2px dashed rgba(var(--shade-rgb), .25); border-radius: var(--radius-card); color: var(--body); max-width: 680px; }
+  .k-blog-placeholder p { margin: 0; }
+  .k-blog-placeholder strong { color: var(--ink); }
   .k-blog-all a { font-weight: 700; color: var(--teal); text-underline-offset: 5px; }
 
   /* cartoes: cards with photos; the whole card opens the post */

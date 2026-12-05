@@ -1,0 +1,30 @@
+---
+/**
+ * CMS preview builds only: "Rascunho" or "Agendado para <data>" on an article that is not
+ * on the live site yet (a live build never shows those articles at all).
+ * Props: post, long (a sentence for the article page instead of a short badge).
+ */
+import { cmsOn } from "../../data/cms.js";
+import { dateLabel } from "../../data/posts.js";
+
+const { post, long = false } = Astro.props;
+const status = cmsOn ? post.status : "publicado";
+const when = dateLabel(post.date);
+---
+
+{status === "rascunho" && (
+  <p class:list={["k-post-status", "k-post-status--rascunho", { "k-post-status--long": long }]}>
+    {long ? "Rascunho: este artigo ainda não aparece no site. Desligue «Rascunho» e publique quando estiver pronto." : "Rascunho"}
+  </p>
+)}
+{status === "agendado" && (
+  <p class:list={["k-post-status", "k-post-status--agendado", { "k-post-status--long": long }]}>
+    {long ? `Agendado: este artigo aparece no site a partir de ${when}.` : `Agendado · ${when}`}
+  </p>
+)}
+
+<style is:global>
+  .k-post-status { position: relative; z-index: 1; display: inline-block; justify-self: start; align-self: flex-start; margin: 6px 0 0; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 1.5; background: #fff4d6; color: #5c4300; border: 1px solid #e9c46a; }
+  .k-post-status--rascunho { background: #eceff3; color: #2f3742; border-color: #c4cbd4; }
+  .k-post-status--long { display: block; margin: 0 0 18px; padding: 10px 14px; border-radius: 10px; font-size: 15px; font-weight: 600; }
+</style>
