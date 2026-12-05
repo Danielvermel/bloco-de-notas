@@ -9,12 +9,19 @@
  */
 import { services } from "../../data/site.js";
 
-const SERVICES = services.map((s) => ({ titulo: s.title, texto: s.text, preco: "", urgente: false }));
+const cardsOf = (list) => list.map((s) => ({ titulo: s.title, texto: s.text, preco: "", urgente: false }));
+const SERVICES = cardsOf(services);
 
 const fromCollection = (s) => s && s.tipo === "servicos" && !Array.isArray(s.servicos);
 
-/** The page's section list with each services section's cards filled from the collection. */
-export const kitSections = (seccoes) => (Array.isArray(seccoes) ? seccoes : []).map((s) => (fromCollection(s) ? { ...s, servicos: SERVICES } : s));
+/**
+ * The page's section list with each services section's cards filled from the collection
+ * (F19: `list`, the services in the page's language, src/data/idiomas-bloco.js servicesIn).
+ */
+export const kitSections = (seccoes, list) => {
+  const cards = list ? cardsOf(list) : SERVICES;
+  return (Array.isArray(seccoes) ? seccoes : []).map((s) => (fromCollection(s) ? { ...s, servicos: cards } : s));
+};
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&");
 

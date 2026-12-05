@@ -10,11 +10,16 @@ import Footer from "../../components/Footer.astro";
 import design from "../../designs/classico.js";
 import { cmsOn, HOME } from "../../data/cms.js";
 import { PAGE_PATH } from "../../data/page.js";
+import home from "../../content/pages/home.json";
+
+// F19 (Idiomas): /<lang> passes the home page with its translated words and the file its
+// text tags point to (src/pages/index.astro); by default the home page itself.
+const { file = HOME, seccoes = home.seccoes } = Astro.props;
 ---
 
 <Header mobileCta />
 <main id="conteudo" {...(cmsOn ? { "data-cms-sections": `${HOME}#${PAGE_PATH}` } : {})}>
-  <Sections design={design} />
+  <Sections design={design} file={file} seccoes={seccoes} />
 </main>
 <slot />
 <Footer rating />

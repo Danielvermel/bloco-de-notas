@@ -18,5 +18,5 @@ import { KIT } from "../../designs/index.js";
 <div data-cms-template="classico"><Classico {...Astro.props} /></div>
 <div data-cms-template="editorial"><Editorial {...Astro.props} /></div>
 <div data-cms-template="moderno"><Moderno {...Astro.props} /></div>
-{KIT.map((design) => <div data-cms-template={design.id}><KitPage design={design} /></div>)}
+{KIT.map((design) => <div data-cms-template={design.id}><KitPage design={design} {...Astro.props} /></div>)}
 <slot />

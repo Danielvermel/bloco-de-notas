@@ -11,14 +11,14 @@ import Header from "../../components/Header.astro";
 import Sections from "../../components/page/Sections.astro";
 import Footer from "../../components/Footer.astro";
 import design from "../../designs/classico.js";
-import { cmsOn } from "../../data/cms.js";
+import { cmsOn, sourceFileOf } from "../../data/cms.js";
 import { PAGE_PATH } from "../../data/page.js";
 
 const { file, seccoes } = Astro.props;
 ---
 
 <Header prefix="/" homeHref="/" mobileCta />
-<main id="conteudo" {...(cmsOn ? { "data-cms-sections": `${file}#${PAGE_PATH}` } : {})}>
+<main id="conteudo" {...(cmsOn ? { "data-cms-sections": `${sourceFileOf(file)}#${PAGE_PATH}` } : {})}>
   <Sections design={design} file={file} seccoes={seccoes} required={false} />
 </main>
 <slot />

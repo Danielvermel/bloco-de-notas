@@ -1,19 +1,37 @@
 ---
+/**
+ * The home page in the chosen design (@template/Home.astro).
+ *
+ * F19 (Idiomas, SITE-CONTRACT 6h): src/pages/[lang]/index.astro draws this page at /<lang>
+ * too: the same sections with the words of the translated copy
+ * (src/content/i18n/<lang>/pages/home.json, src/data/idiomas-bloco.js); its text tags point to
+ * the copy, its section list (PageManifest) stays the original's.
+ */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Home from "@template/Home.astro";
 import PageManifest from "../components/page/PageManifest.astro";
 import { faq, faqSection, home, homeSection, homeSeo, site } from "../data/site.js";
 import { HOME } from "../data/cms.js";
 import { graph, ids, serviceNodes, webPage, website } from "../data/schema.js";
+import { blocoFor, servicesIn } from "../data/idiomas-bloco.js";
+import { languageOf, localizedPath } from "../data/idiomas.js";
 
-const url = `${site.url}/`;
+const b = blocoFor(Astro.url.pathname);
+const lang = b.lang;
+const pt = lang === "pt";
+const language = languageOf(lang);
+const url = pt ? `${site.url}/` : `${site.url}${localizedPath("/", lang)}`;
+// The translated home page's SEO texts (the share image is the original's).
+const seo = pt ? homeSeo : { ...b.home.seo, share: homeSeo.share };
+// The questions of the page's first shown questions section, in its language.
+const faqItems = pt ? faq : (b.home.seccoes.find((s) => s.id === faqSection?.id)?.itens ?? faq);
 // Teialoom CMS 1.10.0: the SEO panel (home.json `seo`). Google's title and
 // description, then what a share shows: the share title and description, falling
 // back to Google's, and the share image, falling back to site.ogImage.
-const title = homeSeo.title;
-const description = homeSeo.description;
-const shareTitle = homeSeo.shareTitle || title;
-const shareDescription = homeSeo.shareDescription || description;
+const title = seo.title;
+const description = seo.description;
+const shareTitle = seo.shareTitle || title;
+const shareDescription = seo.shareDescription || description;
 // twitter:description has always been a shorter variant of the share description.
 // It stays while the share description is the original; once a client changes the
 // share description, twitter follows it, so the two never disagree.
@@ -23,13 +41,13 @@ const twitterDescription =
   shareDescription === ORIGINAL_SHARE_DESCRIPTION
     ? "Apoio ao estudo e explicações do 1.º ao 9.º ano em Vila Nova de Gaia. Grupos pequenos, transporte e refeições."
     : shareDescription;
-const share = homeSeo.share;
+const share = seo.share;
 
 // Generated from the same arrays the page renders (services, FAQ), so the
 // markup and the page can't drift. See src/data/schema.js.
 const jsonLd = graph(
   website,
-  webPage({ url, name: title, description, extra: { mainEntity: { "@id": ids.business } } }),
+  webPage({ url, name: title, description, extra: { mainEntity: { "@id": ids.business } }, inLanguage: language.hreflang }),
   ...serviceNodes(),
   // From the page's first shown questions section, under its anchor; none, no FAQPage.
   ...(faqSection
@@ -38,8 +56,8 @@ const jsonLd = graph(
           "@type": "FAQPage",
           "@id": `${url}#${faqSection.id}`,
           isPartOf: { "@id": `${url}#webpage` },
-          inLanguage: "pt-PT",
-          mainEntity: faq.map((item) => ({
+          inLanguage: language.hreflang,
+          mainEntity: faqItems.map((item) => ({
             "@type": "Question",
             name: item.q,
             acceptedAnswer: { "@type": "Answer", text: item.a },
@@ -74,8 +92,8 @@ const heroImage = homeSection("hero")?.imagem;
     <meta property="og:image" content={site.url + share.src} />
     <meta property="og:image:width" content={String(share.w)} />
     <meta property="og:image:height" content={String(share.h)} />
-    <meta property="og:locale" content="pt_PT" />
-    <meta property="og:url" content={`${site.url}/`} />
+    <meta property="og:locale" content={language.locale} />
+    <meta property="og:url" content={url} />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -96,7 +114,13 @@ const heroImage = homeSection("hero")?.imagem;
   {/* The chosen design's homepage (src/templates/registry.js): its header, the page's
       sections (home.json `seccoes`, SITE-CONTRACT 6d) and its footer. In a preview build,
       the manifest of the section list (#cms-page-sections) sits before the footer. */}
-  <Home>
-    <PageManifest file={HOME} seccoes={home.seccoes} />
-  </Home>
+  {pt ? (
+    <Home>
+      <PageManifest file={HOME} seccoes={home.seccoes} />
+    </Home>
+  ) : (
+    <Home file={b.HOME_FILE} seccoes={b.home.seccoes} services={await servicesIn(lang)}>
+      <PageManifest file={HOME} seccoes={home.seccoes} />
+    </Home>
+  )}
 </BaseLayout>

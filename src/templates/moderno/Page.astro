@@ -10,14 +10,14 @@ import Header from "./Header.astro";
 import Footer from "./Footer.astro";
 import Sections from "../../components/page/Sections.astro";
 import design from "../../designs/moderno.js";
-import { cmsOn } from "../../data/cms.js";
+import { cmsOn, sourceFileOf } from "../../data/cms.js";
 import { PAGE_PATH } from "../../data/page.js";
 
 const { file, seccoes } = Astro.props;
 ---
 
 <Header prefix="/" homeHref="/" mobileCta />
-<main id="conteudo" {...(cmsOn ? { "data-cms-sections": `${file}#${PAGE_PATH}` } : {})}>
+<main id="conteudo" {...(cmsOn ? { "data-cms-sections": `${sourceFileOf(file)}#${PAGE_PATH}` } : {})}>
   <Sections design={design} file={file} seccoes={seccoes} required={false} />
 </main>
 <slot />

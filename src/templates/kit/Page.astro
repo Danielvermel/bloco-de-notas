@@ -13,9 +13,9 @@ import home from "../../content/pages/home.json";
 import { designOf } from "../../designs/index.js";
 import { kitSections } from "./kit.js";
 
-const { file, seccoes } = Astro.props;
+const { file, seccoes, services } = Astro.props;
 const design = Astro.props.design ?? designOf(aparencia);
 ---
 
-<Untag seccoes={seccoes}><DesignPage design={design} file={file} seccoes={kitSections(seccoes)} menuFrom={home.seccoes} home={false} required={false} /></Untag>
+<Untag seccoes={seccoes}><DesignPage design={design} file={file} seccoes={kitSections(seccoes, services)} menuFrom={home.seccoes} home={false} required={false} /></Untag>
 <slot />

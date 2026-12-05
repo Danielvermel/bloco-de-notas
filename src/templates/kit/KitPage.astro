@@ -14,6 +14,8 @@ import { designOf } from "../../designs/index.js";
 import { kitSections } from "./kit.js";
 
 const design = Astro.props.design ?? designOf(aparencia);
+// F19 (Idiomas): /<lang> passes the translated home page, its file and its services.
+const { file = HOME, seccoes = home.seccoes, services } = Astro.props;
 ---
 
-<Untag seccoes={home.seccoes}><DesignPage design={design} file={HOME} seccoes={kitSections(home.seccoes)} /></Untag>
+<Untag seccoes={seccoes}><DesignPage design={design} file={file} seccoes={kitSections(seccoes, services)} /></Untag>

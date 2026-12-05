@@ -12,12 +12,12 @@ import Moderno from "../moderno/Page.astro";
 import Kit from "../kit/Page.astro";
 import { KIT } from "../../designs/index.js";
 
-const { file, seccoes } = Astro.props;
+const { file, seccoes, services } = Astro.props;
 ---
 
 <Switch />
 <div data-cms-template="classico"><Classico file={file} seccoes={seccoes} /></div>
 <div data-cms-template="editorial"><Editorial file={file} seccoes={seccoes} /></div>
 <div data-cms-template="moderno"><Moderno file={file} seccoes={seccoes} /></div>
-{KIT.map((design) => <div data-cms-template={design.id}><Kit design={design} file={file} seccoes={seccoes} /></div>)}
+{KIT.map((design) => <div data-cms-template={design.id}><Kit design={design} file={file} seccoes={seccoes} services={services} /></div>)}
 <slot />
