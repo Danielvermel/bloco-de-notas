@@ -83,7 +83,8 @@ const { prefix = "", homeHref = "#topo", mobileCta = false } = Astro.props;
 </script>
 
 <style is:global>
-  .site-header {
+  /* Bloco's own header only: the kit's headers (class site-header--<style>) size themselves. */
+  .site-header:not([class*="site-header--"]) {
     position: sticky;
     top: 0;
     z-index: 100;
@@ -93,7 +94,7 @@ const { prefix = "", homeHref = "#topo", mobileCta = false } = Astro.props;
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--hairline);
   }
-  .site-header .container {
+  .site-header:not([class*="site-header--"]) .container {
     height: 100%;
     display: flex;
     align-items: center;

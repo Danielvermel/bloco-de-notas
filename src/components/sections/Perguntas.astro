@@ -65,7 +65,7 @@ const open = layout === "cartoes";
 
   /* colunas: heading left (in view while scrolling), ruled questions right */
   .k-perguntas--colunas .k-perguntas-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
-  .k-perguntas--colunas .section-head { position: sticky; top: calc(var(--header-h) + 24px); margin-bottom: 0; }
+  .k-perguntas--colunas .section-head { position: sticky !important; top: calc(var(--header-h) + 24px); margin-bottom: 0; }
   .k-perguntas--colunas .k-perguntas-list { border-bottom: 1px solid rgba(var(--shade-rgb), .25); }
   .k-perguntas--colunas .k-perguntas-item { border-top: 1px solid rgba(var(--shade-rgb), .25); }
   .k-perguntas--colunas .k-perguntas-item:first-child { border-top-color: rgba(var(--shade-rgb), .6); }
@@ -78,7 +78,7 @@ const open = layout === "cartoes";
 
   @media (max-width: 900px) {
     .k-perguntas--colunas .k-perguntas-grid { grid-template-columns: 1fr; gap: 0; }
-    .k-perguntas--colunas .section-head { position: static; margin-bottom: clamp(28px, 5vw, 44px); }
+    .k-perguntas--colunas .section-head { position: relative !important; top: auto; margin-bottom: clamp(28px, 5vw, 44px); }
   }
   @media (max-width: 640px) {
     .k-perguntas-cards { grid-template-columns: 1fr; }

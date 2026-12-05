@@ -89,8 +89,56 @@ const contactId = sections.find(({ kind }) => kind.tipo === "contactos")?.id ?? 
   </div>
 </header>
 
+<script is:inline>
+  // Fit: any name length and number of links. When the brand, menu and button do not fit on
+  // one row (they overlap, the row overflows or the menu wraps), the header takes the
+  // phone layout ("is-compact": the Menu button); if that still does not fit, it also drops
+  // the header button ("is-tight"; the button is in the page). Without JavaScript the
+  // breakpoints below still apply. Re-checked on resize, font load and design switch.
+  (() => {
+    if (window.__teiaHeaderFit) return;
+    window.__teiaHeaderFit = true;
+    const hit = (a, b) => a && b && a.width && b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+    const bad = (h) => {
+      const inner = h.querySelector(".site-header-inner");
+      if (!inner || !inner.offsetWidth) return false;
+      if (inner.scrollWidth > inner.clientWidth + 1 || h.scrollWidth > h.clientWidth + 1) return true;
+      const r = (s) => { const e = inner.querySelector(s); return e && e.offsetWidth ? e.getBoundingClientRect() : null; };
+      const b1 = r(".brand"), b2 = r(".brand-name"), b3 = r(".brand-text");
+      const brand = [b1, b2, b3].filter(Boolean).reduce((a, b) => (a ? { left: Math.min(a.left, b.left), right: Math.max(a.right, b.right), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom), width: 1 } : b), null);
+      const nav = r(".site-nav"), cta = r(".site-header-cta"), menu = r(".site-nav-menu");
+      if (hit(brand, nav) || hit(nav, cta) || hit(brand, cta) || hit(brand, menu) || hit(cta, menu)) return true;
+      const links = [...inner.querySelectorAll(".site-nav-links > li")].filter((l) => l.offsetWidth);
+      if (links.length > 1 && links.some((l) => Math.abs(l.offsetTop - links[0].offsetTop) > 4)) return true;
+      if (brand && brand.right > document.documentElement.clientWidth + 1) return true;
+      return false;
+    };
+    const fit = () => {
+      for (const h of document.querySelectorAll(".site-header")) {
+        if (!h.offsetWidth) continue;
+        h.classList.remove("is-compact", "is-tight");
+        if (bad(h)) { h.classList.add("is-compact"); if (bad(h)) h.classList.add("is-tight"); }
+      }
+    };
+    let t;
+    const later = () => { cancelAnimationFrame(t); t = requestAnimationFrame(fit); };
+    addEventListener("resize", later);
+    addEventListener("DOMContentLoaded", fit);
+    document.fonts && document.fonts.ready.then(fit);
+    new MutationObserver(later).observe(document.documentElement, { attributes: true, attributeFilter: ["data-template", "style", "class"] });
+    if (document.readyState !== "loading") fit();
+  })();
+</script>
+
 <style is:global>
   .site-header { position: relative; z-index: 50; }
+  .site-header.is-compact .site-nav { display: none !important; }
+  .site-header.is-compact .site-nav-menu { display: block !important; }
+  .site-header.is-compact .site-header-cta { margin-left: auto; }
+  .site-header.is-tight .site-header-cta { display: none !important; }
+  .site-header.is-tight .site-nav-menu { margin-left: auto; }
+  .site-header.is-tight .brand { min-width: 0; flex: 0 1 auto !important; }
+  .site-header.is-tight .brand-name { white-space: normal !important; overflow-wrap: anywhere; }
   .site-header-inner { display: flex; align-items: center; gap: clamp(16px, 3vw, 36px); min-height: var(--header-h); }
   .site-nav { margin-left: auto; }
   .site-nav-links { display: flex; gap: clamp(14px, 2vw, 28px); }
