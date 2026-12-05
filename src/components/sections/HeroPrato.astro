@@ -47,7 +47,7 @@ const strip = withHours || chips.length > 0 || cmsOn;
     </div>
     <figure class="k-prato-media">
       <div class="k-prato-plate">
-        <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+        <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
       </div>
       {year > 0 && (
         <span class="k-prato-stamp" {...cmsProfile("identidade.anoInicio")}>

@@ -24,7 +24,7 @@ const verify = filled(item.rotuloVerificar) || cmsOn;
         return (
           <li class="xs-cred" {...cmsItem(i)}>
             {filled(c.logo) ? (
-              <img class="xs-cred-logo" src={c.logo} alt={c.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`credenciais.${i}.logo`), at(`credenciais.${i}.alt`))} />
+              <img class="xs-cred-logo" src={c.logo} alt={c.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`credenciais.${i}.logo`), at(`credenciais.${i}.alt`), c)} />
             ) : cmsOn ? (
               <img class="xs-cred-logo" src={EMPTY_IMAGE} alt="" {...cmsImg(file, at(`credenciais.${i}.logo`), at(`credenciais.${i}.alt`))} {...cmsOptional("Logótipo (opcional)")} />
             ) : null}

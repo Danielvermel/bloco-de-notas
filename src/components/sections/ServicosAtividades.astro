@@ -29,7 +29,7 @@ const num = (i) => String(i + 1).padStart(2, "0");
         <li class:list={["k-ativ-card", { "has-photo": filled(s.imagem) }]} {...cmsItem(i)}>
           <div class="k-ativ-top">
             {filled(s.imagem)
-              ? <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />
+              ? <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
               : <span class="k-ativ-num" aria-hidden="true">{num(i)}</span>}
             <svg class="k-ativ-edge" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14c50-16 100-16 150 0s100 16 150 0 70-12 100-6v20H0z" /></svg>
           </div>

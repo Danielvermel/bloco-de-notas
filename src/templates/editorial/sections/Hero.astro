@@ -35,7 +35,7 @@ const texto2 = item.texto2 || (cmsOn && typeof item.texto2 === "string");
       <figure class="ed-hero-photo">
         <img
           src={image.src}
-          {...cmsImg(file, at("imagem"), at("alt"))}
+          {...cmsImg(file, at("imagem"), at("alt"), item)}
           width={image.w}
           height={image.h}
           alt={image.alt}

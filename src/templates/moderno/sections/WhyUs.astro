@@ -46,7 +46,7 @@ const withImage = Boolean(item.imagem) || (cmsOn && typeof item.imagem === "stri
           alt={item.alt || ""}
           loading="lazy"
           decoding="async"
-          {...cmsImg(file, at("imagem"), at("alt"))}
+          {...cmsImg(file, at("imagem"), at("alt"), item)}
           {...(item.imagem ? {} : cmsOptional("Adicionar uma fotografia"))}
         />
       )}

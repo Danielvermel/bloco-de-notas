@@ -20,7 +20,7 @@ const filled = (v) => typeof v === "string" && v.trim() !== "";
       {pessoas.map((p, i) => (
         <li class="xs-person" {...cmsItem(i)}>
           {filled(p.foto) ? (
-            <img class="xs-person-photo" src={p.foto} alt={p.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`pessoas.${i}.foto`), at(`pessoas.${i}.alt`))} />
+            <img class="xs-person-photo" src={p.foto} alt={p.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`pessoas.${i}.foto`), at(`pessoas.${i}.alt`), p)} />
           ) : cmsOn ? (
             <img class="xs-person-photo" src={EMPTY_IMAGE} alt="" {...cmsImg(file, at(`pessoas.${i}.foto`), at(`pessoas.${i}.alt`))} {...cmsOptional("Fotografia (opcional)")} />
           ) : (

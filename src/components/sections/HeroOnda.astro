@@ -29,7 +29,7 @@ const area = String(addr?.nome || "").trim();
 
 <section class:list={["k-hero", `k-hero--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
   <div class="k-onda-stage">
-    <img class="k-onda-bg" src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+    <img class="k-onda-bg" src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
     <div class="container k-onda-copy">
       {has("antetitulo") && <Opt as="span" class="eyebrow k-rise" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" />}
       <h1 class="k-hero-title k-onda-title k-rise" id={`${id}-titulo`}>

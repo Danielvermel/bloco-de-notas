@@ -48,7 +48,7 @@ const withPhoto = (s, i) => filled(s.imagem) && (layout === "linhas" || /is-(big
         <li class:list={["k-servico", tiles[i], { "has-photo": withPhoto(s, i) }]} {...cmsItem(i)}>
           {withPhoto(s, i) && (
             <figure class="k-servico-media">
-              <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />
+              <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
             </figure>
           )}
           <div class="k-servico-body">

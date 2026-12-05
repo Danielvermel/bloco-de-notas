@@ -9,6 +9,11 @@ import { cms, TEXTOS } from "../data/cms.js";
 import JsonLd from "../components/JsonLd.astro";
 import { negocio, site } from "../data/site.js";
 import { ids } from "../data/schema.js";
+import { existsSync } from "node:fs";
+import path from "node:path";
+
+// The site's icon made by the CMS from the logo (public/favicon.png), as in BaseLayout.
+const hasPngIcon = existsSync(path.join(process.cwd(), "public", "favicon.png"));
 
 const c = colorVars(aparencia.cores);
 const head = FONTS[resolveAppearance(aparencia).titulos];
@@ -24,7 +29,7 @@ const page404 =
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Página não encontrada · Bloco de Notas</title>
     <meta name="robots" content="noindex" />
-    <link rel="icon" href="/img/favicon.ico" sizes="any" />
+    {hasPngIcon ? <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" /> : <link rel="icon" href="/img/favicon.ico" sizes="any" />}
     <style is:inline set:html={page404}></style>
     {/* Every page carries the business's one LocalBusiness block (SITE-CONTRACT 2c). */}
     <JsonLd negocio={negocio} url={`${site.url}/`} id={ids.business} logo={{ "@type": "ImageObject", url: `${site.url}/img/logo.png` }} image={site.url + site.ogImage} />

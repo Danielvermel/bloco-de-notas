@@ -29,11 +29,11 @@ const rangeLabel = [item.rotuloAntes, item.rotuloDepois].filter((s) => typeof s 
           <Opt as="figcaption" file={file} path={at(`comparacoes.${i}.legenda`)} value={c.legenda} placeholder="Legenda (opcional)" />
           <div class="xs-ba-frame">
             <div class="xs-ba-side xs-ba-before">
-              <img src={c.antes} alt={c.altAntes || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`comparacoes.${i}.antes`), at(`comparacoes.${i}.altAntes`))} />
+              <img src={c.antes} alt={c.altAntes || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`comparacoes.${i}.antes`), at(`comparacoes.${i}.altAntes`), c)} />
               <span class="xs-ba-tag" {...cms(file, at("rotuloAntes"))}>{item.rotuloAntes}</span>
             </div>
             <div class="xs-ba-side xs-ba-after">
-              <img src={c.depois} alt={c.altDepois || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`comparacoes.${i}.depois`), at(`comparacoes.${i}.altDepois`))} />
+              <img src={c.depois} alt={c.altDepois || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`comparacoes.${i}.depois`), at(`comparacoes.${i}.altDepois`), c)} />
               <span class="xs-ba-tag" {...cms(file, at("rotuloDepois"))}>{item.rotuloDepois}</span>
             </div>
             {slider && <span class="xs-ba-handle" aria-hidden="true"></span>}

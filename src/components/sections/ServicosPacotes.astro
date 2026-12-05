@@ -43,7 +43,7 @@ const cols = Math.min(Math.max(servicos.length, 1), 4);
             </p>
             {filled(s.imagem) && (
               <figure class="k-pac-media">
-                <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />
+                <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
               </figure>
             )}
             <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>

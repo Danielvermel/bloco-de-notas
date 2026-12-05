@@ -27,7 +27,7 @@ const label = typeof item.titulo === "string" ? item.titulo : "";
         <li class="k-gr-item" {...cmsItem(i)}>
           <figure>
             <div class="k-gr-frame">
-              <img src={f.src} alt={f.alt || ""} loading={i === 0 ? "eager" : "lazy"} decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`))} />
+              <img src={f.src} alt={f.alt || ""} loading={i === 0 ? "eager" : "lazy"} decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`), f)} />
             </div>
             <figcaption aria-hidden="true">
               <span class="k-gr-num">{String(i + 1).padStart(2, "0")}<span class="k-gr-total"> / {total}</span></span>

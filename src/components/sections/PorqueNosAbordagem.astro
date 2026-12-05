@@ -26,7 +26,7 @@ const photo = filled(item.imagem);
       <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="" />
       {photo && (
         <figure class="k-pa-media">
-          <img src={item.imagem} alt={item.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+          <img src={item.imagem} alt={item.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
         </figure>
       )}
     </div>

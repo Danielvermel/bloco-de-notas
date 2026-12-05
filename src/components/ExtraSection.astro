@@ -63,7 +63,7 @@ if (Block && typeof index === "number") for (const p of validateSection(item, `$
         <h2 {...cms(FILE, at("titulo"))}>{item.titulo}</h2>
         <p class="lede" {...cms(FILE, at("texto"))}>{item.texto}</p>
       </div>
-      <img class="xs-media-img" src={item.imagem} alt={item.alt || ""} loading="lazy" decoding="async" {...cmsImg(FILE, at("imagem"), at("alt"))} />
+      <img class="xs-media-img" src={item.imagem} alt={item.alt || ""} loading="lazy" decoding="async" {...cmsImg(FILE, at("imagem"), at("alt"), item)} />
     </div>
   </section>
 )}
@@ -88,7 +88,7 @@ if (Block && typeof index === "number") for (const p of validateSection(item, `$
       <div class="xs-gallery-grid" {...cmsList(FILE, at("fotos"))}>
         {(item.fotos || []).map((f, i) => (
           <figure {...cmsItem(i)}>
-            <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(FILE, at(`fotos.${i}.src`), at(`fotos.${i}.alt`))} />
+            <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(FILE, at(`fotos.${i}.src`), at(`fotos.${i}.alt`), f)} />
           </figure>
         ))}
       </div>

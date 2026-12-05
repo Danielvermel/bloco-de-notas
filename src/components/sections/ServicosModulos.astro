@@ -38,7 +38,7 @@ const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco =
             )}
           </div>
           {filled(s.imagem) && (
-            <img class="k-md-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />
+            <img class="k-md-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
           )}
           <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
           {typeof s.texto === "string" && <Opt class="k-md-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />}

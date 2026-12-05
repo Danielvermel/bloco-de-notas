@@ -36,7 +36,7 @@ const factCols = chips.length <= 3 ? Math.max(chips.length, 1) : Math.ceil(chips
   </div>
   <div class="k-he-stage">
     <figure class="k-he-media">
-      <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+      <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
     </figure>
     <div class="k-he-bar k-rise">
       {showChips && (

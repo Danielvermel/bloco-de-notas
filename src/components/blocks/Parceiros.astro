@@ -24,7 +24,7 @@ const filled = (v) => typeof v === "string" && v.trim() !== "";
           <li class="xs-partner" {...cmsItem(i)}>
             <Wrap class="xs-partner-inner" {...link}>
               {filled(p.logo) ? (
-                <img src={p.logo} alt={p.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`parceiros.${i}.logo`), at(`parceiros.${i}.alt`))} />
+                <img src={p.logo} alt={p.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`parceiros.${i}.logo`), at(`parceiros.${i}.alt`), p)} />
               ) : cmsOn ? (
                 <img src={EMPTY_IMAGE} alt="" {...cmsImg(file, at(`parceiros.${i}.logo`), at(`parceiros.${i}.alt`))} {...cmsOptional("Logótipo (opcional)")} />
               ) : null}

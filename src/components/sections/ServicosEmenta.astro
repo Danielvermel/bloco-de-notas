@@ -30,7 +30,7 @@ const single = servicos.length < 4;
         {servicos.map((s, i) => (
           <li class:list={["k-ementa-item", { "has-photo": filled(s.imagem) }]} {...cmsItem(i)}>
             {filled(s.imagem) && (
-              <img class="k-ementa-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />
+              <img class="k-ementa-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
             )}
             <div class="k-ementa-body">
               <div class="k-ementa-line">

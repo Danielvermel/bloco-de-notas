@@ -31,7 +31,7 @@ const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco =
         <li class:list={["k-mural-note", { "has-photo": filled(s.imagem) }]} {...cmsItem(i)}>
           <span class="k-mural-pin" aria-hidden="true"></span>
           {filled(s.imagem) && (
-            <img class="k-mural-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />
+            <img class="k-mural-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
           )}
           <span class="k-mural-icon" set:html={iconSvg(iconFor(s.titulo, s.texto))} />
           <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>

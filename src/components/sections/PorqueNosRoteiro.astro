@@ -32,7 +32,7 @@ const map = addr ? mapsHref(addr) : null;
       <SectionHead item={item} id={id} at={at} file={file} align="left" />
       {photo && (
         <figure class="k-prt-media">
-          <img src={item.imagem} alt={item.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+          <img src={item.imagem} alt={item.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
           {addr && (
             <figcaption class="k-prt-place" {...cmsProfile(`moradas.${addrIndex}`)}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.5" /><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>

@@ -35,7 +35,7 @@ const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco =
         <li class:list={["k-pl-card", { "is-featured": i === featured, "has-photo": filled(s.imagem) }]} {...cmsItem(i)}>
           {showUrgent(s) && <p class="k-pl-tag"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
           {filled(s.imagem) && (
-            <img class="k-pl-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />
+            <img class="k-pl-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
           )}
           <span class="k-pl-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
           <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>

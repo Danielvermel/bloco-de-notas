@@ -23,7 +23,7 @@ const gallery = await Promise.all((Array.isArray(item.fotos) ? item.fotos : []).
         <button type="button" data-src={photo.src} data-alt={photo.legenda || photo.alt}>
           <img
             src={photo.src}
-            {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`))}
+            {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`), photo)}
             width={photo.w}
             height={photo.h}
             alt={photo.alt}

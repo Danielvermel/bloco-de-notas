@@ -13,6 +13,7 @@
  *              addresses and the "Nova página" templates (src/data/page-templates.js)
  *   redirects  src/content/redirecionamentos.json (src/data/redirects.js)
  *   noindex    "Esconder do Google" per page (pages' `noindex`, left out of the sitemap)
+ *   photos     the photo library (Fotografias: crop, focal point, icon from the logo)
  */
 import { ADDRESS_MAX, PAGES_DIR, RESERVED_ADDRESSES, TITLE_MAX } from "./pages.js";
 import { templatesManifest } from "./page-templates.js";
@@ -36,5 +37,8 @@ export const capabilities = () => ({
     avisos: { version: 1 },
     // F2: navegacao and rodape in src/content/site.json (src/data/menu.js, SITE-CONTRACT 7b)
     menu: { version: 1 },
+    // F4: the photo library (Fotografias); the focal point and site icon markers are
+    // data-cms-foco and data-cms-favicon (SITE-CONTRACT, "Photos")
+    photos: { version: 1 },
   },
 });

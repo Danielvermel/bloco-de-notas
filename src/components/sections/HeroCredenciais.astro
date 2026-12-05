@@ -47,7 +47,7 @@ const bar = ids.length > 0 || since > 0 || chips.length > 0 || cmsOn;
         </div>
       </div>
       <figure class="k-cred-media">
-        <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+        <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
       </figure>
     </div>
     {bar && (

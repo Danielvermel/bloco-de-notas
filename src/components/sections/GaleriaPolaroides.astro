@@ -25,7 +25,7 @@ const caption = (alt) => String(alt || "").trim().replace(/\.$/, "");
       {fotos.map((f, i) => (
         <li class="k-polaroide" {...cmsItem(i)}>
           <figure>
-            <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`))} />
+            <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`), f)} />
             {caption(f.alt) && <figcaption aria-hidden="true">{caption(f.alt)}</figcaption>}
           </figure>
         </li>

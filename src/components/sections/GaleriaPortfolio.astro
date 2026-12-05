@@ -27,7 +27,7 @@ const RATIOS = [1.5, 0.8, 1.25, 1.5, 0.75, 1.33, 1, 1.5, 0.67];
         <li class="k-pf-item" style={`--r:${RATIOS[i % RATIOS.length]}`} {...cmsItem(i)}>
           <figure>
             <div class="k-pf-img">
-              <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`))} />
+              <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`), f)} />
             </div>
             <figcaption aria-hidden="true"><span class="k-pf-no">{num(i)}</span><span class="k-pf-alt">{f.alt || ""}</span></figcaption>
           </figure>

@@ -30,7 +30,7 @@ const filled = (v) => typeof v === "string" && v.trim() !== "";
           <div class="xs-project-photos" {...cmsList(file, at(`projetos.${i}.fotos`))}>
             {(Array.isArray(p.fotos) ? p.fotos : []).map((foto, j) => (
               <figure {...cmsItem(j)}>
-                <img src={foto.src} alt={foto.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`projetos.${i}.fotos.${j}.src`), at(`projetos.${i}.fotos.${j}.alt`))} />
+                <img src={foto.src} alt={foto.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`projetos.${i}.fotos.${j}.src`), at(`projetos.${i}.fotos.${j}.alt`), foto)} />
               </figure>
             ))}
           </div>

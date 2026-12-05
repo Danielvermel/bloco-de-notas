@@ -24,7 +24,7 @@ const photo = filled(item.imagem);
       <div class="k-pr-aside">
         {photo && (
           <figure class="k-pr-media">
-            <img src={item.imagem} alt={item.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+            <img src={item.imagem} alt={item.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
           </figure>
         )}
         {pledge && (

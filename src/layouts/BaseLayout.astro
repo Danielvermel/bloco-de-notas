@@ -11,6 +11,8 @@ import { negocio, site } from "../data/site.js";
 import { ids } from "../data/schema.js";
 import { templateAttrs } from "../templates/registry.js";
 import { kitDesignCss, validateDesigns, withTemplates } from "../designs/index.js";
+import { existsSync } from "node:fs";
+import path from "node:path";
 
 // The designs (src/designs, SITE-CONTRACT 8 "Designs as recipes"): every recipe is checked
 // at build, its palette contrast-checked like a look; a failing one stops the build.
@@ -23,6 +25,12 @@ validateDesigns(colorVars, CONTRAST_CHECKS);
 const appearance = appearanceCss(aparencia) + kitDesignCss(aparencia);
 const preloads = fontPreloads(aparencia);
 const themeColor = colorVars(aparencia.cores)["--teal"];
+// The site's icon (CMS F4): public/favicon.png and public/apple-touch-icon.png, made by the
+// CMS from the logo, are used when they exist; otherwise the icons in public/img/, as before.
+// Preview builds mark the icon link so the CMS knows this layout shows them.
+const hasPngIcon = existsSync(path.join(process.cwd(), "public", "favicon.png"));
+const hasTouchIcon = existsSync(path.join(process.cwd(), "public", "apple-touch-icon.png"));
+const iconMark = cmsOn ? { "data-cms-favicon": "" } : {};
 
 const {
   title,
@@ -47,8 +55,10 @@ const {
     <meta name="robots" content={robots} />
 
     <meta name="theme-color" content={themeColor} />
-    <link rel="icon" href="/img/favicon.ico" sizes="any" />
-    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    {hasPngIcon
+      ? <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" {...iconMark} />
+      : <link rel="icon" href="/img/favicon.ico" sizes="any" {...iconMark} />}
+    <link rel="apple-touch-icon" href={hasTouchIcon ? "/apple-touch-icon.png" : "/img/apple-touch-icon.png"} />
 
     {preloads.map((href) => (
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />

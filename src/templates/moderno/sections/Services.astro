@@ -29,7 +29,7 @@ const kind = (s, i) => (i === 0 ? "is-big" : i % 4 === 3 ? "is-wide" : s.yellow 
               <img
                 class="mo-tile-img"
                 src={s.page.image.src}
-                {...cmsImg(serviceFile(s.slug), "image.src", "image.alt")}
+                {...cmsImg(serviceFile(s.slug), "image.src", "image.alt", s.page.image)}
                 width={s.page.image.w}
                 height={s.page.image.h}
                 alt={s.page.image.alt}

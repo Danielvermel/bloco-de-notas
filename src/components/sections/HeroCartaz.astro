@@ -58,7 +58,7 @@ const TABS = 7;
       )}
     </div>
     <figure class="k-cartaz-media k-rise">
-      <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+      <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
       {hasYear && (
         <p class="k-cartaz-stamp" {...cmsProfile("identidade.anoInicio")}>
           <span>Desde</span>

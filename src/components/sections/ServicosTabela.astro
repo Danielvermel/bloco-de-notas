@@ -29,7 +29,7 @@ const anyPhoto = servicos.some((s) => filled(s.imagem));
           <span class="k-st-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
           {anyPhoto && (
             <span class="k-st-thumb">
-              {filled(s.imagem) && <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />}
+              {filled(s.imagem) && <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />}
             </span>
           )}
           <div class="k-st-body">

@@ -16,7 +16,7 @@ const chips = Array.isArray(item.chips) ? item.chips : [];
 const has = (k) => typeof item?.[k] === "string";
 const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
 const showMark = destaque || (cmsOn && has("destaque"));
-const img = { src: item.imagem, alt: item.alt || "", ...cmsImg(file, at("imagem"), at("alt")) };
+const img = { src: item.imagem, alt: item.alt || "", ...cmsImg(file, at("imagem"), at("alt"), item) };
 ---
 
 <section class:list={["k-hero", `k-hero--${layout}`, "k-hc", { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>

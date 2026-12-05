@@ -24,7 +24,7 @@ const caption = typeof item.alt === "string" ? item.alt.trim() : "";
 <section class:list={["k-hero", `k-hero--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
   <div class="k-exp-frame">
     <figure class="k-exp-print">
-      <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+      <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
     </figure>
     <div class="k-exp-label k-rise">
       {has("antetitulo") && <Opt as="span" class="eyebrow" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" />}

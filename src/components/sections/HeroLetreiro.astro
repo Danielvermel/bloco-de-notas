@@ -20,7 +20,7 @@ const chips = (Array.isArray(item.chips) ? item.chips : []).filter((c) => cmsOn 
 const has = (k) => typeof item?.[k] === "string";
 const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
 const showMark = destaque || (cmsOn && has("destaque"));
-const img = { src: item.imagem, alt: item.alt || "", ...cmsImg(file, at("imagem"), at("alt")) };
+const img = { src: item.imagem, alt: item.alt || "", ...cmsImg(file, at("imagem"), at("alt"), item) };
 const COPIES = 3;
 ---
 

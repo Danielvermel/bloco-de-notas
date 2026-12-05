@@ -93,7 +93,7 @@ const jsonLd = graph(
       <figure class="svc-hero-photo">
         <img
           src={page.image.src}
-          {...cmsImg(serviceFile(service.slug), "image.src", "image.alt")}
+          {...cmsImg(serviceFile(service.slug), "image.src", "image.alt", page.image)}
           alt={page.image.alt}
           width={page.image.w}
           height={page.image.h}

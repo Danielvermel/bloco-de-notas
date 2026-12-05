@@ -27,7 +27,7 @@ const label = typeof item.titulo === "string" ? item.titulo : "";
     <ul class="k-galeria-list" {...cmsList(file, at("fotos"))}>
       {fotos.map((f, i) => (
         <li class="k-galeria-item" {...cmsItem(i)}>
-          <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`))} />
+          <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`), f)} />
         </li>
       ))}
     </ul>

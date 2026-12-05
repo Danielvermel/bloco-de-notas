@@ -25,7 +25,7 @@ const num = (i) => String(i + 1).padStart(2, "0");
       <ul class="k-pel-list" {...cmsList(file, at("fotos"))}>
         {fotos.map((f, i) => (
           <li class="k-pel-item" {...cmsItem(i)}>
-            <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`))} />
+            <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`), f)} />
             <span class="k-pel-num" aria-hidden="true">{num(i)}</span>
           </li>
         ))}

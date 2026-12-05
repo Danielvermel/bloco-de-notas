@@ -45,7 +45,7 @@ const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
     </div>
     <div class="k-arco-side">
       <figure class="k-arco-media">
-        <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+        <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
       </figure>
       {withHours && (
         <div class="k-arco-plaque">

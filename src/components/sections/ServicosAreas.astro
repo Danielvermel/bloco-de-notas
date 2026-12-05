@@ -49,7 +49,7 @@ const Head = cmsOn ? "div" : "summary";
                 {typeof s.texto === "string" && <Opt class="k-areas-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />}
                 {showUrgent(s) && <p class="k-areas-badge"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
               </div>
-              {filled(s.imagem) && <img class="k-areas-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />}
+              {filled(s.imagem) && <img class="k-areas-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />}
             </div>
           </Row>
         </li>

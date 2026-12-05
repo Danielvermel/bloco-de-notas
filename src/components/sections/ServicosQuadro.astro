@@ -32,7 +32,7 @@ const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco =
         <ul class:list={["k-quadro-list", { "is-single": servicos.length < 4 }]} {...cmsList(file, at("servicos"))}>
           {servicos.map((s, i) => (
             <li class:list={["k-quadro-row", { "has-photo": filled(s.imagem) }]} {...cmsItem(i)}>
-              {filled(s.imagem) && <img class="k-quadro-thumb" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />}
+              {filled(s.imagem) && <img class="k-quadro-thumb" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />}
               <div class="k-quadro-body">
                 <div class="k-quadro-line">
                   <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>

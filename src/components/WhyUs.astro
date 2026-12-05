@@ -8,6 +8,9 @@ import { cmsList, cmsItem, cms, cmsImg, cmsOn, cmsOptional, EMPTY_IMAGE } from "
 const { item, id, file, at, extra = {} } = Astro.props;
 const razoes = Array.isArray(item.razoes) ? item.razoes : [];
 const withImage = Boolean(item.imagem) || (cmsOn && typeof item.imagem === "string");
+// The photo's inline style, with its focal point (imagemFoco) added when it has one.
+const imgStyle = "display:block;width:100%;margin-top:24px;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius-img);box-shadow:var(--shadow-card)";
+const { style: focusStyle, ...imgTags } = cmsImg(file, at("imagem"), at("alt"), item.imagem ? item : undefined);
 ---
 
 <section class="section bg-mint" id={id} {...extra}>
@@ -23,12 +26,12 @@ const withImage = Boolean(item.imagem) || (cmsOn && typeof item.imagem === "stri
       {withImage && (
         <img
           class="why-img"
-          style="display:block;width:100%;margin-top:24px;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius-img);box-shadow:var(--shadow-card)"
+          style={focusStyle ? `${imgStyle};${focusStyle}` : imgStyle}
           src={item.imagem || EMPTY_IMAGE}
           alt={item.alt || ""}
           loading="lazy"
           decoding="async"
-          {...cmsImg(file, at("imagem"), at("alt"))}
+          {...imgTags}
           {...(item.imagem ? {} : cmsOptional("Adicionar uma fotografia"))}
         />
       )}

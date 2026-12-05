@@ -31,7 +31,7 @@ const letter = (s) => (String(s.titulo || "").trim().charAt(0) || "·").toLocale
         <li class:list={["k-montra-item", { "has-photo": filled(s.imagem) }]} {...cmsItem(i)}>
           <div class="k-montra-top">
             {filled(s.imagem)
-              ? <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />
+              ? <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
               : <span class="k-montra-letter" aria-hidden="true">{letter(s)}</span>}
             {showUrgent(s) && <span class="k-montra-sticker" {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span>}
           </div>

@@ -28,8 +28,29 @@ export const cmsCollection = (folder) => (cmsOn ? { "data-cms-collection": folde
 export const cmsEntry = (file) => (cmsOn ? { "data-cms-entry": file } : {});
 export const TEXTOS = "src/content/textos.json";
 export const SITE = "src/content/site.json";
-export const cmsImg = (file, src, alt) =>
-  cmsOn ? { "data-cms-img": `${file}#${src}`, ...(alt ? { "data-cms-alt": `${file}#${alt}` } : {}) } : {};
+// The photo's focal point (CMS F4, "Fotografias"): `<imageKey>Foco` next to the image key,
+// "x% y%" (whole numbers 0-100), shown as the <img>'s object-position wherever the design
+// crops the photo (object-fit: cover). Pass the object that holds the image key as the
+// fourth argument: cmsImg(file, at("imagem"), at("alt"), item). Without the key nothing
+// changes, live or in preview. In preview builds `data-cms-foco` tells the editor that this
+// photo can have one.
+export const FOCUS_SUFFIX = "Foco";
+export const focusPosition = (value) => {
+  if (typeof value !== "string") return null;
+  const m = value.trim().match(/^(\d{1,3})% (\d{1,3})%$/);
+  if (!m || Number(m[1]) > 100 || Number(m[2]) > 100) return null;
+  const position = `${Number(m[1])}% ${Number(m[2])}%`;
+  return position === "50% 50%" ? null : position;
+};
+export const imgFocus = (holder, src) => {
+  const key = String(src ?? "").split(".").pop();
+  const position = holder && typeof holder === "object" && key ? focusPosition(holder[`${key}${FOCUS_SUFFIX}`]) : null;
+  return position ? { style: `object-position: ${position}` } : {};
+};
+export const cmsImg = (file, src, alt, holder) => ({
+  ...(cmsOn ? { "data-cms-img": `${file}#${src}`, ...(alt ? { "data-cms-alt": `${file}#${alt}` } : {}), ...(holder !== undefined ? { "data-cms-foco": "" } : {}) } : {}),
+  ...imgFocus(holder, src),
+});
 
 // Optional slots (Teialoom CMS 1.10.0): a text or photo a designed section may have. An
 // empty one renders nothing on the live site; a preview build renders an empty, tagged

@@ -42,7 +42,7 @@ const cols = servicos.length === 2 || servicos.length === 4 ? 2 : 3;
           <li class:list={["k-sq-card", { "has-photo": photo }]} {...cmsItem(i)}>
             {photo && (
               <figure class="k-sq-media">
-                <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`))} />
+                <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
                 {price}
               </figure>
             )}

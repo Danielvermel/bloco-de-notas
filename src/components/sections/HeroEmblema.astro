@@ -34,7 +34,7 @@ const uid = `k-emb-${id}`;
 ---
 
 <section class:list={["k-hero", `k-hero--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
-  <img class="k-emb-bg" src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"))} />
+  <img class="k-emb-bg" src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
   <div class="container k-emb-copy">
     <div class="k-emb-badge k-rise" aria-hidden="true" {...cmsProfile("identidade.nome")}>
       <svg viewBox="0 0 240 240">
