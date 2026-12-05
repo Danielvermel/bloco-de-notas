@@ -10,6 +10,10 @@
  * - `escondida`: not built live; a preview build draws it with a note at the top.
  * - `noindex` ("Esconder do Google"): robots noindex, and left out of the sitemap.
  * - The title in Google is seo.title, else "<titulo> · <business name>".
+ *
+ * F19 (Idiomas): src/pages/[lang]/[pagina].astro draws a page that has a translation at
+ * /<lang>/<endereco> too, with the copy's words (src/data/idiomas-site.js localize); its
+ * section list (PageManifest) stays the original's.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Page from "@template/Page.astro";
@@ -19,14 +23,18 @@ import { pageSections } from "../data/page.js";
 import { PAGES_BUILT } from "../data/site-pages.js";
 import { site } from "../data/site.js";
 import { graph, webPage, website } from "../data/schema.js";
+import { langOf, localize } from "../data/idiomas-site.js";
+import { languageOf, localizedPath } from "../data/idiomas.js";
 
 export function getStaticPaths() {
   return PAGES_BUILT.map((p) => ({ params: { pagina: p.endereco }, props: { page: p } }));
 }
 
 const { page } = Astro.props;
-const data = page.data;
-const url = `${site.url}${page.path}`;
+const lang = langOf(Astro.url.pathname);
+const language = languageOf(lang);
+const { data, file } = localize(lang, page.file, page.data);
+const url = `${site.url}${localizedPath(page.path, lang)}`;
 const seo = data.seo && typeof data.seo === "object" ? data.seo : {};
 const title = String(seo.title || "").trim() || (site.name ? `${data.titulo} · ${site.name}` : data.titulo);
 const shown = pageSections(data.seccoes);
@@ -37,14 +45,14 @@ const imageUrl = /^https:\/\//.test(image) ? image : site.url + image;
 const questions = shown.filter((s) => s.item.tipo === "perguntas").flatMap((s) => (Array.isArray(s.item.itens) ? s.item.itens : []));
 const jsonLd = graph(
   website,
-  webPage({ url, name: title, description }),
+  webPage({ url, name: title, description, inLanguage: language.hreflang }),
   ...(questions.length
     ? [
         {
           "@type": "FAQPage",
           "@id": `${url}#faq`,
           isPartOf: { "@id": `${url}#webpage` },
-          inLanguage: "pt-PT",
+          inLanguage: language.hreflang,
           mainEntity: questions.map((q) => ({ "@type": "Question", name: q.q, acceptedAnswer: { "@type": "Answer", text: q.a } })),
         },
       ]
@@ -68,7 +76,7 @@ const preload = typeof hero?.item.imagem === "string" && hero.item.imagem.starts
     {description && <meta property="og:description" content={description} />}
     <meta property="og:url" content={url} />
     <meta property="og:image" content={imageUrl} />
-    <meta property="og:locale" content="pt_PT" />
+    <meta property="og:locale" content={language.locale} />
     <meta name="twitter:card" content="summary_large_image" />
     {preload && <link rel="preload" href={preload} as="image" fetchpriority="high" />}
   </Fragment>
@@ -77,7 +85,7 @@ const preload = typeof hero?.item.imagem === "string" && hero.item.imagem.starts
       Página escondida: não aparece no site até a voltar a mostrar.
     </p>
   )}
-  <Page file={page.file} seccoes={data.seccoes}>
-    <PageManifest file={page.file} seccoes={data.seccoes} required={false} />
+  <Page file={file} seccoes={data.seccoes}>
+    <PageManifest file={page.file} seccoes={page.data.seccoes} required={false} />
   </Page>
 </BaseLayout>

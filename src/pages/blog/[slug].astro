@@ -6,6 +6,9 @@ import Footer from "@template/Footer.astro";
 import { site } from "../../data/site.js";
 import { breadcrumbList, graph, ids, webPage, website } from "../../data/schema.js";
 import { formatDate, getPublishedPosts, readingTime } from "../../data/blog.js";
+import { blocoFor } from "../../data/idiomas-bloco.js";
+import { dateIn, TRANSLATED_POSTS } from "../../data/idiomas-site.js";
+import { languageOf, localizedPath } from "../../data/idiomas.js";
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -16,12 +19,30 @@ export async function getStaticPaths() {
   }));
 }
 
-const { post, related } = Astro.props;
-const { Content } = await render(post);
-const d = post.data;
-const url = `${site.url}/blog/${post.id}`;
+// F19 (Idiomas, SITE-CONTRACT 6h): src/pages/[lang]/blog/[slug].astro draws an article that has
+// its own file in another language (src/content/i18n/<lang>/blog/<slug>.md, idiomas-site.js
+// TRANSLATED_POSTS) at /<lang>/blog/<slug>: `translation` gives its title, summary, photo text
+// and body; its date, photo, sources and credit are the Portuguese one's. The words around it
+// are in that language (src/data/idiomas-bloco.js BLOCO_WORDS).
+const { post, related, translation } = Astro.props;
+const b = blocoFor(Astro.url.pathname);
+const lang = b.lang;
+const pt = lang === "pt";
+const language = languageOf(lang);
+const { words } = b;
+const tr = !pt && translation ? translation : null;
+const { Content } = tr ? { Content: tr.post.Content } : await render(post);
+const d = tr ? { ...post.data, title: tr.post.title, description: tr.post.description, imageAlt: tr.post.imageAlt } : post.data;
+const url = `${site.url}${localizedPath(`/blog/${post.id}`, lang)}`;
+const blogUrl = `${site.url}${b.href("/blog")}`;
+const date = (x) => (pt ? formatDate(x) : dateIn(lang, x));
+// "Continue a ler": each article in this language when it has one, else the Portuguese.
+const relatedIn = related.map((r) => {
+  const t = pt ? null : TRANSLATED_POSTS.find((x) => x.lang === lang && x.post.slug === r.id);
+  return { id: r.id, image: r.data.image, title: t ? t.post.title : r.data.title, lang: t || pt ? undefined : languageOf("pt").hreflang };
+});
 
-const title = `${d.title} — Blog do Bloco de Notas`;
+const title = `${d.title} — ${words.blogName}`;
 
 const jsonLd = graph(
   website,
@@ -29,8 +50,8 @@ const jsonLd = graph(
     primaryImageOfPage: { "@type": "ImageObject", url: site.url + d.image },
     datePublished: d.date.toISOString(),
     dateModified: (d.updated ?? d.date).toISOString(),
-  } }),
-  breadcrumbList(url, [["Início", `${site.url}/`], ["Blog", `${site.url}/blog`], [d.title, url]]),
+  }, inLanguage: language.hreflang }),
+  breadcrumbList(url, [[pt ? "Início" : words.home, pt ? `${site.url}/` : `${site.url}/${lang}`], ["Blog", blogUrl], [d.title, url]]),
   {
     "@type": "BlogPosting",
     "@id": `${url}#article`,
@@ -39,7 +60,7 @@ const jsonLd = graph(
     image: site.url + d.image,
     datePublished: d.date.toISOString(),
     dateModified: (d.updated ?? d.date).toISOString(),
-    inLanguage: "pt-PT",
+    inLanguage: language.hreflang,
     mainEntityOfPage: { "@id": `${url}#webpage` },
     isPartOf: { "@type": "Blog", "@id": `${site.url}/blog#blog`, name: "Blog do Bloco de Notas", url: `${site.url}/blog` },
     // The articles are signed by the team, not by a named person (see blog.astro).
@@ -65,7 +86,7 @@ const jsonLd = graph(
     <meta property="og:description" content={d.description} />
     <meta property="og:url" content={url} />
     <meta property="og:image" content={site.url + d.image} />
-    <meta property="og:locale" content="pt_PT" />
+    <meta property="og:locale" content={language.locale} />
     <meta property="og:site_name" content={site.name} />
     <meta property="article:published_time" content={d.date.toISOString()} />
     {d.updated && <meta property="article:modified_time" content={d.updated.toISOString()} />}
@@ -79,20 +100,20 @@ const jsonLd = graph(
   <main id="conteudo" class="article">
     <article>
       <header class="container article-head">
-        <nav class="crumbs" aria-label="Localização">
-          <a href="/">Início</a> <span aria-hidden="true">/</span>
-          <a href="/blog">Blog</a>
+        <nav class="crumbs" aria-label={words.crumbs}>
+          <a href={b.href("/")}>{words.home}</a> <span aria-hidden="true">/</span>
+          <a href={b.href("/blog")}>Blog</a>
         </nav>
         <h1>{d.title}</h1>
         <p class="article-lede">{d.description}</p>
         <p class="post-meta">
-          <time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
-          · {readingTime(post.body)} min de leitura
+          <time datetime={d.date.toISOString()}>{date(d.date)}</time>
+          · {readingTime(tr ? tr.body : post.body)} {words.minRead}
           {
             d.updated && (
               <>
-                · Atualizado a{" "}
-                <time datetime={d.updated.toISOString()}>{formatDate(d.updated)}</time>
+                · {words.updatedOn}{" "}
+                <time datetime={d.updated.toISOString()}>{date(d.updated)}</time>
               </>
             )
           }
@@ -102,7 +123,7 @@ const jsonLd = graph(
       <figure class="container article-figure">
         <img src={d.image} alt={d.imageAlt} width="1200" height="675" fetchpriority="high" />
         <figcaption>
-          Foto: <a href={d.imageCredit.sourceUrl} rel="noopener" target="_blank">{d.imageCredit.author}</a>,
+          {words.photo}: <a href={d.imageCredit.sourceUrl} rel="noopener" target="_blank">{d.imageCredit.author}</a>,
           <a href={d.imageCredit.licenseUrl} rel="noopener license" target="_blank">{d.imageCredit.license}</a>
         </figcaption>
       </figure>
@@ -111,31 +132,40 @@ const jsonLd = graph(
         <Content />
 
         <div class="share" role="group" aria-labelledby="partilhar">
-          <p class="share-title" id="partilhar">Partilhar este artigo</p>
+          <p class="share-title" id="partilhar">{words.share}</p>
           <ul class="share-links">
             <li><a href={`https://wa.me/?text=${encodeURIComponent(`${d.title} ${url}`)}`} rel="noopener" target="_blank">WhatsApp</a></li>
             <li><a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} rel="noopener" target="_blank">Facebook</a></li>
             <li><a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`} rel="noopener" target="_blank">LinkedIn</a></li>
-            <li><a href={url} class="share-copy" data-url={url}>Copiar link</a></li>
+            <li><a href={url} class="share-copy" data-url={url}>{words.copyLink}</a></li>
           </ul>
           <p class="share-done" role="status" aria-live="polite"></p>
         </div>
 
         <aside class="article-cta">
-          <h2>Precisa de ajuda com o estudo?</h2>
-          <p>
-            No Bloco de Notas, em Vila Nova de Gaia, acompanhamos alunos do 1.º ao
-            9.º ano em grupos pequenos, com transporte e refeições. Marque uma
-            visita, sem compromisso.
-          </p>
+          {pt ? (
+            <>
+              <h2>Precisa de ajuda com o estudo?</h2>
+              <p>
+                No Bloco de Notas, em Vila Nova de Gaia, acompanhamos alunos do 1.º ao
+                9.º ano em grupos pequenos, com transporte e refeições. Marque uma
+                visita, sem compromisso.
+              </p>
+            </>
+          ) : (
+            <>
+              <h2>{words.ctaTitle}</h2>
+              <p>{words.ctaText}</p>
+            </>
+          )}
           <div class="article-cta-actions">
-            <a class="btn btn-primary" href="/#contactos">Marcar uma visita</a>
+            <a class="btn btn-primary" href={b.href("/#contactos")}>{words.ctaButton}</a>
             <a class="article-cta-link" href={site.whatsapp} rel="noopener" target="_blank">WhatsApp {site.phoneSpoken}</a>
           </div>
         </aside>
 
         <section class="sources" aria-labelledby="fontes">
-          <h2 id="fontes">Fontes</h2>
+          <h2 id="fontes">{words.sources}</h2>
           <ol>
             {
               d.sources.map((s) => (
@@ -145,10 +175,14 @@ const jsonLd = graph(
               ))
             }
           </ol>
-          <p class="sources-note">
-            Este artigo tem fins informativos e não substitui o aconselhamento
-            da escola, do médico ou de outro profissional.
-          </p>
+          {pt ? (
+            <p class="sources-note">
+              Este artigo tem fins informativos e não substitui o aconselhamento
+              da escola, do médico ou de outro profissional.
+            </p>
+          ) : (
+            <p class="sources-note">{words.sourcesNote}</p>
+          )}
         </section>
       </div>
     </article>
@@ -156,18 +190,18 @@ const jsonLd = graph(
     {
       related.length > 0 && (
         <section class="container related" aria-labelledby="mais">
-          <h2 id="mais">Continue a ler</h2>
+          <h2 id="mais">{words.keepReading}</h2>
           <ul>
-            {related.map((r) => (
+            {relatedIn.map((r) => (
               <li>
-                <a href={`/blog/${r.id}`}>
-                  <img src={r.data.image} alt="" width="1200" height="675" loading="lazy" />
-                  <span>{r.data.title}</span>
+                <a href={b.href(`/blog/${r.id}`)}>
+                  <img src={r.image} alt="" width="1200" height="675" loading="lazy" />
+                  <span lang={r.lang}>{r.title}</span>
                 </a>
               </li>
             ))}
           </ul>
-          <a class="related-all" href="/blog">Ver todos os artigos →</a>
+          <a class="related-all" href={b.href("/blog")}>{words.allArticles}</a>
         </section>
       )
     }
@@ -175,6 +209,7 @@ const jsonLd = graph(
   <Footer prefix="/" homeHref="/" />
   {/* "Copiar link": copies the address and says so; without JS (or clipboard) the link
       simply opens the article, whose address can be copied from the browser. */}
+  {pt ? (
   <script is:inline>
     document.querySelectorAll(".share-copy").forEach((a) => {
       a.addEventListener("click", (e) => {
@@ -188,6 +223,21 @@ const jsonLd = graph(
       });
     });
   </script>
+  ) : (
+    <script is:inline define:vars={{ copied: words.copied, failed: words.copyFailed }}>
+      document.querySelectorAll(".share-copy").forEach((a) => {
+        a.addEventListener("click", (e) => {
+          if (!navigator.clipboard) return;
+          e.preventDefault();
+          const done = a.closest(".share")?.querySelector(".share-done");
+          navigator.clipboard.writeText(a.dataset.url || location.href).then(
+            () => { if (done) done.textContent = copied; },
+            () => { if (done) done.textContent = failed; },
+          );
+        });
+      });
+    </script>
+  )}
 </BaseLayout>
 
 <style is:global>

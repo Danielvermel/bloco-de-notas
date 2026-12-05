@@ -11,6 +11,12 @@
  * Drawn like the former src/pages/privacidade.astro: the chosen template's header and
  * footer (@template), Bloco's legal page styles. A rest route so it never competes with the
  * client's pages ([pagina].astro reserves these addresses, src/data/pages.js).
+ *
+ * F19 (Idiomas, SITE-CONTRACT 6h): src/pages/[lang]/[pagina].astro draws these pages at
+ * /<lang>/<path> too. The texts exist in Portuguese: such a page shows the client's own
+ * translation (src/content/i18n/<lang>/paginas-legais.json `textos`), else the Portuguese text
+ * that applies (lang="pt-PT") under a short note in the visitor's language; its title, labels
+ * and links are in that language.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "@template/Header.astro";
@@ -20,6 +26,9 @@ import { cmsOn } from "../data/cms.js";
 import { breadcrumbList, graph, webPage, website } from "../data/schema.js";
 import { legalPagesFor, longDate, pageText, renderLegal, showDraftNotice } from "../data/legal.js";
 import { LEGAL, NEGOCIO, USAGE } from "../data/legal-site.js";
+import { dateIn, legalOwnText } from "../data/idiomas-site.js";
+import { languageOf, localizedPath, uiWords } from "../data/idiomas.js";
+import { blocoFor } from "../data/idiomas-bloco.js";
 
 export function getStaticPaths() {
   return legalPagesFor(NEGOCIO).map((p) => ({ params: { legal: p.path.slice(1) }, props: { page: p } }));
@@ -38,19 +47,30 @@ const DESCRIPTIONS = {
 };
 
 const { page } = Astro.props;
-const heading = TITLES[page.id] || page.titulo;
-const url = `${site.url}${page.path}`;
+const b = blocoFor(Astro.url.pathname);
+const lang = b.lang;
+const pt = lang === "pt";
+const language = languageOf(lang);
+const ui = uiWords(lang);
+const { words } = b;
+// F19: the client's own translation, else the Portuguese text with a note.
+const own = pt ? "" : legalOwnText(lang, page.id);
+const onlyPt = !pt && !own;
+const heading = pt ? TITLES[page.id] || page.titulo : ui[page.id] || page.titulo;
+const url = `${site.url}${localizedPath(page.path, lang)}`;
 const title = `${heading} — Bloco de Notas · Centro de Estudos`;
-const description = DESCRIPTIONS[page.id] || `${heading} do Bloco de Notas · Centro de Estudos.`;
-const html = renderLegal(pageText(page.id, NEGOCIO, USAGE, LEGAL));
+const description = pt ? DESCRIPTIONS[page.id] || `${heading} do Bloco de Notas · Centro de Estudos.` : `${heading} · Bloco de Notas · Centro de Estudos.`;
+const html = renderLegal(own || pageText(page.id, NEGOCIO, USAGE, LEGAL));
 // The unreviewed notice shows only in the CMS preview, never to visitors.
 const draft = cmsOn && showDraftNotice(LEGAL);
-const updated = longDate(LEGAL.atualizado);
+const updated = pt || !longDate(LEGAL.atualizado) ? longDate(LEGAL.atualizado) : dateIn(lang, new Date(`${String(LEGAL.atualizado).trim()}T00:00:00Z`));
+const homeUrl = pt ? `${site.url}/` : `${site.url}/${lang}`;
+const eyebrow = pt ? EYEBROWS[page.id] || "Informação legal" : words.legalInfo;
 
 const jsonLd = graph(
   website,
-  webPage({ url, name: title, description, breadcrumb: true }),
-  breadcrumbList(url, [["Início", `${site.url}/`], [heading, url]]),
+  webPage({ url, name: title, description, breadcrumb: true, inLanguage: language.hreflang }),
+  breadcrumbList(url, [[pt ? "Início" : words.home, homeUrl], [heading, url]]),
 );
 ---
 
@@ -68,20 +88,21 @@ const jsonLd = graph(
     <meta property="og:title" content={`${heading} — Bloco de Notas`} />
     <meta property="og:url" content={url} />
     <meta property="og:image" content={site.url + site.ogImage} />
-    <meta property="og:locale" content="pt_PT" />
+    <meta property="og:locale" content={language.locale} />
     <meta name="twitter:card" content="summary_large_image" />
   </Fragment>
   <Header prefix="/" homeHref="/" mobileCta />
   <main id="conteudo" class="legal">
     <div class="container" {...(cmsOn ? { "data-cms-legal": page.id } : {})}>
-      <a class="back-top" href="/">← Voltar</a>{" "}
-      <span class="eyebrow">{EYEBROWS[page.id] || "Informação legal"}</span>
+      <a class="back-top" href={b.href("/")}>{words.back}</a>{" "}
+      <span class="eyebrow">{eyebrow}</span>
       <h1>{heading}</h1>
-      {updated && <p class="updated">Última atualização: {updated}</p>}
+      {onlyPt && <p class="legal-draft" role="note">{ui.legalOnlyPt}</p>}
+      {updated && <p class="updated">{pt ? "Última atualização" : ui.updated}: {updated}</p>}
       {draft && <p class="legal-draft" role="note">Texto-base — ainda não confirmado por um advogado.</p>}
-      <div class="legal-body" set:html={html} />
+      <div class="legal-body" lang={onlyPt ? languageOf("pt").hreflang : undefined} set:html={html} />
 
-      <a class="btn btn-primary back" href="/">Voltar ao início</a>
+      <a class="btn btn-primary back" href={b.href("/")}>{words.backHome}</a>
     </div>
   </main>
   <Footer prefix="/" homeHref="/" />

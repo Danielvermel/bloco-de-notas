@@ -1,0 +1,26 @@
+---
+/**
+ * F19 (Idiomas, SITE-CONTRACT 6h): an article in another language, at /<lang>/blog/<slug>,
+ * for each published article that has its own file in that language
+ * (src/content/i18n/<lang>/blog/<slug>.md: its title, summary and body; its date, photo,
+ * sources and photo credit are the Portuguese one's). src/pages/blog/[slug].astro draws it.
+ */
+import Article from "../../blog/[slug].astro";
+import { getPublishedPosts } from "../../../data/blog.js";
+import { TRANSLATED_POSTS } from "../../../data/idiomas-site.js";
+
+export async function getStaticPaths() {
+  if (!TRANSLATED_POSTS.length) return [];
+  const posts = await getPublishedPosts();
+  return TRANSLATED_POSTS.flatMap((t) => {
+    const i = posts.findIndex((p) => p.id === t.post.slug);
+    if (i < 0) return [];
+    const related = [posts[i - 1], posts[i + 1], posts[i + 2]].filter(Boolean).slice(0, 2);
+    return [{ params: { lang: t.lang, slug: t.post.slug }, props: { post: posts[i], related, translation: t } }];
+  });
+}
+
+const { post, related, translation } = Astro.props;
+---
+
+<Article post={post} related={related} translation={translation} />

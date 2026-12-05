@@ -1,0 +1,23 @@
+---
+/**
+ * F19 (Idiomas, SITE-CONTRACT 6h): Bloco's service pages in the site's other languages, at
+ * /<lang>/servicos/<slug>, for each service that has a translated copy
+ * (src/content/i18n/<lang>/servicos/<slug>.json). src/pages/servicos/[slug].astro draws it:
+ * it reads the language from the address. No idiomas.json: no pages here.
+ */
+import Service from "../../servicos/[slug].astro";
+import { services } from "../../../data/site.js";
+import { existsIn, IDIOMAS } from "../../../data/idiomas-site.js";
+
+export function getStaticPaths() {
+  return IDIOMAS.flatMap((lang) =>
+    services
+      .filter((service) => existsIn(lang, `/servicos/${service.slug}`))
+      .map((service) => ({ params: { lang, slug: service.slug }, props: { service, page: service.page } })),
+  );
+}
+
+const { service, page } = Astro.props;
+---
+
+<Service service={service} page={page} />

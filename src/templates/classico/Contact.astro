@@ -12,8 +12,10 @@ import { HOME } from "../../data/cms.js";
 import { sectionPath } from "../../data/page.js";
 import { homeContact } from "../../components/page/home-contact.js";
 
-const { item, layout } = homeContact(home.seccoes, design.layouts);
+// F19: file and seccoes, the home page in the page's language (src/data/idiomas-bloco.js).
+const { file = HOME, seccoes = home.seccoes } = Astro.props;
+const { item, layout } = homeContact(seccoes, design.layouts);
 const Layout = CONTACTS[layout] ?? Object.values(CONTACTS)[0];
 ---
 
-<Layout item={item} id={item.id} layout={layout} file={HOME} at={(rest) => sectionPath(item.id, rest)} interesse={Astro.props.interesse} />
+<Layout item={item} id={item.id} layout={layout} file={file} at={(rest) => sectionPath(item.id, rest)} interesse={Astro.props.interesse} />

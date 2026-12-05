@@ -1,22 +1,38 @@
 ---
-import { cmsList, cmsItem, cms, cmsImg, cmsOn, cmsProfile, HOME, serviceFile, SITE, TEXTOS } from "../../data/cms.js";
+import { cmsList, cmsItem, cms, cmsImg, cmsOn, cmsProfile, HOME, serviceFile } from "../../data/cms.js";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Contact from "@template/Contact.astro";
 import Header from "@template/Header.astro";
 import Footer from "@template/Footer.astro";
 import Buttons from "../../components/Buttons.astro";
-import { services, site, testimonials, testimonialsId, textos } from "../../data/site.js";
+import { services, site, testimonials, testimonialsId } from "../../data/site.js";
 import { breadcrumbList, graph, serviceNode, serviceUrl, webPage, website } from "../../data/schema.js";
+import { blocoFor, serviceIn, servicesIn } from "../../data/idiomas-bloco.js";
+import { languageOf, localizedPath } from "../../data/idiomas.js";
 
 export function getStaticPaths() {
   // One page per file in src/content/servicos/ (see site.js).
   return services.map((service) => ({ params: { slug: service.slug }, props: { service, page: service.page } }));
 }
 
-const { service, page } = Astro.props;
-const url = serviceUrl(service.slug);
-const others = services.filter((s) => s.slug !== service.slug);
-const quote = page.testimonial !== undefined ? testimonials[page.testimonial] : null;
+// F19 (Idiomas, SITE-CONTRACT 6h): src/pages/[lang]/servicos/[slug].astro draws a service that
+// has a translated copy (src/content/i18n/<lang>/servicos/<slug>.json) at /<lang>/servicos/<slug>:
+// the copy's words, the site's texts and the home page's (testimonials, contacts) in that
+// language, its text tags on the copies (src/data/idiomas-bloco.js). In Portuguese every
+// value is the one site.js gives, as before.
+const b = blocoFor(Astro.url.pathname);
+const lang = b.lang;
+const pt = lang === "pt";
+const language = languageOf(lang);
+const { textos, TEXTOS: TX, SITE: SX, words } = b;
+const service = pt ? Astro.props.service : await serviceIn(lang, Astro.props.service);
+const page = pt ? Astro.props.page : service.page;
+const SF = (s) => (pt ? serviceFile(s.slug) : s.file || serviceFile(s.slug));
+const HF = pt ? HOME : b.HOME_FILE;
+const url = pt ? serviceUrl(service.slug) : `${site.url}${localizedPath(`/servicos/${service.slug}`, lang)}`;
+const others = (pt ? services : await servicesIn(lang)).filter((s) => s.slug !== service.slug);
+const testimonialsL = pt ? testimonials : (b.home.seccoes.find((s) => s.id === testimonialsId)?.testemunhos ?? testimonials);
+const quote = page.testimonial !== undefined ? testimonialsL[page.testimonial] : null;
 
 const jsonLd = graph(
   website,
@@ -25,18 +41,19 @@ const jsonLd = graph(
     name: page.title,
     description: page.description,
     breadcrumb: true,
+    inLanguage: language.hreflang,
     extra: {
       mainEntity: { "@id": `${url}#servico` },
       primaryImageOfPage: { "@type": "ImageObject", url: site.url + page.image.src },
     },
   }),
-  breadcrumbList(url, [["Início", `${site.url}/`], [service.title, url]]),
-  { ...serviceNode(service), description: page.description, image: site.url + page.image.src },
+  breadcrumbList(url, [[pt ? "Início" : words.home, pt ? `${site.url}/` : `${site.url}/${lang}`], [service.title, url]]),
+  { ...serviceNode(service), description: page.description, image: site.url + page.image.src, ...(pt ? {} : { url }) },
   {
     "@type": "FAQPage",
     "@id": `${url}#faq`,
     isPartOf: { "@id": `${url}#webpage` },
-    inLanguage: "pt-PT",
+    inLanguage: language.hreflang,
     mainEntity: page.faq.map((item) => ({
       "@type": "Question",
       name: item.q,
@@ -65,7 +82,7 @@ const jsonLd = graph(
     <meta property="og:image" content={site.url + page.share.src} />
     <meta property="og:image:width" content={String(page.share.w)} />
     <meta property="og:image:height" content={String(page.share.h)} />
-    <meta property="og:locale" content="pt_PT" />
+    <meta property="og:locale" content={language.locale} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={page.h1} />
     <meta name="twitter:description" content={page.description} />
@@ -75,25 +92,25 @@ const jsonLd = graph(
   <main id="conteudo" class="service">
     <section class="container svc-hero">
       <div class="svc-hero-copy">
-        <nav class="crumbs" aria-label="Localização">
-          <a href="/" {...cms(TEXTOS, "servico.inicio")}>{textos.servico.inicio}</a> <span aria-hidden="true">/</span>
-          <a href="/#servicos" {...cms(TEXTOS, "servico.servicos")}>{textos.servico.servicos}</a>
+        <nav class="crumbs" aria-label={words.crumbs}>
+          <a href={b.href("/")} {...cms(TX, "servico.inicio")}>{textos.servico.inicio}</a> <span aria-hidden="true">/</span>
+          <a href={b.href("/#servicos")} {...cms(TX, "servico.servicos")}>{textos.servico.servicos}</a>
         </nav>
-        <span class="eyebrow" {...cms(serviceFile(service.slug), "title")}>{service.title}</span>
-        <h1 {...cms(serviceFile(service.slug), "h1")}>{page.h1}</h1>
-        <p class="lede" {...cms(serviceFile(service.slug), "lede")}>{page.lede}</p>
+        <span class="eyebrow" {...cms(SF(service), "title")}>{service.title}</span>
+        <h1 {...cms(SF(service), "h1")}>{page.h1}</h1>
+        <p class="lede" {...cms(SF(service), "lede")}>{page.lede}</p>
         <div class="svc-hero-actions">
-          <Buttons file={TEXTOS} path="servico.botoes" items={textos.servico.botoes} />
+          <Buttons file={TX} path="servico.botoes" items={textos.servico.botoes} />
         </div>
         <p class="svc-hero-meta">
           <span class="star" aria-hidden="true">★</span>
-          {cmsOn ? <span {...cms(SITE, "rating")}>{site.rating}</span> : site.rating} {cmsOn ? <span {...cms(TEXTOS, "rodape.noGoogle")}>{textos.rodape.noGoogle}</span> : textos.rodape.noGoogle} · {cmsOn ? <span {...cmsProfile("horarios.0")}>{site.hours}</span> : site.hours}
+          {cmsOn ? <span {...cms(SX, "rating")}>{site.rating}</span> : site.rating} {cmsOn ? <span {...cms(TX, "rodape.noGoogle")}>{textos.rodape.noGoogle}</span> : textos.rodape.noGoogle} · {cmsOn ? <span {...cmsProfile("horarios.0")}>{site.hours}</span> : site.hours}
         </p>
       </div>
       <figure class="svc-hero-photo">
         <img
           src={page.image.src}
-          {...cmsImg(serviceFile(service.slug), "image.src", "image.alt", page.image)}
+          {...cmsImg(SF(service), "image.src", "image.alt", page.image)}
           alt={page.image.alt}
           width={page.image.w}
           height={page.image.h}
@@ -105,15 +122,15 @@ const jsonLd = graph(
     <section class="section svc-section">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow" {...cms(serviceFile(service.slug), "title")}>{service.title}</span>
-          <h2 {...cms(serviceFile(service.slug), "pointsTitle")}>{page.pointsTitle}</h2>
+          <span class="eyebrow" {...cms(SF(service), "title")}>{service.title}</span>
+          <h2 {...cms(SF(service), "pointsTitle")}>{page.pointsTitle}</h2>
         </div>
-        <ul class="svc-points" {...cmsList(serviceFile(service.slug), "points")}>
+        <ul class="svc-points" {...cmsList(SF(service), "points")}>
           {
             page.points.map((p, i) => (
               <li {...cmsItem(i)}>
-                <h3 {...cms(serviceFile(service.slug), `points.${i}.title`)}>{p.title}</h3>
-                <p {...cms(serviceFile(service.slug), `points.${i}.text`)}>{p.text}</p>
+                <h3 {...cms(SF(service), `points.${i}.title`)}>{p.title}</h3>
+                <p {...cms(SF(service), `points.${i}.text`)}>{p.text}</p>
               </li>
             ))
           }
@@ -124,11 +141,11 @@ const jsonLd = graph(
     {
       page.escolas && (
         <section class="container svc-schools" aria-labelledby="escolas">
-          <h2 id="escolas" {...cms(TEXTOS, "servico.escolasTitulo")}>{textos.servico.escolasTitulo}</h2>
-          <ul {...cmsList(serviceFile(service.slug), "escolas")}>
-            {page.escolas.map((e, i) => <li {...cmsItem(i)} {...cms(serviceFile(service.slug), `escolas.${i}`)}>{e}</li>)}
+          <h2 id="escolas" {...cms(TX, "servico.escolasTitulo")}>{textos.servico.escolasTitulo}</h2>
+          <ul {...cmsList(SF(service), "escolas")}>
+            {page.escolas.map((e, i) => <li {...cmsItem(i)} {...cms(SF(service), `escolas.${i}`)}>{e}</li>)}
           </ul>
-          <p>{cmsOn ? <span {...cms(TEXTOS, "servico.outraEscola")}>{textos.servico.outraEscola}</span> : textos.servico.outraEscola} <a href="#contactos" {...cms(TEXTOS, "servico.faleConnosco")}>{textos.servico.faleConnosco}</a>.</p>
+          <p>{cmsOn ? <span {...cms(TX, "servico.outraEscola")}>{textos.servico.outraEscola}</span> : textos.servico.outraEscola} <a href="#contactos" {...cms(TX, "servico.faleConnosco")}>{textos.servico.faleConnosco}</a>.</p>
         </section>
       )
     }
@@ -137,9 +154,9 @@ const jsonLd = graph(
       quote && (
         <section class="container svc-quote">
           <blockquote>
-            <p>«{cmsOn ? <span {...cms(HOME, `seccoes.@${testimonialsId}.testemunhos.${page.testimonial}.texto`)}>{quote.texto}</span> : quote.texto}»</p>
+            <p>«{cmsOn ? <span {...cms(HF, `seccoes.@${testimonialsId}.testemunhos.${page.testimonial}.texto`)}>{quote.texto}</span> : quote.texto}»</p>
             <footer>
-              {cmsOn ? <span {...cms(HOME, `seccoes.@${testimonialsId}.testemunhos.${page.testimonial}.nome`)}>{quote.nome}</span> : quote.nome} · <a href={site.reviewsLink} rel="noopener" target="_blank" {...cms(TEXTOS, "testemunhos.avaliacaoNoGoogle")}>{textos.testemunhos.avaliacaoNoGoogle}</a>
+              {cmsOn ? <span {...cms(HF, `seccoes.@${testimonialsId}.testemunhos.${page.testimonial}.nome`)}>{quote.nome}</span> : quote.nome} · <a href={site.reviewsLink} rel="noopener" target="_blank" {...cms(TX, "testemunhos.avaliacaoNoGoogle")}>{textos.testemunhos.avaliacaoNoGoogle}</a>
             </footer>
           </blockquote>
         </section>
@@ -149,15 +166,15 @@ const jsonLd = graph(
     <section class="section bg-mint" id="faq">
       <div class="container">
         <div class="section-head is-centered">
-          <span class="eyebrow no-bar" {...cms(TEXTOS, "servico.perguntas")}>{textos.servico.perguntas}</span>
-          <h2>Sobre {service.title.toLowerCase()}</h2>
+          <span class="eyebrow no-bar" {...cms(TX, "servico.perguntas")}>{textos.servico.perguntas}</span>
+          <h2>{words.about} {service.title.toLowerCase()}</h2>
         </div>
-        <div class="svc-faq" {...cmsList(serviceFile(service.slug), "faq")}>
+        <div class="svc-faq" {...cmsList(SF(service), "faq")}>
           {
             page.faq.map((item, i) => (
               <details open={i === 0} {...cmsItem(i)}>
-                <summary>{cmsOn ? <span {...cms(serviceFile(service.slug), `faq.${i}.q`)}>{item.q}</span> : item.q}</summary>
-                <p {...cms(serviceFile(service.slug), `faq.${i}.a`)}>{item.a}</p>
+                <summary>{cmsOn ? <span {...cms(SF(service), `faq.${i}.q`)}>{item.q}</span> : item.q}</summary>
+                <p {...cms(SF(service), `faq.${i}.a`)}>{item.a}</p>
               </details>
             ))
           }
@@ -168,19 +185,19 @@ const jsonLd = graph(
     <section class="section svc-section">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow" {...cms(TEXTOS, "servico.outrosServicos")}>{textos.servico.outrosServicos}</span>
-          <h2 {...cms(TEXTOS, "servico.tudoNumSoLugar")}>{textos.servico.tudoNumSoLugar}</h2>
+          <span class="eyebrow" {...cms(TX, "servico.outrosServicos")}>{textos.servico.outrosServicos}</span>
+          <h2 {...cms(TX, "servico.tudoNumSoLugar")}>{textos.servico.tudoNumSoLugar}</h2>
         </div>
         <ul class="svc-others">
           {
             others.map((s) => (
               <li>
-                <a href={`/servicos/${s.slug}`}>
+                <a href={b.href(`/servicos/${s.slug}`)}>
                   <span class:list={["icon-chip", { "chip-yellow": s.yellow }]}>
                     <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" set:html={s.icon} />
                   </span>
-                  <span class="svc-other-title" {...cms(serviceFile(s.slug), "title")}>{s.title}</span>
-                  <span class="svc-other-text" {...cms(serviceFile(s.slug), "text")}>{s.text}</span>
+                  <span class="svc-other-title" {...cms(SF(s), "title")}>{s.title}</span>
+                  <span class="svc-other-text" {...cms(SF(s), "text")}>{s.text}</span>
                 </a>
               </li>
             ))
@@ -189,7 +206,7 @@ const jsonLd = graph(
       </div>
     </section>
 
-    <Contact interesse={page.interesse} />
+    {pt ? <Contact interesse={page.interesse} /> : <Contact interesse={page.interesse} file={b.HOME_FILE} seccoes={b.home.seccoes} />}
   </main>
   <Footer prefix="/" homeHref="/" />
 </BaseLayout>

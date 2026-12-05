@@ -14,7 +14,9 @@ import { designOf } from "../../designs/index.js";
 import { homeContact } from "../../components/page/home-contact.js";
 
 const design = Astro.props.design ?? designOf(aparencia);
-const { item } = homeContact(home.seccoes, design.layouts);
+// F19: file and seccoes, the home page in the page's language (src/data/idiomas-bloco.js).
+const { file = HOME, seccoes = home.seccoes } = Astro.props;
+const { item } = homeContact(seccoes, design.layouts);
 ---
 
-<Section item={item} kind={kindOf("contactos")} design={design} file={HOME} />
+<Section item={item} kind={kindOf("contactos")} design={design} file={file} />

@@ -1,0 +1,26 @@
+---
+/**
+ * F19 (Idiomas, SITE-CONTRACT 6h): pages in the site's other languages, at /<lang>/<address>:
+ *   - each of the client's pages that has a translated copy (src/content/i18n/<lang>/pages/),
+ *     drawn by src/pages/[pagina].astro with the copy's words;
+ *   - every legal page the site has, drawn by src/pages/[...legal].astro: the client's own
+ *     translation, else the Portuguese text with a short note in the visitor's language.
+ * Those pages read the language from the address. No idiomas.json: no pages here.
+ */
+import ClientPage from "../[pagina].astro";
+import LegalPage from "../[...legal].astro";
+import { IDIOMAS, pagesIn } from "../../data/idiomas-site.js";
+import { legalPagesFor } from "../../data/legal.js";
+import { NEGOCIO } from "../../data/legal-site.js";
+
+export function getStaticPaths() {
+  return IDIOMAS.flatMap((lang) => [
+    ...pagesIn(lang).map((p) => ({ params: { lang, pagina: p.endereco }, props: { kind: "page", page: p } })),
+    ...legalPagesFor(NEGOCIO).map((p) => ({ params: { lang, pagina: p.path.slice(1) }, props: { kind: "legal", page: p } })),
+  ]);
+}
+
+const { kind, page } = Astro.props;
+---
+
+{kind === "legal" ? <LegalPage page={page} /> : <ClientPage page={page} />}

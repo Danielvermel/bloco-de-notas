@@ -1,0 +1,15 @@
+---
+/**
+ * F19 (Idiomas, SITE-CONTRACT 6h): the home page in each of the site's other languages, at
+ * /<lang>. The home page itself (src/pages/index.astro) draws it: it reads the language from
+ * the address. No idiomas.json (every site before F19): no pages here.
+ */
+import Home from "../index.astro";
+import { IDIOMAS } from "../../data/idiomas-site.js";
+
+export function getStaticPaths() {
+  return IDIOMAS.map((lang) => ({ params: { lang } }));
+}
+---
+
+<Home />
