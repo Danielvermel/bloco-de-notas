@@ -37,6 +37,11 @@ export const CABECALHOS = [
   { id: "poste", nome: { pt: "Barra escura com poste de barbeiro", en: "Dark bar with a barber pole" } },
   { id: "pulso", nome: { pt: "Barra escura com um corte na diagonal", en: "Dark bar with a diagonal cut" } },
   { id: "arraial", nome: { pt: "Barra com bandeirinhas", en: "Bar with bunting" } },
+  { id: "cota", nome: { pt: "Barra fina com uma linha de cota", en: "Thin bar with a dimension line" } },
+  { id: "jornal", nome: { pt: "Cabeçalho de jornal com a data e o local", en: "Newspaper masthead with a dateline" } },
+  { id: "xadrez", nome: { pt: "Barra escura com xadrez", en: "Dark bar with a chequered strip" } },
+  { id: "lapis", nome: { pt: "Folha quadriculada com um lápis", en: "Squared paper with a pencil" } },
+  { id: "clinica", nome: { pt: "Barra clara com marcação à vista", en: "Light bar with booking in view" } },
 ];
 
 // Footer styles (src/components/page/Footer.astro).
@@ -221,6 +226,69 @@ export const TITULOS = {
       "--h1-size": "clamp(42px, 6.8vw, 100px)", "--h2-size": "clamp(32px, 4.4vw, 58px)", "--h1-leading": ".96",
     },
     css: `& h2{line-height:1}& h3{font-weight:800;letter-spacing:-.015em}& .section-head h2::after{content:"";display:block;width:64px;height:7px;margin-top:.32em;background:var(--teal)}& .section-head.is-centered h2::after{margin-inline:auto}& .eyebrow{position:relative;gap:0;padding:6px 12px 5px 22px;background:var(--yellow);color:var(--ink-on-accent);letter-spacing:.1em;font-weight:800;clip-path:polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%)}& .eyebrow::before{position:absolute;left:9px;top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--paper)}& mark.hl{background:linear-gradient(transparent max(58%, var(--hl-from, 0%)),var(--yellow) max(58%, var(--hl-from, 0%)) max(92%, calc(var(--hl-from, 0%) + 7%)),transparent max(92%, calc(var(--hl-from, 0%) + 7%)));color:inherit;padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}& .btn{font-weight:800;letter-spacing:.01em}& .btn-primary{box-shadow:4px 4px 0 var(--ink)}& .btn-primary:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}& .btn-outline{border-width:2px;border-color:var(--ink);color:var(--ink)}& .xs-courses-list{grid-template-columns:1fr;gap:14px}& .xs-course{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr) auto;grid-template-areas:"facts title buttons" "facts text buttons";gap:6px 28px;align-items:center;padding:0;overflow:hidden;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}& .xs-course h3{grid-area:title;align-self:end;padding-top:20px;font-size:calc(clamp(21px, 2vw, 27px) * var(--fs-head, 1))}& .xs-course-text{grid-area:text;align-self:start;padding-bottom:20px}& .xs-course-facts{grid-area:facts;align-self:stretch;display:grid;align-content:center;gap:10px;padding:20px 22px;background:var(--ink);border-right:3px dashed var(--paper)}& .xs-course-facts div{display:grid;gap:0;align-content:start}& .xs-course-facts dt{font-size:calc(12px * var(--fs-body, 1));letter-spacing:.12em;text-transform:uppercase;color:#fff}& .xs-course-facts dt::after{content:none}& .xs-course-facts dd{color:var(--yellow);font-weight:700;line-height:1.3}& .xs-course-buttons{grid-area:buttons;margin:0;padding-right:22px}& .xs-course-buttons:empty{display:none}@media (max-width:760px){& .xs-course{grid-template-columns:1fr;grid-template-areas:"facts" "title" "text" "buttons";gap:8px}& .xs-course-facts{border-right:0;border-bottom:3px dashed var(--paper);grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}& .xs-course h3,& .xs-course-text{padding-inline:20px}& .xs-course h3{padding-top:12px}& .xs-course-text{padding-bottom:4px}& .xs-course-buttons{padding:0 20px 20px}}`,
+  },
+  // Planta: precise, spacious headings (Manrope at 600, tight), the eyebrow led by a drawing
+  // reference in a thin box (A-01, A-02… from a CSS counter, like the sheet numbers of a set
+  // of plans), section heads under a hairline with a tick at its start, the highlight as a
+  // slim sand band under the letters, square buttons with a little tracking, and the
+  // projects block (projetos) as listings: the photo, then the details under a hairline.
+  planta: {
+    nome: { pt: "Planta", en: "Plan" },
+    vars: {
+      "--head-weight": "600", "--head-tracking": "-0.025em",
+      "--h1-size": "clamp(40px, 5.6vw, 80px)", "--h2-size": "clamp(30px, 3.6vw, 50px)", "--h1-leading": "1.04",
+      "--hl-size": ".2em", "--hl-pos": "92%",
+    },
+    css: "& h2{line-height:1.06}& h3{font-weight:600;letter-spacing:-.012em}& :is(b,strong){font-weight:700}& main{counter-reset:k-pt}& .section-head{position:relative;padding-top:20px;border-top:1px solid var(--hairline)}& .section-head::before{content:\"\";position:absolute;left:0;top:-5px;width:1px;height:9px;background:var(--ink)}& .eyebrow{counter-increment:k-pt;gap:12px;font-weight:600;letter-spacing:.18em;font-size:calc(12px * var(--fs-body, 1));color:var(--eyebrow-c, var(--body))}& .eyebrow::before{content:\"A-\" counter(k-pt, decimal-leading-zero);width:auto;height:auto;padding:3px 7px;border-radius:0;background:none;border:1px solid currentColor;letter-spacing:.08em;font-variant-numeric:tabular-nums;line-height:1.2}& .btn{letter-spacing:.02em}",
+  },
+  // Tribuna: a broadsheet's authority. Newspaper serif headings (Newsreader) at a middle
+  // weight, every section head under a thick-and-thin rule like a page of a newspaper, the
+  // label in spaced small capitals after a section mark (§), the highlighted word in italic
+  // claret instead of a marker band, square capital buttons.
+  tribuna: {
+    nome: { pt: "Jornal", en: "Broadsheet" },
+    vars: {
+      "--head-weight": "500", "--head-tracking": "-0.018em",
+      "--h1-size": "clamp(40px, 6vw, 88px)", "--h2-size": "clamp(30px, 3.8vw, 50px)", "--h1-leading": "1.02",
+    },
+    css: "& h2{line-height:1.04}& h3{font-weight:600;letter-spacing:-.01em}& :is(b,strong){font-weight:650}& .eyebrow{gap:8px;font-weight:600;letter-spacing:.16em;font-size:calc(12px * var(--fs-body, 1));color:var(--eyebrow-c, var(--teal))}& .eyebrow::before{content:\"§\";width:auto;height:auto;border-radius:0;background:none;font-family:var(--font-head);font-size:1.45em;font-weight:600;letter-spacing:0;line-height:1;color:currentColor}& .section-head:not(.k-head--split){padding-top:24px;background:linear-gradient(var(--ink),var(--ink)) 0 0/100% 3px no-repeat,linear-gradient(var(--ink),var(--ink)) 0 6px/100% 1px no-repeat}& .k-head--split{padding-top:20px;border-top:1px solid var(--ink)}& mark.hl{background:none;padding:0;font-style:italic;color:var(--hl-c, var(--teal))}& .btn{border-radius:0;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:calc(13px * var(--fs-body, 1))}& .lede{text-wrap:pretty}",
+  },
+  // Rodagem: narrow technical headings (Saira narrowed on its width axis, upper case), the
+  // eyebrow as a number-plate tag (a band of the main colour, the text on the section's own
+  // background), the highlighted word white on a block of the main colour, square chunky
+  // buttons with a pressed edge, and the price list block (tabela-precos) as a service menu
+  // with prices on accent tags.
+  rodagem: {
+    nome: { pt: "Mecânicos", en: "Mechanical" },
+    vars: {
+      "--head-weight": "800", "--head-tracking": "-0.005em",
+      "--h1-size": "clamp(42px, 6.6vw, 100px)", "--h2-size": "clamp(32px, 4.4vw, 60px)", "--h1-leading": ".94",
+    },
+    css: `& :is(h1,h2,h3,.brand-name,.site-footer-name,.site-footer-call,.k-numeros-value,.k-rc-phone-number,.k-rv-price strong){font-variation-settings:"wdth" 84}& :is(h1,h2){text-transform:uppercase}& h2{line-height:.98}& h3{font-weight:700;letter-spacing:.005em;text-transform:uppercase;line-height:1.08}& .eyebrow{position:relative;gap:0;padding:5px 12px 5px 28px;border:2px solid currentColor;border-radius:5px;color:var(--eyebrow-c, var(--ink));font-family:var(--font-head);font-weight:700;letter-spacing:.14em;font-size:calc(13px * var(--fs-body,1));line-height:1.2}& .eyebrow::before{position:absolute;left:2px;top:2px;bottom:2px;width:14px;height:auto;border-radius:2px 0 0 2px;background:var(--teal)}& mark.hl{background:var(--teal);color:var(--on-teal);padding:0 .12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}& :is(h1,h2) mark.hl{display:inline-block;max-width:100%;line-height:1;padding-top:.04em}& .btn{min-height:52px;padding:15px 26px;border-width:2px;border-radius:4px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:calc(14.5px * var(--fs-body,1))}& .btn-primary{box-shadow:inset 0 -4px 0 rgba(0,0,0,.28)}& .btn-primary:active{box-shadow:inset 0 -1px 0 rgba(0,0,0,.28);transform:translateY(2px)}& .xs-price-group{padding:clamp(18px,2vw,26px);background:var(--card);border-top:5px solid var(--ink);box-shadow:0 0 0 1px var(--hairline)}& .xs-price-group h3{padding-bottom:10px;border-bottom:2px solid var(--ink)}& .xs-price-row{border-bottom-style:dotted}& .xs-price-value{padding:2px 9px;background:var(--yellow);color:var(--ink-on-accent);font-family:var(--font-head);font-weight:800;font-variant-numeric:tabular-nums}`,
+  },
+  // Caderno: round, friendly headings (Baloo 2 at 700) with a hand-drawn squiggle under
+  // each section title, the eyebrow as a name label stuck on slightly crooked, the
+  // highlighted word under a highlighter-pen swipe, buttons that press down like a key,
+  // and the courses block (horario-cursos) as pages of lined paper with a margin rule.
+  caderno: {
+    nome: { pt: "Caderno", en: "Notebook" },
+    vars: {
+      "--head-weight": "700", "--head-tracking": "-0.015em",
+      "--h1-size": "clamp(40px, 5.8vw, 82px)", "--h2-size": "clamp(30px, 3.9vw, 52px)", "--h1-leading": "1.04",
+    },
+    css: `& h2{line-height:1.08}& h3{font-weight:700;letter-spacing:-.005em;line-height:1.15}& .section-head h2::after{content:"";display:block;width:84px;height:11px;margin-top:.26em;background:var(--teal);-webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 10'%3E%3Cpath d='M2 6c8-5 14 3 22-1s14-4 22 0 14 3 22-1 8-3 10-1' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E\") 0 0/84px 11px no-repeat;mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 10'%3E%3Cpath d='M2 6c8-5 14 3 22-1s14-4 22 0 14 3 22-1 8-3 10-1' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E\") 0 0/84px 11px no-repeat}& :is(.section-head.is-centered,.k-porque-nos--recortes .section-head) h2::after{margin-inline:auto}& .eyebrow{rotate:-1.5deg;padding:6px 14px 6px 12px;border-radius:8px;background:var(--card);color:var(--teal);letter-spacing:.06em;font-weight:800;box-shadow:inset 0 0 0 2px var(--card),inset 0 0 0 3.5px color-mix(in oklab,var(--teal) 35%,var(--card)),0 6px 12px -8px rgba(var(--shade-rgb),.5)}& .eyebrow::before{width:9px;height:9px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 2px color-mix(in oklab,var(--yellow) 55%,var(--ink))}& mark.hl{background:linear-gradient(177deg,transparent 0 max(50%, var(--hl-from, 0%)),color-mix(in oklab,var(--yellow) 90%,transparent) max(50%, var(--hl-from, 0%)) max(95%, calc(var(--hl-from, 0%) + 7%)),transparent max(95%, calc(var(--hl-from, 0%) + 7%)));color:inherit;padding:0 .08em;border-radius:.25em;-webkit-box-decoration-break:clone;box-decoration-break:clone}& .btn{font-weight:800;letter-spacing:.01em}& .btn-primary{box-shadow:0 4px 0 var(--teal-900)}& .btn-primary:hover{transform:translateY(2px);box-shadow:0 2px 0 var(--teal-900)}& .btn-outline{border-width:2px}& .xs-course{position:relative;padding-left:clamp(44px,5vw,58px);border-radius:var(--radius-card);background-color:var(--card);background-image:linear-gradient(90deg,transparent clamp(27px,3vw,35px),color-mix(in oklab,var(--teal) 50%,transparent) clamp(27px,3vw,35px) calc(clamp(27px,3vw,35px) + 2px),transparent calc(clamp(27px,3vw,35px) + 2px)),repeating-linear-gradient(transparent 0 29px,color-mix(in oklab,var(--teal) 9%,transparent) 29px 30px)}& .xs-course h3{color:var(--teal)}& .xs-course-facts dd{font-weight:700}`,
+  },
+  // Alento: calm, open headings (Figtree at 650, a little tight), the eyebrow as a pale
+  // pill with a small dot like a status light, the highlighted word in the main colour on
+  // a soft accent underline, pill buttons with a quiet shadow, and the team block's photos
+  // ringed in the tint with the professional registration as a pale chip.
+  alento: {
+    nome: { pt: "Serenos", en: "Calm" },
+    vars: {
+      "--head-weight": "650", "--head-tracking": "-0.022em",
+      "--h1-size": "clamp(38px, 5.4vw, 74px)", "--h2-size": "clamp(29px, 3.6vw, 46px)", "--h1-leading": "1.06",
+    },
+    css: "& h2{line-height:1.1}& h3{font-weight:650;letter-spacing:-.01em}& :is(b,strong){font-weight:650}& .eyebrow{gap:10px;padding:6px 14px 6px 10px;border-radius:999px;background:var(--yellow);color:var(--ink-on-accent);text-transform:none;letter-spacing:.01em;font-weight:650;font-size:calc(14.5px * var(--fs-body, 1))}& .eyebrow::before{width:8px;height:8px;border-radius:50%;background:var(--ink-on-accent);opacity:.7}& mark.hl{background:none;padding:0;color:var(--hl-c, var(--teal));text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:.12em;text-underline-offset:.12em;text-decoration-skip-ink:none}& .btn{border-radius:999px;font-weight:650}& .btn-primary{box-shadow:0 10px 22px -14px rgba(var(--shade-rgb),.7)}& .xs-person-photo{box-shadow:0 0 0 6px var(--card),0 0 0 8px var(--mint)}& .xs-person-reg{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:999px;background:var(--yellow);color:var(--ink-on-accent)}",
   },
 };
 

@@ -1,0 +1,108 @@
+---
+/**
+ * Hero, layout "fachada" (Planta): the photograph as large as the screen allows, edge to
+ * edge, like the cover of a property brochure; the headline, text and buttons in a solid
+ * panel set over its lower left, with fine crop marks at its corners. At the panel's foot,
+ * the labels (`chips`) as a property sheet: numbered cells (01, 02…) between hairlines, the
+ * way a listing gives the type, area and place. On phones the photo comes first and the
+ * panel rises a little over its foot.
+ *
+ * Text sits only on the panel (the card colour), never on the photo, so every pair is the
+ * base one: headings and text on the card colour.
+ * Same fields and keys as Hero.astro: antetitulo?, titulo, destaque?, texto?,
+ * chips[] { texto }, botoes, imagem, alt.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = (Array.isArray(item.chips) ? item.chips : []).filter((c) => cmsOn || String(c?.texto || "").trim());
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const showMark = destaque || (cmsOn && has("destaque"));
+const img = { src: item.imagem, alt: item.alt || "", ...cmsImg(file, at("imagem"), at("alt"), item) };
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <figure class="k-fa-media">
+    <img {...img} fetchpriority="high" decoding="async" />
+  </figure>
+  <div class="container k-fa-wrap">
+    <div class="k-fa-panel">
+      <div class="k-fa-copy">
+        {has("antetitulo") && <Opt as="span" class="eyebrow k-rise" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" />}
+        <h1 class="k-fa-title k-rise" id={`${id}-titulo`}>
+          {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+          {showMark && " "}
+          {showMark && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+        </h1>
+        {has("texto") && <Opt class="lede k-fa-text k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+        <div class="btn-row k-fa-cta k-rise">
+          <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+        </div>
+      </div>
+      {(chips.length > 0 || cmsOn) && (
+        <ul class="k-fa-sheet" {...cmsList(file, at("chips"))}>
+          {chips.map((c, i) => (
+            <li {...cmsItem(i)}>
+              <span class="k-fa-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              <span class="k-fa-v" {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-hero--fachada { position: relative; isolation: isolate; overflow: hidden; overflow: clip; background: var(--paper); }
+  .k-fa-media { position: absolute; inset: 0; z-index: -1; margin: 0; background: var(--mint); }
+  .k-fa-media img { width: 100%; height: 100%; object-fit: cover; }
+  .k-fa-wrap {
+    display: flex; align-items: flex-end; min-height: clamp(600px, calc(100svh - 70px), 940px);
+    padding-block: clamp(140px, 22vh, 260px) clamp(40px, 5vw, 72px);
+  }
+  .k-fa-panel {
+    position: relative; width: min(100%, 660px); background: var(--card); color: var(--body);
+    box-shadow: 0 30px 60px -36px rgba(0, 0, 0, .55);
+  }
+  /* Crop marks at the four corners, in the accent. */
+  .k-fa-panel::before, .k-fa-panel::after {
+    content: ""; position: absolute; width: 22px; height: 22px; pointer-events: none;
+    border: 0 solid var(--yellow);
+  }
+  .k-fa-panel::before { left: -9px; top: -9px; border-width: 2px 0 0 2px; }
+  .k-fa-panel::after { right: -9px; bottom: -9px; border-width: 0 2px 2px 0; }
+  .k-fa-copy { padding: clamp(28px, 3.4vw, 48px) clamp(24px, 3.4vw, 48px) clamp(26px, 3vw, 40px); }
+  .k-hero--fachada .eyebrow { margin-bottom: 18px; }
+  .k-fa-title {
+    margin: 0 0 18px; color: var(--ink); text-wrap: balance; overflow-wrap: break-word;
+    font-size: calc(clamp(36px, 4.4vw, 64px) * var(--fs-head, 1)); line-height: 1.04;
+  }
+  .k-fa-text { margin: 0; max-width: 46ch; }
+  .k-fa-cta { margin-top: 26px; }
+  .k-fa-sheet {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+    border-top: 1px solid var(--hairline); margin: 0; padding: 0;
+  }
+  .k-fa-sheet li {
+    display: grid; gap: 4px; align-content: start; min-width: 0; padding: 14px clamp(16px, 2vw, 22px) 16px;
+    box-shadow: -1px 0 0 var(--hairline);
+  }
+  .k-fa-n { font-size: calc(12px * var(--fs-body, 1)); font-weight: 600; letter-spacing: .14em; color: var(--body); font-variant-numeric: tabular-nums; }
+  .k-fa-v { color: var(--ink); font-family: var(--font-head); font-weight: 600; line-height: 1.25; overflow-wrap: break-word; font-size: calc(15.5px * var(--fs-body, 1)); }
+
+  @media (max-width: 760px) {
+    .k-fa-media { position: relative; inset: auto; height: clamp(260px, 78vw, 460px); }
+    .k-fa-wrap { display: block; min-height: 0; padding-block: 0 44px; margin-top: -56px; }
+    .k-fa-panel { width: auto; }
+    .k-fa-panel::before { left: -6px; top: -6px; }
+    .k-fa-panel::after { right: -6px; bottom: -6px; }
+    .k-fa-title { font-size: calc(clamp(32px, 9vw, 46px) * var(--fs-head, 1)); }
+  }
+  @media (max-width: 520px) {
+    .k-fa-cta .btn { flex: 1 1 auto; }
+  }
+</style>

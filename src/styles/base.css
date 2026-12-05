@@ -48,6 +48,33 @@ main { overflow-x: clip; }
 .bg-mint { background: var(--mint); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
+/* The card's ink: the page's own heading, text and tint colours, taken on <body> (after a
+   design such as Pixel has set its own there), for what sits on a card. The dark "escura"
+   section scheme (looks.config.js ESQUEMAS) turns --ink white and --paper and --mint dark for
+   the section; a white card in it keeps these, so its headings and text stay dark on the card
+   instead of turning white on white. Pixel's cards are dark, and so is its card ink. The list
+   is every card, sheet, note and label the kit draws on --card (or white) inside a section. */
+body { --card-ink: var(--ink); --card-body: var(--body); --card-mint: var(--mint); --card-paper: var(--paper); }
+[data-esquema="escura"] :is(
+  .k-blog-card, .k-post-card, .k-contactos--colunas .k-contactos-details, .k-enc-ticket, .k-enc-sign, .k-encontro-note,
+  .k-gab-card, .k-contactos--mapa .k-mapa-dl, .k-mapa-compass, .k-mapa-label, .k-mapa-areas li, .k-mapa-foot, .k-mc-card,
+  .k-min-sheet, .k-rc-phone, .k-vi-card, .k-am-n, .k-polaroide figure, .k-hero:not(.k-hero--titulo, .k-hero--assimetrico, .k-hero--fotografia) .k-hero-chips li, .k-cartaz-tabs, .k-hc-card,
+  .k-cu-card, .k-he-bar, .k-fa-panel, .k-folha-sheet, .k-folha-photo, .k-mt-plate, .k-onda-pill, .k-prato-today .teia-today-open,
+  .k-numeros--faixa .k-numeros-item, .k-perguntas--acordeao .k-perguntas-item, .k-porque-nos--cartoes .k-porque-nos-item,
+  .k-porque-nos--recortes .k-porque-nos-item, .k-ps-num, .k-ps-pledge-mark, .k-prt-place, .k-servicos-bento .is-wide,
+  .k-ativ-card, .k-es-card, .k-im-card, .k-montra-item, .k-montra-letter, .k-montra-sticker, .k-mural-note, .k-pl-card:not(.is-featured),
+  .k-sq-card, .k-rv-card, .k-rv-num, .k-tu-body, .k-testemunhos--cartoes .k-testemunhos-item, .k-tp-card, .k-tp-stamp,
+  .k-rc-item, .k-rs-item:not(.is-dark), .k-testemunhos--baloes .k-testemunhos-item blockquote, .xs-card, .xs-form, .xs-project, .xs-cred, .xs-reg-box, .xs-partner-inner, .xs-course,
+  .xs-embed-facade, .xs-embed-linkbox, .xs-review, .xs-social-link, .xs-faq-item
+) {
+  --ink: var(--card-ink); --body: var(--card-body); --mint: var(--card-mint); --paper: var(--card-paper);
+  & a:not([class]) { color: var(--teal); }
+}
+/* Recreio's speech bubbles take their fill (--bubble) from the tint on the item itself. */
+[data-esquema="escura"] :is(.k-testemunhos--baloes .k-testemunhos-item) { --mint: var(--card-mint); }
+/* Text a card leaves to inherit takes the card's text colour, not the dark section's. */
+:where([data-esquema="escura"]) :where(.k-blog-card, .k-post-card, .k-contactos-details, .k-enc-ticket, .k-enc-sign, .k-encontro-note, .k-gab-card, .k-mapa-dl, .k-mapa-compass, .k-mapa-label, .k-mapa-areas li, .k-mapa-foot, .k-mc-card, .k-min-sheet, .k-rc-phone, .k-vi-card, .k-am-n, .k-polaroide figure, .k-hero:not(.k-hero--titulo, .k-hero--assimetrico, .k-hero--fotografia) .k-hero-chips li, .k-cartaz-tabs, .k-hc-card, .k-cu-card, .k-he-bar, .k-fa-panel, .k-folha-sheet, .k-folha-photo, .k-mt-plate, .k-onda-pill, .teia-today-open, .k-numeros--faixa .k-numeros-item, .k-perguntas--acordeao .k-perguntas-item, .k-porque-nos--cartoes .k-porque-nos-item, .k-porque-nos--recortes .k-porque-nos-item, .k-ps-num, .k-ps-pledge-mark, .k-prt-place, .k-servicos-bento .is-wide, .k-ativ-card, .k-es-card, .k-im-card, .k-montra-item, .k-montra-letter, .k-montra-sticker, .k-mural-note, .k-pl-card:not(.is-featured), .k-sq-card, .k-rv-card, .k-rv-num, .k-tu-body, .k-testemunhos--cartoes .k-testemunhos-item, .k-tp-card, .k-tp-stamp, .k-rc-item, .k-rs-item:not(.is-dark), .k-testemunhos--baloes .k-testemunhos-item blockquote, .xs-card, .xs-form, .xs-project, .xs-cred, .xs-reg-box, .xs-partner-inner, .xs-course, .xs-embed-facade, .xs-embed-linkbox, .xs-review, .xs-social-link, .xs-faq-item) { color: var(--body); }
+
 /* Two colours a dark panel can set for what it holds: --eyebrow-c, the eyebrow's colour where a
    design leaves it bare (no background of its own); and --ink-on-accent, text on the accent
    colour, fixed here at the root so a panel that turns --ink white for its headings does not

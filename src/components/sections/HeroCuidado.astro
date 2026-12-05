@@ -1,0 +1,136 @@
+---
+/**
+ * Hero (kind "hero"), layout "cuidado" (Alento): calm and clear, booking first. The text
+ * and the buttons on the left, on a soft tinted halo; on the right one photo in a frame
+ * rounded on three corners, and resting on its lower edge a booking card: the labels
+ * (chips) as the specialities offered, ticked, then the opening hours as short rows
+ * ("Segunda a Sexta 09:00–19:00", closed days as "Encerrado") with an "Aberto agora"
+ * badge, then the phone as a call link. On phones the card follows the photo.
+ * Same fields and keys as Hero.astro: antetitulo?, titulo, destaque?, texto?, chips[]
+ * { texto }, botoes, imagem, alt. The hours and the phone are the business profile's
+ * (negocio.json, SITE-CONTRACT 2c), edited in "O meu negócio": without them the card
+ * shows only the labels, and with neither labels nor hours nor phone there is no card.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional, cmsProfile } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+import { hoursRows } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = Array.isArray(item.chips) ? item.chips : [];
+const has = (k) => typeof item?.[k] === "string";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const showMark = destaque || (cmsOn && has("destaque"));
+const rows = hoursRows((negocio?.horarios || [])[0]).slice(0, 4);
+const phone = String(negocio?.contactos?.telefone || "").trim();
+const showChips = chips.length > 0 || cmsOn;
+const card = showChips || rows.length > 0 || phone;
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, "k-cu", { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-cu-grid">
+    <div class="k-cu-copy">
+      {has("antetitulo") && <Opt as="span" class="eyebrow k-rise" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" />}
+      <h1 class="k-hero-title k-rise" id={`${id}-titulo`}>
+        {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+        {showMark && " "}
+        {showMark && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+      </h1>
+      {has("texto") && <Opt class="lede k-cu-text k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+      <div class="btn-row k-cu-cta k-rise">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+      </div>
+    </div>
+    <div class:list={["k-cu-visual", { "has-card": card }]}>
+      <figure class="k-cu-media">
+        <img src={item.imagem} alt={item.alt || ""} fetchpriority="high" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
+      </figure>
+      {card && (
+        <div class="k-cu-card">
+          {showChips && (
+            <ul class="k-cu-chips" {...cmsList(file, at("chips"))}>
+              {chips.map((c, i) => (
+                <li {...cmsItem(i)}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12.5l3.6 3.6 7.4-8.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  <span {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {rows.length > 0 && (
+            <dl class="k-cu-hours" {...cmsProfile("horarios.0")}>
+              {rows.map((r) => (
+                <div><dt>{r.label}</dt><dd>{r.times || "Encerrado"}</dd></div>
+              ))}
+            </dl>
+          )}
+          {phone && contact.phoneHref && (
+            <a class="k-cu-phone" href={contact.phoneHref} {...cmsProfile("contactos.telefone")}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4-2 1.5a12 12 0 0 0 6.4 6.4l1.5-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+              <span>{phone}</span>
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-cu { isolation: isolate; overflow: hidden; padding-block: clamp(36px, 6vw, 92px) calc(var(--pad-y) * .6 * var(--space-scale, 1)); }
+  /* the soft halo behind the text */
+  .k-cu::before {
+    content: ""; position: absolute; z-index: -1; left: -12vw; top: -18vw; width: 60vw; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(closest-side, var(--mint), transparent); opacity: .9; pointer-events: none;
+  }
+  .k-cu-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
+  .k-cu-copy { max-width: 620px; }
+  .k-cu .k-hero-title { margin-bottom: .42em; }
+  .k-cu-text { margin-bottom: 0; }
+  .k-cu-cta { margin-top: clamp(26px, 3vw, 38px); }
+  .k-cu-cta .btn { min-height: 52px; padding-inline: 28px; }
+  .k-cu-visual { position: relative; }
+  .k-cu-visual.has-card { padding-bottom: clamp(56px, 7vw, 96px); }
+  .k-cu-media { margin: 0; }
+  .k-cu-media img {
+    display: block; width: 100%; height: auto; aspect-ratio: 5 / 6; max-height: 620px; object-fit: cover;
+    border-radius: calc(var(--radius-img) * 2 + 24px) calc(var(--radius-img) * 2 + 24px) calc(var(--radius-img) * 2 + 24px) var(--radius-img);
+    box-shadow: 0 30px 60px -40px rgba(var(--shade-rgb), .5);
+  }
+  .k-cu-card {
+    position: absolute; left: clamp(-64px, -4.5vw, -16px); bottom: 0; display: grid; gap: 16px; width: min(340px, 88%);
+    padding: 22px 24px 20px; background: var(--card); color: var(--body); border-radius: var(--radius-card);
+    box-shadow: 0 26px 50px -28px rgba(var(--shade-rgb), .55), 0 0 0 1px var(--hairline);
+  }
+  .k-cu-chips { display: grid; gap: 10px; }
+  .k-cu-chips li { display: flex; align-items: flex-start; gap: 11px; color: var(--ink); font-weight: 600; font-size: calc(15px * var(--fs-body, 1)); line-height: 1.4; }
+  .k-cu-chips svg { flex: none; width: 24px; height: 24px; padding: 3px; border-radius: 50%; background: var(--mint); color: var(--teal); }
+  .k-cu-hours { display: grid; gap: 6px; margin: 0; padding-top: 14px; border-top: 1px solid var(--hairline); font-size: calc(14px * var(--fs-body, 1)); }
+  .k-cu-chips + .k-cu-hours { margin-top: 2px; }
+  .k-cu-hours:first-child { padding-top: 0; border-top: 0; }
+  .k-cu-hours div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; }
+  .k-cu-hours dt { color: var(--body); }
+  .k-cu-hours dd { margin: 0; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .k-cu-phone {
+    display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 2px; padding: 0 16px; border-radius: 999px;
+    background: var(--mint); color: var(--ink); font-weight: 700; text-decoration: none; font-variant-numeric: tabular-nums;
+  }
+  .k-cu-phone svg { flex: none; width: 18px; height: 18px; color: var(--teal); }
+  .k-cu-phone:hover { background: var(--teal); color: var(--on-teal); }
+  .k-cu-phone:hover svg { color: currentColor; }
+
+  @media (max-width: 900px) {
+    .k-cu-grid { grid-template-columns: 1fr; }
+    .k-cu-copy { max-width: none; }
+    .k-cu-visual { max-width: 560px; }
+    .k-cu-visual.has-card { padding-bottom: 0; }
+    .k-cu-media img { aspect-ratio: 4 / 3; }
+    .k-cu-card { position: relative; left: auto; bottom: auto; width: auto; margin: -48px 16px 0; }
+  }
+  @media (max-width: 520px) {
+    .k-cu-cta .btn { flex: 1 1 auto; }
+    .k-cu-card { margin-inline: 8px; padding: 20px 18px 18px; }
+  }
+</style>

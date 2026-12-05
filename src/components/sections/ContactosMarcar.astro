@@ -1,0 +1,121 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "marcar" (Alento): a booking desk. On the
+ * left a panel in the main colour with the heading, the text, the buttons (book, call,
+ * WhatsApp) and the phone number set large under a "Marcações" label, with a soft ring
+ * pattern in a corner. On the right a white card with the opening hours ("Aberto agora",
+ * closures) and, under a hairline, where to find the practice (place, street, postcode and
+ * town, "Como chegar") and the other details (email, social links). A business with no
+ * public address shows its service areas there instead (ContactDetails).
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The
+ * address, hours, phone and email are the business profile's (negocio.json,
+ * SITE-CONTRACT 2c), edited in "O meu negócio".
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import ContactDetails from "../ContactDetails.astro";
+import Hours from "../Hours.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+import { hoursRows, mapsHref, publicAddress } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const s = (v) => String(v || "").trim();
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const place = s(addr?.nome);
+const street = s(addr?.rua);
+const town = [s(addr?.codigoPostal), s(addr?.localidade)].filter(Boolean).join(" ");
+const href = mapsHref(addr);
+const phone = s(negocio?.contactos?.telefone);
+const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-mc-grid">
+    <div class="k-mc-desk">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="btn-row k-mc-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+      {phone && contact.phoneHref && (
+        <p class="k-mc-phone" {...cmsProfile("contactos.telefone")}>
+          <span>Marcações</span>
+          <a href={contact.phoneHref}>{phone}</a>
+        </p>
+      )}
+    </div>
+    <div class="k-mc-card">
+      {withHours && <Hours negocio={negocio} title="Horário" badge />}
+      {addr && (
+        <div class="k-mc-where" {...cmsProfile(`moradas.${addrIndex}`)}>
+          <p class="k-mc-label">Onde estamos</p>
+          {place && <p class="k-mc-place">{place}</p>}
+          {street && <p>{street}</p>}
+          {town && <p>{town}</p>}
+          {href && <a class="k-mc-map" href={href} target="_blank" rel="noopener">Como chegar</a>}
+        </div>
+      )}
+      <ContactDetails negocio={negocio} hours={false} class="k-mc-dl" />
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-mc-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(18px, 2.4vw, 32px); align-items: stretch; }
+  .k-mc-desk {
+    position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column;
+    padding: clamp(32px, 4.4vw, 60px) clamp(24px, 4vw, 56px); border-radius: calc(var(--radius-card) * 1.5);
+    background: var(--teal); color: var(--on-teal);
+  }
+  .k-mc-desk::after {
+    content: ""; position: absolute; z-index: -1; right: -90px; bottom: -90px; width: 280px; height: 280px; border-radius: 50%; pointer-events: none;
+    background: repeating-radial-gradient(circle, transparent 0 18px, rgba(255, 255, 255, .1) 18px 20px);
+  }
+  .k-mc-desk .section-head { margin-bottom: 0; }
+  .k-contactos--marcar .k-mc-desk :is(h2, .lede) { color: var(--on-teal); }
+  .k-contactos--marcar .k-mc-desk .eyebrow { --eyebrow-c: var(--on-teal); }
+  .k-mc-cta { margin-top: clamp(24px, 3vw, 34px); }
+  .k-contactos--marcar .k-mc-cta .btn { border-radius: 999px; }
+  .k-contactos--marcar .k-mc-cta .btn.btn-primary { background: #fff; color: var(--card-ink, var(--ink)); }
+  .k-contactos--marcar .k-mc-cta .btn.btn-primary:hover { background: var(--card-mint, var(--mint)); color: var(--card-ink, var(--ink)); }
+  .k-contactos--marcar .k-mc-cta .btn.btn-outline { background: transparent; color: var(--on-teal); border-color: currentColor; }
+  .k-contactos--marcar .k-mc-cta .btn.btn-outline:hover { background: #fff; color: var(--card-ink, var(--ink)); border-color: #fff; }
+  .k-mc-desk :focus-visible { outline-color: currentColor; }
+  .k-mc-phone { display: grid; gap: 2px; margin: auto 0 0; padding-top: clamp(26px, 3vw, 40px); }
+  .k-mc-phone span { font-size: calc(13px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .k-mc-phone a {
+    justify-self: start; display: inline-flex; align-items: center; min-height: 48px; color: var(--on-teal); font-family: var(--font-head); font-weight: 700; text-decoration: none; font-variant-numeric: tabular-nums;
+    font-size: calc(clamp(28px, 3.2vw, 42px) * var(--fs-head, 1)); line-height: 1.15; overflow-wrap: anywhere;
+  }
+  .k-mc-phone a:hover { text-decoration: underline; text-underline-offset: .14em; text-decoration-thickness: 2px; }
+
+  .k-mc-card {
+    display: grid; align-content: start; gap: 22px; min-width: 0;
+    padding: clamp(26px, 3vw, 40px); border-radius: calc(var(--radius-card) * 1.5); background: var(--card); color: var(--body);
+    box-shadow: 0 0 0 1px var(--hairline), 0 24px 48px -36px rgba(var(--shade-rgb), .5);
+  }
+  .k-mc-card .teia-hours-title { font-size: calc(21px * var(--fs-head, 1)); }
+  .k-mc-card .teia-hours-table { max-width: none; }
+  .k-mc-where { padding-top: 20px; border-top: 1px solid var(--hairline); }
+  .k-mc-where p { margin: 0; }
+  .k-mc-label { margin-bottom: 6px !important; font-size: calc(13px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--body); }
+  .k-mc-place { color: var(--ink); font-weight: 700; }
+  .k-mc-map {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; padding: 0 16px; border-radius: 999px;
+    background: var(--mint); color: var(--ink); font-weight: 700; text-decoration: none;
+  }
+  .k-mc-map::after { content: "→"; }
+  .k-mc-map:hover { background: var(--teal); color: var(--on-teal); text-decoration: none; }
+  .k-contactos--marcar .k-mc-dl { gap: 12px 24px; }
+  .k-mc-card:has(.k-mc-where) .k-mc-dl .is-address { display: none; }
+  .k-contactos--marcar .k-mc-dl a[href] { color: var(--teal); font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .k-mc-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .k-mc-cta .btn { flex: 1 1 auto; }
+  }
+</style>

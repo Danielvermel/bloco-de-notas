@@ -1,0 +1,72 @@
+---
+/**
+ * Testimonials, layout "recados" (Caderno): notes from parents, each written on a sheet of
+ * lined notebook paper with a margin rule, held on by a strip of tape and tilted a little,
+ * one way then the other. The quote runs on the ruled lines; the name signs it off after a
+ * dash, in the heading face, with the detail ("Mãe da Inês, 6.º ano") under it.
+ *
+ * Pairs: the text and headings colours on the card (the paper), checked.
+ * Same fields and keys as Testemunhos.astro: antetitulo?, titulo,
+ * testemunhos[] { texto, nome, detalhe? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsItem, cmsList } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const list = Array.isArray(item.testemunhos) ? item.testemunhos : [];
+const has = (o, k) => typeof o?.[k] === "string";
+---
+
+<section class:list={["section", "k-testemunhos", `k-testemunhos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} />
+    <div class:list={["k-rc-list", { "is-single": list.length === 1 }]} {...cmsList(file, at("testemunhos"))}>
+      {list.map((t, i) => (
+        <figure class="k-rc-item" {...cmsItem(i)}>
+          <blockquote><p {...cms(file, at(`testemunhos.${i}.texto`))}>{t.texto}</p></blockquote>
+          <figcaption>
+            <span class="k-rc-nome" {...cms(file, at(`testemunhos.${i}.nome`))}>{t.nome}</span>
+            {has(t, "detalhe") && <Opt as="span" class="k-rc-detalhe" file={file} path={at(`testemunhos.${i}.detalhe`)} value={t.detalhe} placeholder="Quem é (opcional)" />}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-rc-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: clamp(26px, 3vw, 40px) clamp(18px, 2.4vw, 32px); padding-top: 14px; }
+  .k-rc-list.is-single { max-width: 680px; margin-inline: auto; }
+  .k-rc-item {
+    --k-rc-line: calc(30px * var(--fs-body, 1)); --k-rc-margin: 40px;
+    position: relative; margin: 0; display: flex; flex-direction: column; min-width: 0;
+    padding: calc(var(--k-rc-line) * 1.2) clamp(18px, 2vw, 26px) calc(var(--k-rc-line) * .8) calc(var(--k-rc-margin) + 16px);
+    background-color: var(--card);
+    background-image:
+      linear-gradient(90deg, transparent calc(var(--k-rc-margin) - 1px), color-mix(in oklab, var(--teal) 50%, transparent) calc(var(--k-rc-margin) - 1px) calc(var(--k-rc-margin) + 1px), transparent calc(var(--k-rc-margin) + 1px)),
+      repeating-linear-gradient(transparent 0 calc(var(--k-rc-line) - 1px), color-mix(in oklab, var(--teal) 16%, transparent) calc(var(--k-rc-line) - 1px) var(--k-rc-line));
+    background-position: 0 0, 0 calc(var(--k-rc-line) * 1.2 + 5px);
+    box-shadow: 0 0 0 1px var(--hairline), 0 16px 30px -22px rgba(var(--shade-rgb), .55);
+    transform: rotate(-1.2deg);
+  }
+  .k-rc-item:nth-child(even) { transform: rotate(1deg); }
+  .k-rc-item:nth-child(3n) { transform: rotate(-.4deg); }
+  .k-rc-item::before {
+    content: ""; position: absolute; left: 50%; top: -12px; width: 92px; height: 26px; translate: -50% 0; rotate: 3deg; pointer-events: none;
+    background: color-mix(in oklab, var(--yellow) 72%, transparent); box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+  }
+  .k-rc-item blockquote { margin: 0; flex: 1; }
+  .k-rc-item blockquote p {
+    margin: 0; white-space: pre-line; color: var(--ink);
+    font-size: calc(17px * var(--fs-body, 1)); line-height: var(--k-rc-line);
+  }
+  .k-rc-item figcaption { display: grid; gap: 0; margin-top: var(--k-rc-line); line-height: var(--k-rc-line); }
+  .k-rc-nome { font-family: var(--font-head); font-weight: 700; color: var(--teal); font-size: calc(19px * var(--fs-head, 1)); }
+  .k-rc-nome::before { content: "— "; }
+  .k-rc-detalhe { color: var(--body); font-size: calc(15px * var(--fs-body, 1)); }
+
+  @media (max-width: 520px) {
+    .k-rc-item { --k-rc-margin: 26px; }
+  }
+</style>

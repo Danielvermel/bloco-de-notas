@@ -1,0 +1,58 @@
+---
+/**
+ * Galeria (kind "galeria"), layout "ampla" (Planta): a property's photo page. The first
+ * photo wide across the container (16:9), with a small counter on it ("01 / 06"); the
+ * others under it as rows of numbered photos (02, 03…) of one height, up to six to a row
+ * (three on tablets, two on phones), each row stretched to the full width so it never ends
+ * in a hole. One photo alone is just the wide one. No JavaScript.
+ *
+ * Pairs: the counters are the headings colour on the card colour.
+ * Fields: antetitulo?, titulo, intro?, fotos[] { src, alt }.
+ */
+import SectionHead from "./SectionHead.astro";
+import { cmsImg, cmsItem, cmsList } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const fotos = Array.isArray(item.fotos) ? item.fotos : [];
+const total = String(fotos.length).padStart(2, "0");
+const n = (i) => String(i + 1).padStart(2, "0");
+---
+
+<section class:list={["section", "k-galeria", `k-galeria--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ul class="k-am-list" {...cmsList(file, at("fotos"))}>
+      {fotos.map((f, i) => (
+        <li class:list={["k-am-item", { "is-main": i === 0 }]} {...cmsItem(i)}>
+          <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`), f)} />
+          <span class="k-am-n" aria-hidden="true">{i === 0 ? `${n(0)} / ${total}` : n(i)}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-am-list { display: flex; flex-wrap: wrap; gap: clamp(8px, 1vw, 14px); margin: 0; padding: 0; }
+  .k-am-item {
+    position: relative; flex: 1 1 calc(16.666% - 14px); min-width: calc(16.666% - 14px); height: clamp(110px, 11vw, 170px);
+    margin: 0; overflow: hidden; border-radius: var(--radius-img); background: var(--mint);
+  }
+  .k-am-item img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out); }
+  .k-am-item:hover img { transform: scale(1.03); }
+  .k-am-item.is-main { flex: 0 0 100%; height: auto; }
+  .k-am-item.is-main img { height: auto; aspect-ratio: 16 / 9; }
+  .k-am-n {
+    position: absolute; left: 10px; bottom: 10px; padding: 3px 8px; background: var(--card); color: var(--ink);
+    font-size: calc(12px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .1em; font-variant-numeric: tabular-nums; line-height: 1.4;
+  }
+  .k-am-item.is-main .k-am-n { left: 16px; bottom: 16px; padding: 5px 12px; font-size: calc(13px * var(--fs-body, 1)); }
+
+  @media (max-width: 900px) {
+    .k-am-item { flex-basis: calc(33.333% - 10px); min-width: calc(33.333% - 10px); height: clamp(110px, 20vw, 170px); }
+  }
+  @media (max-width: 520px) {
+    .k-am-item { flex-basis: calc(50% - 8px); min-width: calc(50% - 8px); height: 120px; }
+    .k-am-item.is-main img { aspect-ratio: 4 / 3; }
+  }
+</style>

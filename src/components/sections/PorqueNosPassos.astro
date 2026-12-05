@@ -1,0 +1,112 @@
+---
+/**
+ * Porquê nós, layout "passos" (Alento): the reasons as the steps of a first visit, so a new
+ * patient knows what happens. The heading left (and, when there is one, a photo in a
+ * rounded frame under it); the steps right as a vertical path: a numbered ring for each,
+ * joined by a soft line, the title and the text beside it. Under them the pledge as a
+ * pale reassurance card with a small heart-and-cross mark. Without a photo the heading
+ * goes on top and the steps run across in columns (a line joining the rings), wrapping
+ * on narrower screens; on phones they are the vertical path again.
+ * Same fields and keys as PorqueNos.astro: antetitulo?, titulo, intro?, razoes[] { titulo,
+ * texto }, compromissoTitulo?, compromisso?, imagem?, alt?.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const razoes = Array.isArray(item.razoes) ? item.razoes : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const pledge = filled(item.compromisso) || filled(item.compromissoTitulo) || (cmsOn && typeof item.compromisso === "string");
+const photo = filled(item.imagem);
+---
+
+<section class:list={["section", "k-porque-nos", `k-porque-nos--${layout}`, { "k-first": first, "has-photo": photo }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-ps-grid">
+    <div class="k-ps-side">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" />
+      {photo && (
+        <figure class="k-ps-media">
+          <img src={item.imagem} alt={item.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at("imagem"), at("alt"), item)} />
+        </figure>
+      )}
+    </div>
+    <div class="k-ps-main">
+      <ol class:list={["k-ps-list", { "is-across": !photo && razoes.length > 1 }]} {...cmsList(file, at("razoes"))}>
+        {razoes.map((r, i) => (
+          <li class="k-ps-step" {...cmsItem(i)}>
+            <span class="k-ps-num" aria-hidden="true">{i + 1}</span>
+            <div class="k-ps-body">
+              <h3 {...cms(file, at(`razoes.${i}.titulo`))}>{r.titulo}</h3>
+              <p {...cms(file, at(`razoes.${i}.texto`))}>{r.texto}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      {pledge && (
+        <div class="k-ps-pledge">
+          <span class="k-ps-pledge-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><path d="M12 10.5v4M10 12.5h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></span>
+          <div>
+            {typeof item.compromissoTitulo === "string" && <Opt class="k-ps-pledge-title" file={file} path={at("compromissoTitulo")} value={item.compromissoTitulo} placeholder="O nosso compromisso (opcional)" />}
+            {typeof item.compromisso === "string" && <Opt class="k-ps-pledge-text" file={file} path={at("compromisso")} value={item.compromisso} placeholder="Uma promessa em destaque (opcional)" />}
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-ps-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); }
+  .k-porque-nos--passos.has-photo .k-ps-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 7vw, 112px); align-items: start; }
+  .k-ps-side .section-head { margin-bottom: 0; }
+  .k-ps-media { margin: clamp(26px, 3vw, 40px) 0 0; }
+  .k-ps-media img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(var(--radius-img) * 2 + 16px) var(--radius-img) calc(var(--radius-img) * 2 + 16px) calc(var(--radius-img) * 2 + 16px); }
+
+  /* The path: rings joined by a soft line. */
+  .k-ps-list { --ring: 48px; display: grid; gap: 0; counter-reset: none; }
+  .k-ps-step { position: relative; display: grid; grid-template-columns: var(--ring) minmax(0, 1fr); gap: 18px; padding-bottom: clamp(22px, 2.6vw, 32px); }
+  .k-ps-step:last-child { padding-bottom: 0; }
+  .k-ps-step:not(:last-child)::before {
+    content: ""; position: absolute; left: calc(var(--ring) / 2 - 1px); top: calc(var(--ring) + 6px); bottom: 6px; width: 2px; border-radius: 2px;
+    background: linear-gradient(var(--teal), var(--mint)); opacity: .5;
+  }
+  .k-ps-num {
+    display: grid; place-items: center; width: var(--ring); height: var(--ring); border-radius: 50%;
+    background: var(--card); color: var(--teal); box-shadow: inset 0 0 0 2px var(--teal), 0 0 0 6px var(--mint);
+    font-family: var(--font-head); font-weight: 700; font-size: calc(19px * var(--fs-head, 1)); font-variant-numeric: tabular-nums;
+  }
+  .k-ps-body { padding-top: 8px; min-width: 0; }
+  .k-ps-body h3 { margin: 0 0 6px; color: var(--ink); font-size: calc(clamp(19px, 1.6vw, 22px) * var(--fs-head, 1)); line-height: 1.25; }
+  .k-ps-body p { margin: 0; color: var(--body); }
+
+  /* Across, without a photo: columns, the line running between the rings. */
+  @media (min-width: 761px) {
+    .k-ps-list.is-across { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: clamp(22px, 2.6vw, 34px) clamp(18px, 2.4vw, 32px); }
+    .k-ps-list.is-across .k-ps-step { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-bottom: 0; }
+    .k-ps-list.is-across .k-ps-step:not(:last-child)::before {
+      left: calc(var(--ring) + 14px); right: calc(-1 * clamp(18px, 2.4vw, 32px) + 6px); top: calc(var(--ring) / 2 - 1px); bottom: auto; width: auto; height: 2px;
+      background: linear-gradient(90deg, var(--teal), var(--mint));
+    }
+    .k-ps-list.is-across .k-ps-body { padding-top: 0; }
+  }
+
+  .k-ps-pledge {
+    display: flex; align-items: flex-start; gap: 16px; margin-top: clamp(28px, 3.4vw, 44px); padding: clamp(20px, 2.4vw, 28px);
+    border-radius: var(--radius-card); background: var(--mint); color: var(--body);
+  }
+  .k-ps-pledge-mark { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--card); color: var(--teal); }
+  .k-ps-pledge-mark svg { width: 24px; height: 24px; }
+  .k-ps-pledge-title { margin: 0 0 4px; color: var(--ink); font-family: var(--font-head); font-weight: 700; font-size: calc(clamp(18px, 1.5vw, 21px) * var(--fs-head, 1)); }
+  .k-ps-pledge-text { margin: 0; color: var(--body); }
+
+  @media (max-width: 900px) {
+    .k-porque-nos--passos.has-photo .k-ps-grid { grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 5vw, 44px); }
+    .k-ps-media img { aspect-ratio: 16 / 9; }
+  }
+  @media (max-width: 520px) {
+    .k-ps-list { --ring: 42px; }
+    .k-ps-step { gap: 14px; }
+    .k-ps-pledge { flex-direction: column; gap: 12px; }
+  }
+</style>

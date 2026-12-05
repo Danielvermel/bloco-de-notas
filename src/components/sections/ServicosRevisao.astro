@@ -1,0 +1,122 @@
+---
+/**
+ * Services, layout "revisao" (Rodagem): a service menu, like the price sheet on a garage's
+ * counter. The heading split (title left, introduction right), then one card per service in
+ * two columns: a small number plate with its number, the title, what it includes (the
+ * text), and at its foot the time it takes, when the text names one ("2 h", "45 min",
+ * "1h30"), and the price on a hanging price tag in the accent ("Desde" over it). A service
+ * marked `urgente` gets its label (`rotuloUrgente`, e.g. "Mais pedido") on a band in the main
+ * colour across its top. A service with a photo shows it as a wide strip at the card's top.
+ *
+ * Pairs: cards in the base colours; the tag is the headings colour on the accent and the
+ * band white on the main colour (both checked).
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+// The time a service takes, when its text names one: "2 h", "45 min", "1h30", "2 horas".
+const duration = (t) => {
+  const m = String(t || "").match(/\b(\d{1,2}\s?h\s?\d{2}|\d{1,3}(?:[,.]\d)?\s?(?:h|horas?|min|minutos)|meia hora|uma hora|duas horas|três horas)\b/i);
+  return m ? m[1].replace(/\s+/g, " ") : "";
+};
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ol class="k-rv-grid" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => {
+        const time = duration(s.texto);
+        return (
+          <li class:list={["k-rv-card", { "is-urgent": s.urgente === true, "has-photo": filled(s.imagem) }]} {...cmsItem(i)}>
+            {showUrgent(s) && <p class="k-rv-band"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+            {filled(s.imagem) && (
+              <img class="k-rv-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
+            )}
+            <div class="k-rv-head">
+              <span class="k-rv-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+            </div>
+            {typeof s.texto === "string" && <Opt class="k-rv-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="O que inclui (opcional)" />}
+            {(time || showPrice(s)) && (
+              <div class="k-rv-foot">
+                {time && <p class="k-rv-time"><span class="sr-only">Duração: </span>{time}</p>}
+                {showPrice(s) && (
+                  <p class="k-rv-price">
+                    {showFrom && <Opt as="span" class="k-rv-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                    <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+                  </p>
+                )}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>
+
+<style is:global>
+  .k-rv-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: clamp(14px, 1.8vw, 24px);
+    margin: 0; padding: 0; list-style: none;
+  }
+  .k-rv-card {
+    position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+    padding: clamp(20px, 2.2vw, 28px); border-top: 5px solid var(--ink); border-radius: 0 0 var(--radius-card) var(--radius-card);
+    background: var(--card); color: var(--body); box-shadow: 0 0 0 1px var(--hairline), 0 16px 32px -26px rgba(var(--shade-rgb), .55);
+  }
+  .k-rv-card.is-urgent { border-top-color: var(--teal); }
+  .k-rv-band { margin: calc(-1 * clamp(20px, 2.2vw, 28px)) calc(-1 * clamp(20px, 2.2vw, 28px)) 4px; }
+  .k-rv-band span {
+    display: block; padding: 7px clamp(20px, 2.2vw, 28px); background: var(--teal); color: var(--on-teal);
+    font-weight: 800; font-size: calc(12.5px * var(--fs-body, 1)); letter-spacing: .12em; text-transform: uppercase; line-height: 1.3;
+  }
+  .k-rv-photo {
+    width: calc(100% + 2 * clamp(20px, 2.2vw, 28px)); max-width: none; margin: calc(-1 * clamp(20px, 2.2vw, 28px)) calc(-1 * clamp(20px, 2.2vw, 28px)) 4px;
+    aspect-ratio: 16 / 7; object-fit: cover;
+  }
+  .k-rv-band + .k-rv-photo { margin-top: -4px; }
+  .k-rv-head { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
+  .k-rv-num {
+    flex: none; position: relative; display: inline-flex; align-items: center; min-height: 30px; padding: 2px 9px 2px 17px; margin-top: 2px;
+    border-radius: 4px; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink);
+    font-family: var(--font-head); font-weight: 800; font-size: calc(14px * var(--fs-body, 1)); letter-spacing: .08em; font-variant-numeric: tabular-nums;
+  }
+  .k-rv-num::before { content: ""; position: absolute; left: 1.5px; top: 1.5px; bottom: 1.5px; width: 8px; border-radius: 3px 0 0 3px; background: var(--teal); }
+  .k-rv-card h3 { margin: 0; min-width: 0; color: var(--ink); font-size: calc(clamp(20px, 1.8vw, 25px) * var(--fs-head, 1)); line-height: 1.1; overflow-wrap: break-word; }
+  .k-rv-text { margin: 0; color: var(--body); font-size: calc(15px * var(--fs-body, 1)); }
+  .k-rv-foot {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 16px;
+    margin-top: auto; padding-top: 16px; border-top: 1px dashed rgba(var(--shade-rgb), .4);
+  }
+  .k-rv-time {
+    display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--ink);
+    font-weight: 700; font-size: calc(14.5px * var(--fs-body, 1)); letter-spacing: .02em;
+  }
+  .k-rv-time::before {
+    content: ""; flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor;
+    background: linear-gradient(currentColor, currentColor) 50% 30% / 2px 5px no-repeat, linear-gradient(currentColor, currentColor) 62% 50% / 4px 2px no-repeat;
+  }
+  /* The price tag: hangs from a punched hole on the left. */
+  .k-rv-price {
+    position: relative; display: grid; gap: 0; margin: 0 0 0 auto; padding: 8px 16px 9px 30px; min-width: 0;
+    background: var(--yellow); color: var(--ink-on-accent);
+    clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
+  }
+  .k-rv-price::before { content: ""; position: absolute; left: 12px; top: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--card); }
+  .k-rv-from { font-size: calc(12px * var(--fs-body, 1)); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; line-height: 1.3; }
+  .k-rv-price strong {
+    font-family: var(--font-head); font-weight: 800; line-height: 1.05; overflow-wrap: anywhere;
+    font-size: calc(clamp(24px, 2.2vw, 32px) * var(--fs-head, 1)); letter-spacing: -.005em; font-variant-numeric: tabular-nums;
+  }
+</style>

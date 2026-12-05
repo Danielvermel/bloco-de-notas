@@ -1,0 +1,137 @@
+---
+/**
+ * Hero, layout "matricula" (Rodagem): a graphite panel, the photo to the right edge behind a
+ * thin chequered rule, and on the left the line about the business (`antetitulo`) on a
+ * number plate (a light plate with a band in the main colour), the headline very large in
+ * upper case with the highlighted word on a block of the main colour, the text and the
+ * buttons. Under them the labels (`chips`) as a row of dashboard lights, each led by a
+ * small lit check in the accent. On phones the photo comes first, the chequered rule along
+ * its foot.
+ *
+ * The panel is dark in every design: the headings colour taken at the root
+ * (--ink-on-accent), with white text and the accent (white on --ink and --ink on --yellow,
+ * checked); the highlight is white on the main colour (the button pair).
+ * Same fields and keys as Hero.astro: antetitulo?, titulo, destaque?, texto?,
+ * chips[] { texto }, botoes, imagem, alt.
+ */
+import Buttons from "../Buttons.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const chips = (Array.isArray(item.chips) ? item.chips : []).filter((c) => cmsOn || String(c?.texto || "").trim());
+const has = (k) => typeof item?.[k] === "string";
+const ante = has("antetitulo") ? item.antetitulo.trim() : "";
+const destaque = typeof item.destaque === "string" ? item.destaque.trim() : "";
+const showMark = destaque || (cmsOn && has("destaque"));
+const img = { src: item.imagem, alt: item.alt || "", ...cmsImg(file, at("imagem"), at("alt"), item) };
+---
+
+<section class:list={["k-hero", `k-hero--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <figure class="k-mt-media">
+    <img {...img} fetchpriority="high" decoding="async" />
+  </figure>
+  <div class="container k-mt-grid">
+    <div class="k-mt-copy">
+      {(ante || (cmsOn && has("antetitulo"))) && (
+        <p class="k-mt-plate k-rise"><Opt as="span" file={file} path={at("antetitulo")} value={item.antetitulo} placeholder="Uma linha sobre o negócio (opcional)" /></p>
+      )}
+      <h1 class="k-mt-title k-rise" id={`${id}-titulo`}>
+        {cmsOn ? <span {...cms(file, at("titulo"))}>{item.titulo}</span> : item.titulo}
+        {showMark && " "}
+        {showMark && <mark class="hl" {...cms(file, at("destaque"))} {...(destaque ? {} : cmsOptional("Palavra em destaque (opcional)"))}>{destaque}</mark>}
+      </h1>
+      {has("texto") && <Opt class="lede k-mt-text k-rise" file={file} path={at("texto")} value={item.texto} placeholder="Uma ou duas frases (opcional)" />}
+      <div class="btn-row k-mt-cta k-rise">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} />
+      </div>
+      {(chips.length > 0 || cmsOn) && (
+        <ul class="k-mt-chips k-rise" {...cmsList(file, at("chips"))}>
+          {chips.map((c, i) => <li {...cmsItem(i)}><span {...cms(file, at(`chips.${i}.texto`))}>{c.texto}</span></li>)}
+        </ul>
+      )}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-hero--matricula {
+    --k-mt-bg: var(--ink-on-accent);
+    --k-mt-soft: color-mix(in oklab, #fff 82%, var(--k-mt-bg));
+    position: relative; isolation: isolate; overflow: hidden; overflow: clip; background: var(--k-mt-bg); color: var(--k-mt-soft);
+  }
+  /* Fine diagonal tread over the dark side. */
+  .k-hero--matricula::before {
+    content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+    background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .03) 0 2px, transparent 2px 12px);
+  }
+  .k-mt-media { position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; width: 46%; margin: 0; }
+  .k-mt-media::before {
+    content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; width: 10px;
+    background: repeating-conic-gradient(var(--k-mt-bg) 0 25%, #fff 0 50%) 0 0 / 10px 10px;
+  }
+  .k-mt-media::after {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: linear-gradient(90deg, color-mix(in oklab, var(--k-mt-bg) 55%, transparent), transparent 40%);
+  }
+  .k-mt-media img { width: 100%; height: 100%; object-fit: cover; }
+  .k-mt-grid { --ink: #fff; --body: var(--k-mt-soft); position: relative; }
+  .k-mt-copy { max-width: min(660px, 52%); padding-block: clamp(52px, 7vw, 108px) clamp(44px, 5.5vw, 84px); }
+
+  /* The number plate. */
+  .k-mt-plate {
+    display: inline-flex; align-items: center; max-width: 100%; margin: 0 0 26px; padding: 7px 16px 7px 34px; position: relative;
+    border-radius: 6px; background: #fff; color: var(--k-mt-bg);
+    box-shadow: inset 0 0 0 2px var(--k-mt-bg), 0 0 0 2px #fff;
+    font-family: var(--font-head); font-weight: 700; text-transform: uppercase; letter-spacing: .12em; line-height: 1.25;
+    font-size: calc(clamp(13px, 1.1vw, 15px) * var(--fs-body, 1));
+  }
+  .k-mt-plate::before {
+    content: ""; position: absolute; left: 2px; top: 2px; bottom: 2px; width: 20px; border-radius: 4px 0 0 4px; background: var(--teal);
+  }
+  .k-mt-plate::after {
+    content: ""; position: absolute; left: 8px; top: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: #fff;
+  }
+  .k-mt-title {
+    margin: 0 0 22px; color: #fff; text-transform: uppercase; text-wrap: balance; hyphens: manual; overflow-wrap: break-word;
+    font-size: calc(clamp(40px, 5.6vw, 86px) * var(--fs-head, 1)); line-height: .92; letter-spacing: -.005em;
+  }
+  .k-hero--matricula .k-mt-title mark.hl {
+    display: inline-block; max-width: 100%; line-height: .98; padding: .05em .12em 0; margin-top: .04em; background: var(--teal); color: var(--on-teal); text-decoration: none; box-shadow: none;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .k-mt-text { margin: 0; max-width: 44ch; color: var(--k-mt-soft); }
+  .k-mt-cta { margin-top: 30px; gap: 14px; }
+  .k-hero--matricula .btn.btn-outline { color: #fff; border-color: rgba(255, 255, 255, .6); }
+  .k-hero--matricula .btn.btn-outline:hover { color: var(--k-mt-bg); background: #fff; border-color: #fff; }
+  .k-hero--matricula :focus-visible { outline-color: var(--yellow); }
+
+  /* The dashboard lights. */
+  .k-mt-chips {
+    display: flex; flex-wrap: wrap; gap: 10px 12px; margin: 34px 0 0; padding: 18px 0 0; list-style: none;
+    border-top: 1px solid rgba(255, 255, 255, .18);
+  }
+  .k-mt-chips li {
+    display: inline-flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 14px 8px 10px; border-radius: 4px;
+    background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); color: #fff;
+    font-weight: 700; font-size: calc(14.5px * var(--fs-body, 1)); line-height: 1.25; overflow-wrap: anywhere;
+  }
+  .k-mt-chips li::before {
+    content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; background-color: var(--yellow);
+    box-shadow: 0 0 10px color-mix(in oklab, var(--yellow) 55%, transparent);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.4l2.6 2.6L13 6.6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' opacity='.75'/%3E%3C/svg%3E");
+    background-size: 100% 100%;
+  }
+
+  @media (max-width: 900px) {
+    .k-mt-media { position: relative; width: auto; height: clamp(230px, 56vw, 420px); }
+    .k-mt-media::before { top: auto; left: 0; right: 0; width: auto; height: 10px; bottom: 0; }
+    .k-mt-media::after { background: linear-gradient(0deg, color-mix(in oklab, var(--k-mt-bg) 50%, transparent), transparent 45%); }
+    .k-mt-copy { max-width: none; padding-block: 34px 48px; }
+  }
+  @media (max-width: 520px) {
+    .k-mt-cta .btn { flex: 1 1 auto; }
+    .k-mt-title { font-size: calc(clamp(38px, 11.5vw, 60px) * var(--fs-head, 1)); }
+    .k-mt-plate { letter-spacing: .08em; }
+  }
+</style>

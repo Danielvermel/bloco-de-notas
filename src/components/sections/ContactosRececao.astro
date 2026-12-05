@@ -1,0 +1,141 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "rececao" (Rodagem): the drop-off desk. On
+ * the left the heading, the text, the phone on a large number plate (a tel: link) and the
+ * buttons (call, WhatsApp, book). On the right a graphite counter under a chequered rule:
+ * the hours with "Aberto agora" and closures, where to leave the car (the address with a
+ * "Como chegar" link) or, with no public address, the areas served, and the email.
+ * The phone, hours, address and areas are the business profile's (negocio.json,
+ * SITE-CONTRACT 2c), edited in "O meu negócio".
+ *
+ * Pairs: the counter is the headings colour taken at the root (--ink-on-accent) with white
+ * text and the accent (white on --ink and --ink on --yellow, checked); the plate is that
+ * same colour on white.
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes.
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import ContactDetails from "../ContactDetails.astro";
+import Hours from "../Hours.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { hoursRows, mapsHref, publicAddress, telHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const s = (v) => String(v || "").trim();
+const phone = s(negocio?.contactos?.telefone);
+const call = telHref(phone);
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const street = s(addr?.rua);
+const town = [s(addr?.codigoPostal), s(addr?.localidade)].filter(Boolean).join(" ");
+const href = mapsHref(addr);
+const areas = addr ? [] : (Array.isArray(negocio?.areas) ? negocio.areas : []).map(s).filter(Boolean).slice(0, 8);
+const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
+const en = negocio?.marca?.idiomas?.[0] === "en";
+const L = en
+  ? { call: "Call", where: "Where to leave the car", areas: "Areas we serve", map: "Directions" }
+  : { call: "Ligue", where: "Onde deixar o carro", areas: "Zonas onde trabalhamos", map: "Como chegar" };
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-rc-grid">
+    <div class="k-rc-main">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      {call && (
+        <a class="k-rc-phone" href={call} {...cmsProfile("contactos.telefone")}>
+          <span class="k-rc-phone-label">{L.call}</span>
+          <span class="k-rc-phone-number">{phone}</span>
+        </a>
+      )}
+      <div class="btn-row k-rc-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+    </div>
+    <div class="k-rc-desk">
+      {withHours && <Hours negocio={negocio} title badge />}
+      {addr && (street || town) && (
+        <div class="k-rc-where" {...cmsProfile(`moradas.${addrIndex}`)}>
+          <p class="k-rc-title">{L.where}</p>
+          {street && <p class="k-rc-street">{street}</p>}
+          {town && <p class="k-rc-town">{town}</p>}
+          {href && <a class="k-rc-map" href={href} target="_blank" rel="noopener">{L.map}</a>}
+        </div>
+      )}
+      {areas.length > 0 && (
+        <div class="k-rc-areas" {...cmsProfile("areas")}>
+          <p class="k-rc-title">{L.areas}</p>
+          <ul>{areas.map((a) => <li>{a}</li>)}</ul>
+        </div>
+      )}
+      <ContactDetails negocio={negocio} hours={false} areas={false} class="k-rc-dl" />
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-rc-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+  .k-contactos--rececao .section-head { margin-bottom: 0; }
+
+  /* The phone on a number plate. */
+  .k-rc-phone {
+    position: relative; display: inline-grid; gap: 2px; max-width: 100%; margin-top: clamp(24px, 3vw, 36px);
+    padding: 10px clamp(16px, 2vw, 24px) 12px calc(clamp(16px, 2vw, 24px) + 26px); border-radius: 8px;
+    background: #fff; color: var(--ink-on-accent); text-decoration: none;
+    box-shadow: inset 0 0 0 3px var(--ink-on-accent), 0 0 0 1px rgba(var(--shade-rgb), .25), 0 18px 30px -22px rgba(var(--shade-rgb), .7);
+  }
+  .k-rc-phone::before { content: ""; position: absolute; left: 3px; top: 3px; bottom: 3px; width: 26px; border-radius: 5px 0 0 5px; background: var(--teal); }
+  .k-rc-phone-label { font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: calc(12.5px * var(--fs-body, 1)); }
+  .k-rc-phone-number {
+    font-family: var(--font-head); font-weight: 800; letter-spacing: .02em; line-height: 1; white-space: nowrap;
+    font-size: calc(clamp(24px, 4.4vw, 56px) * var(--fs-head, 1)); font-variant-numeric: tabular-nums;
+  }
+  .k-rc-phone:hover .k-rc-phone-number { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .12em; }
+  .k-rc-cta { margin-top: 26px; }
+
+  /* The counter. */
+  .k-rc-desk {
+    --k-rc-bg: var(--ink-on-accent);
+    --k-rc-soft: color-mix(in oklab, #fff 82%, var(--k-rc-bg));
+    position: relative; display: grid; gap: 26px; align-content: start;
+    padding: calc(clamp(26px, 3vw, 38px) + 10px) clamp(22px, 3vw, 36px) clamp(26px, 3vw, 36px); border-radius: 0 0 var(--radius-card) var(--radius-card);
+    background: var(--k-rc-bg); color: var(--k-rc-soft);
+    /* ContactDetails and Hours colour their labels with --ink in scoped rules. */
+    --ink: #fff; --body: var(--k-rc-soft);
+  }
+  .k-rc-desk::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px;
+    background: repeating-conic-gradient(var(--k-rc-bg) 0 25%, #fff 0 50%) 0 0 / 10px 10px;
+  }
+  .k-rc-desk :is(.teia-hours-title, .teia-hours-table th, .teia-hours-closures-title) { color: #fff; }
+  .k-contactos--rececao .k-rc-desk .teia-hours-title { font-size: calc(13px * var(--fs-body, 1)); letter-spacing: .12em; text-transform: uppercase; }
+  .k-contactos--rececao .k-rc-desk .teia-hours-table { max-width: none; }
+  .k-contactos--rececao .k-rc-desk .teia-hours-table td { white-space: nowrap; }
+  .k-contactos--rececao .k-rc-desk .teia-hours-table tr + tr :is(th, td) { border-top-color: rgba(255, 255, 255, .14); }
+  .k-rc-title { margin: 0 0 10px; color: #fff; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: calc(13px * var(--fs-body, 1)); }
+  .k-rc-where p { margin: 0; }
+  .k-rc-street {
+    color: #fff; font-family: var(--font-head); font-weight: 700; line-height: 1.15; overflow-wrap: break-word;
+    font-size: calc(clamp(19px, 1.8vw, 24px) * var(--fs-head, 1));
+  }
+  .k-rc-town { margin-top: 4px !important; font-weight: 600; }
+  .k-rc-map {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 14px; padding: 0 16px; border-radius: 4px;
+    background: var(--yellow); color: var(--ink-on-accent); font-weight: 800; text-decoration: none;
+  }
+  .k-rc-map::after { content: "→"; }
+  .k-rc-map:hover { background: #fff; color: var(--ink-on-accent); }
+  .k-rc-areas ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .k-rc-areas li { padding: 6px 12px; border: 1.5px solid rgba(255, 255, 255, .4); border-radius: 4px; color: #fff; font-weight: 600; font-size: calc(14.5px * var(--fs-body, 1)); line-height: 1.3; }
+  .k-rc-where + .k-rc-dl .is-address, .k-rc-desk:has(.k-rc-where) .k-rc-dl .is-address { display: none; }
+  .k-contactos--rececao .k-rc-dl a[href] { color: var(--yellow); font-weight: 600; }
+  .k-rc-desk :focus-visible { outline-color: var(--yellow); }
+
+  @media (max-width: 900px) {
+    .k-rc-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .k-rc-cta .btn { flex: 1 1 auto; }
+    .k-rc-phone { display: grid; }
+  }
+</style>

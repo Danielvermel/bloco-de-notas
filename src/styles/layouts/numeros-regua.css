@@ -1,0 +1,49 @@
+/* Numbers, layout "regua" (src/components/sections/Numeros.astro, one markup): the figures
+   along a school ruler. The list is one long strip in the accent with rounded ends, tick
+   marks along its top edge (a short one every 8 px, a long one every 40 px) and a thin
+   rule under them; each figure sits on the ruler, large, with its label under it, split
+   from the next by a full-height mark. On phones the ruler folds into two columns.
+   Caderno.
+   Pairs: the headings colour (or ink-on-accent) on the accent (DESIGN_CHECKS). */
+
+.k-numeros--regua { padding-block: calc(var(--pad-y) * .6 * var(--space-scale, 1)); }
+.k-numeros--regua .k-numeros-list {
+  --k-rg-on: var(--ink-on-accent, var(--ink));
+  --k-rg-tick: color-mix(in oklab, var(--k-rg-on) 55%, transparent);
+  position: relative; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  padding: 34px clamp(12px, 2vw, 28px) clamp(18px, 2vw, 26px);
+  background-color: var(--yellow); border-radius: 14px;
+  background-image:
+    linear-gradient(var(--k-rg-tick), var(--k-rg-tick)),
+    repeating-linear-gradient(90deg, var(--k-rg-tick) 0 2px, transparent 2px 40px),
+    repeating-linear-gradient(90deg, var(--k-rg-tick) 0 1px, transparent 1px 8px);
+  background-size: 100% 1px, 100% 18px, 100% 10px;
+  background-position: 0 22px, 14px 0, 14px 0;
+  background-repeat: no-repeat, repeat-x, repeat-x;
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--yellow) 70%, var(--k-rg-on)), 0 18px 34px -26px rgba(var(--shade-rgb), .6);
+}
+.k-numeros--regua .k-numeros-item {
+  position: relative; min-width: 0; container-type: inline-size; gap: 8px;
+  padding: 14px clamp(12px, 1.6vw, 22px) 6px;
+}
+.k-numeros--regua .k-numeros-item + .k-numeros-item::before {
+  content: ""; position: absolute; left: 0; top: -12px; bottom: 4px; width: 2px; background: var(--k-rg-tick); border-radius: 2px;
+}
+.k-numeros--regua .k-numeros-value {
+  color: var(--k-rg-on); font-weight: 800; white-space: nowrap; line-height: .95; letter-spacing: -.02em;
+  font-size: min(calc(clamp(44px, 4.8vw, 70px) * var(--fs-head, 1)), calc(100cqi / (var(--chars, 4) * .62)));
+}
+.k-numeros--regua .k-numeros-suffix { font-size: .55em; vertical-align: .55em; }
+.k-numeros--regua .k-numeros-label { max-width: 26ch; color: var(--k-rg-on); font-weight: 600; font-size: calc(15px * var(--fs-body, 1)); line-height: 1.35; }
+
+@media (max-width: 900px) {
+  .k-numeros--regua .k-numeros-list { grid-template-columns: 1fr 1fr; row-gap: 22px; }
+  .k-numeros--regua .k-numeros-item:nth-child(odd)::before { display: none; }
+}
+@media (max-width: 380px) {
+  .k-numeros--regua .k-numeros-item { padding-inline: 8px; }
+}
+/* three to a row (five or six facts, see Numeros.astro): no mark before a row's first */
+@media (min-width: 901px) {
+  .k-numeros--regua .k-numeros-list:has(> :nth-child(5)) > .k-numeros-item:nth-child(3n + 1)::before { display: none; }
+}

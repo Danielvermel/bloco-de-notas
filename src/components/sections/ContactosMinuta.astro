@@ -1,0 +1,152 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "minuta" (Tribuna): the contact details as
+ * a sheet of the firm's letter paper. A card on the page with a letterhead across its top
+ * (the name in the heading face, the town and "Desde <year>" on the right, a double rule
+ * under them); under it the letter: the label, heading and text, the buttons where the
+ * signature goes; and in a margin column ruled off on the left, the particulars as a
+ * letterhead carries them: the address (with "Ver no mapa") or the areas served, the phone
+ * set large, the email and the hours ("Aberto agora", notes, closures). On phones the
+ * margin column follows the letter.
+ *
+ * Reads only the base colours (the card, headings, text, main colour, hairlines). Same
+ * fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The name,
+ * address, phone, email and hours are the business profile's (negocio.json,
+ * SITE-CONTRACT 2c), edited in "O meu negócio".
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import Hours from "../Hours.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { hoursRows, mapsHref, publicAddress, telHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const clean = (v) => (typeof v === "string" ? v.trim() : "");
+const nome = clean(negocio?.identidade?.nome);
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const street = addr ? [clean(addr.rua), [addr.codigoPostal, addr.localidade].map(clean).filter(Boolean).join(" ")].filter(Boolean) : [];
+const town = clean(addr?.localidade);
+const since = Number(negocio?.identidade?.anoInicio) || 0;
+const map = mapsHref(addr);
+const areas = (negocio?.areas || []).map(clean).filter(Boolean);
+const phone = clean(negocio?.contactos?.telefone);
+const call = telHref(phone);
+const email = clean(negocio?.contactos?.email);
+const mail = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email) ? email : "";
+const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
+const side = street.length > 0 || areas.length > 0 || call || mail || withHours;
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <div class:list={["k-min-sheet", { "has-side": side }]}>
+      {(nome || town || since > 0) && (
+        <div class="k-min-head">
+          {nome && <p class="k-min-name" {...cmsProfile("identidade.nome")}>{nome}</p>}
+          {(town || since > 0) && (
+            <p class="k-min-meta">
+              {town && <span {...cmsProfile(`moradas.${addrIndex}`)}>{town}</span>}
+              {since > 0 && <span {...cmsProfile("identidade.anoInicio")}>Desde {since}</span>}
+            </p>
+          )}
+        </div>
+      )}
+      <div class="k-min-body">
+        <div class="k-min-letter">
+          <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+          <div class="btn-row k-min-cta">
+            <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+          </div>
+        </div>
+        {side && (
+          <div class="k-min-side">
+            {street.length > 0 ? (
+              <div class="k-min-cell" {...cmsProfile(`moradas.${addrIndex}`)}>
+                <p class="k-min-label">Morada</p>
+                <address class="k-min-address">{street.map((line, i) => (i ? <><br />{line}</> : line))}</address>
+                {map && <a class="k-min-link" href={map} target="_blank" rel="noopener">Ver no mapa</a>}
+              </div>
+            ) : areas.length > 0 && (
+              <div class="k-min-cell">
+                <p class="k-min-label">Onde trabalhamos</p>
+                <p class="k-min-address" {...cmsProfile("areas")}>{areas.join(", ")}</p>
+              </div>
+            )}
+            {(call || mail) && (
+              <div class="k-min-cell">
+                <p class="k-min-label">Contactos</p>
+                {call && <a class="k-min-phone" href={call} {...cmsProfile("contactos.telefone")}>{phone}</a>}
+                {mail && <a class="k-min-link k-min-mail" href={`mailto:${mail}`} {...cmsProfile("contactos.email")}>{mail}</a>}
+              </div>
+            )}
+            {withHours && (
+              <div class="k-min-cell k-min-hours">
+                <Hours negocio={negocio} title="Horário" badge />
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-min-sheet {
+    max-width: 1040px; margin-inline: auto; background: var(--card); color: var(--body);
+    border: 1px solid var(--hairline); border-radius: min(var(--radius-card), 4px);
+    box-shadow: 0 1px 0 rgba(var(--shade-rgb), .08), 0 34px 60px -44px rgba(var(--shade-rgb), .55);
+  }
+  .k-min-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px;
+    margin-inline: clamp(22px, 4vw, 56px); padding: clamp(22px, 3vw, 34px) 0 18px;
+    background: linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 1px no-repeat, linear-gradient(var(--ink), var(--ink)) 0 calc(100% - 4px) / 100% 2px no-repeat;
+  }
+  .k-min-name { margin: 0; min-width: 0; color: var(--ink); font-family: var(--font-head); font-weight: var(--head-weight); letter-spacing: var(--head-tracking); font-size: calc(clamp(20px, 2vw, 26px) * var(--fs-head, 1)); line-height: 1.15; }
+  .k-min-meta { display: flex; flex-wrap: wrap; margin: 0; color: var(--body); font-size: calc(12.5px * var(--fs-body, 1)); letter-spacing: .14em; text-transform: uppercase; }
+  .k-min-meta span { white-space: nowrap; }
+  .k-min-meta span + span::before { content: "·"; margin-inline: 10px; color: var(--teal); }
+
+  .k-min-body { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .k-min-sheet.has-side .k-min-body { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+  .k-min-letter { padding: clamp(28px, 4vw, 52px) clamp(22px, 4vw, 56px) clamp(30px, 4vw, 52px); }
+  .k-contactos--minuta .section-head { margin-bottom: 0; }
+  /* the letterhead already rules the sheet: no heading-style rule over the letter */
+  .k-contactos--minuta .k-min-letter .section-head.k-head { padding-top: 0; border-top: 0; background: none; box-shadow: none; }
+  .k-contactos--minuta .k-min-letter .section-head.k-head::before { content: none; }
+  .k-min-cta { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--hairline); }
+  .k-min-side { display: grid; align-content: start; gap: 0; margin: clamp(28px, 4vw, 52px) 0; padding-inline: clamp(22px, 3vw, 40px); border-left: 1px solid var(--hairline); }
+  .k-min-cell { min-width: 0; padding-block: 18px; }
+  .k-min-cell:first-child { padding-top: 0; }
+  .k-min-cell + .k-min-cell { border-top: 1px solid var(--hairline); }
+  .k-min-label, .k-min-hours .teia-hours-title {
+    margin: 0 0 10px; color: var(--teal); font-family: var(--font-body); font-size: calc(12px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+  }
+  .k-min-address { margin: 0; color: var(--ink); font-style: normal; font-size: calc(16px * var(--fs-body, 1)); line-height: 1.5; }
+  .k-min-phone { display: inline-block; color: var(--ink); font-family: var(--font-head); font-weight: var(--head-weight); font-size: calc(clamp(22px, 2.2vw, 28px) * var(--fs-head, 1)); line-height: 1.15; text-decoration: none; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+  .k-min-phone:hover { color: var(--teal); }
+  .k-min-link { display: inline-block; margin-top: 10px; color: var(--teal); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .k-min-mail { display: block; width: fit-content; max-width: 100%; overflow-wrap: anywhere; }
+  .k-min-hours .teia-hours-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 10px; }
+  .k-min-hours .teia-hours-head .teia-hours-title { margin: 0; }
+  .k-min-hours .teia-hours-table { width: 100%; max-width: none; font-size: calc(14.5px * var(--fs-body, 1)); }
+  .k-min-hours .teia-hours-table th { color: var(--ink); font-weight: 600; padding-right: .8em; white-space: nowrap; }
+  .k-min-hours .teia-hours-table td { text-align: right; font-variant-numeric: tabular-nums; }
+  .k-min-hours .teia-hours-table tr + tr :is(th, td) { border-top: 1px solid var(--hairline); }
+  .k-min-hours .teia-hours-table :is(th, td) { padding-block: .4em; }
+  .k-min-hours :is(.teia-hours-notes, .teia-hours-closures) { font-size: calc(14px * var(--fs-body, 1)); }
+
+  @media (max-width: 860px) {
+    .k-min-sheet.has-side .k-min-body { grid-template-columns: 1fr; }
+    .k-min-side { margin: 0 clamp(22px, 4vw, 56px); padding: 24px 0 clamp(26px, 4vw, 40px); border-left: 0; border-top: 1px solid var(--ink); }
+  }
+  @media (max-width: 760px) {
+    .k-min-link, .k-min-phone { padding-block: 10px; margin-block: -10px; }
+    a.k-min-link { margin-top: 2px; }
+  }
+  @media (max-width: 560px) {
+    .k-min-cta .btn { flex: 1 1 auto; }
+  }
+</style>

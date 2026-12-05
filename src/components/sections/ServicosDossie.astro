@@ -1,0 +1,86 @@
+---
+/**
+ * Services, layout "dossie" (Tribuna): the practice areas as the index of a dossier. The
+ * heading and introduction on the left; on the right a numbered list ruled in ink, each
+ * entry led by its section mark and number ("§ 1", "§ 2"…) in the heading face, then the
+ * title, the text and, set apart on a dotted leader, the price ("Desde", `rotuloPreco`,
+ * over it). A service marked `urgente` carries its label (`rotuloUrgente`) as a small
+ * tag in small capitals. Photos are left out: an index is words. On phones the heading
+ * comes first and the entries run full width.
+ *
+ * Reads only the base colours. Same fields and keys as Servicos.astro: titulo, intro?,
+ * rotuloPreco?, rotuloUrgente?, servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-dos-grid">
+    <SectionHead item={item} id={id} at={at} file={file} align="left" class="k-dos-head" />
+    <ol class="k-dos-list" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => (
+        <li class="k-dos-item" {...cmsItem(i)}>
+          <span class="k-dos-num" aria-hidden="true">§&nbsp;{i + 1}</span>
+          <div class="k-dos-body">
+            {showUrgent(s) && <p class="k-dos-tag"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+            <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+            {typeof s.texto === "string" && <Opt class="k-dos-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />}
+            {showPrice(s) && (
+              <p class="k-dos-price">
+                {showFrom && <Opt as="span" class="k-dos-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                <span class="k-dos-leader" aria-hidden="true"></span>
+                <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+              </p>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style is:global>
+  .k-dos-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+  .k-servicos--dossie .k-dos-head { margin-bottom: 0; }
+  .k-dos-list { border-top: 2px solid var(--ink); }
+  .k-dos-item {
+    display: grid; grid-template-columns: clamp(52px, 6vw, 76px) minmax(0, 1fr); gap: 0 clamp(14px, 2vw, 26px);
+    padding: clamp(20px, 2.4vw, 28px) 0; border-bottom: 1px solid var(--hairline);
+  }
+  .k-dos-num {
+    color: var(--teal); font-family: var(--font-head); font-weight: var(--head-weight); line-height: 1; white-space: nowrap;
+    font-size: calc(clamp(22px, 2.2vw, 30px) * var(--fs-head, 1)); font-variant-numeric: lining-nums;
+  }
+  .k-dos-body { min-width: 0; }
+  .k-dos-body h3 { margin: 0 0 8px; font-size: calc(clamp(20px, 1.9vw, 25px) * var(--fs-head, 1)); line-height: 1.18; }
+  .k-dos-text { margin: 0; max-width: 62ch; color: var(--body); }
+  .k-dos-tag { margin: 0 0 8px; }
+  .k-dos-tag span {
+    display: inline-block; padding: 3px 10px; border: 1px solid var(--teal); color: var(--teal);
+    font-size: calc(12px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; line-height: 1.4;
+  }
+  .k-dos-price { display: flex; align-items: baseline; gap: 10px; margin: 14px 0 0; max-width: 62ch; }
+  .k-dos-from { flex: none; color: var(--body); font-size: calc(13px * var(--fs-body, 1)); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+  .k-dos-leader { flex: 1 1 24px; min-width: 24px; border-bottom: 1.5px dotted rgba(var(--shade-rgb), .45); transform: translateY(-.25em); }
+  .k-dos-price strong {
+    flex: 0 1 auto; min-width: 0; color: var(--ink); text-align: right; font-family: var(--font-head); font-weight: var(--head-weight);
+    font-size: calc(clamp(18px, 1.6vw, 21px) * var(--fs-head, 1)); font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  @media (max-width: 900px) {
+    .k-dos-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 420px) {
+    .k-dos-item { grid-template-columns: 1fr; }
+    .k-dos-num { margin-bottom: 10px; }
+  }
+</style>

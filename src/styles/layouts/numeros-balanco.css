@@ -1,0 +1,41 @@
+/* Numbers, layout "balanco" (src/components/sections/Numeros.astro, one markup; Tribuna):
+   the figures as the lines of a balance sheet. A narrow ledger between a rule in ink and a
+   double rule at its foot, like a total; one line per fact, the label on the left, a dotted
+   leader, and the figure on the right in the heading face with tabular, lining figures so
+   the digits line up down the column. On wide screens with four or more facts the ledger
+   runs in two columns. The section's name (titulo), when it has one, is read by screen
+   readers only, as in the other layouts.
+   Pairs: the headings colour and the text colour on the page colour. */
+
+.k-numeros--balanco { padding-block: calc(var(--pad-y) * .5 * var(--space-scale, 1)); }
+.k-numeros--balanco .k-numeros-list {
+  display: block; max-width: 860px; margin-inline: auto;
+  border-top: 2px solid var(--ink); border-bottom: 4px double var(--ink);
+}
+.k-numeros--balanco .k-numeros-item {
+  display: flex; flex-direction: row-reverse; align-items: baseline; gap: 14px;
+  padding: clamp(14px, 1.6vw, 20px) 0; break-inside: avoid;
+}
+.k-numeros--balanco .k-numeros-item + .k-numeros-item { border-top: 1px solid var(--hairline); }
+/* The leader: a dotted line between the label and the figure (the label grows into it). */
+.k-numeros--balanco .k-numeros-label {
+  display: flex; align-items: baseline; gap: 14px; flex: 1 1 auto; min-width: 0;
+  color: var(--body); font-size: calc(15.5px * var(--fs-body, 1)); line-height: 1.4;
+}
+.k-numeros--balanco .k-numeros-label::after { content: ""; flex: 1 1 20px; min-width: 20px; border-bottom: 1.5px dotted rgba(var(--shade-rgb), .4); transform: translateY(-.3em); }
+.k-numeros--balanco .k-numeros-value {
+  flex: none; color: var(--ink); white-space: nowrap; text-align: right; line-height: 1;
+  font-size: calc(clamp(28px, 3vw, 40px) * var(--fs-head, 1)); font-variant-numeric: lining-nums tabular-nums;
+}
+.k-numeros--balanco .k-numeros-suffix { color: var(--teal); font-size: .62em; vertical-align: .32em; }
+
+@media (min-width: 901px) {
+  .k-numeros--balanco .k-numeros-list:has(> :nth-child(4)) { columns: 2; column-gap: 56px; column-rule: 1px solid var(--hairline); max-width: none; }
+  .k-numeros--balanco .k-numeros-list:has(> :nth-child(4)) .k-numeros-item + .k-numeros-item { border-top: 0; }
+  .k-numeros--balanco .k-numeros-list:has(> :nth-child(4)) .k-numeros-item { border-bottom: 1px solid var(--hairline); }
+}
+@media (max-width: 420px) {
+  .k-numeros--balanco .k-numeros-item { flex-direction: column-reverse; align-items: flex-start; gap: 6px; }
+  .k-numeros--balanco .k-numeros-label::after { display: none; }
+  .k-numeros--balanco .k-numeros-value { text-align: left; }
+}

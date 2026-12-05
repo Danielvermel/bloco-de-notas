@@ -1,0 +1,59 @@
+/* Header style "lapis" (src/components/page/Header.astro, one markup): the top of a page in
+   an exercise book. A sticky bar of squared paper (faint lines in the shade colour on the
+   card) with a margin rule in the main colour down its left, the initials on a round
+   sticker, friendly bold links that get a highlighter swipe in the accent, and along the
+   bottom edge a pencil drawn in CSS: a long body in the accent with a darker facet line, a
+   wooden cone and a graphite point, running from the left almost to the right edge. It
+   hangs over the page and takes no room. On phones the menu is a sheet of the same paper.
+   Caderno. */
+
+.site-header--lapis {
+  position: sticky; top: 0;
+  background-color: var(--card);
+  background-image:
+    linear-gradient(90deg, transparent 21px, color-mix(in oklab, var(--teal) 55%, transparent) 21px 23px, transparent 23px),
+    linear-gradient(rgba(var(--shade-rgb), .06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--shade-rgb), .06) 1px, transparent 1px);
+  background-size: 100% 100%, 20px 20px, 20px 20px;
+  box-shadow: 0 1px 0 var(--hairline);
+}
+/* The pencil: body (accent with a facet), then a wooden cone and a graphite tip. */
+.site-header--lapis::after {
+  content: ""; position: absolute; left: 0; top: 100%; width: min(78%, 980px); height: 9px; pointer-events: none;
+  background:
+    linear-gradient(color-mix(in oklab, var(--yellow) 78%, #000) 0 0) 0 3px / calc(100% - 30px) 1px no-repeat,
+    linear-gradient(90deg, var(--yellow) calc(100% - 30px), #e8c79a calc(100% - 30px) calc(100% - 9px), #3a3a3a calc(100% - 9px));
+  clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 50%, calc(100% - 30px) 100%, 0 100%);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .12));
+}
+.site-header--lapis .site-header-inner { min-height: 74px; }
+.site-header--lapis .brand-mark {
+  border-radius: 50%; background: var(--yellow); color: var(--ink-on-accent, var(--ink));
+  box-shadow: 0 0 0 3px var(--card), 0 0 0 4.5px color-mix(in oklab, var(--teal) 45%, var(--card)); transform: rotate(-6deg);
+}
+.site-header--lapis .brand-mark img { border-radius: 50%; }
+.site-header--lapis .brand-name { font-size: calc(clamp(19px, 1.8vw, 24px) * var(--fs-head, 1)); letter-spacing: -.01em; }
+.site-header--lapis .site-nav-links { gap: clamp(8px, 1.4vw, 20px); }
+.site-header--lapis .site-nav-links a {
+  font-weight: 700; padding: 6px 4px; border-radius: 4px; text-decoration: none;
+  background-image: linear-gradient(transparent 55%, color-mix(in oklab, var(--yellow) 85%, transparent) 55% 92%, transparent 92%);
+  background-repeat: no-repeat; background-size: 0 100%; transition: background-size .22s var(--ease-out);
+}
+.site-header--lapis .site-nav-links a:hover, .site-header--lapis .site-nav-links a[aria-current="page"] { color: var(--ink); text-decoration: none; background-size: 100% 100%; }
+/* The button stays on one line ("Aula experimental"): when the bar runs out of room the
+   header's fit script folds the links into the menu first (Header.astro). */
+.site-header--lapis .site-header-cta { flex: none; }
+.site-header--lapis .site-header-cta .btn { min-height: 44px; padding: 11px 20px; white-space: nowrap; }
+.site-header--lapis .site-nav-menu summary { border-radius: 999px; border-width: 2px; font-weight: 700; }
+.site-header--lapis .site-nav-menu nav {
+  margin-top: 16px; border-radius: 14px; border: 1px solid var(--hairline); box-shadow: 0 22px 40px -24px rgba(var(--shade-rgb), .6);
+  background-color: var(--card);
+  background-image: linear-gradient(rgba(var(--shade-rgb), .06) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--shade-rgb), .06) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.site-header--lapis .site-nav-menu nav a { font-weight: 700; }
+
+@media (max-width: 640px) {
+  .site-header--lapis { background-image: linear-gradient(90deg, transparent 9px, color-mix(in oklab, var(--teal) 55%, transparent) 9px 11px, transparent 11px), linear-gradient(rgba(var(--shade-rgb), .06) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--shade-rgb), .06) 1px, transparent 1px); }
+  .site-header--lapis::after { width: 88%; height: 7px; }
+}

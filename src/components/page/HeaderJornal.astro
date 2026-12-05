@@ -1,0 +1,35 @@
+---
+/**
+ * The "jornal" header style's dateline (Header.astro draws it first when the design's
+ * `cabecalho` is "jornal"; Tribuna): a thin line on the paper over the masthead, the way a
+ * broadsheet carries its place and date under the title: the town of the first public
+ * address, "Desde <anoInicio>" and the phone, in small spaced capitals between two
+ * hairlines. Nothing here is dated at build, so it never goes stale. The styles are in
+ * styles/layouts/header-jornal.css. Everything is the business profile's (negocio.json),
+ * edited in "O meu negócio".
+ */
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { contact } from "../../data/destinations.js";
+import { publicAddress } from "../../data/negocio.js";
+
+const clean = (v) => (typeof v === "string" ? v.trim() : "");
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const town = clean(addr?.localidade);
+const since = Number(negocio?.identidade?.anoInicio) || 0;
+const phone = clean(negocio?.contactos?.telefone);
+const call = phone && contact.phoneHref ? contact.phoneHref : "";
+---
+
+{(town || since > 0 || call) && (
+  <div class="hj-dateline">
+    <div class="container hj-dateline-inner">
+      <p class="hj-where">
+        {town && <span {...cmsProfile(`moradas.${addrIndex}`)}>{town}</span>}
+        {since > 0 && <span {...cmsProfile("identidade.anoInicio")}>Desde {since}</span>}
+      </p>
+      {call && <a class="hj-phone" href={call} {...cmsProfile("contactos.telefone")}>{phone}</a>}
+    </div>
+  </div>
+)}

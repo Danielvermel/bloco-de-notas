@@ -11,6 +11,7 @@
  * the optional "Este site não usa cookies" line (src/data/legal.js, paginas-legais.json).
  * The client's own columns of links and short note (site.json `rodape`, src/data/menu.js,
  * SITE-CONTRACT 7b) are added to any style; without them the footer is drawn as before.
+ * F12: a "Créditos das fotografias" link when free photos with credits are on the site.
  *
  * Props: design.
  */
@@ -25,6 +26,8 @@ import { PRIVACY_URL } from "../../data/forms.js";
 import { customFooter } from "../../data/menu.js";
 import { legalFooterLinks, legalPagesFor, needsConsent } from "../../data/legal.js";
 import { LEGAL } from "../../data/legal-site.js";
+import { CREDITS_PATH, CREDITS_TITLE } from "../../data/credits.js";
+import { CREDITS } from "../../data/credits-site.js";
 import MenuAssets from "./MenuAssets.astro";
 
 const { design } = Astro.props;
@@ -41,6 +44,11 @@ const columns = custom?.columns ?? [];
 const legalLinks = legalPagesFor(negocio).length ? legalFooterLinks(negocio) : undefined;
 const consent = Boolean(legalLinks) && needsConsent(LEGAL);
 const noCookies = legalLinks && !consent && LEGAL.semCookiesNota ? "/cookies" : undefined;
+// F12: the free photos' credits page, when the site has one (src/data/credits.js).
+const creditsLink = CREDITS.length ? { href: CREDITS_PATH, label: CREDITS_TITLE } : null;
+const footerPages = creditsLink
+  ? [...(legalLinks ?? (privacy ? [{ href: privacy, label: rodape.privacidade || "Política de privacidade" }] : [])), creditsLink]
+  : legalLinks;
 ---
 
 <footer class:list={["site-footer", `site-footer--${style}`]}>
@@ -82,7 +90,7 @@ const noCookies = legalLinks && !consent && LEGAL.semCookiesNota ? "/cookies" : 
   {custom && <MenuAssets />}
   <div class="container site-footer-legal">
     {custom?.note && <p class="site-footer-note">{custom.note}</p>}
-    <LegalFooter negocio={negocio} pages={legalLinks} privacyHref={privacy} privacyLabel={rodape.privacidade} consent={consent} noCookies={noCookies} />
+    <LegalFooter negocio={negocio} pages={footerPages} privacyHref={privacy} privacyLabel={rodape.privacidade} consent={consent} noCookies={noCookies} />
     <p class="site-footer-rights" {...cms(TEXTOS, "rodape.direitos")}>{rodape.direitos}</p>
   </div>
 </footer>

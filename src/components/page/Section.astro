@@ -13,11 +13,16 @@
  *            data-cms-hidden (a hidden section, drawn but not shown)
  *   first    true for the first section on the page (it takes the entrance motion)
  *   sections the page's drawn sections (the quote form lists the services)
+ *   contactHref  where a "contact us" link in the section goes (Planta's "Pedir
+ *            informações"): this page's contact section, else the home page's (resolved
+ *            like a button's destination), else the phone, else the email
  */
 import aparencia from "../../content/aparencia.json";
+import home from "../../content/pages/home.json";
 import { cmsOn } from "../../data/cms.js";
 import { sectionAttrs } from "../../data/appearance.js";
-import { layoutOf, sectionPath } from "../../data/page.js";
+import { contact, resolveDestination } from "../../data/destinations.js";
+import { layoutOf, pageSections, sectionPath } from "../../data/page.js";
 import ExtraSection from "../ExtraSection.astro";
 import Hero from "../sections/Hero.astro";
 import Numeros from "../sections/Numeros.astro";
@@ -75,6 +80,23 @@ import TestemunhosResultados from "../sections/TestemunhosResultados.astro";
 import HeroCartaz from "../sections/HeroCartaz.astro";
 import ServicosMural from "../sections/ServicosMural.astro";
 import ContactosEncontro from "../sections/ContactosEncontro.astro";
+import HeroFachada from "../sections/HeroFachada.astro";
+import ServicosImoveis from "../sections/ServicosImoveis.astro";
+import GaleriaAmpla from "../sections/GaleriaAmpla.astro";
+import ContactosVisita from "../sections/ContactosVisita.astro";
+import HeroManchete from "../sections/HeroManchete.astro";
+import ServicosDossie from "../sections/ServicosDossie.astro";
+import ContactosMinuta from "../sections/ContactosMinuta.astro";
+import HeroMatricula from "../sections/HeroMatricula.astro";
+import ServicosRevisao from "../sections/ServicosRevisao.astro";
+import ContactosRececao from "../sections/ContactosRececao.astro";
+import HeroFolha from "../sections/HeroFolha.astro";
+import ServicosTurmas from "../sections/ServicosTurmas.astro";
+import TestemunhosRecados from "../sections/TestemunhosRecados.astro";
+import HeroCuidado from "../sections/HeroCuidado.astro";
+import ServicosEspecialidades from "../sections/ServicosEspecialidades.astro";
+import PorqueNosPassos from "../sections/PorqueNosPassos.astro";
+import ContactosMarcar from "../sections/ContactosMarcar.astro";
 
 // Each kind's own component: it draws every layout of the kind that has no component of its
 // own, with CSS keyed on `layout` (a CSS-only layout, such as hero "bolha", needs nothing here).
@@ -129,6 +151,23 @@ const OWN = {
   "hero:cartaz": HeroCartaz,
   "servicos:mural": ServicosMural,
   "contactos:encontro": ContactosEncontro,
+  "hero:fachada": HeroFachada,
+  "servicos:imoveis": ServicosImoveis,
+  "galeria:ampla": GaleriaAmpla,
+  "contactos:visita": ContactosVisita,
+  "hero:manchete": HeroManchete,
+  "servicos:dossie": ServicosDossie,
+  "contactos:minuta": ContactosMinuta,
+  "hero:matricula": HeroMatricula,
+  "servicos:revisao": ServicosRevisao,
+  "contactos:rececao": ContactosRececao,
+  "hero:folha": HeroFolha,
+  "servicos:turmas": ServicosTurmas,
+  "testemunhos:recados": TestemunhosRecados,
+  "hero:cuidado": HeroCuidado,
+  "servicos:especialidades": ServicosEspecialidades,
+  "porque-nos:passos": PorqueNosPassos,
+  "contactos:marcar": ContactosMarcar,
 };
 
 const { item, kind, design, file, first = false, sections = [], required = true } = Astro.props;
@@ -152,8 +191,17 @@ const extra = {
 const key = `${item.tipo}:${layout}`;
 const Drawn = key === "servicos:cartoes" ? null : (OWN[key] ?? CORE[item.tipo]);
 const items = sections.map((s) => s.item);
+const contactOf = (list) => list.find((s) => s?.kind?.tipo === "contactos")?.id;
+const contactHref = (() => {
+  const own = contactOf(sections);
+  if (own) return `#${own}`;
+  const onHome = contactOf(pageSections(home.seccoes));
+  if (onHome) return resolveDestination({ tipo: "pagina-seccao", pagina: "/", seccao: onHome }, Astro.url.pathname, `section ${id}`).href;
+  if (contact.phoneHref && contact.phoneHref !== "tel:") return contact.phoneHref;
+  return contact.email ? `mailto:${contact.email}` : "/";
+})();
 ---
 
 {Drawn
-  ? <Drawn item={item} id={id} layout={layout} file={file} at={at} extra={extra} first={first} />
+  ? <Drawn item={item} id={id} layout={layout} file={file} at={at} extra={extra} first={first} contactHref={contactHref} />
   : <ExtraSection item={item} file={file} at={at} id={id} extra={extra} sections={items} />}

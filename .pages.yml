@@ -1646,6 +1646,11 @@ content:
                 - { value: oswald, label: Oswald (condensada, forte) }
                 - { value: archivo, label: Archivo Italic (inclinada, enérgica) }
                 - { value: overpass, label: Overpass (sinalética, cívica) }
+                - { value: figtree, label: Figtree (geométrica e clara) }
+                - { value: newsreader, label: Newsreader (serifa de jornal) }
+                - { value: manrope, label: Manrope (moderna, arquitetónica) }
+                - { value: baloo, label: Baloo 2 (arredondada, escolar) }
+                - { value: saira, label: Saira (técnica, desportiva) }
           - name: corpo
             label: Letra do texto
             type: select

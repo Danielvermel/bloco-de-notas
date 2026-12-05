@@ -1,0 +1,114 @@
+---
+/**
+ * Contacts (kind "contactos", required), layout "visita" (Planta): book a visit. On the left
+ * the heading, the text and the buttons (call, WhatsApp, email). On the right a calm card
+ * like the title block of a drawing: a dimension line along its top, "Visitas" as its label,
+ * the address with the street set large and a "Como chegar" link to the map, the hours
+ * ("Aberto agora", closures), then the phone and email in two ruled cells. A business with
+ * no public address shows the areas it serves in place of the address.
+ *
+ * Pairs: the base colours only (headings and text on the page and card colours).
+ * Same fields and keys as Contactos.astro: antetitulo?, titulo, texto?, botoes. The
+ * address, hours, phone and email are the business profile's (negocio.json,
+ * SITE-CONTRACT 2c), edited in "O meu negócio".
+ */
+import SectionHead from "./SectionHead.astro";
+import Buttons from "../Buttons.astro";
+import ContactDetails from "../ContactDetails.astro";
+import Hours from "../Hours.astro";
+import negocio from "../../content/negocio.json";
+import { cmsProfile } from "../../data/cms.js";
+import { hoursRows, mapsHref, publicAddress } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const addr = publicAddress(negocio);
+const addrIndex = addr ? (negocio.moradas || []).indexOf(addr) : -1;
+const s = (v) => String(v || "").trim();
+const street = s(addr?.rua);
+const town = [s(addr?.codigoPostal), s(addr?.localidade)].filter(Boolean).join(" ");
+const href = mapsHref(addr);
+const areas = addr ? [] : (negocio?.areas || []).map(s).filter(Boolean).slice(0, 8);
+const withHours = hoursRows((negocio?.horarios || [])[0]).length > 0;
+---
+
+<section class:list={["section", "k-contactos", `k-contactos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container k-vi-grid">
+    <div class="k-vi-copy">
+      <SectionHead item={item} id={id} at={at} file={file} align="left" introKey="texto" />
+      <div class="btn-row k-vi-cta">
+        <Buttons file={file} path={at("botoes")} items={item.botoes || []} icons />
+      </div>
+    </div>
+    <div class="k-vi-card">
+      <p class="k-vi-label">{addr ? "Visitas" : "Onde trabalhamos"}</p>
+      {addr && (street || town) && (
+        <div class="k-vi-where" {...cmsProfile(`moradas.${addrIndex}`)}>
+          {street && <p class="k-vi-street">{street}</p>}
+          {town && <p class="k-vi-town">{town}</p>}
+          {href && <a class="k-vi-map" href={href} target="_blank" rel="noopener">Como chegar</a>}
+        </div>
+      )}
+      {areas.length > 0 && (
+        <ul class="k-vi-areas" {...cmsProfile("areas")}>{areas.map((a) => <li>{a}</li>)}</ul>
+      )}
+      {withHours && (
+        <div class="k-vi-hours">
+          <Hours negocio={negocio} title="Horário" badge />
+        </div>
+      )}
+      <ContactDetails negocio={negocio} hours={false} areas={false} class="k-vi-dl" />
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .k-vi-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .k-vi-copy .section-head { margin-bottom: 0; }
+  .k-vi-cta { margin-top: 30px; }
+
+  .k-vi-card {
+    position: relative; display: grid; gap: 22px; min-width: 0;
+    padding: clamp(30px, 3.4vw, 44px) clamp(22px, 3vw, 40px) clamp(24px, 3vw, 36px);
+    background: var(--card); color: var(--body); box-shadow: 0 0 0 1px var(--hairline), 0 26px 50px -38px rgba(var(--shade-rgb), .5);
+    border-radius: var(--radius-card);
+  }
+  /* The dimension line along the top: a hairline with a tick at each end. */
+  .k-vi-card::before {
+    content: ""; position: absolute; left: clamp(22px, 3vw, 40px); right: clamp(22px, 3vw, 40px); top: 14px; height: 9px; pointer-events: none;
+    background:
+      linear-gradient(var(--ink), var(--ink)) 0 50% / 1px 9px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) 100% 50% / 1px 9px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) 0 50% / 100% 1px no-repeat;
+    opacity: .55;
+  }
+  .k-vi-card p { margin: 0; }
+  .k-vi-label { font-size: calc(12px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--body); }
+  .k-vi-where { display: grid; gap: 4px; }
+  .k-vi-street {
+    font-family: var(--font-head); font-weight: var(--head-weight); letter-spacing: var(--head-tracking); color: var(--ink);
+    font-size: calc(clamp(24px, 2.6vw, 34px) * var(--fs-head, 1)); line-height: 1.1; overflow-wrap: break-word;
+  }
+  .k-vi-town { font-weight: 600; color: var(--ink); }
+  .k-vi-map {
+    display: inline-flex; align-items: center; gap: 10px; align-self: start; justify-self: start; min-height: 44px; margin-top: 6px;
+    color: var(--teal); font-weight: 700; text-decoration: none; border-bottom: 1px solid currentColor;
+  }
+  .k-vi-map::after { content: "→"; }
+  .k-vi-map:hover { color: var(--ink); text-decoration: none; }
+  .k-vi-areas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+  .k-vi-areas li { padding: 5px 12px; border: 1px solid var(--hairline); color: var(--ink); font-weight: 600; }
+  .k-vi-hours { padding-top: 20px; border-top: 1px solid var(--hairline); }
+  .k-vi-hours .teia-hours-title { font-size: calc(18px * var(--fs-head, 1)); }
+  .k-vi-hours .teia-hours-table { max-width: none; }
+  .k-contactos--visita .k-vi-dl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px 28px; padding-top: 20px; border-top: 1px solid var(--hairline); }
+  .k-contactos--visita .k-vi-dl dt { font-size: calc(12px * var(--fs-body, 1)); letter-spacing: .12em; text-transform: uppercase; }
+  .k-vi-card:has(.k-vi-where) .k-vi-dl .is-address { display: none; }
+  .k-contactos--visita .k-vi-dl a[href] { color: var(--teal); font-weight: 700; }
+
+  @media (max-width: 900px) {
+    .k-vi-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .k-vi-cta .btn { flex: 1 1 auto; }
+  }
+</style>

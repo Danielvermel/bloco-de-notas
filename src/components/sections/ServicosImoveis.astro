@@ -1,0 +1,144 @@
+---
+/**
+ * Serviços (kind "servicos"), layout "imoveis" (Planta): the services as listing cards, the
+ * way an estate agent or an architect shows properties and projects. Each card: the photo
+ * (when the service has one) with a reference ("Ref. 01") and the price as a tag at its
+ * foot ("Desde 250 000 €"), the label of a service marked `urgente` (`rotuloUrgente`, e.g.
+ * "Novo" or "Reservado") as an accent badge; then the title, a row of small spec chips
+ * picked from the words of its title and text (a typology such as "T3", an area such as
+ * "120 m²", "3 quartos", "garagem", "piscina", "jardim"…; a text that names none gets no
+ * row), the text, and a "Pedir informações" link to the page's contact section (the
+ * `contactHref` prop from Section.astro: this page's, else the home page's, else the
+ * phone). A service without
+ * a photo gets a slim header in the light tint drawn like a squared drawing sheet, with the
+ * reference and the price. Two or four cards go two by two, the rest three by three; on
+ * phones one by one.
+ *
+ * Pairs: headings and text on the card colour and on the light tint (checked), the headings
+ * colour on the accent (checked).
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first, contactHref = "#contactos" } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const cols = servicos.length === 2 || servicos.length === 4 ? 2 : 3;
+
+// Spec chips from the words of a listing: typology, area, rooms and a few features.
+const FEATURES = [
+  [/\bgaragem\b/i, "Garagem"], [/\bpiscina\b/i, "Piscina"], [/\bjardim\b/i, "Jardim"], [/\bterra[çc]o\b/i, "Terraço"],
+  [/\bvaranda\b/i, "Varanda"], [/\belevador\b/i, "Elevador"], [/\bvista (?:de )?mar\b/i, "Vista mar"], [/\bremodelad[oa]\b/i, "Remodelado"],
+  [/\blicenciamento\b/i, "Licenciamento"], [/\bprojeto\b/i, "Projeto"],
+];
+const specsOf = (s) => {
+  const t = `${s.titulo || ""} ${s.texto || ""}`;
+  const out = [];
+  const typ = t.match(/\b(T[0-9]\+?[0-9]?|V[0-9])\b/);
+  if (typ) out.push(typ[1]);
+  const area = t.match(/(\d[\d.\s]{0,6})\s?m(?:²|2)\b/);
+  if (area) out.push(`${area[1].trim()} m²`);
+  const rooms = t.match(/\b(\d+)\s+quartos?\b/i);
+  if (rooms) out.push(`${rooms[1]} ${Number(rooms[1]) === 1 ? "quarto" : "quartos"}`);
+  for (const [re, label] of FEATURES) if (out.length < 4 && re.test(t)) out.push(label);
+  return out.slice(0, 4);
+};
+const ref = (i) => `Ref. ${String(i + 1).padStart(2, "0")}`;
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ul class="k-im-list" style={`--cols:${cols}`} {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => {
+        const photo = filled(s.imagem);
+        const specs = specsOf(s);
+        const price = showPrice(s) && (
+          <p class="k-im-price">
+            {showFrom && <Opt as="span" class="k-im-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+            <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+          </p>
+        );
+        return (
+          <li class:list={["k-im-card", { "has-photo": photo }]} {...cmsItem(i)}>
+            <div class:list={["k-im-top", photo ? "k-im-media" : "k-im-sheet"]}>
+              {photo && <img src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />}
+              <span class="k-im-ref">{ref(i)}</span>
+              {showUrgent(s) && <span class="k-im-badge" {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span>}
+              {price}
+            </div>
+            <div class="k-im-body">
+              <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+              {specs.length > 0 && (
+                <ul class="k-im-specs" aria-label="Características">
+                  {specs.map((x) => <li>{x}</li>)}
+                </ul>
+              )}
+              {typeof s.texto === "string" && <Opt class="k-im-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o imóvel ou o serviço (opcional)" />}
+              <a class="k-im-link" href={contactHref} aria-label={`Pedir informações: ${s.titulo || ""}`}>Pedir informações</a>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-im-list { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: clamp(20px, 2.6vw, 36px); }
+  .k-im-card {
+    display: flex; flex-direction: column; min-width: 0; background: var(--card); color: var(--body);
+    border-radius: var(--radius-card); overflow: hidden; box-shadow: 0 0 0 1px var(--hairline);
+    transition: box-shadow .3s var(--ease-out), transform .3s var(--ease-out);
+  }
+  .k-im-card:hover { transform: translateY(-3px); box-shadow: 0 26px 50px -34px rgba(var(--shade-rgb), .5), 0 0 0 1px var(--hairline); }
+  .k-im-top { position: relative; }
+  .k-im-media { margin: 0; overflow: hidden; background: var(--mint); }
+  .k-im-media img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .8s var(--ease-out); }
+  .k-im-card:hover .k-im-media img { transform: scale(1.03); }
+  /* No photo: a slim squared sheet in the light tint. */
+  .k-im-sheet {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 16px; min-height: 92px;
+    padding: 16px clamp(20px, 2.2vw, 26px); background-color: var(--mint); color: var(--ink);
+    background-image: linear-gradient(rgba(var(--shade-rgb), .08) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--shade-rgb), .08) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .k-im-ref {
+    font-size: calc(12px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); font-variant-numeric: tabular-nums;
+  }
+  .k-im-media .k-im-ref { position: absolute; left: 14px; top: 14px; padding: 5px 10px; background: var(--card); }
+  .k-im-sheet .k-im-ref { align-self: flex-start; width: 100%; }
+  .k-im-badge {
+    padding: 5px 10px; background: var(--yellow); color: var(--ink-on-accent, var(--ink));
+    font-size: calc(12px * var(--fs-body, 1)); font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  }
+  .k-im-media .k-im-badge { position: absolute; right: 14px; top: 14px; }
+  .k-im-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; color: var(--ink); line-height: 1.15; }
+  .k-im-media .k-im-price { position: absolute; left: 0; bottom: 0; max-width: calc(100% - 28px); padding: 10px 16px; background: var(--card); }
+  .k-im-from { color: var(--body); font-size: calc(12px * var(--fs-body, 1)); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+  .k-im-price strong { font-family: var(--font-head); font-weight: 700; font-size: calc(20px * var(--fs-head, 1)); letter-spacing: -.01em; }
+  .k-im-body { display: flex; flex-direction: column; flex: 1; padding: clamp(20px, 2.2vw, 28px); }
+  .k-im-body h3 { margin: 0 0 12px; color: var(--ink); overflow-wrap: break-word; }
+  .k-im-specs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; }
+  .k-im-specs li {
+    padding: 4px 10px; border: 1px solid var(--hairline); color: var(--ink);
+    font-size: calc(13px * var(--fs-body, 1)); font-weight: 600; line-height: 1.3;
+  }
+  .k-im-text { margin: 0 0 18px; }
+  .k-im-link {
+    display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; min-height: 44px; margin-top: auto;
+    color: var(--teal); font-weight: 700; text-decoration: none; border-bottom: 1px solid currentColor;
+  }
+  .k-im-link::after { content: "→"; transition: transform .25s var(--ease-out); }
+  .k-im-link:hover { color: var(--ink); text-decoration: none; }
+  .k-im-link:hover::after { transform: translateX(4px); }
+
+  @media (max-width: 960px) { .k-im-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .k-im-list { grid-template-columns: 1fr; } }
+</style>

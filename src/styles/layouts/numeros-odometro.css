@@ -1,0 +1,48 @@
+/* Numbers, layout "odometro" (src/components/sections/Numeros.astro, one markup): each figure
+   in a dark odometer window, the digits in tabular figures on rolling drums (hairlines between
+   them and a shade at the top and foot of the window), a light bezel in the accent around it,
+   and the label under a short gauge mark in the main colour. Rodagem.
+   Pairs: white and the accent on the headings colour taken at the root (--ink-on-accent: the
+   same pairs as white on --ink and --ink on --yellow, checked); the label is the page's text. */
+
+.k-numeros--odometro { padding-block: calc(var(--pad-y) * .6 * var(--space-scale, 1)); }
+.k-numeros--odometro .k-numeros-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: clamp(18px, 2.4vw, 32px); }
+.k-numeros--odometro .k-numeros-item { min-width: 0; container-type: inline-size; gap: 14px; }
+.k-numeros--odometro .k-numeros-value {
+  position: relative; align-self: flex-start; max-width: 100%; padding: .16em .28em .14em; border-radius: 6px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, .55), transparent 32%, transparent 68%, rgba(0, 0, 0, .55)),
+    var(--ink-on-accent);
+  color: #fff; font-weight: 700; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums;
+  font-size: min(calc(clamp(40px, 4.6vw, 66px) * var(--fs-head, 1)), calc((100cqi - 16px) / (var(--chars, 4) * .66 + .7)));
+  box-shadow: 0 0 0 4px var(--yellow), 0 0 0 5px rgba(var(--shade-rgb), .35), 0 16px 28px -18px rgba(var(--shade-rgb), .8);
+  margin: 5px;
+}
+/* The drums (Numeros.astro): a transparent copy of the figure laid over it, one box per
+   character with the same letter spacing, so each box's left edge is where a character
+   starts. The hairline sits in the middle of the gap before it and runs the window's full
+   height (the figure fills the window's content box; the hairline reaches into its padding). */
+.k-numeros--odometro .k-numeros-value { display: flex; }
+.k-numeros--odometro .k-od-figure { position: relative; letter-spacing: .06em; font-kerning: none; }
+.k-numeros--odometro .k-od-drums { position: absolute; inset: 0; display: flex; color: transparent; white-space: pre; pointer-events: none; user-select: none; }
+.k-numeros--odometro .k-od-drums > span { position: relative; }
+.k-numeros--odometro .k-od-drums > span + span::before, .k-numeros--odometro .k-od-figure:has(+ .k-numeros-suffix)::after {
+  content: ""; position: absolute; left: -.03em; top: -.16em; bottom: -.14em; width: 1px; background: rgba(255, 255, 255, .16);
+}
+/* And one between the figure and its suffix, in the middle of the gap. */
+.k-numeros--odometro .k-od-figure:has(+ .k-numeros-suffix)::after { left: auto; right: -.05em; }
+.k-numeros--odometro .k-numeros-suffix { align-self: flex-start; margin: .3em 0 0 .3em; color: var(--yellow); font-size: .5em; letter-spacing: .02em; }
+.k-numeros--odometro .k-numeros-label {
+  display: flex; align-items: flex-start; gap: 10px; color: var(--body); max-width: 30ch;
+  font-size: calc(14.5px * var(--fs-body, 1)); font-weight: 700; line-height: 1.4;
+}
+.k-numeros--odometro .k-numeros-label::before {
+  content: ""; flex: none; width: 4px; height: 1.1em; margin-top: .15em; background: var(--teal); transform: rotate(28deg); border-radius: 2px;
+}
+@media (max-width: 600px) {
+  .k-numeros--odometro .k-numeros-list { grid-template-columns: 1fr 1fr; column-gap: 14px; }
+  .k-numeros--odometro .k-numeros-value { font-size: min(calc(clamp(32px, 9vw, 48px) * var(--fs-head, 1)), calc((100cqi - 12px) / (var(--chars, 4) * .66 + .7))); }
+}
+@media (max-width: 340px) {
+  .k-numeros--odometro .k-numeros-list { grid-template-columns: 1fr; }
+}

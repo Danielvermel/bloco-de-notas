@@ -18,6 +18,11 @@ const filled = (v) => typeof v === "string" && v.trim() !== "";
 // How wide a figure is, in characters (the suffix is drawn at about half size): layouts that
 // draw it in a fixed shape cap its size with this, so a long one ("12.400+") still fits.
 const chars = (s) => Math.max(2, [...String(s.valor ?? "").trim()].length + (filled(s.sufixo) ? [...s.sufixo.trim()].length * 0.5 + 0.2 : 0));
+// Odómetro (Rodagem): over the figure, a hidden copy of it with each character on its own
+// drum, which draws the hairlines between the drums, so they fall between the characters
+// whatever their width ("4,9", "2 h", "1.200"). The figure itself stays plain text (the
+// editor's contract); the copy is decoration (aria-hidden, transparent).
+const drums = (v) => [...String(v ?? "")];
 ---
 
 <section
@@ -39,7 +44,14 @@ const chars = (s) => Math.max(2, [...String(s.valor ?? "").trim()].length + (fil
       {stats.map((s, i) => (
         <li class="k-numeros-item" {...cmsItem(i)}>
           <span class="k-numeros-value" style={`--chars: ${Math.round(chars(s) * 10) / 10}`}>
-            {cmsOn ? <span {...cms(file, at(`stats.${i}.valor`))}>{s.valor}</span> : s.valor}
+            {layout === "odometro"
+              ? (
+                <span class="k-od-figure">
+                  <span {...cms(file, at(`stats.${i}.valor`))}>{s.valor}</span>
+                  <span class="k-od-drums" aria-hidden="true">{drums(s.valor).map((c) => <span>{c}</span>)}</span>
+                </span>
+              )
+              : cmsOn ? <span {...cms(file, at(`stats.${i}.valor`))}>{s.valor}</span> : s.valor}
             {(filled(s.sufixo) || (cmsOn && typeof s.sufixo === "string")) && (
               <span class="k-numeros-suffix" {...cms(file, at(`stats.${i}.sufixo`))} {...(filled(s.sufixo) ? {} : cmsOptional("+"))}>{s.sufixo}</span>
             )}

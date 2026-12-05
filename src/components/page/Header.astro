@@ -32,6 +32,20 @@
  *              styles/layouts/header-pulso.css)
  *   arraial    a paper bar under a thick ink rule with a string of festival bunting hanging
  *              from it (CSS only, styles/layouts/header-arraial.css)
+ *   cota       a thin paper bar with a dimension line along its foot (ruler marks, a tick
+ *              at each end), the initials in an outlined square, small spaced capitals
+ *              (CSS only, styles/layouts/header-cota.css)
+ *   jornal     a newspaper masthead: a dateline with the town, "Desde <year>" and the phone
+ *              (HeaderJornal.astro), the name large in the heading serif, small-capital
+ *              links and a thick-and-thin double rule under it (styles/layouts/header-jornal.css)
+ *   xadrez     a graphite sticky bar over a thin chequered strip, the mark as a small number
+ *              plate, upper-case links, the button square in the main colour (CSS only,
+ *              styles/layouts/header-xadrez.css)
+ *   lapis      a bar of squared paper with a margin rule and a pencil drawn along its bottom
+ *              edge, the initials on a round sticker (CSS only, styles/layouts/header-lapis.css)
+ *   clinica    a light, airy bar over a thin tinted band, the initials in a rounded tile
+ *              with a small cross, links on a pale pill when hovered and the button as a
+ *              pill with a calendar mark (CSS only, styles/layouts/header-clinica.css)
  *
  * The menu links to the first section of each kind marked `menu` in src/data/page.js, in
  * page order, labelled by textos.json `menu.<tipo>` (a kind without a label is left out).
@@ -50,6 +64,7 @@ import HeaderSinal from "./HeaderSinal.astro";
 import HeaderHorario from "./HeaderHorario.astro";
 import HeaderBalcao from "./HeaderBalcao.astro";
 import HeaderMare from "./HeaderMare.astro";
+import HeaderJornal from "./HeaderJornal.astro";
 import textos from "../../content/textos.json";
 import negocio from "../../content/negocio.json";
 import { cms, cmsProfile, TEXTOS } from "../../data/cms.js";
@@ -85,6 +100,7 @@ const cur = (l: { current?: boolean }) => (l.current ? { "aria-current": "page" 
   {style === "sinal" && <HeaderSinal sections={sections} home={home} />}
   {style === "horario" && <HeaderHorario />}
   {style === "balcao" && <HeaderBalcao />}
+  {style === "jornal" && <HeaderJornal />}
   <div class="container site-header-inner">
     <a class="brand" href="/">
       <span class="brand-mark" aria-hidden="true">{logo ? <img src={logo} alt="" /> : initials(nome)}</span>

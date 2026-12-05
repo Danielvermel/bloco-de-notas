@@ -1,0 +1,104 @@
+---
+/**
+ * Services, layout "turmas" (Caderno): the services as classes or age groups, each a card
+ * filed behind a coloured index tab, like the dividers of a ring binder. The tab names the
+ * age or school year the service is for, found in its title or text ("3 a 5 anos",
+ * "1.º e 2.º ciclos", "secundário", "ATL"), else its number; tabs take the main colour,
+ * the accent, the tint and the heading colour in turn, and the card's top edge matches its
+ * tab. Then the title, the text and the price as a round sticker (`rotuloPreco`, "Desde",
+ * over it). A service marked `urgente` shows its label (`rotuloUrgente`) as a sticky note.
+ * A photo, when a service has one, sits under the tab.
+ *
+ * The tab repeats words of the service, so it is aria-hidden.
+ * Pairs: on-teal on the main colour, the headings colour on the accent and on the tint,
+ * white on the darkest shade (all checked).
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+// The age or school year a class is for: "3 a 5 anos", "4 meses", "1.º e 2.º ciclos", "12.º ano", "secundário".
+const AGE = /(\d+\s?(?:a|-|–|aos)\s?\d+\s?(?:anos|meses)|(?:dos|a partir dos)\s\d+\s?(?:anos|meses)|\d+\.º(?:\s?(?:e|a|ao)\s?\d+\.º)?\s?(?:ciclos?|anos?)|secundário|pré-escolar|berçário|creche|jardim de infância|\bATL\b)/iu;
+const ageOf = (s) => {
+  const m = `${s?.titulo ?? ""} ${s?.texto ?? ""}`.match(AGE);
+  return m ? m[1].replace(/^(dos|a partir dos)\s/i, "") : "";
+};
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} />
+    <ol class="k-tu-grid" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => {
+        const age = ageOf(s);
+        return (
+          <li class:list={["k-tu-card", `k-tu-c${i % 4}`]} {...cmsItem(i)}>
+            <span class:list={["k-tu-tab", { "is-number": !age }]} aria-hidden="true">{age || String(i + 1).padStart(2, "0")}</span>
+            <div class="k-tu-body">
+              {filled(s.imagem) && (
+                <img class="k-tu-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
+              )}
+              {showUrgent(s) && <p class="k-tu-note"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+              <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+              {typeof s.texto === "string" && <Opt class="k-tu-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />}
+              {showPrice(s) && (
+                <p class="k-tu-price">
+                  {showFrom && <Opt as="span" class="k-tu-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                  <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+                </p>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>
+
+<style is:global>
+  .k-tu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: clamp(30px, 3vw, 40px) clamp(16px, 2vw, 26px); padding-top: 4px; }
+  .k-tu-card {
+    --k-tu-bg: var(--teal); --k-tu-on: var(--on-teal, #fff);
+    position: relative; display: flex; flex-direction: column; min-width: 0; padding-top: 38px;
+  }
+  .k-tu-c1 { --k-tu-bg: var(--yellow); --k-tu-on: var(--ink-on-accent, var(--ink)); }
+  .k-tu-c2 { --k-tu-bg: var(--mint); --k-tu-on: var(--ink); }
+  .k-tu-c3 { --k-tu-bg: var(--teal-900); --k-tu-on: #fff; }
+  .k-tu-tab {
+    position: absolute; left: clamp(14px, 1.6vw, 20px); top: 0; max-width: calc(100% - 40px); height: 40px;
+    display: inline-flex; align-items: center; padding: 0 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    background: var(--k-tu-bg); color: var(--k-tu-on); border-radius: 12px 12px 0 0;
+    font-family: var(--font-head); font-weight: 700; font-size: calc(16px * var(--fs-body, 1)); line-height: 1;
+  }
+  .k-tu-tab.is-number { letter-spacing: .04em; }
+  .k-tu-body {
+    position: relative; flex: 1; display: flex; flex-direction: column; gap: 10px;
+    padding: clamp(20px, 2.2vw, 28px); padding-top: clamp(22px, 2.4vw, 30px);
+    background: var(--card); color: var(--body); border-top: 6px solid var(--k-tu-bg); border-radius: 4px var(--radius-card) var(--radius-card) var(--radius-card);
+    box-shadow: 0 0 0 1px var(--hairline), 0 16px 32px -24px rgba(var(--shade-rgb), .5);
+    transition: transform .25s var(--ease-out);
+  }
+  .k-tu-card:is(:hover, :focus-within) .k-tu-body { transform: translateY(-4px); }
+  .k-tu-photo { width: calc(100% + 2 * clamp(20px, 2.2vw, 28px)); max-width: none; margin: calc(-1 * clamp(22px, 2.4vw, 30px)) calc(-1 * clamp(20px, 2.2vw, 28px)) 6px; aspect-ratio: 16 / 10; object-fit: cover; }
+  .k-tu-card h3 { margin: 0; color: var(--ink); font-size: calc(clamp(20px, 1.8vw, 24px) * var(--fs-head, 1)); line-height: 1.15; }
+  .k-tu-text { margin: 0; color: var(--body); font-size: calc(15.5px * var(--fs-body, 1)); }
+  .k-tu-note { margin: 0; }
+  .k-tu-note span {
+    display: inline-block; padding: 5px 12px; background: var(--yellow); color: var(--ink-on-accent, var(--ink));
+    font-weight: 700; font-size: calc(13.5px * var(--fs-body, 1)); transform: rotate(-2deg); box-shadow: 0 6px 10px -8px rgba(var(--shade-rgb), .7);
+  }
+  .k-tu-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: auto 0 0; padding-top: 16px; border-top: 2px dashed var(--hairline); }
+  .k-tu-from { font-size: calc(14px * var(--fs-body, 1)); font-weight: 700; color: var(--body); }
+  .k-tu-price strong {
+    font-family: var(--font-head); font-weight: 800; color: var(--teal); line-height: 1.1; min-width: 0; overflow-wrap: anywhere;
+    font-size: calc(clamp(24px, 2.2vw, 30px) * var(--fs-head, 1));
+  }
+</style>

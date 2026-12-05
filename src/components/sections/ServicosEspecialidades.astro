@@ -1,0 +1,118 @@
+---
+/**
+ * Services, layout "especialidades" (Alento): the services as speciality cards, calm and
+ * easy to compare. Each card has a soft tinted icon tile with a small cross, the title,
+ * the text, and a footer: the duration when the text names one ("45 min", "1 h",
+ * "60 minutos") as a clock chip, the price (`rotuloPreco`, "Desde", before it) and a
+ * "Marcar" link that opens WhatsApp with "Olá! Gostaria de marcar: <título>." written
+ * (no phone in the business profile: no link). A service marked `urgente` gets its label
+ * (`rotuloUrgente`, e.g. "Primeira consulta") as a pale tag; a photo, when a service has
+ * one, tops its card.
+ * Same fields and keys as Servicos.astro: titulo, intro?, rotuloPreco?, rotuloUrgente?,
+ * servicos[] { titulo, texto?, preco?, urgente?, imagem?, alt? }.
+ */
+import SectionHead from "./SectionHead.astro";
+import Opt from "../blocks/Opt.astro";
+import negocio from "../../content/negocio.json";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import { whatsappHref } from "../../data/negocio.js";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const servicos = Array.isArray(item.servicos) ? item.servicos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const showUrgent = (s) => s.urgente === true && (filled(item.rotuloUrgente) || (cmsOn && typeof item.rotuloUrgente === "string"));
+const showPrice = (s) => filled(s.preco) || (cmsOn && typeof s.preco === "string");
+const showFrom = filled(item.rotuloPreco) || (cmsOn && typeof item.rotuloPreco === "string");
+const wa = String(negocio?.contactos?.whatsapp || negocio?.contactos?.telefone || "").trim();
+const book = (s) => (wa && filled(s.titulo) ? whatsappHref(wa, `Olá! Gostaria de marcar: ${s.titulo.trim()}.`) : null);
+// "45 min", "1 h", "1h30", "60 minutos", "2 horas" in the text.
+const DUR = /(\d+\s?h\s?\d{2}|\d+(?:[.,]\d+)?\s?(?:min(?:utos)?|h(?:oras?)?)\b)/i;
+const duration = (s) => (typeof s.texto === "string" ? (s.texto.match(DUR)?.[1] ?? "").replace(/\s+/g, " ").trim() : "");
+---
+
+<section class:list={["section", "k-servicos", `k-servicos--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <ul class="k-es-grid" {...cmsList(file, at("servicos"))}>
+      {servicos.map((s, i) => {
+        const href = book(s);
+        const dur = duration(s);
+        return (
+          <li class:list={["k-es-card", { "has-photo": filled(s.imagem) }]} {...cmsItem(i)}>
+            {filled(s.imagem) && (
+              <img class="k-es-photo" src={s.imagem} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`servicos.${i}.imagem`), at(`servicos.${i}.alt`), s)} />
+            )}
+            <div class="k-es-top">
+              <span class="k-es-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg></span>
+              {showUrgent(s) && <p class="k-es-tag"><span {...cms(file, at("rotuloUrgente"))}>{item.rotuloUrgente}</span></p>}
+            </div>
+            <h3 {...cms(file, at(`servicos.${i}.titulo`))}>{s.titulo}</h3>
+            {typeof s.texto === "string" && <Opt class="k-es-text" file={file} path={at(`servicos.${i}.texto`)} value={s.texto} placeholder="Descreva o serviço (opcional)" />}
+            {(dur || showPrice(s) || href) && (
+              <div class="k-es-foot">
+                {dur && (
+                  <span class="k-es-dur">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                    {dur}
+                  </span>
+                )}
+                {showPrice(s) && (
+                  <p class="k-es-price">
+                    {showFrom && <Opt as="span" class="k-es-from" file={file} path={at("rotuloPreco")} value={item.rotuloPreco} placeholder="A partir de" />}
+                    <Opt as="strong" file={file} path={at(`servicos.${i}.preco`)} value={s.preco} placeholder="Preço (opcional)" />
+                  </p>
+                )}
+                {href && (
+                  <a class="k-es-book" href={href} target="_blank" rel="noopener">Marcar<span class="sr-only"> {s.titulo}</span></a>
+                )}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .k-es-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(14px, 1.8vw, 24px); }
+  .k-es-card {
+    position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+    padding: clamp(22px, 2.4vw, 30px); background: var(--card); color: var(--body); border-radius: var(--radius-card);
+    box-shadow: 0 0 0 1px var(--hairline), 0 20px 40px -32px rgba(var(--shade-rgb), .5);
+    transition: transform .3s var(--ease-out), box-shadow .3s var(--ease-out);
+  }
+  .k-es-card:is(:hover, :focus-within) { transform: translateY(-4px); box-shadow: 0 0 0 1px var(--hairline), 0 28px 50px -30px rgba(var(--shade-rgb), .55); }
+  .k-es-photo {
+    width: calc(100% + 2 * clamp(22px, 2.4vw, 30px)); max-width: none; margin: calc(-1 * clamp(22px, 2.4vw, 30px)) calc(-1 * clamp(22px, 2.4vw, 30px)) 4px;
+    aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-card) var(--radius-card) 0 0;
+  }
+  .k-es-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .k-es-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 16px; background: var(--mint); color: var(--teal); }
+  .k-es-icon svg { width: 22px; height: 22px; }
+  .k-es-tag { margin: 0; }
+  .k-es-tag span {
+    display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--yellow); color: var(--ink-on-accent);
+    font-weight: 700; font-size: calc(12.5px * var(--fs-body, 1)); letter-spacing: .02em;
+  }
+  .k-es-card h3 { margin: 4px 0 0; color: var(--ink); font-size: calc(clamp(20px, 1.7vw, 24px) * var(--fs-head, 1)); line-height: 1.2; overflow-wrap: anywhere; }
+  .k-es-text { margin: 0; color: var(--body); font-size: calc(15px * var(--fs-body, 1)); }
+  .k-es-foot {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--hairline);
+  }
+  .k-es-dur {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 8px; border-radius: 999px; background: var(--mint); color: var(--ink);
+    font-weight: 600; font-size: calc(14px * var(--fs-body, 1)); white-space: nowrap;
+  }
+  .k-es-dur svg { width: 16px; height: 16px; color: var(--teal); }
+  .k-es-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 0; min-width: 0; }
+  .k-es-from { font-size: calc(13px * var(--fs-body, 1)); color: var(--body); }
+  .k-es-price strong { font-family: var(--font-head); color: var(--ink); font-weight: 700; font-size: calc(clamp(19px, 1.6vw, 22px) * var(--fs-head, 1)); overflow-wrap: anywhere; }
+  .k-es-book {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: auto; padding: 0 18px; border-radius: 999px;
+    background: var(--teal); color: var(--on-teal); font-weight: 700; font-size: calc(14.5px * var(--fs-body, 1)); text-decoration: none;
+  }
+  .k-es-book::after { content: "→"; transition: transform .2s var(--ease-out); }
+  .k-es-book:hover { background: var(--teal-dark); color: var(--on-teal); text-decoration: none; }
+  .k-es-book:hover::after { transform: translateX(3px); }
+</style>
