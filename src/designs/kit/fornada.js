@@ -32,6 +32,7 @@ const design = {
     blog: "cartoes",
     perguntas: "cartoes",
     contactos: "encomendas",
+    historia: "linha",
   },
 };
 

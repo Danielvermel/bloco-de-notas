@@ -121,6 +121,8 @@ const NON_TEXT = new Set([
   "formulario", "campo", "largura", "email", "telefone", "whatsapp", "placeId", "fonte", "nota", "de", "ate", "versao", "template",
   // F9 promotional pop-up (avisos.json popup): its settings
   "gatilho", "frequencia", "onde",
+  // G7 countdown (avisos.json barra/popup .contagem, the contagem section): what happens when it ends
+  "aoAcabar",
 ]);
 const NON_TEXT_PREFIX = /^(imagem|link|cor|icone)/;
 // An anchor ("#contactos") is an address; a Markdown heading ("## Privacidade") is words.

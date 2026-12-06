@@ -41,6 +41,7 @@ const design = {
     blog: "cartoes",
     perguntas: "acordeao",
     contactos: "marcacao",
+    historia: "linha",
   },
 };
 

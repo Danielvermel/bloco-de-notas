@@ -2,13 +2,14 @@
 /**
  * Preview builds only: the capabilities manifest (src/data/capabilities.js), read by the CMS
  * to decide which screens to offer for this site. Live builds carry nothing.
+ * `shareCards`: this build draws the automatic share images (src/share-cards.js, G10).
  */
 import { cmsOn } from "../data/cms.js";
 import { capabilities } from "../data/capabilities.js";
 import { USAGE } from "../data/legal-site.js";
 import { IDIOMAS } from "../data/idiomas-site.js";
 
-const json = cmsOn ? JSON.stringify(capabilities({ legalUsage: USAGE, idiomas: IDIOMAS })).replace(/</g, "\\u003c") : "";
+const json = cmsOn ? JSON.stringify(capabilities({ legalUsage: USAGE, idiomas: IDIOMAS, shareCards: process.env.TEIA_SHARE_CARDS === "1" })).replace(/</g, "\\u003c") : "";
 ---
 
 {cmsOn && <script type="application/json" id="cms-capabilities" is:inline set:html={json} />}

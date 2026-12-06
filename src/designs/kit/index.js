@@ -1316,6 +1316,24 @@ export const KIT_LAYOUTS = {
       },
       "thumb": "<svg viewBox=\"0 0 120 72\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"120\" height=\"72\" rx=\"6\" fill=\"#f3faf8\"/><rect x=\"8\" y=\"8\" width=\"52\" height=\"56\" rx=\"4\" fill=\"#fff\" rx=\"4\" stroke=\"#2b8a7a\"/><rect x=\"12\" y=\"12\" width=\"24\" height=\"6\" rx=\"4\" fill=\"#2b8a7a\" rx=\"3\"/><rect x=\"12\" y=\"24\" width=\"18\" height=\"4\" rx=\"2\" fill=\"#9fb8b2\"/><rect x=\"34\" y=\"24\" width=\"20\" height=\"4\" rx=\"2\" fill=\"#1f4e47\"/><rect x=\"12\" y=\"31\" width=\"18\" height=\"4\" rx=\"2\" fill=\"#9fb8b2\"/><rect x=\"34\" y=\"31\" width=\"20\" height=\"4\" rx=\"2\" fill=\"#1f4e47\"/><rect x=\"12\" y=\"38\" width=\"18\" height=\"4\" rx=\"2\" fill=\"#9fb8b2\"/><rect x=\"34\" y=\"38\" width=\"20\" height=\"4\" rx=\"2\" fill=\"#1f4e47\"/><rect x=\"12\" y=\"45\" width=\"18\" height=\"4\" rx=\"2\" fill=\"#9fb8b2\"/><rect x=\"34\" y=\"45\" width=\"20\" height=\"4\" rx=\"2\" fill=\"#1f4e47\"/><rect x=\"12\" y=\"52\" width=\"18\" height=\"4\" rx=\"2\" fill=\"#9fb8b2\"/><rect x=\"34\" y=\"52\" width=\"20\" height=\"4\" rx=\"2\" fill=\"#1f4e47\"/><rect x=\"68\" y=\"14\" width=\"40\" height=\"4\" rx=\"2\" fill=\"#1f4e47\"/><rect x=\"68\" y=\"24\" width=\"34\" height=\"4\" rx=\"2\" fill=\"#9fb8b2\"/><rect x=\"68\" y=\"36\" width=\"30\" height=\"8\" rx=\"4\" fill=\"#2b8a7a\"/><rect x=\"68\" y=\"52\" width=\"36\" height=\"4\" rx=\"2\" fill=\"#9fb8b2\"/></svg>"
     }
+  ],
+  "historia": [
+    {
+      "id": "linha",
+      "nome": {
+        "pt": "Linha vertical",
+        "en": "Vertical line"
+      },
+      "thumb": "<svg viewBox=\"0 0 120 72\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"120\" height=\"72\" rx=\"6\" fill=\"#f3faf8\"/><rect x=\"10\" y=\"9\" width=\"40\" height=\"4\" rx=\"2\" fill=\"#1f4e47\"/><rect x=\"59\" y=\"18\" width=\"2\" height=\"50\" fill=\"#2b8a7a\"/><circle cx=\"60\" cy=\"24\" r=\"3.5\" fill=\"#1f4e47\"/><rect x=\"10\" y=\"18\" width=\"44\" height=\"13\" rx=\"4\" fill=\"#fff\" stroke=\"#cfe6e0\"/><rect x=\"14\" y=\"22.5\" width=\"30\" height=\"4\" rx=\"2\" fill=\"#1f4e47\"/><circle cx=\"60\" cy=\"40\" r=\"3.5\" fill=\"#1f4e47\"/><rect x=\"66\" y=\"34\" width=\"44\" height=\"13\" rx=\"4\" fill=\"#fff\" stroke=\"#cfe6e0\"/><rect x=\"70\" y=\"38.5\" width=\"30\" height=\"4\" rx=\"2\" fill=\"#1f4e47\"/><circle cx=\"60\" cy=\"56\" r=\"3.5\" fill=\"#1f4e47\"/><rect x=\"10\" y=\"50\" width=\"44\" height=\"13\" rx=\"4\" fill=\"#fff\" stroke=\"#cfe6e0\"/><rect x=\"14\" y=\"54.5\" width=\"30\" height=\"4\" rx=\"2\" fill=\"#1f4e47\"/></svg>"
+    },
+    {
+      "id": "faixa",
+      "nome": {
+        "pt": "Faixa horizontal",
+        "en": "Horizontal strip"
+      },
+      "thumb": "<svg viewBox=\"0 0 120 72\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"120\" height=\"72\" rx=\"6\" fill=\"#f3faf8\"/><rect x=\"10\" y=\"9\" width=\"40\" height=\"4\" rx=\"2\" fill=\"#1f4e47\"/><rect x=\"10\" y=\"25\" width=\"100\" height=\"2\" fill=\"#2b8a7a\"/><circle cx=\"16\" cy=\"26\" r=\"3.5\" fill=\"#1f4e47\"/><rect x=\"10\" y=\"34\" width=\"32\" height=\"30\" rx=\"4\" fill=\"#fff\" stroke=\"#cfe6e0\"/><rect x=\"14\" y=\"39\" width=\"14\" height=\"4\" rx=\"2\" fill=\"#1f4e47\"/><rect x=\"14\" y=\"47\" width=\"22\" height=\"4\" rx=\"2\" fill=\"#9fb8b2\"/><rect x=\"14\" y=\"54\" width=\"18\" height=\"4\" rx=\"2\" fill=\"#9fb8b2\"/><circle cx=\"54\" cy=\"26\" r=\"3.5\" fill=\"#1f4e47\"/><rect x=\"48\" y=\"34\" width=\"32\" height=\"30\" rx=\"4\" fill=\"#fff\" stroke=\"#cfe6e0\"/><rect x=\"52\" y=\"39\" width=\"14\" height=\"4\" rx=\"2\" fill=\"#1f4e47\"/><rect x=\"52\" y=\"47\" width=\"22\" height=\"4\" rx=\"2\" fill=\"#9fb8b2\"/><rect x=\"52\" y=\"54\" width=\"18\" height=\"4\" rx=\"2\" fill=\"#9fb8b2\"/><circle cx=\"92\" cy=\"26\" r=\"3.5\" fill=\"#1f4e47\"/><rect x=\"86\" y=\"34\" width=\"32\" height=\"30\" rx=\"4\" fill=\"#fff\" stroke=\"#cfe6e0\"/><rect x=\"90\" y=\"39\" width=\"14\" height=\"4\" rx=\"2\" fill=\"#1f4e47\"/><rect x=\"90\" y=\"47\" width=\"22\" height=\"4\" rx=\"2\" fill=\"#9fb8b2\"/><rect x=\"90\" y=\"54\" width=\"18\" height=\"4\" rx=\"2\" fill=\"#9fb8b2\"/><circle cx=\"96\" cy=\"11\" r=\"5\" fill=\"#fff\" stroke=\"#9fb8b2\"/><circle cx=\"109\" cy=\"11\" r=\"5\" fill=\"#fff\" stroke=\"#9fb8b2\"/></svg>"
+    }
   ]
 };
 export const KIT_FONTS = {

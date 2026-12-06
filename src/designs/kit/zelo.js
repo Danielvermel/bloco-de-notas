@@ -42,6 +42,7 @@ const design = {
     blog: "cartoes",
     perguntas: "colunas",
     contactos: "zonas",
+    historia: "linha",
   },
 };
 

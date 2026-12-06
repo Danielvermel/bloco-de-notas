@@ -1,0 +1,49 @@
+---
+/**
+ * A countdown (gap check G7, rules and script in src/data/contagem.js): the owner's words,
+ * then the day and time as words (what a visitor without JavaScript sees), which the script
+ * swaps for days, hours, minutes and seconds. Used by the bar and the pop-up (Avisos.astro,
+ * `variant="linha"` in the bar) and by the "Contagem decrescente" section
+ * (blocks/Contagem.astro). The script itself is added by the caller, once, after it.
+ *
+ * Props:
+ *   c        a normalized countdown ({ data, hora, texto, aoAcabar, textoFim })
+ *   end      when it ends, epoch ms (countdownEnd)
+ *   lang     the page's language, for the unit words and the date
+ *   variant  "linha" (inline) | "caixas" (a row of boxes)
+ *   alvo     a selector of what hides when it ends with "esconder" (the closest ancestor)
+ *   ended    it ended at build time (with "texto": the end words show from the start)
+ *   label, fim   attributes for the words' elements (the section's cms tags)
+ *   preview  a preview build: nothing hides when it ends; the end words stay visible
+ */
+import { countdownDateLabel, countdownDatetime, countdownWords, countdownWordsAttr } from "../data/contagem.js";
+
+const { c, end, lang = "pt", variant = "caixas", alvo, ended = false, label = {}, fim = {}, preview = false, class: cls } = Astro.props;
+const w = countdownWords(lang);
+const year = new Date().getFullYear();
+const dateLabel = countdownDateLabel(c, lang, year);
+const showEnd = c.aoAcabar === "texto" && (ended || preview);
+const units = [["d", w.dia, w.short[0]], ["h", w.hora, w.short[1]], ["m", null, w.short[2]], ["s", null, w.short[3]]];
+---
+
+<div
+  class:list={["teia-ct", `teia-ct--${variant}`, cls]}
+  data-teia-contagem
+  data-fim={String(end)}
+  data-acabar={c.aoAcabar}
+  data-alvo={alvo}
+  data-teia-palavras={countdownWordsAttr(lang)}
+  data-previa={preview ? "" : undefined}
+>
+  {!(ended && !preview) && <span class="teia-ct-rotulo" {...label}>{c.texto}</span>}
+  {!(ended && !preview) && <time class="teia-ct-data" datetime={countdownDatetime(end)}>{dateLabel}</time>}
+  {!(ended && !preview) && (
+    <span class="teia-ct-num" hidden aria-hidden="true">
+      {units.map(([u, long, short]) => (
+        <span class="teia-ct-n" data-u={u}><b>00</b><small data-um={long ? long[0] : undefined} data-muitos={long ? long[1] : undefined}>{short}</small></span>
+      ))}
+    </span>
+  )}
+  <span class="teia-ct-sr" aria-live="polite"></span>
+  {c.aoAcabar === "texto" && <span class="teia-ct-fim" hidden={!showEnd} {...fim}>{c.textoFim}</span>}
+</div>

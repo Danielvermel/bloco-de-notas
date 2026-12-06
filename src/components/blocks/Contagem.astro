@@ -1,0 +1,73 @@
+---
+/**
+ * Contagem decrescente (gap check G7; rules in src/data/contagem.js, SITE-CONTRACT 6f
+ * "Contagem decrescente"): a title, an optional introduction, the owner's words
+ * ("A promoção acaba em"), the days, hours, minutes and seconds until a day and time on the
+ * business's clock (Lisbon; London for UK businesses), and the buttons. Without JavaScript
+ * the day and time show as words. When it ends: "esconder" hides the whole section (a live
+ * build after the end leaves it out), "texto" shows `textoFim` instead of the numbers.
+ *
+ * Every design draws it the same way, from the design's own variables (cards, headings,
+ * radius), centred. The numbers do not move: they change, and with prefers-reduced-motion
+ * the seconds are left out. A preview build shows the end words too, to edit, and never
+ * hides the section. Fields: titulo, intro?, rotuloContagem, dataFim, horaFim?, aoAcabar,
+ * textoFim?, botoes.
+ */
+import Head from "./Head.astro";
+import Buttons from "../Buttons.astro";
+import Contagem from "../Contagem.astro";
+import { cms, cmsOn } from "../../data/cms.js";
+import { timeZoneFor } from "../../data/negocio.js";
+import { countdownEnd, normalizeCountdown, COUNTDOWN_SCRIPT } from "../../data/contagem.js";
+import { langOf } from "../../data/idiomas-site.js";
+import negocio from "../../content/negocio.json";
+
+const { item, id, extra, at, file } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const timeZone = timeZoneFor(negocio as Record<string, any>);
+const c = normalizeCountdown({ ativo: true, data: item.dataFim, hora: item.horaFim, texto: item.rotuloContagem, aoAcabar: item.aoAcabar, textoFim: item.textoFim });
+const end = countdownEnd(c, timeZone);
+if (end === null && item.dataFim) console.warn(`[seccoes] ${file}#${at("dataFim")}: not a day (YYYY-MM-DD), no countdown`);
+const ended = end !== null && end <= Date.now();
+// A live build after the end leaves out a section set to hide; without a day there is
+// nothing to count (the preview still shows it, to fix).
+const drawn = cmsOn || (end !== null && !(ended && c.aoAcabar === "esconder"));
+const buttons = Array.isArray(item.botoes) ? item.botoes : [];
+
+// The script once per page (Avisos.astro carries its own copy; the styles are in blocks.css).
+const locals = Astro.locals as Record<string, unknown>;
+const withAssets = drawn && end !== null && !locals.teiaContagemSeccao;
+if (withAssets) locals.teiaContagemSeccao = true;
+---
+
+{drawn && (
+  <section class="section xs xs-countdown" id={id} aria-labelledby={`${id}-titulo`} {...extra} data-teia-contagem-seccao>
+    <div class="container">
+      <div class="xs-countdown-box">
+        <Head item={item} id={id} at={at} file={file} centered />
+        {end !== null ? (
+          <Contagem
+            c={c}
+            end={end}
+            ended={ended}
+            lang={lang}
+            variant="caixas"
+            class="xs-countdown-timer"
+            alvo="[data-teia-contagem-seccao]"
+            preview={cmsOn}
+            label={cms(file, at("rotuloContagem"))}
+            fim={cms(file, at("textoFim"))}
+          />
+        ) : (
+          <p class="xs-countdown-missing">Escolha o dia em que a contagem acaba.</p>
+        )}
+        {buttons.length > 0 && (
+          <div class="xs-countdown-buttons">
+            <Buttons file={file} path={at("botoes")} items={buttons} icons />
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+)}
+{withAssets && <script is:inline set:html={COUNTDOWN_SCRIPT} />}

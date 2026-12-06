@@ -35,8 +35,12 @@ import RedesSociais from "./blocks/RedesSociais.astro";
 import PedidoMarcacao from "./blocks/PedidoMarcacao.astro";
 // Eventos (src/data/events.js).
 import Eventos from "./blocks/Eventos.astro";
+// Contagem decrescente (G7, src/data/contagem.js).
+import Contagem from "./blocks/Contagem.astro";
 // Ficheiros para descarregar (G5, src/data/ficheiros.js).
 import Ficheiros from "./blocks/Ficheiros.astro";
+// A nossa história (G8): the only trade kind with layouts of its own.
+import Historia from "./blocks/Historia.astro";
 
 const BLOCKS = {
   servicos: Servicos,
@@ -60,13 +64,16 @@ const BLOCKS = {
   "redes-sociais": RedesSociais,
   "pedido-marcacao": PedidoMarcacao,
   eventos: Eventos,
+  contagem: Contagem,
   ficheiros: Ficheiros,
+  historia: Historia,
 };
 
 // The page model (src/data/page.js, components/page/Section.astro) draws these kinds as
 // list items: it passes `file`, `at` (a field's key), `id`, `extra` (the root's
-// attributes) and `sections` (the page's list, for the quote form) instead of an index.
-const { item = {}, index, file: pageFile, at: pageAt, id: pageId, extra: pageExtra, sections } = Astro.props;
+// attributes), `sections` (the page's list, for the quote form) and `layout` (for a kind
+// with layouts of its own, page.js layoutOf) instead of an index.
+const { item = {}, index, file: pageFile, at: pageAt, id: pageId, extra: pageExtra, sections, layout } = Astro.props;
 const FILE = pageFile ?? SECTIONS_FILE;
 const at = pageAt ?? ((rest) => `${SECTIONS_PATH}.${index}.${rest}`);
 const id = pageId ?? (typeof index === "number" ? sectionId(item, index) : `seccao-${index}`);
@@ -77,7 +84,7 @@ const Block = BLOCKS[tipo];
 if (Block && typeof index === "number") for (const p of validateSection(item, `${FILE}#${SECTIONS_PATH}.${index}`)) console.warn(`[seccoes] ${p}`);
 ---
 
-{Block && <Block item={item} index={index} id={id} extra={extra} at={at} file={FILE} sections={sections} />}
+{Block && <Block item={item} index={index} id={id} extra={extra} at={at} file={FILE} sections={sections} layout={layout} />}
 
 {tipo === "texto-imagem" && (
   <section class="section xs xs-media" id={id} {...extra}>

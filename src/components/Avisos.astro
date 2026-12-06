@@ -29,6 +29,12 @@
  * light accent (a dark design like Pixel names its heading colour for text on the accent
  * --ink-on-accent, used first), festivo = footer text on the footer.
  *
+ * G7: a bar or the pop-up may carry a countdown (avisos v3, `contagem`, src/data/contagem.js,
+ * drawn by Contagem.astro): inline in the bar, in boxes in the pop-up. With "esconder" the
+ * notice carries `data-fim` (epoch ms) and counts as over from then: the script below skips
+ * it (the next bar shows), and the countdown's script hides it, or closes the pop-up, when
+ * it ends while open. A notice whose countdown ended by the build is not drawn at all.
+ *
  * F19: on a page in another language the texts come from its translated avisos.json
  * (src/content/i18n/<lang>/avisos.json), the dates and styles from the original's.
  */
@@ -38,14 +44,28 @@ import { timeZoneFor, todayIn } from "../data/negocio.js";
 import { avisosFor, langOf, sourcePath } from "../data/idiomas-site.js";
 import { resolveDestination } from "../data/destinations.js";
 import { uiWords } from "../data/idiomas.js";
+import { countdownEnd, COUNTDOWN_CSS, COUNTDOWN_SCRIPT } from "../data/contagem.js";
+import Contagem from "./Contagem.astro";
 
 const lang = langOf(Astro.url.pathname);
 const words = uiWords(lang);
 const avisos = (avisosFor(lang) ?? null) as Record<string, unknown> | null;
 const timeZone = timeZoneFor(negocio);
 const today = todayIn(timeZone);
-const bars = barCandidates(avisos, negocio, today);
-const popup = popupOf(avisos, today, sourcePath(Astro.url.pathname));
+const now = Date.now();
+const bars = barCandidates(avisos, negocio, today, now, timeZone);
+const popup = popupOf(avisos, today, sourcePath(Astro.url.pathname), now, timeZone);
+// G7: each countdown's end (epoch ms), whether it ended by the build, and data-fim for a
+// notice that hides when it ends.
+const countdown = (n: { contagem?: any } | null) => {
+  const c = n?.contagem;
+  const end = c ? countdownEnd(c, timeZone) : null;
+  if (!c || end === null) return null;
+  return { c, end, ended: end <= now, fim: c.aoAcabar === "esconder" ? String(end) : undefined };
+};
+const barCountdowns = bars.map(countdown);
+const popupCountdown = countdown(popup);
+const anyCountdown = barCountdowns.some(Boolean) || popupCountdown !== null;
 // The button: a destination (resolved like every button, in this page's language) or the
 // first pop-up's plain link.
 const button = popup?.botao
@@ -58,7 +78,7 @@ const any = bars.length > 0 || popup !== null;
 const attr = (v: string) => v || undefined;
 
 const SCRIPT = `(function(){var d;try{var p={};new Intl.DateTimeFormat("en-GB",{timeZone:${JSON.stringify(timeZone)},year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});d=p.year+"-"+p.month+"-"+p.day}catch(e){d=new Date().toISOString().slice(0,10)}
-function on(el){var a=el.getAttribute("data-de"),b=el.getAttribute("data-ate");return(!a||a<=d)&&(!b||b>=d)}
+function on(el){var a=el.getAttribute("data-de"),b=el.getAttribute("data-ate"),f=el.getAttribute("data-fim");return(!a||a<=d)&&(!b||b>=d)&&!(f&&+f<=Date.now())}
 var bars=document.querySelectorAll(".aviso-barra"),done=false;for(var i=0;i<bars.length;i++){var ok=!done&&on(bars[i]);bars[i].hidden=!ok;if(ok)done=true}
 var dlg=document.querySelector("dialog.aviso-popup");if(!dlg||typeof dlg.showModal!=="function"||!on(dlg))return;
 function at(n){return dlg.getAttribute("data-"+n)}
@@ -71,7 +91,7 @@ var back=null,opened=false;
 dlg.addEventListener("click",function(e){var t=e.target;if(t===dlg||(t.closest&&t.closest("a")))dlg.close()});
 dlg.addEventListener("keydown",function(e){if(e.key!=="Tab")return;var q=dlg.querySelectorAll("a[href],button:not([disabled])");if(!q.length)return;var a=q[0],z=q[q.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
 dlg.addEventListener("close",function(){if(back&&back.focus&&back!==document.body&&document.contains(back))try{back.focus({preventScroll:true})}catch(e){}});
-function open(){if(opened||dlg.open)return;opened=true;mark();back=document.activeElement;dlg.showModal()}
+function open(){if(opened||dlg.open||dlg.hidden)return;opened=true;mark();back=document.activeElement;dlg.showModal()}
 var fine=false;try{fine=matchMedia("(hover: hover) and (pointer: fine)").matches}catch(e){}
 var pct=+at("scroll")||50;if(g==="saida"&&!fine){g="scroll";pct=50}
 function start(){
@@ -137,17 +157,18 @@ const CSS = `.aviso-barra{position:relative;z-index:51;font-family:var(--font-bo
 @keyframes aviso-fade{from{opacity:0}}`;
 ---
 
-{any && <style is:inline set:html={CSS} />}
+{any && <style is:inline set:html={anyCountdown ? `${CSS}\n${COUNTDOWN_CSS}\n.aviso-popup .teia-ct{margin:0 0 20px}.aviso-popup .teia-ct:last-child{margin-bottom:0}.aviso-barra .teia-ct{padding-block:6px;font-weight:600}` : CSS} />}
 {bars.map((b, i) => (
-  <aside class:list={["aviso-barra", `aviso--${b.estilo}`]} aria-label={words.notice} data-de={attr(b.de)} data-ate={attr(b.ate)} hidden={i !== shown}>
+  <aside class:list={["aviso-barra", `aviso--${b.estilo}`]} aria-label={words.notice} data-de={attr(b.de)} data-ate={attr(b.ate)} data-fim={barCountdowns[i]?.fim} hidden={i !== shown}>
     <div class="container aviso-barra-inner">
       <p>{b.texto}</p>
+      {barCountdowns[i] && <Contagem c={barCountdowns[i]!.c} end={barCountdowns[i]!.end} ended={barCountdowns[i]!.ended} lang={lang} variant="linha" alvo=".aviso-barra" />}
       {b.link && <a href={b.link.url}>{b.link.texto}</a>}
     </div>
   </aside>
 ))}
 {popup && (
-  <dialog class:list={["aviso-popup", `aviso--${popup.estilo}`, `aviso-popup--${popup.layout}`, { "aviso-popup--foto": popup.imagem }]} aria-modal="true" aria-labelledby={popup.titulo ? "aviso-popup-titulo" : undefined} aria-label={popup.titulo ? undefined : words.notice} aria-describedby={popup.texto ? "aviso-popup-texto" : undefined} data-de={attr(popup.de)} data-ate={attr(popup.ate)} data-key={popupKey(popup)}
+  <dialog class:list={["aviso-popup", `aviso--${popup.estilo}`, `aviso-popup--${popup.layout}`, { "aviso-popup--foto": popup.imagem }]} aria-modal="true" aria-labelledby={popup.titulo ? "aviso-popup-titulo" : undefined} aria-label={popup.titulo ? undefined : words.notice} aria-describedby={popup.texto ? "aviso-popup-texto" : undefined} data-de={attr(popup.de)} data-ate={attr(popup.ate)} data-fim={popupCountdown?.fim} data-key={popupKey(popup)}
     data-gatilho={popup.gatilho !== "carregar" ? popup.gatilho : undefined}
     data-segundos={popup.gatilho === "segundos" ? String(popup.segundos) : undefined}
     data-scroll={popup.gatilho === "scroll" ? String(popup.scroll) : undefined}
@@ -162,9 +183,11 @@ const CSS = `.aviso-barra{position:relative;z-index:51;font-family:var(--font-bo
       <div class="aviso-popup-body">
         {popup.titulo && <h2 id="aviso-popup-titulo">{popup.titulo}</h2>}
         {popup.texto && <p id="aviso-popup-texto">{popup.texto}</p>}
+        {popupCountdown && <Contagem c={popupCountdown.c} end={popupCountdown.end} ended={popupCountdown.ended} lang={lang} variant="caixas" alvo="dialog.aviso-popup" />}
         {button && <a class="btn btn-primary" href={button.href} target={button.external ? "_blank" : undefined} rel={button.external ? "noopener" : undefined}>{button.texto}</a>}
       </div>
     </div>
   </dialog>
 )}
+{anyCountdown && <script is:inline set:html={COUNTDOWN_SCRIPT} />}
 {any && <script is:inline set:html={SCRIPT} />}

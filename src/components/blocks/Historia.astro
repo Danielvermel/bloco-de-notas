@@ -1,0 +1,76 @@
+---
+/**
+ * A nossa história (kind "historia", gap check G8): the business's milestones on a timeline,
+ * an ordered list. Each milestone has its label (`quando`: "1978", "Anos 90", "Hoje"), a
+ * title (<h3>), an optional short text and an optional photo with its description.
+ *
+ * Two layouts (blocks.js HISTORIA_LAYOUTS; `layout` comes from page.js layoutOf, and the
+ * home's library sections, which have no layout, draw the first):
+ *   linha  a vertical line with a dot per milestone. On a wide section the cards alternate
+ *          sides, with the label across the line from its card; on a narrow one (a phone, a
+ *          narrow column) one column, the line on the left. Sized by a container query, so
+ *          it fits any width the design gives it.
+ *   faixa  a sideways strip along a horizontal line. Without JavaScript it scrolls with snap
+ *          points (swipe, trackpad, keyboard: the strip takes focus); the gallery's script
+ *          (src/scripts/galeria-slides.js, once per page) shows previous and next buttons.
+ *
+ * Colours come from the site's variables: the cards are .xs-card, so a dark section scheme
+ * keeps their text readable (styles/base.css). Styles in styles/blocks.css ("A nossa história").
+ */
+import Head from "./Head.astro";
+import Opt from "./Opt.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional, EMPTY_IMAGE } from "../../data/cms.js";
+import SLIDES_SCRIPT from "../../scripts/galeria-slides.js?raw";
+// Bloco de Notas: the strip's styles inline, once per page and only with "faixa", rather than
+// imported, so pages without a strip (ExtraSection imports this file on every page) carry none.
+import STRIP_CSS from "../../styles/layouts/galeria-strip.css?raw";
+
+const { item, id, extra, at, file, layout: given } = Astro.props;
+const layout = given === "faixa" ? "faixa" : "linha";
+const strip = layout === "faixa";
+const marcos = Array.isArray(item.marcos) ? item.marcos : [];
+const filled = (v) => typeof v === "string" && v.trim() !== "";
+const label = typeof item.titulo === "string" ? item.titulo : "";
+const locals = Astro.locals as Record<string, unknown>;
+const withScript = strip && marcos.length > 1 && !locals.teiaSlidesScript;
+if (withScript) locals.teiaSlidesScript = true;
+const withStripCss = strip && !locals.teiaHistoriaStripCss;
+if (withStripCss) locals.teiaHistoriaStripCss = true;
+const arrow = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
+---
+
+{withStripCss && <style is:inline set:html={STRIP_CSS} />}
+<section class:list={["section", "xs", "xs-hi", `xs-hi--${layout}`]} id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class:list={["container", { "k-gs": strip }]} data-gs={strip ? "strip" : undefined} data-gs-what={strip ? "marco" : undefined}>
+    {strip ? (
+      <div class="xs-hi-head">
+        <Head item={item} id={id} at={at} file={file} />
+        <div class="k-gs-controls xs-hi-controls" hidden>
+          <button type="button" class="k-gs-btn k-gs-prev" aria-label="Marco anterior" set:html={arrow("M15 5l-7 7 7 7")} />
+          <button type="button" class="k-gs-btn k-gs-next" aria-label="Marco seguinte" set:html={arrow("M9 5l7 7-7 7")} />
+        </div>
+      </div>
+    ) : (
+      <Head item={item} id={id} at={at} file={file} />
+    )}
+    <div class:list={["xs-hi-body", { "k-gs-track": strip }]} tabindex={strip ? "0" : undefined} role={strip ? "region" : undefined} aria-label={strip && label ? label : undefined}>
+      <ol class:list={["xs-hi-list", { "k-gs-list": strip }]} {...cmsList(file, at("marcos"))}>
+        {marcos.map((m, i) => (
+          <li class="xs-hi-item" {...cmsItem(i)}>
+            <p class="xs-hi-when" {...cms(file, at(`marcos.${i}.quando`))}>{m.quando}</p>
+            <div class="xs-card xs-hi-card">
+              <h3 class="xs-hi-title" {...cms(file, at(`marcos.${i}.titulo`))}>{m.titulo}</h3>
+              <Opt class="xs-hi-text" file={file} path={at(`marcos.${i}.texto`)} value={m.texto} placeholder="Conte o que aconteceu (opcional)" />
+              {filled(m.imagem) ? (
+                <img class="xs-hi-photo" src={m.imagem} alt={m.alt || ""} width="600" height="400" loading="lazy" decoding="async" {...cmsImg(file, at(`marcos.${i}.imagem`), at(`marcos.${i}.alt`), m)} />
+              ) : cmsOn ? (
+                <img class="xs-hi-photo" src={EMPTY_IMAGE} alt="" width="600" height="400" {...cmsImg(file, at(`marcos.${i}.imagem`), at(`marcos.${i}.alt`))} {...cmsOptional("Fotografia (opcional)")} />
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+{withScript && <script is:inline set:html={SLIDES_SCRIPT.replace(/^(\s*\/\*[\s\S]*?\*\/)+\s*/, "")} />}

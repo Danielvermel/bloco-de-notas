@@ -31,6 +31,7 @@ const design = {
     blog: "lista",
     perguntas: "colunas",
     contactos: "gabinete",
+    historia: "linha",
   },
 };
 

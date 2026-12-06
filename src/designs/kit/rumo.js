@@ -38,6 +38,7 @@ const design = {
     blog: "cartoes",
     perguntas: "colunas",
     contactos: "embarque",
+    historia: "faixa",
   },
 };
 

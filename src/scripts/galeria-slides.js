@@ -1,5 +1,5 @@
 /* Teialoom site kit (G4, Dec 2026): the gallery's slideshow and carousel controls, inlined
-   once per page by GaleriaApresentacao.astro and GaleriaCarrossel.astro (imported with
+   once per page by GaleriaApresentacao.astro, GaleriaCarrossel.astro and blocks/Historia.astro (imported with
    ?raw). No library; safe to run twice.
 
    A [data-gs] root holds a sideways scroll-snap strip that works without this (swipe,
@@ -14,10 +14,10 @@
   function teiaWords() {
     var lang = (document.documentElement.getAttribute("lang") || "pt").slice(0, 2).toLowerCase();
     var W = {
-      pt: { close: "Fechar", prev: "Fotografia anterior", next: "Fotografia seguinte", of: "de", photo: "Fotografia", open: "Ver fotografia", pause: "Parar", play: "Continuar", slides: "apresentação" },
-      en: { close: "Close", prev: "Previous photo", next: "Next photo", of: "of", photo: "Photo", open: "View photo", pause: "Pause", play: "Play", slides: "slideshow" },
-      es: { close: "Cerrar", prev: "Foto anterior", next: "Foto siguiente", of: "de", photo: "Foto", open: "Ver foto", pause: "Pausar", play: "Continuar", slides: "presentación" },
-      fr: { close: "Fermer", prev: "Photo précédente", next: "Photo suivante", of: "sur", photo: "Photo", open: "Voir la photo", pause: "Pause", play: "Lecture", slides: "diaporama" },
+      pt: { close: "Fechar", prev: "Fotografia anterior", next: "Fotografia seguinte", of: "de", photo: "Fotografia", open: "Ver fotografia", pause: "Parar", play: "Continuar", slides: "apresentação", prevStep: "Marco anterior", nextStep: "Marco seguinte" },
+      en: { close: "Close", prev: "Previous photo", next: "Next photo", of: "of", photo: "Photo", open: "View photo", pause: "Pause", play: "Play", slides: "slideshow", prevStep: "Previous milestone", nextStep: "Next milestone" },
+      es: { close: "Cerrar", prev: "Foto anterior", next: "Foto siguiente", of: "de", photo: "Foto", open: "Ver foto", pause: "Pausar", play: "Continuar", slides: "presentación", prevStep: "Hito anterior", nextStep: "Hito siguiente" },
+      fr: { close: "Fermer", prev: "Photo précédente", next: "Photo suivante", of: "sur", photo: "Photo", open: "Voir la photo", pause: "Pause", play: "Lecture", slides: "diaporama", prevStep: "Étape précédente", nextStep: "Étape suivante" },
     };
     return W[lang] || W.pt;
   }
@@ -39,8 +39,10 @@
     var dots = controls.querySelector(".k-gs-dots");
     var count = controls.querySelector(".k-gs-count");
     var pauseB = controls.querySelector(".k-gs-pause");
-    if (prev) prev.setAttribute("aria-label", T.prev);
-    if (next) next.setAttribute("aria-label", T.next);
+    // data-gs-what="marco": a timeline (blocks/Historia.astro), whose buttons move by milestone.
+    var steps = root.getAttribute("data-gs-what") === "marco";
+    if (prev) prev.setAttribute("aria-label", steps ? T.prevStep : T.prev);
+    if (next) next.setAttribute("aria-label", steps ? T.nextStep : T.next);
     if (!strip) track.setAttribute("aria-roledescription", T.slides);
     var slides = function () { return Array.prototype.slice.call(list.children).filter(function (el) { return !el.hidden; }); };
     var behavior = function () { return reduce.matches ? "auto" : "smooth"; };

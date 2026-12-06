@@ -29,6 +29,7 @@ const design = {
     blog: "lista",
     perguntas: "colunas",
     contactos: "linha",
+    historia: "linha",
   },
 };
 

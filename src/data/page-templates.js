@@ -127,6 +127,8 @@ export const PAGE_TEMPLATES = [
     page: page("Campanha", "campanha", [
       hero({ antetitulo: "Por tempo limitado", titulo: "Nome da campanha", destaque: "até ao fim do mês", texto: "Descreva a oferta numa frase: o que é, para quem e até quando.", chips: [{ texto: "Primeira vantagem" }, { texto: "Segunda vantagem" }], botoes: [BUTTON("Quero aproveitar", "principal", { tipo: "whatsapp" }), BUTTON("Ligar", "contorno", { tipo: "telefone" })] }),
       section("pontos", "inclui", { titulo: "O que está incluído", itens: [{ texto: "Primeiro ponto" }, { texto: "Segundo ponto" }, { texto: "Terceiro ponto" }] }),
+      // G7: how long the offer lasts (change the day in the form; when it ends, other words show).
+      section("contagem", "contagem", { titulo: "Por pouco tempo", rotuloContagem: "A campanha acaba em", botoes: [BUTTON("Quero aproveitar", "principal", { tipo: "whatsapp" })] }),
       section("perguntas", "condicoes", { titulo: "Condições", itens: [
         { q: "Até quando é válida?", a: "Escreva aqui a data e as condições." },
         { q: "Como posso aproveitar?", a: "Explique o que o cliente tem de fazer." },

@@ -2,7 +2,7 @@
  * Notices on the site (Teialoom F9, "Avisos"): an announcement bar and one pop-up, each
  * with text, an optional link or button, start and end dates and a style (info, aviso,
  * festivo), from src/content/avisos.json; and the bar notices the business profile's
- * closures turn on (negocio.json `fechos[].aviso`). Plain JS, no dependencies: the CMS
+ * closures turn on (negocio.json `fechos[].aviso`). Plain JS (only ./contagem.js, plain): the CMS
  * imports this file too (its Avisos screen preview and tests), so keep it free of Astro
  * and Node APIs. Rendered by src/components/Avisos.astro (SITE-CONTRACT.md, 2d).
  *
@@ -28,7 +28,18 @@
  *   "frequencia": "visita" | "dias", "dias": 7
  *            once per visit (sessionStorage) or once every N days (localStorage); no cookies
  *   "onde": "todas" | "inicio" | "escolhidas", "paginas": ["/servicos"]   which pages
+ *
+ * The countdown (capability avisos v3, gap check G7) adds an optional key to "barra" and
+ * "popup" (rules in src/data/contagem.js):
+ *   "contagem": { "ativo": true, "data": "2026-12-24", "hora": "18:00",
+ *                 "texto": "A promoção acaba em", "aoAcabar": "esconder" | "texto",
+ *                 "textoFim": "A promoção terminou." }
+ *            a countdown to that day and time on the business's clock; when it ends the
+ *            notice hides ("esconder", the next bar shows instead) or the numbers give way
+ *            to "textoFim" ("texto"). Without the key, or off, nothing changes.
  */
+
+import { countdownEnd, countdownOn, normalizeCountdown } from "./contagem.js";
 
 export const AVISOS_FILE = "src/content/avisos.json";
 export const AVISO_STYLES = ["info", "aviso", "festivo"];
@@ -132,7 +143,21 @@ export const normalizeAviso = (a, kind = "barra") => {
   } else {
     out.link = link(a?.link);
   }
+  // G7: the countdown, only when it is on and has a day (an older file reads unchanged).
+  const contagem = normalizeCountdown(a?.contagem);
+  if (countdownOn(contagem)) out.contagem = contagem;
   return out;
+};
+
+/**
+ * Whether a notice's countdown has ended by `now` and the notice should hide: only with
+ * `aoAcabar` "esconder"; with "texto" the notice stays and shows its end words.
+ */
+export const countdownGone = (item, now = Date.now(), timeZone = "Europe/Lisbon") => {
+  const c = item?.contagem;
+  if (!countdownOn(c) || c.aoAcabar !== "esconder") return false;
+  const end = countdownEnd(c, timeZone);
+  return end !== null && end <= now;
 };
 
 /** Whether a notice's dates include `today` (YYYY-MM-DD). */
@@ -176,12 +201,13 @@ export const closureNoticeText = (f) => {
  * The bars a page may show, in priority order: the client's own bar, then the notice of
  * each closure marked `aviso` (soonest first, from CLOSURE_NOTICE_DAYS before it). Only
  * those not over by `today` (the build's date); the page's script shows the first whose
- * dates include the visitor's today. [] when there is nothing to show.
+ * dates include the visitor's today. [] when there is nothing to show. A bar whose countdown
+ * ended by `now` with "esconder" is left out.
  */
-export const barCandidates = (avisos, negocio, today) => {
+export const barCandidates = (avisos, negocio, today, now = Date.now(), timeZone = "Europe/Lisbon") => {
   const out = [];
   const bar = normalizeAviso(avisos?.barra, "barra");
-  if (bar.ativo && bar.texto && (!bar.ate || bar.ate >= today)) out.push({ id: "barra", ...bar });
+  if (bar.ativo && bar.texto && (!bar.ate || bar.ate >= today) && !countdownGone(bar, now, timeZone)) out.push({ id: "barra", ...bar });
   const closures = (Array.isArray(negocio?.fechos) ? negocio.fechos : [])
     .filter((f) => f && f.aviso === true && ISO.test(f.de) && (isoOr(f.ate) || f.de) >= today)
     .sort((a, b) => (a.de < b.de ? -1 : a.de > b.de ? 1 : 0));
@@ -203,9 +229,10 @@ export const popupOnPage = (p, path) => {
  * The pop-up when it is on, has something to say and is not over by `today`; else null.
  * With `path` (the page being built), also null when the pop-up is not for that page.
  */
-export const popupOf = (avisos, today, path) => {
+export const popupOf = (avisos, today, path, now = Date.now(), timeZone = "Europe/Lisbon") => {
   const p = normalizeAviso(avisos?.popup, "popup");
   if (!(p.ativo && (p.titulo || p.texto) && (!p.ate || p.ate >= today))) return null;
+  if (countdownGone(p, now, timeZone)) return null;
   return path === undefined || popupOnPage(p, path) ? p : null;
 };
 
