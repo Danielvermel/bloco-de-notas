@@ -27,6 +27,8 @@ const design = {
     blog: "lista",
     perguntas: "colunas",
     contactos: "centrado",
+    // A nossa história (Teialoom 2.33): the timeline as a vertical line, like the editorial lists.
+    historia: "linha",
   },
 };
 

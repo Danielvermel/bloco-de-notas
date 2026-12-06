@@ -4,7 +4,8 @@
  * with its layout: the section's own `layout`, else the design's choice for its kind
  * (src/designs/<id>.js), else the kind's first. The layouts' components come from
  * `virtual:teia-layouts` (src/designs/layouts.js, astro.config.mjs); trade and library kinds
- * are drawn by ExtraSection.astro.
+ * are drawn by ExtraSection.astro (with their layout, for a trade kind that has layouts of
+ * its own: "historia").
  *
  * Every layout component gets the same props:
  *   item    the section's data            id      its id (anchor and key)
@@ -71,10 +72,18 @@ const fundoOptions = { videoOk, design: design?.id };
 const mostrarOn = cmsOn || items.some((item) => ownMostrar(item) !== "");
 const fundoOn = cmsOn || pageHasFundo(items, fundoOptions);
 const hasVideo = items.some((item) => item?.fundo?.tipo === "video");
+// A trade kind with layouts of its own (Teialoom 2.33: "historia", blocks.js HISTORIA_LAYOUTS)
+// is drawn by ExtraSection with its layout: the section's own, else the design's, else the first.
+const ownLayout = (item, kind) => {
+  const ids = kind.layouts.map((l) => l.id);
+  if (typeof item.layout === "string" && ids.includes(item.layout)) return item.layout;
+  return ids.includes(design.layouts?.[item.tipo]) ? design.layouts[item.tipo] : ids[0];
+};
 const drawn = sections.map(({ item, kind, id }) => {
-  const layout = kind.layouts.length > 1 ? layoutFor(item, design.layouts) : kind.layouts[0]?.id;
-  const Layout = LAYOUTS[`${item.tipo}/${layout}`];
-  if (!Layout && kind.layouts.length > 1) throw new Error(`No component draws the ${item.tipo} layout "${layout}" (src/designs/layouts.js)`);
+  const extraKind = !LAYOUT_COMPONENTS[item.tipo];
+  const layout = kind.layouts.length > 1 ? (extraKind ? ownLayout(item, kind) : layoutFor(item, design.layouts)) : kind.layouts[0]?.id;
+  const Layout = extraKind ? undefined : LAYOUTS[`${item.tipo}/${layout}`];
+  if (!Layout && !extraKind && kind.layouts.length > 1) throw new Error(`No component draws the ${item.tipo} layout "${layout}" (src/designs/layouts.js)`);
   // A linked block's texts and photos are tagged under its block file.
   const fromBlock = blockOf(item);
   const extra = {
@@ -121,6 +130,6 @@ const videoScript = optionAssets && (cmsOn || hasVideo);
   Layout ? (
     <Layout item={item} id={id} layout={layout} file={file} at={at} extra={extra} />
   ) : (
-    <ExtraSection item={item} file={file} at={at} id={id} extra={extra} sections={items} />
+    <ExtraSection item={item} file={file} at={at} id={id} extra={extra} sections={items} layout={layout} />
   ),
 )}

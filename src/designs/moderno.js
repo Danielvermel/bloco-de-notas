@@ -27,6 +27,8 @@ const design = {
     blog: "grelha",
     perguntas: "cartoes",
     contactos: "banda",
+    // A nossa história (Teialoom 2.33): a sideways strip, like the design's photo and review strips.
+    historia: "faixa",
   },
 };
 

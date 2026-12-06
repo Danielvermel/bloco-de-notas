@@ -30,6 +30,8 @@ const design = {
     blog: "cartoes",
     perguntas: "acordeao",
     contactos: "colunas",
+    // A nossa história (Teialoom 2.33): the timeline as a vertical line.
+    historia: "linha",
   },
 };
 
