@@ -1,0 +1,159 @@
+---
+/**
+ * The links page (G6, "Página de links"; src/data/links.js, SITE-CONTRACT 7c): /links, for the
+ * link in an Instagram or TikTok bio. The site's colours, fonts and button shapes, but none
+ * of its header, menu or footer columns, and no floating WhatsApp button: a round picture
+ * (the page's own, else the logo, else the initials), the name, a short line, big buttons
+ * and the profile's social icons.
+ *
+ * A dynamic route so a live build without `links.ativo` has no /links at all (no page, no
+ * sitemap entry); a preview build always draws it, with a note while it is off, so the
+ * CMS's screen can show it. "links" is a reserved page address (src/data/pages.js).
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import "../styles/base.css";
+import site from "../content/site.json";
+import negocio from "../content/negocio.json";
+import { cmsOn } from "../data/cms.js";
+import { LINKS_PATH, linksPageBuilt, linksToDraw, normalizeLinks } from "../data/links.js";
+import { resolveDestination } from "../data/destinations.js";
+import { socialLinks } from "../data/negocio.js";
+import { initials } from "../data/blocks.js";
+
+export function getStaticPaths() {
+  return linksPageBuilt(site?.links, { preview: cmsOn }) ? [{ params: { ligacoes: LINKS_PATH.slice(1) } }] : [];
+}
+
+const { value } = normalizeLinks(site?.links);
+const buttons = linksToDraw(site?.links).map((b) => ({ ...b, ...resolveDestination(b.destino, LINKS_PATH, "links page") }));
+const name = String(negocio?.identidade?.nome || site?.name || "").trim();
+const heading = value.titulo || name;
+const logo = typeof negocio?.marca?.logo === "string" ? negocio.marca.logo.trim() : "";
+const photo = value.foto || logo;
+const social = value.redes ? socialLinks(negocio) : [];
+const base = Astro.site ? Astro.site.href.replace(/\/$/, "") : "";
+const host = base.replace(/^https?:\/\//, "");
+const description = value.frase || String(negocio?.identidade?.descricao || "").trim() || heading;
+const ICONS = {
+  instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3"/>',
+  facebook: '<path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z"/>',
+  youtube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3z"/>',
+  tiktok: '<path d="M14.2 3c.3 2 1.6 3.4 3.6 3.6v2.8c-1.3 0-2.5-.4-3.6-1v6.1a5.5 5.5 0 11-5.5-5.5c.3 0 .7 0 1 .1V12a2.7 2.7 0 10 1.7 2.5V3z"/>',
+  linkedin: '<path d="M5 9h3v10H5zM6.5 4.5a1.7 1.7 0 110 3.4 1.7 1.7 0 010-3.4zM10 9h2.9v1.4c.5-.9 1.6-1.6 3.1-1.6 3 0 3.5 2 3.5 4.5V19h-3v-5c0-1.2 0-2.6-1.6-2.6s-1.9 1.2-1.9 2.5V19h-3z"/>',
+};
+const GENERIC = '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.6 5.3 3.6 8.5s-1.1 6.1-3.6 8.5c-2.5-2.4-3.6-5.3-3.6-8.5S9.5 5.9 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.6"/>';
+const icon = (key) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false">${ICONS[key] || GENERIC}</svg>`;
+---
+
+<BaseLayout
+  title={name ? `${heading} · Links` : "Links"}
+  description={description}
+  canonical={`${base}${LINKS_PATH}`}
+  robots={value.noindex || !value.ativo ? "noindex, follow" : undefined}
+  whatsapp={false}
+>
+  <main id="conteudo" class="k-links" data-cms-links={cmsOn ? "" : undefined}>
+    {cmsOn && !value.ativo && (
+      <p class="k-links-note" role="note">Página de links desligada: ligue-a no CMS para aparecer no site.</p>
+    )}
+    <div class="k-links-card">
+      <span class="k-links-photo" aria-hidden="true">{photo ? <img src={photo} alt="" width="96" height="96" decoding="async" /> : initials(heading)}</span>
+      <h1 class="k-links-name">{heading}</h1>
+      {value.frase && <p class="k-links-line">{value.frase}</p>}
+      {buttons.length > 0 && (
+        <ul class="k-links-list">
+          {buttons.map((b) => (
+            <li>
+              <a class="btn btn-primary k-links-btn" href={b.href} {...(b.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                <span>{b.texto}</span>{b.external && <span class="sr-only"> (abre noutro separador)</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      {cmsOn && buttons.length === 0 && <p class="k-links-note">Ainda não há botões.</p>}
+      {social.length > 0 && (
+        <ul class="k-links-social" aria-label="Redes sociais">
+          {social.map((s) => (
+            <li>
+              <a class="k-links-social-link" href={s.url} target="_blank" rel="noopener noreferrer me" aria-label={`${s.label} (abre noutro separador)`}>
+                <Fragment set:html={icon(s.key)} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p class="k-links-foot"><a href="/">{host || name || "Site"}</a></p>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .k-links {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    padding: clamp(32px, 8vh, 72px) var(--pad-x, 20px) calc(32px + env(safe-area-inset-bottom, 0px));
+    background: var(--mint);
+  }
+  .k-links-card {
+    width: 100%;
+    max-width: 520px;
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+  .k-links-photo {
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--teal);
+    color: var(--on-teal, #fff);
+    font: 800 32px/1 var(--font-head);
+    box-shadow: var(--shadow-card);
+  }
+  .k-links-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .k-links-name { margin: 6px 0 0; font-size: calc(clamp(26px, 6vw, 34px) * var(--fs-head, 1)); line-height: 1.12; }
+  .k-links-line { margin: 0; max-width: 40ch; color: var(--body); }
+  .k-links-list { width: 100%; display: grid; gap: 12px; margin-top: 10px; }
+  .k-links-btn {
+    width: 100%;
+    min-height: 56px;
+    justify-content: center;
+    padding: 14px 20px;
+    font-size: 1.05em;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .k-links-social { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+  .k-links-social-link {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    color: var(--ink);
+    background: var(--card, #fff);
+    border: 1px solid var(--hairline);
+  }
+  .k-links-social-link:hover { color: var(--teal); border-color: var(--teal); }
+  .k-links-social-link :global(svg) { width: 22px; height: 22px; }
+  .k-links-foot { margin: 18px 0 0; font-size: .9em; }
+  .k-links-foot a { color: var(--body); display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; }
+  .k-links-note {
+    margin: 0 0 16px;
+    padding: .6rem 1rem;
+    border-radius: 8px;
+    background: #fff4d6;
+    color: #4a3b00;
+    font: 600 .9rem/1.4 system-ui, sans-serif;
+  }
+  .k-links a:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+</style>

@@ -52,6 +52,8 @@ const {
   bodyId,
   bodyClass,
   jsonLd = [],
+  // `whatsapp={false}`: no floating WhatsApp button on this page (the links page, G6, has its own buttons).
+  whatsapp = true,
 } = Astro.props;
 ---
 
@@ -133,6 +135,6 @@ const {
       import "../scripts/reveal.js";
     </script>
     <CookieBanner />
-    <WhatsAppFloat />
+    {whatsapp && <WhatsAppFloat />}
   </body>
 </html>
