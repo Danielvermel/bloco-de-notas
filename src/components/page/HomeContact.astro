@@ -12,13 +12,11 @@
 import { CONTACTS } from "virtual:teia-contact";
 import home from "../../content/pages/home.json";
 import { HOME } from "../../data/cms.js";
-import { sectionPath } from "../../data/page.js";
 import { homeContact } from "./home-contact.js";
 
 const { design, interesse, file = HOME, seccoes = home.seccoes } = Astro.props;
-const { item, layout } = homeContact(seccoes, design.layouts);
+const { item, layout, file: tagFile, at } = homeContact(seccoes, design.layouts, file);
 const Layout = CONTACTS[layout] ?? Object.values(CONTACTS)[0];
-const at = (rest) => sectionPath(item.id, rest);
 ---
 
-<Layout item={item} id={item.id} layout={layout} file={file} at={at} interesse={interesse} />
+<Layout item={item} id={item.id} layout={layout} file={tagFile} at={at} interesse={interesse} />

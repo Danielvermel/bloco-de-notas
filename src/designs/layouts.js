@@ -39,6 +39,9 @@ export const LAYOUT_COMPONENTS = {
     grelha: "src/components/Gallery.astro",
     mosaico: "src/templates/editorial/sections/Gallery.astro",
     faixa: "src/templates/moderno/sections/Gallery.astro",
+    // Teialoom 2.32 (G4): the kit's slideshow and carousel, in every design.
+    apresentacao: "src/components/sections/GaleriaApresentacao.astro",
+    carrossel: "src/components/sections/GaleriaCarrossel.astro",
   },
   testemunhos: {
     cartoes: "src/components/Testimonials.astro",

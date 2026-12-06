@@ -2,7 +2,7 @@
 import { defineConfig } from "astro/config";
 import { satteri } from "@astrojs/markdown-satteri";
 import { safeMarkdown } from "./src/lib/safe-markdown.js";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { KIT_TEMPLATE_IDS, recipeOf, templateFolder, templateOf, unknownTemplate } from "./src/templates/registry.js";
 import { KIT_FILES } from "./src/designs/kit/index.js";
@@ -40,8 +40,24 @@ function teiaLayouts() {
       const home = JSON.parse(readFileSync(new URL("./src/content/pages/home.json", import.meta.url), "utf8"));
       const seccoes = Array.isArray(home.seccoes) ? home.seccoes : [];
       const recipe = recipeOf(template);
+      // Blocos reutilizáveis (src/data/blocos.js): a linked item is drawn as its block's section.
+      const blocosDir = new URL("./src/content/blocos/", import.meta.url);
+      const blocos = Object.fromEntries(
+        (existsSync(blocosDir) ? readdirSync(blocosDir) : [])
+          .filter((f) => f.endsWith(".json"))
+          .flatMap((f) => {
+            try {
+              const data = JSON.parse(readFileSync(new URL(f, blocosDir), "utf8"));
+              return data?.seccao && typeof data.seccao === "object" ? [[f.replace(/\.json$/, ""), data.seccao]] : [];
+            } catch {
+              return [];
+            }
+          }),
+      );
+      const resolved = (s) => (s && s.tipo === "bloco" ? (blocos[s.ref] ? { ...blocos[s.ref], oculta: s.oculta } : null) : s);
       if (contact) {
-        const item = seccoes.find((s) => s && s.tipo === "contactos" && s.oculta !== true) ?? seccoes.find((s) => s && s.tipo === "contactos");
+        const list = seccoes.map(resolved);
+        const item = list.find((s) => s && s.tipo === "contactos" && s.oculta !== true) ?? list.find((s) => s && s.tipo === "contactos");
         return contactModule(root, new Set([layoutFor(item ?? { tipo: "contactos" }, recipe.layouts)]));
       }
       // The client's own pages (src/content/pages/*.json with an `endereco`, src/data/pages.js)
@@ -60,6 +76,7 @@ function teiaLayouts() {
         });
       const used = new Set(
         [...seccoes, ...pageSeccoes]
+          .map(resolved)
           .filter((s) => s && s.oculta !== true)
           .map((s) => [s.tipo, layoutFor(s, recipe.layouts)])
           .filter(([, layout]) => layout)
@@ -76,8 +93,18 @@ function teiaLayouts() {
 // kit's base styles (body, .btn, .site-header, ...) would otherwise restyle this site's own
 // designs. The guard is :where(), so it adds no specificity and the kit's CSS cascades as in
 // the kit. A build of this site's own design imports none of these files, so it is unchanged.
+// Kit 2.32's gallery slideshow, carousel and lightbox are drawn in this site's designs too
+// (src/designs/layouts.js; the lightbox for project photos): their class names are their own
+// (.k-gs, .k-lb, .teia-lb) and they use only the variables every design defines, so their
+// CSS is not scoped.
+const UNSCOPED = new Set([
+  "src/components/sections/LightboxLink.astro",
+  "src/components/sections/GaleriaApresentacao.astro",
+  "src/components/sections/GaleriaCarrossel.astro",
+  "src/styles/layouts/galeria-strip.css",
+]);
 function kitScope() {
-  const files = new Set(KIT_FILES.filter((f) => /\.(css|astro)$/.test(f)).map((f) => `${root}/${f}`));
+  const files = new Set(KIT_FILES.filter((f) => /\.(css|astro)$/.test(f) && !UNSCOPED.has(f)).map((f) => `${root}/${f}`));
   const on = KIT_TEMPLATE_IDS.map((id) => `[data-template="${id}"]`).join(",");
   const scope = (sel) => {
     const s = sel.trim();

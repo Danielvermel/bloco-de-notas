@@ -18,6 +18,12 @@
  * A hidden section (`oculta: true`) is left out of a live build. A section with an unknown
  * kind, a bad or repeated id, or past its kind's maximum is left out, with a build warning.
  *
+ * Teialoom 2.31–2.32, as the kit's DesignPage and Section: linked reusable blocks
+ * (src/data/blocos.js) are drawn from their block files, their texts tagged there; each
+ * root carries data-anim (scroll animations, src/data/animacoes.js, only on a page where
+ * something animates and in preview builds), data-mostrar and the section's own background
+ * (src/data/fundos.js), whose rules and scripts go once per page, only where used.
+ *
  * Props: design (a recipe, src/designs/<id>.js); file and seccoes (by default the home
  * page's: the client's own pages, src/pages/[pagina].astro, pass theirs); required (by
  * default true: false on the client's own pages, where no kind is required).
@@ -29,10 +35,18 @@ import { cmsOn, HOME } from "../../data/cms.js";
 import { sectionAttrs } from "../../data/appearance.js";
 import { LAYOUT_COMPONENTS, layoutFor } from "../../designs/layouts.js";
 import { KINDS, PAGE_PATH, pageProblems, pageSections, sectionPath } from "../../data/page.js";
+import { blockOf, blockPath } from "../../data/blocos.js";
+import { withBlocks } from "../../data/blocos-site.js";
+import { animAttrs, animacoesCss, animacoesScript, pageAnimates } from "../../data/animacoes.js";
+import { fundoAttrs, fundoScript, fundoSchemes, fundosCss, mostrarAttrs, mostrarCss, ownMostrar, pageHasFundo } from "../../data/fundos.js";
+import { videoOk } from "../../data/fundos-site.js";
+import { schemesCss } from "../../data/looks.js";
 import sectionsCss from "../../styles/sections.css?raw";
 import blocksCss from "../../styles/blocks.css?raw";
 
-const { design, file = HOME, seccoes = home.seccoes, required = true } = Astro.props;
+const { design, file = HOME, seccoes: own = home.seccoes, required = true } = Astro.props;
+// Blocos reutilizáveis: linked items drawn from their block files.
+const seccoes = withBlocks(own, `${file}#${PAGE_PATH}`);
 // Every layout this site's components draw must be one page.js offers. page.js also offers
 // the kit's designs' layouts (src/designs/kit/); this site's designs draw one of those in
 // the design's own layout for the kind (layoutFor).
@@ -50,12 +64,24 @@ if (!locals.teiaPageChecked) {
   locals.teiaPageChecked = true;
   for (const p of pageProblems(seccoes, `${file}#${PAGE_PATH}`, { required })) console.warn(`[seccoes] ${p}`);
 }
+// Scroll animations, "Mostrar em" and own backgrounds: only where a section uses them, and
+// on every page of a preview build (the CMS sets them on the page).
+const animate = cmsOn || pageAnimates(items, aparencia);
+const fundoOptions = { videoOk, design: design?.id };
+const mostrarOn = cmsOn || items.some((item) => ownMostrar(item) !== "");
+const fundoOn = cmsOn || pageHasFundo(items, fundoOptions);
+const hasVideo = items.some((item) => item?.fundo?.tipo === "video");
 const drawn = sections.map(({ item, kind, id }) => {
   const layout = kind.layouts.length > 1 ? layoutFor(item, design.layouts) : kind.layouts[0]?.id;
   const Layout = LAYOUTS[`${item.tipo}/${layout}`];
   if (!Layout && kind.layouts.length > 1) throw new Error(`No component draws the ${item.tipo} layout "${layout}" (src/designs/layouts.js)`);
+  // A linked block's texts and photos are tagged under its block file.
+  const fromBlock = blockOf(item);
   const extra = {
     ...sectionAttrs(aparencia, id),
+    ...animAttrs(item, animate),
+    ...mostrarAttrs(item),
+    ...fundoAttrs(item, { ...fundoOptions, layout }),
     ...(cmsOn
       ? {
           "data-cms-section": id,
@@ -63,19 +89,35 @@ const drawn = sections.map(({ item, kind, id }) => {
           "data-cms-layout": layout,
           ...(required && kind.required ? { "data-cms-required": "" } : {}),
           ...(item.oculta === true ? { "data-cms-hidden": "", hidden: true } : {}),
+          ...(fromBlock ? { "data-cms-bloco": fromBlock.ref, "data-cms-bloco-nome": fromBlock.nome } : {}),
         }
       : {}),
   };
-  return { item, id, layout, Layout, extra, at: (rest) => sectionPath(id, rest) };
+  const at = fromBlock ? (rest) => blockPath(rest) : (rest) => sectionPath(id, rest);
+  return { item, id, layout, Layout, extra, at, file: fromBlock ? fromBlock.file : file };
 });
 // The trade and library kinds' styles, once per page: always in a preview build (the CMS
 // may add one), on the live site only when the page has one.
 const withCss = (cmsOn || drawn.some((d) => !d.Layout)) && !locals.teiaSectionsCss;
 if (withCss) locals.teiaSectionsCss = true;
+// The animations' and options' rules and scripts go once per page (a preview build draws the
+// page once per design).
+const animationAssets = animate && !locals.teiaAnimDrawn;
+if (animationAssets) locals.teiaAnimDrawn = true;
+const optionAssets = (mostrarOn || fundoOn) && !locals.teiaFundoDrawn;
+if (optionAssets) locals.teiaFundoDrawn = true;
+const optionCss = optionAssets
+  ? (mostrarOn ? mostrarCss({ preview: cmsOn }) : "") + (fundoOn ? fundosCss() : "") + (cmsOn ? "" : schemesCss(fundoSchemes(items, fundoOptions)))
+  : "";
+const videoScript = optionAssets && (cmsOn || hasVideo);
 ---
 
 {withCss && <style is:inline set:html={sectionsCss + blocksCss} />}
-{drawn.map(({ item, id, layout, Layout, extra, at }) =>
+{animationAssets && <style is:inline set:html={animacoesCss()} />}
+{animationAssets && <script is:inline set:html={animacoesScript({ preview: cmsOn })} />}
+{optionCss && <style is:inline set:html={optionCss} />}
+{videoScript && <script is:inline set:html={fundoScript()} />}
+{drawn.map(({ item, id, layout, Layout, extra, at, file }) =>
   Layout ? (
     <Layout item={item} id={id} layout={layout} file={file} at={at} extra={extra} />
   ) : (
