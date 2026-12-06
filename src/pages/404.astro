@@ -2,6 +2,12 @@
 // Deliberately standalone: no layout, no shared stylesheet. An error page
 // should render from a single tiny document even when the rest is broken.
 // Its colours and heading font still follow Aparência (src/content/aparencia.json).
+//
+// Teialoom 2.33 (G9, "Página não encontrada", SITE-CONTRACT 7d): site.json `erro404`, edited
+// from the CMS's Páginas screen, replaces textos.json's words: its title, text, up to 3
+// buttons with destinations and, when asked, the main pages (the home page, the services,
+// the client's pages shown to Google, the blog), in this same standalone page. Without the
+// key the page is exactly what it was, tagged for the visual editor.
 import aparencia from "../content/aparencia.json";
 import { FONTS, colorVars, resolveAppearance } from "../data/appearance.js";
 import textos from "../content/textos.json";
@@ -11,12 +17,38 @@ import { negocio, site } from "../data/site.js";
 import { ids } from "../data/schema.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
+import siteJson from "../content/site.json";
+import { erro404ToDraw, mainPages } from "../data/erro404.js";
+import { resolveDestination } from "../data/destinations.js";
+import { LIVE_PAGES } from "../data/site-pages.js";
+import { POSTS } from "../data/posts.js";
+import { services } from "../data/site.js";
+import { cmsOn } from "../data/cms.js";
 
 // The site's icon made by the CMS from the logo (public/favicon.png), as in BaseLayout.
 const hasPngIcon = existsSync(path.join(process.cwd(), "public", "favicon.png"));
 
 const c = colorVars(aparencia.cores);
 const head = FONTS[resolveAppearance(aparencia).titulos];
+const page = erro404ToDraw(siteJson?.erro404, textos.erro404);
+const buttons = page.botoes.map((b) => ({ ...b, ...resolveDestination(b.destino, "/404", "404 page") }));
+const pages = page.paginas
+  ? mainPages({
+      pages: [
+        ...services.map((s) => ({ path: `/servicos/${s.slug}`, titulo: s.title })),
+        ...LIVE_PAGES.map((p) => ({ path: p.path, titulo: p.data.titulo, hidden: p.hidden, noindex: p.noindex })),
+      ],
+      blog: POSTS.length ? { texto: "Blog" } : null,
+    })
+  : [];
+// Only the page the client edited carries these rules, so the live 404 stays as it was until then.
+const CUSTOM_CSS = ".k-404-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.k-404-buttons a{max-width:100%;white-space:normal;text-align:center}"
+  + ".k-404-buttons a.k-404-outline{background:transparent;color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}.k-404-buttons a.k-404-outline:hover{background:color-mix(in srgb,var(--teal) 10%,transparent)}"
+  + ".k-404-pages{margin-top:36px;padding-top:20px;border-top:1px solid color-mix(in srgb,currentColor 15%,transparent)}"
+  + ".k-404-pages h2{font-family:var(--head);font-size:19px;margin:0 0 8px}"
+  + ".k-404-pages ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px}"
+  + ".k-404-pages a{display:inline-flex;align-items:center;min-height:44px;padding:0;background:none;color:var(--teal);text-decoration:underline;text-underline-offset:.2em;border-radius:0}.k-404-pages a:hover{background:none;color:var(--teal-dark)}"
+  + ".wrap.k-404{max-width:560px}";
 const page404 =
   `@font-face{font-family:"${head.family}";src:url("${head.file}") format("woff2");font-weight:${head.weight};font-style:normal;font-display:swap}` +
   `:root{--bg:${c["--paper"]};--ink:${c["--ink"]};--ink-soft:${c["--body"]};--teal:${c["--teal"]};--teal-dark:${c["--teal-dark"]};--yellow:${c["--yellow"]};--head:"${head.family}",${head.fallback}}`;
@@ -27,19 +59,44 @@ const page404 =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Página não encontrada · Bloco de Notas</title>
+    <title>{page.custom ? `${page.titulo} · Bloco de Notas` : "Página não encontrada · Bloco de Notas"}</title>
+    {page.custom && page.texto && <meta name="description" content={page.texto} />}
     <meta name="robots" content="noindex" />
     {hasPngIcon ? <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" /> : <link rel="icon" href="/img/favicon.ico" sizes="any" />}
-    <style is:inline set:html={page404}></style>
+    <style is:inline set:html={page.custom ? page404 + CUSTOM_CSS : page404}></style>
     {/* Every page carries the business's one LocalBusiness block (SITE-CONTRACT 2c). */}
     <JsonLd negocio={negocio} url={`${site.url}/`} id={ids.business} logo={{ "@type": "ImageObject", url: `${site.url}/img/logo.png` }} image={site.url + site.ogImage} />
   </head>
   <body>
-    <div class="wrap">
-      <h1 {...cms(TEXTOS, "erro404.titulo")}>{textos.erro404.titulo}</h1>
-      <p {...cms(TEXTOS, "erro404.texto")}>{textos.erro404.texto}</p>
-      <a href="/" {...cms(TEXTOS, "erro404.botao")}>{textos.erro404.botao}</a>
-    </div>
+    {page.custom ? (
+      <main class="wrap k-404" data-cms-erro404={cmsOn ? "" : undefined} aria-labelledby="erro-titulo">
+        <h1 id="erro-titulo">{page.titulo}</h1>
+        {page.texto && <p>{page.texto}</p>}
+        {buttons.length > 0 && (
+          <div class="k-404-buttons">
+            {buttons.map((b, i) => (
+              <a class={i === 0 ? undefined : "k-404-outline"} href={b.href} {...(b.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                {b.texto}{b.external && <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"> (abre noutro separador)</span>}
+              </a>
+            ))}
+          </div>
+        )}
+        {pages.length > 0 && (
+          <nav class="k-404-pages" aria-labelledby="erro-paginas">
+            <h2 id="erro-paginas">Páginas principais</h2>
+            <ul>
+              {pages.map((p) => <li><a href={p.href}>{p.texto}</a></li>)}
+            </ul>
+          </nav>
+        )}
+      </main>
+    ) : (
+      <div class="wrap">
+        <h1 {...cms(TEXTOS, "erro404.titulo")}>{textos.erro404.titulo}</h1>
+        <p {...cms(TEXTOS, "erro404.texto")}>{textos.erro404.texto}</p>
+        <a href="/" {...cms(TEXTOS, "erro404.botao")}>{textos.erro404.botao}</a>
+      </div>
+    )}
   </body>
 </html>
 
