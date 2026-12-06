@@ -31,6 +31,12 @@
  *              folder, the types and the size cap the CMS's upload enforces
  *   links      G6: the "Página de links" at /links (src/data/links.js), site.json `links`,
  *              edited on the CMS's own screen, with its limits and destinations
+ *   erro404    G9: the editable "Página não encontrada" (src/data/erro404.js), site.json
+ *              `erro404`, edited from the CMS's Páginas screen; `search`: the site has a
+ *              search page to link to (none yet)
+ *   partilha   G10: the share image per page (seo.image and seo.imageAlt) and, when `cards`,
+ *              the automatic 1200 × 630 card the build draws for pages without one
+ *              (src/data/share-card.js; `cards` false: the site's default image instead)
  */
 import { ADDRESS_MAX, PAGES_DIR, RESERVED_ADDRESSES, TITLE_MAX } from "./pages.js";
 import { FORM_FIELD_TYPES, FORM_LIMITS, FORM_PRESETS, FORM_RESERVED_NAMES } from "./blocks.js";
@@ -43,6 +49,8 @@ import { BLOCOS_DIR, BLOCK_KIND, MAX_BLOCKS } from "./blocos.js";
 import { modelosCapability } from "./modelos.js";
 import { DOWNLOAD_DIR, DOWNLOAD_EXTENSIONS, DOWNLOAD_MAX_BYTES, DOWNLOAD_URL } from "./ficheiros.js";
 import { LINKS_DESTINATIONS, LINKS_KEY, LINKS_LIMITS, LINKS_PATH } from "./links.js";
+import { ERRO404_DESTINATIONS, ERRO404_KEY, ERRO404_LIMITS } from "./erro404.js";
+import { SHARE_CARD } from "./share-card.js";
 
 // `site.legalUsage`: what the build uses (src/data/legal-site.js USAGE, passed in by
 // CmsCapabilities.astro, so this file stays plain JS the CMS's tests can import).
@@ -62,8 +70,9 @@ export const capabilities = (site = {}) => ({
     noindex: { version: 1 },
     // F9: announcement bar, pop-up, closure notices (src/content/avisos.json, Avisos.astro);
     // version 2: the promotional pop-up (photo, button destination, layouts, when it opens,
-    // how often, which pages: src/data/avisos.js)
-    avisos: { version: 2 },
+    // how often, which pages: src/data/avisos.js); version 3 (G7): a countdown in the bar
+    // and the pop-up (src/data/contagem.js; the "contagem" section kind comes with the kit)
+    avisos: { version: 3 },
     // F2: navegacao and rodape in src/content/site.json (src/data/menu.js, SITE-CONTRACT 7b)
     menu: { version: 1 },
     // F4: the photo library (Fotografias); the focal point and site icon markers are
@@ -92,5 +101,9 @@ export const capabilities = (site = {}) => ({
     ficheiros: { version: 1, kind: "ficheiros", folder: DOWNLOAD_DIR, url: DOWNLOAD_URL, extensions: DOWNLOAD_EXTENSIONS, maxBytes: DOWNLOAD_MAX_BYTES },
     // G6 Página de links: /links from site.json `links` (src/data/links.js, src/pages/[ligacoes].astro)
     links: { version: 1, file: "src/content/site.json", key: LINKS_KEY, path: LINKS_PATH, limits: LINKS_LIMITS, destinations: LINKS_DESTINATIONS },
+    // G9 Página não encontrada: site.json `erro404` (src/data/erro404.js, src/pages/404.astro)
+    erro404: { version: 1, file: "src/content/site.json", key: ERRO404_KEY, path: "/404", limits: ERRO404_LIMITS, destinations: ERRO404_DESTINATIONS, search: false },
+    // G10 Imagem de partilha: seo.image + seo.imageAlt per page, and the automatic card
+    partilha: { version: 1, alt: true, cards: site.shareCards === true, width: SHARE_CARD.width, height: SHARE_CARD.height },
   },
 });

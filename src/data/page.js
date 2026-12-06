@@ -309,7 +309,8 @@ const fromTrade = (t, extra = {}) => ({
   thumb: t.thumb,
   shape: t.shape,
   defaults: t.defaults,
-  layouts: ONE_LAYOUT,
+  // A trade kind has one layout unless it lists its own (blocks.js HISTORIA_LAYOUTS).
+  layouts: t.layouts ?? ONE_LAYOUT,
   ...(t.check ? { check: t.check } : {}),
   ...extra,
 });

@@ -10,7 +10,7 @@
  *                                               validateSection() and by the CMS's selftest
  *                                               against site-kit/pages.yml
  *
- * Pure: no content imports (only the embed rules, ./embeds.js, the booking rules, ./booking.js, the event rules, ./events.js, and the download rules, ./ficheiros.js, all plain), so the CMS's
+ * Pure: no content imports (only the embed rules, ./embeds.js, the booking rules, ./booking.js, the event rules, ./events.js, and the download rules, ./ficheiros.js, and the countdown rules, ./contagem.js, all plain), so the CMS's
  * tests read it as is. Field names at the top of a kind
  * never reuse an older kind's name with another meaning (the CMS finds a section's field
  * by name across the kinds), which is why the optional introduction is `intro`, not `texto`.
@@ -33,6 +33,7 @@ import { embedProblem, PLACE_ID, REVIEW_RATINGS, REVIEW_SOURCES, socialOf } from
 import { eventProblems } from "./events.js";
 import { BOOKING_CHANNELS, BOOKING_DAYS, BOOKING_DURATIONS, BOOKING_NOTICE, BOOKING_RANGE, BOOKING_STEPS, hoursProblems } from "./booking.js";
 import { downloadPathProblem } from "./ficheiros.js";
+import { countdownProblems } from "./contagem.js";
 
 // ---- Formulários (Wix-class F6) ----------------------------------------------------------
 // The fields a "formulario" section can ask for. `campo` is the kind of field, `nome` the
@@ -198,6 +199,14 @@ const box = (x, y, w, h, c = "#cfe6e0", extra = "") => `<rect x="${x}" y="${y}" 
 const card = (x, y, w, h) => box(x, y, w, h, "#fff", ' stroke="#cfe6e0"');
 const head = line(10, 9, 40, "#1f4e47");
 const repeat = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+
+// The layouts of "historia" (page.js KINDS takes a trade kind's own `layouts`; the others
+// have one). The first is the default when a design names none.
+const spine = (i, labels) => `<circle cx="60" cy="${24 + i * 16}" r="3.5" fill="#1f4e47"/>` + (i % 2 ? card(66, 18 + i * 16, 44, 13) + line(70, 22.5 + i * 16, 30, labels) : card(10, 18 + i * 16, 44, 13) + line(14, 22.5 + i * 16, 30, labels));
+export const HISTORIA_LAYOUTS = [
+  { id: "linha", nome: { pt: "Linha vertical", en: "Vertical line" }, thumb: svg(head + `<rect x="59" y="18" width="2" height="50" fill="#2b8a7a"/>` + repeat(3, (i) => spine(i, "#1f4e47"))) },
+  { id: "faixa", nome: { pt: "Faixa horizontal", en: "Horizontal strip" }, thumb: svg(head + `<rect x="10" y="25" width="100" height="2" fill="#2b8a7a"/>` + repeat(3, (i) => `<circle cx="${16 + i * 38}" cy="26" r="3.5" fill="#1f4e47"/>` + card(10 + i * 38, 34, 32, 30) + line(14 + i * 38, 39, 14, "#1f4e47") + line(14 + i * 38, 47, 22) + line(14 + i * 38, 54, 18)) + `<circle cx="96" cy="11" r="5" fill="#fff" stroke="#9fb8b2"/><circle cx="109" cy="11" r="5" fill="#fff" stroke="#9fb8b2"/>`) },
+];
 
 export const BLOCK_SECTION_TYPES = [
   {
@@ -684,6 +693,68 @@ export const BLOCK_SECTION_TYPES = [
       intro: "",
       rotuloDescarregar: "Descarregar",
       ficheiros: [{ titulo: "Nome do documento", descricao: "", ficheiro: "" }],
+    },
+  },
+  // A nossa história (gap check G8; SITE-CONTRACT 6f, "A nossa história"): the business's
+  // milestones on a timeline, each with a free label ("1978", "Anos 90", "Hoje"), a title, a
+  // short text and an optional photo. Two layouts (HISTORIA_LAYOUTS; page.js reads a trade
+  // kind's own `layouts`): a vertical line, alternating sides on wide screens, and a sideways
+  // strip with buttons. An ordered list; nothing needs a script (the strip's buttons are the
+  // gallery's, src/scripts/galeria-slides.js, and only show when it runs).
+  {
+    tipo: "historia",
+    en: "Our story",
+    label: "A nossa história",
+    description: "Os marcos do seu negócio numa linha do tempo, com o ano, um título, um texto curto e uma fotografia.",
+    thumb: HISTORIA_LAYOUTS[0].thumb,
+    layouts: HISTORIA_LAYOUTS,
+    shape: {
+      titulo: "text", intro: "text?",
+      marcos: list({ quando: "text", titulo: "text", texto: "text?", imagem: "image?", alt: "alt?" }, 1, 30),
+    },
+    defaults: {
+      titulo: "A nossa história",
+      intro: "Uma família, uma casa e muitos anos de trabalho bem feito.",
+      marcos: [
+        { quando: "1978", titulo: "O começo", texto: "O fundador abriu a porta pela primeira vez, com pouca coisa além da vontade de trabalhar e de vizinhos que se tornaram clientes.", imagem: "", alt: "" },
+        { quando: "1995", titulo: "A segunda geração", texto: "Os filhos juntaram-se ao negócio e trouxeram ideias novas, sem perder o cuidado de sempre.", imagem: "", alt: "" },
+        { quando: "2010", titulo: "Uma casa maior", texto: "Mudámos para um espaço maior, para receber melhor quem nos procura.", imagem: "", alt: "" },
+        { quando: "Hoje", titulo: "A mesma família, ao seu serviço", texto: "Continuamos a fazer as coisas como aprendemos: com tempo, com gosto e com o nome da família por trás.", imagem: "", alt: "" },
+      ],
+    },
+  },
+  // Contagem decrescente (gap check G7; src/data/contagem.js, SITE-CONTRACT 6f, "Contagem
+  // decrescente"): a countdown to a day and time on the business's clock, with the owner's
+  // words before it, buttons, and what happens when it ends (the section hides, or other
+  // words show). Without JavaScript the date shows as words. The example day is fixed (the
+  // site creator's catalogue is generated from these).
+  {
+    tipo: "contagem",
+    en: "Countdown",
+    label: "Contagem decrescente",
+    description: "Uma contagem decrescente até ao dia e à hora que escolher: uma abertura, o fim de uma promoção ou um evento.",
+    thumb: svg(line(40, 10, 40, "#1f4e47") + line(46, 18, 28) + repeat(4, (i) => card(17 + i * 22, 26, 20, 22) + line(21 + i * 22, 32, 12, "#1f4e47") + line(22 + i * 22, 40, 10)) + box(44, 54, 32, 8, "#2b8a7a")),
+    shape: {
+      titulo: "text", intro: "text?",
+      rotuloContagem: "text", dataFim: "date", horaFim: "text?",
+      aoAcabar: "select:esconder|texto", textoFim: "text?",
+      botoes: "buttons",
+    },
+    check: (item, where) => {
+      const out = countdownProblems({ data: item?.dataFim, hora: item?.horaFim }, where)
+        .map((p) => p.replace(`${where}.data:`, `${where}.dataFim:`).replace(`${where}.hora:`, `${where}.horaFim:`));
+      if (item?.aoAcabar === "texto" && !(typeof item.textoFim === "string" && item.textoFim.trim())) out.push(`${where}.textoFim: write what shows when it ends`);
+      return out;
+    },
+    defaults: {
+      titulo: "Não deixe passar",
+      intro: "",
+      rotuloContagem: "A promoção acaba em",
+      dataFim: "2027-06-30",
+      horaFim: "20:00",
+      aoAcabar: "texto",
+      textoFim: "Esta promoção já terminou. Fale connosco para saber das próximas.",
+      botoes: [{ texto: "Quero aproveitar", estilo: "principal", destino: { tipo: "whatsapp" } }],
     },
   },
 ];

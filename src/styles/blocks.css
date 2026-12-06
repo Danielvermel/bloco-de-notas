@@ -350,3 +350,65 @@
     .xs-file { grid-template-columns: auto minmax(0, 1fr) auto; padding: 16px 20px; }
     .xs-file-link { grid-column: auto; justify-self: end; }
   }
+
+  /* A nossa história (G8): an ordered list on a line, a dot per milestone. "linha": one column
+     with the line on the left; from 720px of section width (a container query on the list's
+     box) the cards alternate sides with the label across the line. "faixa": a sideways strip
+     (styles/layouts/galeria-strip.css) along a horizontal line, the gallery's buttons beside
+     the title. The cards are .xs-card (a dark scheme keeps their text dark on the card). */
+  .xs-hi-body { container-type: inline-size; }
+  .xs-hi-list { --hi-dot: 14px; list-style: none; margin: 0; padding: 0; position: relative; }
+  .xs-hi-item { position: relative; min-width: 0; }
+  .xs-hi-item::after { content: ""; position: absolute; width: var(--hi-dot); height: var(--hi-dot); box-sizing: border-box; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 22%, transparent); }
+  .xs-hi-when { margin: 0; color: var(--ink); font-family: var(--font-head); font-weight: 700; font-size: calc(18px * var(--fs-head, 1)); line-height: 1.2; font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
+  .xs-hi-card { min-width: 0; gap: 8px; overflow-wrap: anywhere; }
+  .xs-hi-title { font-size: calc(20px * var(--fs-head, 1)); }
+  .xs-hi-text { margin: 0; color: var(--body); }
+  .xs-hi-photo { order: -1; display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius-img); background: var(--mint); margin-bottom: 6px; }
+
+  .xs-hi--linha .xs-hi-list { display: grid; gap: 22px; }
+  .xs-hi--linha .xs-hi-list::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: calc(var(--hi-dot) / 2 - 1px); width: 2px; border-radius: 2px; background: var(--teal); opacity: .45; }
+  .xs-hi--linha .xs-hi-list:has(> .xs-hi-item:only-child)::before { display: none; }
+  .xs-hi--linha .xs-hi-item { display: grid; gap: 8px; padding-left: calc(var(--hi-dot) + 22px); }
+  .xs-hi--linha .xs-hi-item::after { left: 0; top: .2em; }
+  @container (min-width: 720px) {
+    .xs-hi--linha .xs-hi-list { gap: 28px; }
+    .xs-hi--linha .xs-hi-list::before { left: calc(50% - 1px); }
+    .xs-hi--linha .xs-hi-item { grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); gap: 0; padding-left: 0; align-items: start; }
+    .xs-hi--linha .xs-hi-item::after { left: calc(50% - var(--hi-dot) / 2); top: 24px; }
+    .xs-hi--linha .xs-hi-when { grid-row: 1; grid-column: 3; padding-top: 16px; font-size: calc(clamp(24px, 2.4vw, 34px) * var(--fs-head, 1)); }
+    .xs-hi--linha .xs-hi-card { grid-row: 1; grid-column: 1; }
+    .xs-hi--linha .xs-hi-item:nth-child(even) .xs-hi-when { grid-column: 1; text-align: right; }
+    .xs-hi--linha .xs-hi-item:nth-child(even) .xs-hi-card { grid-column: 3; }
+  }
+
+  .xs-hi-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: clamp(28px, 4vw, 48px); }
+  .xs-hi-head .section-head { flex: 1 1 280px; min-width: 0; margin-bottom: 0; }
+  .xs-hi-head .xs-hi-controls { margin: 0; flex: none; }
+  .xs-hi--faixa .xs-hi-body { padding-bottom: 10px; }
+  .xs-hi--faixa .xs-hi-list { display: flex; align-items: flex-start; }
+  .xs-hi--faixa .xs-hi-item { flex: 0 0 min(320px, 84%); box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 0 22px 2px 0; }
+  /* The dot sits 4px in, so its halo is not cut by the strip's edge; the line runs from the
+     first dot's centre to the last's. */
+  .xs-hi--faixa .xs-hi-item::before { content: ""; position: absolute; top: calc(4px + var(--hi-dot) / 2 - 1px); left: 0; right: 0; height: 2px; background: var(--teal); opacity: .45; }
+  .xs-hi--faixa .xs-hi-item:first-child::before { left: calc(4px + var(--hi-dot) / 2); }
+  .xs-hi--faixa .xs-hi-item:last-child::before { right: auto; width: calc(4px + var(--hi-dot) / 2); }
+  .xs-hi--faixa .xs-hi-item:only-child::before { display: none; }
+  .xs-hi--faixa .xs-hi-item::after { left: 4px; top: 4px; }
+  .xs-hi--faixa .xs-hi-when { padding: calc(var(--hi-dot) + 18px) 0 0 4px; }
+  @media print { .xs-hi-controls { display: none; } .xs-hi--faixa .xs-hi-list { flex-wrap: wrap; } }
+  /* Contagem decrescente (G7): centred on the section's own background, so every scheme
+     (dark ones too) keeps its colours; each number sits in a card of the design. The bar's
+     and the pop-up's countdowns have their own inline styles (src/data/contagem.js). */
+  .xs-countdown-box { display: grid; justify-items: center; gap: 20px; text-align: center; max-width: 760px; margin-inline: auto; }
+  .xs-countdown-box .section-head { margin-bottom: 0; }
+  .xs-countdown-timer.teia-ct [hidden] { display: none !important; }
+  .xs-countdown-timer.teia-ct .teia-ct-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .xs-countdown .xs-countdown-timer.teia-ct { display: grid; justify-items: center; gap: 12px; max-width: 100%; color: var(--ink); }
+  .xs-countdown-timer.teia-ct .teia-ct-rotulo, .xs-countdown-timer.teia-ct .teia-ct-data, .xs-countdown-timer.teia-ct .teia-ct-fim { font-family: var(--font-head); font-weight: 700; font-size: calc(clamp(18px, 2vw, 22px) * var(--fs-head, 1)); overflow-wrap: anywhere; }
+  .xs-countdown-timer.teia-ct .teia-ct-num { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(6px, 1.5vw, 12px); font-variant-numeric: tabular-nums; }
+  .xs-countdown-timer.teia-ct .teia-ct-n { display: grid; justify-items: center; align-content: center; min-width: clamp(60px, 18vw, 96px); padding: clamp(10px, 2vw, 16px) 6px; box-sizing: border-box; line-height: 1.1; background: var(--card); color: var(--card-ink, var(--ink)); border: 1px solid var(--hairline); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+  .xs-countdown-timer.teia-ct .teia-ct-n b { font-family: var(--font-head); font-weight: 700; font-size: calc(clamp(28px, 5vw, 44px) * var(--fs-head, 1)); }
+  .xs-countdown-timer.teia-ct .teia-ct-n small { font-size: calc(12px * var(--fs-body, 1)); text-transform: uppercase; letter-spacing: .04em; color: var(--card-body, var(--body)); }
+  .xs-countdown-missing { margin: 0; padding: 12px 16px; border: 1px dashed var(--hairline); border-radius: var(--radius-card); color: var(--body); }
+  .xs-countdown-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 100%; }

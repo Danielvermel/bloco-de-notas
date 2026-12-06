@@ -2018,6 +2018,137 @@ content:
                   - { name: titulo, label: Título, description: "Por exemplo «Ementa de verão».", type: string, required: true }
                   - { name: descricao, label: Descrição curta (opcional), type: text }
                   - { name: ficheiro, label: Ficheiro, description: "O endereço do ficheiro carregado, por exemplo «/ficheiros/ementa.pdf». Vazio, o ficheiro não aparece no site.", type: string, pattern: { regex: '^(|/ficheiros/[a-z0-9]+(-[a-z0-9]+)*\.(pdf|docx|xlsx|zip|jpg|jpeg|png|webp))$', message: "Carregue o ficheiro no editor visual." } }
+          - name: historia
+            label: A nossa história
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: intro, label: Introdução (opcional), type: text }
+              - name: marcos
+                label: Marcos
+                description: "Pela ordem em que aconteceram: o primeiro aparece no início da linha."
+                type: object
+                list: { min: 1, max: 30, collapsible: { collapsed: true, summary: "{quando} {titulo}" } }
+                fields:
+                  - { name: quando, label: Ano ou data, description: "Por exemplo «1978», «Anos 90», «Maio de 2015» ou «Hoje».", type: string, required: true }
+                  - { name: titulo, label: Título, type: string, required: true }
+                  - { name: texto, label: Texto curto (opcional), type: text }
+                  - { name: imagem, label: Fotografia (opcional), type: image }
+                  - { name: alt, label: Descrição da fotografia, type: alt }
+          - name: contagem
+            label: Contagem decrescente
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: intro, label: Introdução (opcional), type: text }
+              - { name: rotuloContagem, label: Texto antes da contagem, description: "Por exemplo «Abrimos dentro de» ou «A promoção acaba em».", type: string, required: true }
+              - { name: dataFim, label: Dia em que acaba, type: date, required: true }
+              - { name: horaFim, label: Hora (opcional), description: "Hora de Lisboa, por exemplo «20:00». Vazio, a contagem acaba à meia-noite, no início desse dia.", type: string, pattern: { regex: '^(|([01][0-9]|2[0-3]):[0-5][0-9])$', message: "Escreva a hora assim: 20:00." } }
+              - name: aoAcabar
+                label: Quando acabar
+                type: select
+                required: true
+                options: { values: [{ value: texto, label: Mostrar outro texto }, { value: esconder, label: Esconder a secção }] }
+              - { name: textoFim, label: Texto quando acabar, description: "Por exemplo «Já abrimos! Venha visitar-nos.». Só aparece com «Mostrar outro texto».", type: text }
+              - name: botoes
+                label: Botões
+                type: object
+                list:
+                  min: 1
+                  max: 2
+                  collapsible:
+                    collapsed: true
+                    summary: "{texto}"
+                fields:
+                  - name: texto
+                    label: Texto do botão
+                    type: string
+                    required: true
+                  - name: estilo
+                    label: Estilo
+                    type: select
+                    required: true
+                    options:
+                      values:
+                        - value: principal
+                          label: Principal (cheio)
+                        - value: contorno
+                          label: Contorno
+                  - name: destino
+                    label: Para onde vai
+                    type: destination
+                    required: true
+                  - name: mostrarNumero
+                    label: Mostrar o número de telefone no botão
+                    type: boolean
           - name: bloco
             label: Bloco reutilizável (ligado)
             fields:

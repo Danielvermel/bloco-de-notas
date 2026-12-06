@@ -114,6 +114,34 @@ const SITE_BLOCKS = {
     description: "Fichas de inscrição, tabelas de valores, calendários e regulamentos em PDF, Word, Excel, ZIP ou imagem.",
     defaults: { titulo: "Documentos", ficheiros: [{ titulo: "Ficha de inscrição", descricao: "", ficheiro: "" }] },
   },
+  // A nossa história (Teialoom 2.33, G8): the centre's milestones on a timeline; two layouts
+  // (blocks.js HISTORIA_LAYOUTS), each design names one (src/designs/<id>.js layouts.historia).
+  historia: {
+    description: "Os marcos do centro numa linha do tempo: quando abriu, o que mudou e onde está hoje, com um texto curto e uma fotografia.",
+    defaults: {
+      titulo: "A nossa história",
+      intro: "Como o centro nasceu e cresceu, com os alunos e as famílias.",
+      marcos: [
+        { quando: "O início", titulo: "Abrimos as portas", texto: "Conte como e quando o centro começou.", imagem: "", alt: "" },
+        { quando: "Depois", titulo: "Mais alunos, mais anos", texto: "Conte o que mudou: novos anos de escolaridade, novos serviços, novos professores.", imagem: "", alt: "" },
+        { quando: "Hoje", titulo: "Ao lado das famílias", texto: "Conte o que o centro é hoje.", imagem: "", alt: "" },
+      ],
+    },
+  },
+  // Contagem decrescente (Teialoom 2.33, G7): a countdown to a day and time (src/data/contagem.js).
+  contagem: {
+    description: "Uma contagem decrescente até ao dia e à hora que escolher: o fim das inscrições, um dia aberto ou o início das aulas.",
+    defaults: {
+      titulo: "Inscrições abertas",
+      intro: "",
+      rotuloContagem: "As inscrições fecham em",
+      dataFim: "2027-09-01",
+      horaFim: "",
+      aoAcabar: "texto",
+      textoFim: "As inscrições deste período já fecharam. Fale connosco para saber se ainda há vagas.",
+      botoes: [CONTACT_BUTTON],
+    },
+  },
   // Marcações (src/data/booking.js): a visit or a session, asked by WhatsApp, SMS or email.
   "pedido-marcacao": {
     description: "Visitas, reuniões e sessões com duração e valor, o horário do centro e um pedido de marcação por WhatsApp, SMS ou email.",
