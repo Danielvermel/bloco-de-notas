@@ -382,14 +382,16 @@ export const TITULOS = {
   // Bazar: wide, quirky shop-sign headings (Syne at 700, tight), the eyebrow led by a small
   // swing tag in the eyebrow colour, the highlighted words on a broad lilac band, h3 at 700,
   // and pill buttons, the main one with a hard offset shadow in the headings colour like a
-  // printed sticker (it presses in when hovered).
+  // printed sticker (it presses in when hovered). Syne widens with its weight (at 800 a
+  // digit is about .95em, at 700 .6em), so the big figures and the phone plate that other
+  // layouts set at 800 stay at 700 here, the width those layouts fit them by.
   bazar: {
     nome: { pt: "Montra", en: "Shop sign" },
     vars: {
       "--head-weight": "700", "--head-tracking": "-0.02em",
       "--h1-size": "clamp(36px, 5.4vw, 74px)", "--h2-size": "clamp(28px, 3.6vw, 48px)", "--h1-leading": "1.02",
     },
-    css: "@media (min-width:700px){& :is(h1,h2){hyphens:manual}}& h2{line-height:1.05}& h3{font-weight:700;letter-spacing:-.01em}& :is(b,strong){font-weight:700}& .eyebrow{gap:9px;letter-spacing:.12em;font-weight:700;font-size:calc(13px * var(--fs-body, 1))}& .eyebrow::before{width:20px;height:12px;border-radius:0 2px 2px 0;background:currentColor;clip-path:polygon(6px 0,100% 0,100% 100%,6px 100%,0 50%)}& mark.hl{padding:0 .1em;border-radius:.1em;background-size:100% var(--hl-size, .5em);background-position:0 var(--hl-pos, 90%);-webkit-box-decoration-break:clone;box-decoration-break:clone}& .btn{border-radius:999px;font-weight:700}& .btn-primary{box-shadow:4px 4px 0 var(--ink)}& .btn-primary:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}& [data-esquema=\"escura\"] .btn-primary{box-shadow:4px 4px 0 rgba(255,255,255,.5)}@media (prefers-reduced-motion:reduce){& .btn-primary:hover{transform:none}}",
+    css: "@media (min-width:700px){& :is(h1,h2){hyphens:manual}}& h2{line-height:1.05}& h3{font-weight:700;letter-spacing:-.01em}& :is(b,strong){font-weight:700}& .eyebrow{gap:9px;letter-spacing:.12em;font-weight:700;font-size:calc(13px * var(--fs-body, 1))}& .eyebrow::before{width:20px;height:12px;border-radius:0 2px 2px 0;background:currentColor;clip-path:polygon(6px 0,100% 0,100% 100%,6px 100%,0 50%)}& mark.hl{padding:0 .1em;border-radius:.1em;background-size:100% var(--hl-size, .5em);background-position:0 var(--hl-pos, 90%);-webkit-box-decoration-break:clone;box-decoration-break:clone}& :is(.k-numeros-value,.k-rc-phone-number){font-weight:700}& .btn{border-radius:999px;font-weight:700}& .btn-primary{box-shadow:4px 4px 0 var(--ink)}& .btn-primary:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}& [data-esquema=\"escura\"] .btn-primary{box-shadow:4px 4px 0 rgba(255,255,255,.5)}@media (prefers-reduced-motion:reduce){& .btn-primary:hover{transform:none}}",
   },
   // Sopro: soft, rounded headings (Quicksand at 600, upright: no italic file is loaded, and
   // it stops at 700), a little open; the eyebrow in calm spaced capitals after a small ring
@@ -450,6 +452,8 @@ export const TITULOS = {
     vars: {
       "--head-weight": "650", "--head-tracking": "-0.03em",
       "--h1-size": "clamp(30px, 4.9vw, 68px)", "--h2-size": "clamp(24px, 3.1vw, 40px)", "--h1-leading": "1.06",
+      // Unbounded's digits are about .72em wide, not the .6em the numbers layouts fit by.
+      "--k-num-w": "1.25",
     },
     css: `& h2{line-height:1.12}& h3{font-weight:600;letter-spacing:-.02em;line-height:1.25}& :is(b,strong){font-weight:700}& .eyebrow{gap:10px;letter-spacing:.22em;font-weight:700}& .eyebrow::before{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in oklab, currentColor 22%, transparent)}& mark.hl{background:none;padding:0;color:var(--hl-c, var(--teal))}& .btn{font-weight:700;letter-spacing:.09em;text-transform:uppercase;font-size:calc(13.5px * var(--fs-body, 1))}& .lede{line-height:1.65}`,
   },

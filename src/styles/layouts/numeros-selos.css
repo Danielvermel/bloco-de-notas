@@ -11,7 +11,7 @@
   display: flex; align-items: center; justify-content: center; width: var(--d); aspect-ratio: 1; padding: 18px; border-radius: 50%;
   background: var(--teal); color: var(--on-teal); outline: 2px dashed currentColor; outline-offset: -11px;
   font-weight: 900; letter-spacing: -.04em; white-space: nowrap;
-  font-size: min(calc(clamp(38px, 4vw, 54px) * var(--fs-head, 1)), calc((var(--d) - 44px) / (var(--chars, 3) * .6)));
+  font-size: min(calc(clamp(38px, 4vw, 54px) * var(--fs-head, 1)), calc((var(--d) - 44px) / (var(--chars, 3) * .6 * var(--k-num-w, 1))));
   transform: rotate(-6deg);
 }
 .k-numeros--selos .k-numeros-suffix { font-size: max(.5em, 12px); vertical-align: 0; align-self: flex-start; margin-top: .7em; margin-left: max(.3em, 8px); }
@@ -22,5 +22,5 @@
 @media (max-width: 900px) {
   .k-numeros--selos .k-numeros-list { grid-template-columns: 1fr 1fr; }
   .k-numeros--selos .k-numeros-item { --d: min(100cqi, 150px); }
-  .k-numeros--selos .k-numeros-value { font-size: min(calc(clamp(32px, 8vw, 44px) * var(--fs-head, 1)), calc((var(--d) - 40px) / (var(--chars, 3) * .6))); }
+  .k-numeros--selos .k-numeros-value { font-size: min(calc(clamp(32px, 8vw, 44px) * var(--fs-head, 1)), calc((var(--d) - 40px) / (var(--chars, 3) * .6 * var(--k-num-w, 1)))); }
 }

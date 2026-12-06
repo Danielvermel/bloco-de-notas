@@ -32,7 +32,7 @@
 .k-numeros--carimbos .k-numeros-item::after {
   content: ""; position: absolute; inset: 11%; z-index: -1; border-radius: 50%; border: 2px dashed color-mix(in oklab, var(--ink-on-accent) 28%, transparent);
 }
-.k-numeros--carimbos .k-numeros-value { color: var(--ink-on-accent); font-size: min(calc(clamp(30px, 3vw, 40px) * var(--fs-head, 1)), calc(100cqi / (var(--chars, 3) * .6))); white-space: nowrap; }
+.k-numeros--carimbos .k-numeros-value { color: var(--ink-on-accent); font-size: min(calc(clamp(30px, 3vw, 40px) * var(--fs-head, 1)), calc(100cqi / (var(--chars, 3) * .6 * var(--k-num-w, 1)))); white-space: nowrap; }
 .k-numeros--carimbos .k-numeros-suffix { color: color-mix(in oklab, var(--teal-dark, var(--teal)) 72%, var(--ink-on-accent)); }
 /* The dark scheme turns --teal-dark light: the units then take the stamp's own dark ink. */
 :is(.k-numeros--carimbos[data-esquema="escura"], [data-esquema="escura"] .k-numeros--carimbos) .k-numeros-suffix { color: var(--ink-on-accent); }
@@ -44,6 +44,6 @@
 @media (max-width: 520px) {
   .k-numeros--carimbos .k-numeros-list { gap: 10px; }
   .k-numeros--carimbos .k-numeros-item { width: calc(50% - 5px); max-width: 190px; padding: 22px; }
-  .k-numeros--carimbos .k-numeros-value { font-size: min(calc(27px * var(--fs-head, 1)), calc(100cqi / (var(--chars, 3) * .6))); }
+  .k-numeros--carimbos .k-numeros-value { font-size: min(calc(27px * var(--fs-head, 1)), calc(100cqi / (var(--chars, 3) * .6 * var(--k-num-w, 1)))); }
   .k-numeros--carimbos .k-numeros-label { font-size: calc(14px * var(--fs-body, 1)); }
 }

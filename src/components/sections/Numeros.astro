@@ -17,6 +17,8 @@ const withTitle = Boolean(titulo) || (cmsOn && typeof item.titulo === "string");
 const filled = (v) => typeof v === "string" && v.trim() !== "";
 // How wide a figure is, in characters (the suffix is drawn at about half size): layouts that
 // draw it in a fixed shape cap its size with this, so a long one ("12.400+") still fits.
+// They count about .6em a character; a design whose heading face is wider says how much
+// wider with --k-num-w (src/designs/tokens.js TITULOS: Ribalta's Unbounded).
 const chars = (s) => Math.max(2, [...String(s.valor ?? "").trim()].length + (filled(s.sufixo) ? [...s.sufixo.trim()].length * 0.5 + 0.2 : 0));
 // Odómetro (Rodagem): over the figure, a hidden copy of it with each character on its own
 // drum, which draws the hairlines between the drums, so they fall between the characters

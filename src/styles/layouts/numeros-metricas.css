@@ -19,7 +19,7 @@
 }
 .k-numeros--metricas .k-numeros-value {
   font-weight: 800; letter-spacing: -.055em; line-height: .86; white-space: nowrap;
-  font-size: min(calc(clamp(52px, 6.4vw, 100px) * var(--fs-head, 1)), calc(100cqi / (var(--chars, 4) * .6)));
+  font-size: min(calc(clamp(52px, 6.4vw, 100px) * var(--fs-head, 1)), calc(100cqi / (var(--chars, 4) * .6 * var(--k-num-w, 1))));
 }
 .k-numeros--metricas .k-numeros-suffix { color: var(--teal); font-size: .5em; vertical-align: .62em; margin-left: .06em; }
 .k-numeros--metricas .k-numeros-label {
@@ -32,7 +32,7 @@
   .k-numeros--metricas .k-numeros-item + .k-numeros-item { border-left: 0; }
   .k-numeros--metricas .k-numeros-item:nth-child(even) { border-left: 1px solid rgba(var(--shade-rgb), .3); }
   .k-numeros--metricas .k-numeros-item:nth-child(n + 3) { border-top: 1px solid rgba(var(--shade-rgb), .3); }
-  .k-numeros--metricas .k-numeros-value { font-size: min(calc(clamp(44px, 11vw, 80px) * var(--fs-head, 1)), calc(100cqi / (var(--chars, 4) * .6))); }
+  .k-numeros--metricas .k-numeros-value { font-size: min(calc(clamp(44px, 11vw, 80px) * var(--fs-head, 1)), calc(100cqi / (var(--chars, 4) * .6 * var(--k-num-w, 1)))); }
 }
 @media (max-width: 420px) {
   .k-numeros--metricas .k-numeros-item { padding-inline: 12px; min-height: 150px; }

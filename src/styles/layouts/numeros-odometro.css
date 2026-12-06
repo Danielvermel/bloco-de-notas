@@ -14,7 +14,7 @@
     linear-gradient(180deg, rgba(0, 0, 0, .55), transparent 32%, transparent 68%, rgba(0, 0, 0, .55)),
     var(--ink-on-accent);
   color: #fff; font-weight: 700; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums;
-  font-size: min(calc(clamp(40px, 4.6vw, 66px) * var(--fs-head, 1)), calc((100cqi - 16px) / (var(--chars, 4) * .66 + .7)));
+  font-size: min(calc(clamp(40px, 4.6vw, 66px) * var(--fs-head, 1)), calc((100cqi - 16px) / (var(--chars, 4) * .66 * var(--k-num-w, 1) + .7)));
   box-shadow: 0 0 0 4px var(--yellow), 0 0 0 5px rgba(var(--shade-rgb), .35), 0 16px 28px -18px rgba(var(--shade-rgb), .8);
   margin: 5px;
 }
@@ -41,7 +41,7 @@
 }
 @media (max-width: 600px) {
   .k-numeros--odometro .k-numeros-list { grid-template-columns: 1fr 1fr; column-gap: 14px; }
-  .k-numeros--odometro .k-numeros-value { font-size: min(calc(clamp(32px, 9vw, 48px) * var(--fs-head, 1)), calc((100cqi - 12px) / (var(--chars, 4) * .66 + .7))); }
+  .k-numeros--odometro .k-numeros-value { font-size: min(calc(clamp(32px, 9vw, 48px) * var(--fs-head, 1)), calc((100cqi - 12px) / (var(--chars, 4) * .66 * var(--k-num-w, 1) + .7))); }
 }
 @media (max-width: 340px) {
   .k-numeros--odometro .k-numeros-list { grid-template-columns: 1fr; }

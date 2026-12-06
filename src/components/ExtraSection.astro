@@ -5,6 +5,7 @@
  * the visual editor fills in when it adds one). Every text, photo and list is tagged for
  * the visual editor in preview builds only.
  */
+import LightboxLink from "./sections/LightboxLink.astro";
 import Buttons from "./Buttons.astro";
 import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../data/cms.js";
 import { SECTIONS_FILE, SECTIONS_PATH, sectionId } from "../data/sections.js";
@@ -30,6 +31,12 @@ import Video from "./blocks/Video.astro";
 import Marcacoes from "./blocks/Marcacoes.astro";
 import Avaliacoes from "./blocks/Avaliacoes.astro";
 import RedesSociais from "./blocks/RedesSociais.astro";
+// Marcações (booking requests, src/data/booking.js).
+import PedidoMarcacao from "./blocks/PedidoMarcacao.astro";
+// Eventos (src/data/events.js).
+import Eventos from "./blocks/Eventos.astro";
+// Ficheiros para descarregar (G5, src/data/ficheiros.js).
+import Ficheiros from "./blocks/Ficheiros.astro";
 
 const BLOCKS = {
   servicos: Servicos,
@@ -51,6 +58,9 @@ const BLOCKS = {
   marcacoes: Marcacoes,
   avaliacoes: Avaliacoes,
   "redes-sociais": RedesSociais,
+  "pedido-marcacao": PedidoMarcacao,
+  eventos: Eventos,
+  ficheiros: Ficheiros,
 };
 
 // The page model (src/data/page.js, components/page/Section.astro) draws these kinds as
@@ -101,7 +111,7 @@ if (Block && typeof index === "number") for (const p of validateSection(item, `$
       <div class="xs-gallery-grid" {...cmsList(FILE, at("fotos"))}>
         {(item.fotos || []).map((f, i) => (
           <figure {...cmsItem(i)}>
-            <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(FILE, at(`fotos.${i}.src`), at(`fotos.${i}.alt`), f)} />
+            <LightboxLink href={f.src}><img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(FILE, at(`fotos.${i}.src`), at(`fotos.${i}.alt`), f)} /></LightboxLink>
           </figure>
         ))}
       </div>

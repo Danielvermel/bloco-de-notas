@@ -8,17 +8,33 @@
  *     "key": "id", "idPattern": "^[a-z][a-z0-9-]*$",
  *     "ids": ["topo", "servicos", …],            the sections in this build, in order
  *     "kinds": [{ tipo, nome, label, description, thumb, block, required, max, core,
- *                 layouts: [{ id, nome, thumb? }], defaults }] }
+ *                 layouts: [{ id, nome, thumb? }], defaults }],
+ *     "animations": { options: [{ id, nome }], default },   scroll animations
+ *                                                (src/data/animacoes.js; "nenhuma" first)
+ *     "mostrar": { options: [{ id, nome }], breakpoint },   "Mostrar em" (src/data/fundos.js)
+ *     "fundos": { cores: [{ id, nome }], escurecer: [{ valor, nome }], default,
+ *                 video: { kinds, maxBytes, files: [{ url, nome, bytes }] } } }
+ *                                                a section's own background (src/data/fundos.js)
+ *
+ * The last kind is `bloco` (src/data/blocos.js): a linked reusable block, drawn as its
+ * block's section; it is never offered as a kind of its own.
  *
  * Tag keys of a section are "<file>#seccoes.@<id>.<field>" (src/data/page.js).
  */
 import { cmsOn } from "../../data/cms.js";
 import { ID_PATTERN, PAGE_PATH, kindsManifest, sectionIds } from "../../data/page.js";
+import { BLOCK_KIND_MANIFEST } from "../../data/blocos.js";
+import { withBlocks } from "../../data/blocos-site.js";
+import { animationsManifest } from "../../data/animacoes.js";
+import { fundosManifest, mostrarManifest } from "../../data/fundos.js";
+import { FUNDO_VIDEOS } from "../../data/fundos-site.js";
+import { designOf } from "../../designs/index.js";
+import aparencia from "../../content/aparencia.json";
 
 // required: false on the client's own pages (src/pages/[pagina].astro): no kind is required there.
 const { file, seccoes = [], required = true } = Astro.props;
 const manifest = cmsOn
-  ? { version: 1, file, path: PAGE_PATH, key: "id", idPattern: ID_PATTERN.source, ids: sectionIds(seccoes), kinds: kindsManifest({ required }) }
+  ? { version: 1, file, path: PAGE_PATH, key: "id", idPattern: ID_PATTERN.source, ids: sectionIds(withBlocks(seccoes)), kinds: [...kindsManifest({ required }), BLOCK_KIND_MANIFEST], animations: animationsManifest(aparencia), mostrar: mostrarManifest(), fundos: fundosManifest({ videos: FUNDO_VIDEOS, design: designOf(aparencia).id }) }
   : null;
 ---
 

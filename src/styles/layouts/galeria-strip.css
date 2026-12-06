@@ -1,0 +1,34 @@
+/* Teialoom site kit (G4, Dec 2026): the gallery's sideways strip with buttons, shared by the
+   "apresentacao" (GaleriaApresentacao.astro) and "carrossel" (GaleriaCarrossel.astro)
+   layouts. Without JavaScript it is a scroll-snap strip with a thin scrollbar; SLIDES_SCRIPT
+   (src/scripts/galeria-slides.js) adds .is-js, hides the scrollbar and shows the controls. */
+.k-gs-track {
+  position: relative; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: var(--teal) transparent; border-radius: var(--radius-img);
+}
+.k-gs.is-js .k-gs-track { scrollbar-width: none; }
+.k-gs.is-js .k-gs-track::-webkit-scrollbar { display: none; }
+.k-gs-track:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+.k-gs-list { display: flex; margin: 0; padding: 0; }
+.k-gs-list > li { margin: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.k-gs figure { margin: 0; }
+.k-gs-frame { overflow: hidden; border-radius: var(--radius-img); background: var(--mint); }
+.k-gs-frame img { display: block; width: 100%; object-fit: cover; }
+.k-gs-controls { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; color: var(--ink); }
+.k-gs-controls[hidden], .k-gs-controls.is-single { display: none; }
+.k-gs-btn {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; margin: 0;
+  border: 1px solid var(--hairline); border-radius: 50%; background: var(--card); color: var(--card-ink, var(--ink)); cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, transform .15s ease, opacity .15s ease;
+}
+.k-gs-btn:hover:not(:disabled) { border-color: var(--teal); }
+.k-gs-btn:active:not(:disabled) { transform: scale(.94); }
+.k-gs-btn:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.k-gs-btn:disabled { opacity: .35; cursor: default; }
+.k-gs-btn[hidden] { display: none; }
+.k-gs-pause .k-gs-i-play, .k-gs-pause.is-paused .k-gs-i-pause { display: none; }
+.k-gs-pause.is-paused .k-gs-i-play { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .k-gs-btn { transition: none; }
+}

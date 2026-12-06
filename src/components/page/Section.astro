@@ -12,6 +12,11 @@
  *            data-cms-layout, data-cms-required (a kind the CMS may not remove) and
  *            data-cms-hidden (a hidden section, drawn but not shown)
  *   first    true for the first section on the page (it takes the entrance motion)
+ *   animate  true when the page draws scroll animations: the root then carries
+ *            data-anim="<the item's animacao>" (src/data/animacoes.js)
+ *            The root also carries the section's own "Mostrar em" (data-mostrar) and
+ *            background (data-fundo, data-esquema, style: src/data/fundos.js), after the
+ *            looks' attributes, so a section's own background wins over a Style-page scheme.
  *   sections the page's drawn sections (the quote form lists the services)
  *   contactHref  where a "contact us" link in the section goes (Planta's "Pedir
  *            informações"): this page's contact section, else the home page's (resolved
@@ -23,6 +28,11 @@ import { cmsOn } from "../../data/cms.js";
 import { sectionAttrs } from "../../data/appearance.js";
 import { contact, resolveDestination } from "../../data/destinations.js";
 import { layoutOf, pageSections, sectionPath } from "../../data/page.js";
+import { blockOf, blockPath } from "../../data/blocos.js";
+import { withBlocks } from "../../data/blocos-site.js";
+import { animAttrs } from "../../data/animacoes.js";
+import { fundoAttrs, mostrarAttrs } from "../../data/fundos.js";
+import { videoOk } from "../../data/fundos-site.js";
 import ExtraSection from "../ExtraSection.astro";
 import Hero from "../sections/Hero.astro";
 import Numeros from "../sections/Numeros.astro";
@@ -144,6 +154,8 @@ import ContactosSuporte from "../sections/ContactosSuporte.astro";
 import HeroPostigo from "../sections/HeroPostigo.astro";
 import ServicosSenhas from "../sections/ServicosSenhas.astro";
 import ContactosRecolha from "../sections/ContactosRecolha.astro";
+import GaleriaApresentacao from "../sections/GaleriaApresentacao.astro";
+import GaleriaCarrossel from "../sections/GaleriaCarrossel.astro";
 
 // Each kind's own component: it draws every layout of the kind that has no component of its
 // own, with CSS keyed on `layout` (a CSS-only layout, such as hero "bolha", needs nothing here).
@@ -262,14 +274,23 @@ const OWN = {
   "hero:postigo": HeroPostigo,
   "servicos:senhas": ServicosSenhas,
   "contactos:recolha": ContactosRecolha,
+  "galeria:apresentacao": GaleriaApresentacao,
+  "galeria:carrossel": GaleriaCarrossel,
 };
 
-const { item, kind, design, file, first = false, sections = [], required = true } = Astro.props;
+const { item, kind, design, file: pageFile, first = false, sections = [], required = true, animate = false } = Astro.props;
 const id = item.id;
 const layout = layoutOf(item, design?.layouts);
-const at = (rest) => sectionPath(id, rest);
+// Blocos reutilizáveis: a linked block's texts and photos are tagged under its block file
+// ("src/content/blocos/<ref>.json#seccao.titulo"), so an edit changes every page using it.
+const fromBlock = blockOf(item);
+const file = fromBlock ? fromBlock.file : pageFile;
+const at = fromBlock ? (rest) => blockPath(rest) : (rest) => sectionPath(id, rest);
 const extra = {
   ...sectionAttrs(aparencia, id),
+  ...animAttrs(item, animate),
+  ...mostrarAttrs(item),
+  ...fundoAttrs(item, { videoOk, design: design?.id, layout }),
   ...(cmsOn
     ? {
         "data-cms-section": id,
@@ -277,6 +298,7 @@ const extra = {
         "data-cms-layout": layout,
         ...(required && kind.required ? { "data-cms-required": "" } : {}),
         ...(item.oculta === true ? { "data-cms-hidden": "", hidden: true } : {}),
+        ...(fromBlock ? { "data-cms-bloco": fromBlock.ref, "data-cms-bloco-nome": fromBlock.nome } : {}),
       }
     : {}),
 };
@@ -289,7 +311,7 @@ const contactOf = (list) => list.find((s) => s?.kind?.tipo === "contactos")?.id;
 const contactHref = (() => {
   const own = contactOf(sections);
   if (own) return `#${own}`;
-  const onHome = contactOf(pageSections(home.seccoes));
+  const onHome = contactOf(pageSections(withBlocks(home.seccoes)));
   if (onHome) return resolveDestination({ tipo: "pagina-seccao", pagina: "/", seccao: onHome }, Astro.url.pathname, `section ${id}`).href;
   if (contact.phoneHref && contact.phoneHref !== "tel:") return contact.phoneHref;
   return contact.email ? `mailto:${contact.email}` : "/";

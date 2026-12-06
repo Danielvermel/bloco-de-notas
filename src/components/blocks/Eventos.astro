@@ -1,0 +1,98 @@
+---
+/**
+ * Eventos (src/data/events.js; SITE-CONTRACT 6f "Eventos"): the business's events, upcoming
+ * first (soonest at the top). Each shows its day, time, place, price or "Entrada livre", a
+ * short text, an optional photo, an optional link to the business's own ticket or
+ * registration page, and "Adicionar ao calendário" (Google Calendar, or an .ics file built
+ * in the page). Times are the business's (Lisbon; London for UK businesses).
+ *
+ * Past events leave the list by themselves: at build time, and in the visitor's browser by a
+ * tiny inline script (EVENTS_SCRIPT, once per page, live only) for the ones that end after
+ * the build. With "Mostrar eventos passados" they go to a collapsed list under it instead.
+ * With nothing to come, the owner's empty-state text shows. Upcoming events carry
+ * schema.org Event JSON-LD. No ticket sales and nothing sent anywhere.
+ *
+ * Preview builds show every event in the file's order (the editor's list keys stay right),
+ * past ones marked, and the empty-state text to edit.
+ */
+import Head from "./Head.astro";
+import EventoItem from "./EventoItem.astro";
+import { cms, cmsList, cmsOn } from "../../data/cms.js";
+import { publicAddress, timeZoneFor } from "../../data/negocio.js";
+import { EVENTS_SCRIPT, eventJsonLd, splitEvents } from "../../data/events.js";
+import negocio from "../../content/negocio.json";
+
+const { item, id, extra, at, file } = Astro.props;
+const str = (v) => (typeof v === "string" ? v.trim() : "");
+const profile = negocio as Record<string, any>;
+const timeZone = timeZoneFor(profile);
+const now = Date.now();
+const year = Number(new Intl.DateTimeFormat("en-GB", { timeZone, year: "numeric" }).format(new Date(now)));
+
+const site = Astro.site ? Astro.site.href.replace(/\/$/, "") : "";
+const pageUrl = site ? `${site}${Astro.url.pathname}#${id}` : "";
+const host = site ? new URL(site).hostname : "site";
+// Events without a place of their own: the business's public address, in calendars and JSON-LD.
+const addr = publicAddress(profile);
+const businessName = str(profile?.identidade?.nome);
+const addressText = addr ? [str(addr.rua), [str(addr.codigoPostal), str(addr.localidade)].filter(Boolean).join(" ")].filter(Boolean).join(", ") : "";
+const location = addressText ? (businessName ? `${businessName}, ${addressText}` : addressText) : "";
+const cal = { timeZone, url: pageUrl, location, uid: `${id}@${host}`, now };
+
+const list = Array.isArray(item.eventos) ? item.eventos : [];
+const { upcoming, past } = splitEvents(list, timeZone, now);
+const showPast = item.mostrarPassados === true;
+const pastAt = new Set(past.map((x) => x.i));
+const shared = { file, at, cal, year, rotuloLink: item.rotuloLink };
+
+const jsonLd = !cmsOn && upcoming.length
+  ? JSON.stringify(upcoming.map((x) => eventJsonLd(x.ev, { timeZone, url: pageUrl || undefined, site, organizer: { name: businessName, url: site ? `${site}/` : "" }, place: { name: businessName, address: addressText } })).filter(Boolean)).replace(/</g, "\\u003c")
+  : "";
+
+// The script once per page, on the live site only, when there is something to tidy.
+const locals = Astro.locals as Record<string, unknown>;
+const withScript = !cmsOn && upcoming.length > 0 && !locals.teiaEventsScript;
+if (withScript) locals.teiaEventsScript = true;
+---
+
+<section class="section xs xs-events" id={id} aria-labelledby={`${id}-titulo`} {...extra} data-teia-ev={!cmsOn ? "" : undefined}>
+  <div class="container xs-ev-wrap">
+    <Head item={item} id={id} at={at} file={file} />
+    {cmsOn ? (
+      <>
+        <p class="xs-help xs-ev-tools">Os dias, as horas, «Entrada livre», o link e «Mostrar eventos passados» mudam-se no formulário da secção. Os eventos que já passaram saem do site sozinhos.</p>
+        <ul class="xs-ev-list" {...cmsList(file, at("eventos"))}>
+          {list.map((ev, i) => (
+            <EventoItem {...shared} ev={ev || {}} i={i} uid={`${id}-ev-${i}`} past={pastAt.has(i)} flag={pastAt.has(i) ? (showPast ? "Já passou: aparece em «" + str(item.rotuloPassados) + "»." : "Já passou: não aparece no site.") : ""} />
+          ))}
+        </ul>
+        <div class="xs-ev-empty-edit">
+          <p class="xs-help">Quando não houver eventos por vir, a secção mostra:</p>
+          <p class="xs-ev-empty" {...cms(file, at("semEventos"))}>{item.semEventos}</p>
+        </div>
+        {showPast && (
+          <p class="xs-help xs-ev-past-edit">Título da lista de eventos passados: <span class="xs-ev-past-label" {...cms(file, at("rotuloPassados"))}>{item.rotuloPassados}</span></p>
+        )}
+      </>
+    ) : (
+      <>
+        {upcoming.length > 0 && (
+          <ul class="xs-ev-list" data-teia-ev-list>
+            {upcoming.map((x) => <EventoItem {...shared} ev={x.ev} i={x.i} uid={`${id}-ev-${x.i}`} end={x.t.end} />)}
+          </ul>
+        )}
+        <p class="xs-ev-empty" data-teia-ev-empty hidden={upcoming.length > 0}>{item.semEventos}</p>
+        {showPast && (past.length > 0 || upcoming.length > 0) && (
+          <details class="xs-ev-past" data-teia-ev-past hidden={past.length === 0}>
+            <summary class="xs-ev-past-sum"><span class="xs-ev-past-label">{item.rotuloPassados}</span></summary>
+            <ul class="xs-ev-list is-past" data-teia-ev-past-list>
+              {past.map((x) => <EventoItem {...shared} ev={x.ev} i={x.i} uid={`${id}-ev-${x.i}`} past={true} />)}
+            </ul>
+          </details>
+        )}
+        {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}
+      </>
+    )}
+  </div>
+</section>
+{withScript && <script is:inline set:html={EVENTS_SCRIPT} />}

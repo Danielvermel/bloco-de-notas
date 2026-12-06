@@ -80,3 +80,23 @@ html[data-template="ribalta"] [data-esquema="destaque"] { --ink: var(--ink-on-ac
 
 /* Unbounded has no italic: headings and the pledge stay upright rather than slanted by the browser. */
 html[data-template="ribalta"] :is(h1, h2, h3, .k-porque-nos-pledge-text, blockquote) { font-synthesis: none; }
+
+/* The espelho hero's blush glow is drawn for a light page: on the dark page it is dimmed as in
+   the "escura" scheme, or the eyebrow in the accent over it loses its contrast. */
+html[data-template="ribalta"] .k-ov:not([data-esquema])::before { opacity: .16; }
+
+/* Unbounded is wide (a digit about .72em): figures, phones and prices that other layouts
+   size for an ordinary face are fitted to their box here. The numbers layouts that cap a
+   figure by its length read --k-num-w (src/designs/tokens.js); these two do not cap it. */
+html[data-template="ribalta"] :is(.k-numeros--autocolantes, .k-numeros--ondulacao) .k-numeros-item { container-type: inline-size; }
+html[data-template="ribalta"] .k-numeros--autocolantes .k-numeros-value { white-space: nowrap; font-size: min(calc(clamp(38px, 4.4vw, 58px) * var(--fs-head, 1)), 100cqi / (var(--chars, 4) * .6 * var(--k-num-w, 1))); }
+html[data-template="ribalta"] .k-numeros--carimbos .k-numeros-suffix { font-size: max(.6em, 12px); }
+html[data-template="ribalta"] .k-numeros--ondulacao .k-numeros-value { white-space: nowrap; font-size: min(calc(clamp(38px, 4.4vw, 60px) * var(--fs-head, 1)), 100cqi / (var(--chars, 4) * .6 * var(--k-num-w, 1))); }
+/* The phone set large: as wide as its column allows ("+351 912 345 678" is about 11.2em). */
+html[data-template="ribalta"] :is(.k-cl-main, .k-gab-cell) { container-type: inline-size; }
+html[data-template="ribalta"] .k-cl-phone-number { font-size: min(calc(clamp(26px, 4.6vw, 60px) * var(--fs-head, 1)), 100cqi / 11.6); }
+html[data-template="ribalta"] .k-gab-phone { display: inline-flex; align-items: center; min-height: 44px; font-size: min(calc(clamp(24px, 2.4vw, 32px) * var(--fs-head, 1)), 100cqi / 11.6); }
+/* A price in words ("Sob orçamento") goes under its label, and wraps between its words,
+   rather than running out of the card. */
+html[data-template="ribalta"] .k-pac-price { flex-wrap: wrap; }
+html[data-template="ribalta"] :is(.k-pac-price, .k-quadro-price) strong { white-space: normal; overflow-wrap: break-word; text-align: right; text-wrap: balance; }

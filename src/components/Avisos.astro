@@ -11,10 +11,16 @@
  *   - a few lines of inline script, run right after them (before the page is painted),
  *     show the first bar whose dates include the visitor's today on the business's clock
  *     and hide the rest. Nothing is reserved for a hidden bar: no layout shift.
- *   - the pop-up is a <dialog>, opened with showModal() once the page has loaded when its
- *     dates include today and it was not shown before in this browser tab
- *     (sessionStorage, no cookies). The browser keeps focus inside it and Esc closes it;
- *     a click outside closes it too. It animates in only without reduced motion.
+ *   - the pop-up is a <dialog aria-modal>, opened with showModal() when its dates include
+ *     today, it is set for this page and it was not shown before: in this browser tab
+ *     (sessionStorage) or in the last N days (localStorage); no cookies. It opens on load,
+ *     after N seconds, after scrolling N % of the page or when the mouse leaves the window
+ *     (computers only; on a phone after half the page). The rest of the page is inert and
+ *     Tab cycles inside it; Esc, the close button, a link in it or a click outside close
+ *     it, and focus goes back where it was. Layouts: a card in the middle, a photo on the
+ *     left (on top on a phone) or a sheet from the bottom of a phone (a corner card on a
+ *     computer). It is never taller than the screen: its contents scroll, the close button
+ *     stays. It animates in only without reduced motion.
  *
  * With no avisos.json and no closure marked `aviso` it renders nothing at all: no markup,
  * style or script, so older sites build byte for byte as before. Colours come from the
@@ -29,7 +35,8 @@
 import negocio from "../content/negocio.json";
 import { barCandidates, isWithin, popupKey, popupOf } from "../data/avisos.js";
 import { timeZoneFor, todayIn } from "../data/negocio.js";
-import { avisosFor, langOf } from "../data/idiomas-site.js";
+import { avisosFor, langOf, sourcePath } from "../data/idiomas-site.js";
+import { resolveDestination } from "../data/destinations.js";
 import { uiWords } from "../data/idiomas.js";
 
 const lang = langOf(Astro.url.pathname);
@@ -38,7 +45,14 @@ const avisos = (avisosFor(lang) ?? null) as Record<string, unknown> | null;
 const timeZone = timeZoneFor(negocio);
 const today = todayIn(timeZone);
 const bars = barCandidates(avisos, negocio, today);
-const popup = popupOf(avisos, today);
+const popup = popupOf(avisos, today, sourcePath(Astro.url.pathname));
+// The button: a destination (resolved like every button, in this page's language) or the
+// first pop-up's plain link.
+const button = popup?.botao
+  ? popup.botao.destino
+    ? { texto: popup.botao.texto, ...resolveDestination(popup.botao.destino, Astro.url.pathname, "aviso") }
+    : { texto: popup.botao.texto, href: popup.botao.url, external: false }
+  : null;
 const shown = bars.findIndex((b) => isWithin(b, today));
 const any = bars.length > 0 || popup !== null;
 const attr = (v: string) => v || undefined;
@@ -47,10 +61,25 @@ const SCRIPT = `(function(){var d;try{var p={};new Intl.DateTimeFormat("en-GB",{
 function on(el){var a=el.getAttribute("data-de"),b=el.getAttribute("data-ate");return(!a||a<=d)&&(!b||b>=d)}
 var bars=document.querySelectorAll(".aviso-barra"),done=false;for(var i=0;i<bars.length;i++){var ok=!done&&on(bars[i]);bars[i].hidden=!ok;if(ok)done=true}
 var dlg=document.querySelector("dialog.aviso-popup");if(!dlg||typeof dlg.showModal!=="function"||!on(dlg))return;
-var k=dlg.getAttribute("data-key"),seen=null;try{seen=sessionStorage.getItem(k)}catch(e){}if(seen)return;
+function at(n){return dlg.getAttribute("data-"+n)}
+var k=at("key"),f=at("frequencia")||"visita",days=+at("dias")||7,g=at("gatilho")||"carregar";
+function seen(){try{if(f==="dias"){var t=+localStorage.getItem(k);return t>0&&Date.now()-t<days*864e5}return!!sessionStorage.getItem(k)}catch(e){return false}}
+function mark(){try{if(f==="dias")localStorage.setItem(k,String(Date.now()));else sessionStorage.setItem(k,"1")}catch(e){}}
+if(seen())return;
+var img=dlg.querySelector("img");if(img)img.loading="eager";
+var back=null,opened=false;
 dlg.addEventListener("click",function(e){var t=e.target;if(t===dlg||(t.closest&&t.closest("a")))dlg.close()});
-function open(){if(dlg.open)return;try{sessionStorage.setItem(k,"1")}catch(e){}dlg.showModal()}
-if(document.readyState==="complete")open();else addEventListener("load",open)})();`;
+dlg.addEventListener("keydown",function(e){if(e.key!=="Tab")return;var q=dlg.querySelectorAll("a[href],button:not([disabled])");if(!q.length)return;var a=q[0],z=q[q.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
+dlg.addEventListener("close",function(){if(back&&back.focus&&back!==document.body&&document.contains(back))try{back.focus({preventScroll:true})}catch(e){}});
+function open(){if(opened||dlg.open)return;opened=true;mark();back=document.activeElement;dlg.showModal()}
+var fine=false;try{fine=matchMedia("(hover: hover) and (pointer: fine)").matches}catch(e){}
+var pct=+at("scroll")||50;if(g==="saida"&&!fine){g="scroll";pct=50}
+function start(){
+if(g==="segundos")setTimeout(open,(+at("segundos")||5)*1e3);
+else if(g==="scroll"){var chk=function(){var h=document.documentElement.scrollHeight-innerHeight;if(h<=0||scrollY/h*100>=pct-.5){removeEventListener("scroll",chk);open()}};addEventListener("scroll",chk,{passive:true});chk()}
+else if(g==="saida")setTimeout(function(){var x=function(e){if(!e.relatedTarget&&e.clientY<=0){document.removeEventListener("mouseout",x);open()}};document.addEventListener("mouseout",x)},3e3);
+else open()}
+if(document.readyState==="complete")start();else addEventListener("load",start)})();`;
 
 const CSS = `.aviso-barra{position:relative;z-index:51;font-family:var(--font-body);font-size:calc(15px * var(--fs-body,1));line-height:1.45}
 .aviso-barra[hidden]{display:none!important}
@@ -61,21 +90,50 @@ const CSS = `.aviso-barra{position:relative;z-index:51;font-family:var(--font-bo
 .aviso--info{background:var(--mint);color:var(--ink)}
 .aviso--aviso{background:var(--yellow-soft);color:var(--ink-on-accent,var(--ink))}
 .aviso--festivo{background:var(--teal-900);color:var(--footer-text);box-shadow:inset 0 -3px 0 var(--yellow)}
-.aviso-popup{width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:var(--radius-card,16px);background:var(--card,#fff);color:var(--ink);box-shadow:0 30px 80px -30px rgba(var(--teal-900-rgb),.6);overflow:auto}
+.aviso-popup{width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:var(--radius-card,16px);background:var(--card,#fff);color:var(--ink);box-shadow:0 30px 80px -30px rgba(var(--teal-900-rgb),.6);overflow:hidden}
+.aviso-popup[open]{display:flex;flex-direction:column}
 .aviso-popup::backdrop{background:rgba(var(--teal-900-rgb),.55)}
-.aviso-popup-band{height:8px}
+.aviso-popup-band{height:8px;flex:none}
 .aviso-popup.aviso--info{background:var(--card,#fff)}.aviso-popup.aviso--info .aviso-popup-band{background:var(--teal)}
 .aviso-popup.aviso--aviso{background:var(--card,#fff)}.aviso-popup.aviso--aviso .aviso-popup-band{background:var(--yellow)}
 .aviso-popup.aviso--festivo{background:var(--teal-900);color:var(--footer-text);box-shadow:none}.aviso-popup.aviso--festivo .aviso-popup-band{background:var(--yellow)}
+.aviso-popup-scroll{min-height:0;overflow:auto;overscroll-behavior:contain}
+.aviso-popup-media{margin:0}
+.aviso-popup-media img{display:block;width:100%;height:clamp(140px,28vh,240px);object-fit:cover}
 .aviso-popup-body{position:relative;padding:22px 24px 24px}
 .aviso-popup h2{margin:0 48px 10px 0;font-family:var(--font-head);font-size:calc(24px * var(--fs-head,1));line-height:1.2;color:inherit;overflow-wrap:anywhere}
+.aviso-popup--foto h2{margin-right:0}
 .aviso-popup p{margin:0 0 20px;font-size:calc(16px * var(--fs-body,1));line-height:1.55;overflow-wrap:anywhere;white-space:pre-line}
+.aviso-popup p:last-child{margin-bottom:0}
+.aviso-popup .btn{max-width:100%;white-space:normal;text-align:center}
 .aviso-popup.aviso--festivo .btn-primary{background:var(--footer-text);color:var(--teal-900)}
-.aviso-popup-close{position:absolute;top:10px;right:10px;display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+.aviso-popup-close{position:absolute;z-index:2;top:18px;right:10px;display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
 .aviso-popup-close:hover{background:rgba(var(--shade-rgb),.1)}
 .aviso-popup-close:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
+.aviso-popup--foto .aviso-popup-close{top:10px;background:var(--card,#fff);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.aviso-popup--foto .aviso-popup-close:hover{background:var(--card,#fff)}
+.aviso-popup--foto .aviso-popup-close:focus-visible{outline-color:var(--ink);outline-offset:2px}
+.aviso-popup--foto.aviso--festivo .aviso-popup-close{background:var(--teal-900);color:var(--footer-text)}
+.aviso-popup--foto.aviso--festivo .aviso-popup-close:focus-visible{outline-color:var(--footer-text)}
+@media (min-width:640px){
+.aviso-popup--imagem-esquerda.aviso-popup--foto{width:min(760px,calc(100vw - 48px))}
+.aviso-popup--imagem-esquerda.aviso-popup--foto .aviso-popup-scroll{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:stretch}
+.aviso-popup--imagem-esquerda .aviso-popup-media img{height:100%;min-height:280px}
+.aviso-popup--imagem-esquerda.aviso-popup--foto .aviso-popup-body{align-self:center;padding:32px 28px}
+.aviso-popup--imagem-esquerda.aviso-popup--foto .aviso-popup-close{left:10px;right:auto}
+.aviso-popup--folha{width:min(400px,calc(100vw - 48px));margin:auto 24px 24px auto}
+.aviso-popup--folha::backdrop{background:rgba(var(--teal-900-rgb),.25)}
+}
+@media (max-width:639.98px){
+.aviso-popup--folha{width:100%;max-width:100%;max-height:85dvh;margin:auto 0 0;border-radius:var(--radius-card,16px) var(--radius-card,16px) 0 0;padding-bottom:env(safe-area-inset-bottom)}
+.aviso-popup--foto .aviso-popup-media img{height:clamp(110px,22vh,200px)}
+.aviso-popup-body{padding:20px 18px}
+.aviso-popup .btn{display:flex;width:100%;justify-content:center}
+}
 @media (prefers-reduced-motion:no-preference){.aviso-popup[open]{animation:aviso-in .22s ease-out}.aviso-popup[open]::backdrop{animation:aviso-fade .22s ease-out}}
+@media (prefers-reduced-motion:no-preference) and (max-width:639.98px){.aviso-popup--folha[open]{animation:aviso-up .28s cubic-bezier(.2,.8,.2,1)}}
 @keyframes aviso-in{from{opacity:0;transform:translateY(12px) scale(.98)}}
+@keyframes aviso-up{from{transform:translateY(100%)}}
 @keyframes aviso-fade{from{opacity:0}}`;
 ---
 
@@ -89,15 +147,23 @@ const CSS = `.aviso-barra{position:relative;z-index:51;font-family:var(--font-bo
   </aside>
 ))}
 {popup && (
-  <dialog class:list={["aviso-popup", `aviso--${popup.estilo}`]} aria-labelledby={popup.titulo ? "aviso-popup-titulo" : undefined} aria-label={popup.titulo ? undefined : words.notice} aria-describedby={popup.texto ? "aviso-popup-texto" : undefined} data-de={attr(popup.de)} data-ate={attr(popup.ate)} data-key={popupKey(popup)}>
-    <div class="aviso-popup-band" aria-hidden="true"></div>
-    <div class="aviso-popup-body">
-      <form method="dialog">
-        <button class="aviso-popup-close" type="submit" aria-label={words.close}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg></button>
-      </form>
-      {popup.titulo && <h2 id="aviso-popup-titulo">{popup.titulo}</h2>}
-      {popup.texto && <p id="aviso-popup-texto">{popup.texto}</p>}
-      {popup.botao && <a class="btn btn-primary" href={popup.botao.url}>{popup.botao.texto}</a>}
+  <dialog class:list={["aviso-popup", `aviso--${popup.estilo}`, `aviso-popup--${popup.layout}`, { "aviso-popup--foto": popup.imagem }]} aria-modal="true" aria-labelledby={popup.titulo ? "aviso-popup-titulo" : undefined} aria-label={popup.titulo ? undefined : words.notice} aria-describedby={popup.texto ? "aviso-popup-texto" : undefined} data-de={attr(popup.de)} data-ate={attr(popup.ate)} data-key={popupKey(popup)}
+    data-gatilho={popup.gatilho !== "carregar" ? popup.gatilho : undefined}
+    data-segundos={popup.gatilho === "segundos" ? String(popup.segundos) : undefined}
+    data-scroll={popup.gatilho === "scroll" ? String(popup.scroll) : undefined}
+    data-frequencia={popup.frequencia === "dias" ? "dias" : undefined}
+    data-dias={popup.frequencia === "dias" ? String(popup.dias) : undefined}>
+    {!popup.imagem && <div class="aviso-popup-band" aria-hidden="true"></div>}
+    <form method="dialog">
+      <button class="aviso-popup-close" type="submit" aria-label={words.close}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg></button>
+    </form>
+    <div class="aviso-popup-scroll">
+      {popup.imagem && <figure class="aviso-popup-media"><img src={popup.imagem} alt={popup.alt} loading="lazy" decoding="async" /></figure>}
+      <div class="aviso-popup-body">
+        {popup.titulo && <h2 id="aviso-popup-titulo">{popup.titulo}</h2>}
+        {popup.texto && <p id="aviso-popup-texto">{popup.texto}</p>}
+        {button && <a class="btn btn-primary" href={button.href} target={button.external ? "_blank" : undefined} rel={button.external ? "noopener" : undefined}>{button.texto}</a>}
+      </div>
     </div>
   </dialog>
 )}

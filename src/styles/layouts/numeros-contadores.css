@@ -20,7 +20,7 @@
 }
 .k-numeros--contadores .k-numeros-value {
   color: var(--yellow); font-weight: 800; line-height: .86; white-space: nowrap; letter-spacing: -.01em;
-  font-size: min(calc(clamp(54px, 6.6vw, 104px) * var(--fs-head, 1)), calc(100cqi / (var(--chars, 4) * .6)));
+  font-size: min(calc(clamp(54px, 6.6vw, 104px) * var(--fs-head, 1)), calc(100cqi / (var(--chars, 4) * .6 * var(--k-num-w, 1))));
 }
 .k-numeros--contadores .k-numeros-suffix { color: #fff; font-size: .5em; vertical-align: .7em; }
 .k-numeros--contadores .k-numeros-label {
@@ -33,7 +33,7 @@
   .k-numeros--contadores .k-numeros-list { grid-template-columns: 1fr 1fr; row-gap: 12px; }
   .k-numeros--contadores .k-numeros-item:nth-child(odd)::before { display: none; }
   .k-numeros--contadores::before { inset: 4% 0; transform: skewY(-4deg); }
-  .k-numeros--contadores .k-numeros-value { font-size: min(calc(clamp(44px, 12vw, 80px) * var(--fs-head, 1)), calc(100cqi / (var(--chars, 4) * .6))); }
+  .k-numeros--contadores .k-numeros-value { font-size: min(calc(clamp(44px, 12vw, 80px) * var(--fs-head, 1)), calc(100cqi / (var(--chars, 4) * .6 * var(--k-num-w, 1)))); }
 }
 @media (max-width: 420px) {
   .k-numeros--contadores .k-numeros-item { padding-inline: 10px; }

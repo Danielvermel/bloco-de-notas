@@ -1,0 +1,250 @@
+---
+/**
+ * Marcações (block "booking", src/data/booking.js; SITE-CONTRACT 6f "Marcações"): the
+ * services that can be booked (name, duration, price or "sob consulta", a short description,
+ * an optional photo) and a request: the visitor picks a service, a day and a time, writes a
+ * name and presses "Pedir marcação", which opens WhatsApp, SMS or email (the owner's
+ * channels, in order, as far as "O meu negócio" has the number or address) with the message
+ * to the business written. Nothing is stored or sent through the CMS. The request is subject
+ * to confirmation, and the section says so.
+ *
+ * A service with its own booking link (Calendly, Fresha…) shows a button to it instead of
+ * being one of the choices. With a booking link for the whole section, the section shows the
+ * services and the provider (Embed.astro: a calendar behind a click, or a button) instead
+ * of the request.
+ *
+ * The slots come from the section's hours, else the profile's first hours set, and the
+ * service's duration; closed days and closures (`fechos`) are disabled. Times are the
+ * business's (Lisbon, London for UK businesses). On the live site the day and time steps
+ * are drawn by a small inline script (bookingScript, once per page); without JavaScript the
+ * page shows the services and plain contact links. Preview builds draw the steps from the
+ * build's date, with no script, so the page stays still for editing.
+ */
+import Head from "./Head.astro";
+import Opt from "./Opt.astro";
+import Embed from "./Embed.astro";
+import SettingValue from "./SettingValue.astro";
+import { cms, cmsImg, cmsItem, cmsList, cmsOn, cmsOptional, cmsProfile, cmsSetting, EMPTY_IMAGE } from "../../data/cms.js";
+import { parseEmbed } from "../../data/embeds.js";
+import { timeZoneFor } from "../../data/negocio.js";
+import { BOOKING_CHANNELS, bookingChannels, bookingDays, bookingHours, bookingScript, dayLabel, durationLabel, hasHours, MONTHS_SHORT, WEEKDAYS_SHORT } from "../../data/booking.js";
+import negocio from "../../content/negocio.json";
+
+const { item, id, extra, at, file } = Astro.props;
+const str = (v) => (typeof v === "string" ? v : "");
+const filled = (v) => str(v).trim() !== "";
+const profile = negocio as Record<string, any>;
+
+// The provider for the whole section, when its link is valid.
+const sectionLink = str(item.linkMarcacoes).trim();
+const sectionProvider = sectionLink ? parseEmbed("marcacoes", sectionLink) : null;
+const providerMode = Boolean(sectionProvider && sectionProvider.ok);
+
+const services = (Array.isArray(item.servicosMarcacao) ? item.servicosMarcacao : []).map((s, i) => {
+  const own = str(s?.linkMarcacoes).trim();
+  const parsed = own ? parseEmbed("marcacoes", own) : null;
+  if (parsed && !parsed.ok) console.warn(`[seccoes] ${file}#${at(`servicosMarcacao.${i}.linkMarcacoes`)}: link left out (${parsed.code})`);
+  const minutes = Number(s?.duracao) > 0 ? Number(s.duracao) : 30;
+  return { s: s || {}, i, minutes, duration: durationLabel(minutes), online: parsed && parsed.ok ? parsed : null, link: own };
+});
+const requestable = services.filter((x) => !x.online);
+
+// Hours: the section's own rows, else the profile's first set. Closures from the profile.
+const ownHours = Array.isArray(item.horasMarcacao) && item.horasMarcacao.length > 0;
+const hours = bookingHours(item.horasMarcacao, Array.isArray(profile?.horarios) ? profile.horarios[0] : null);
+const fechos = (Array.isArray(profile?.fechos) ? profile.fechos : []).filter((f) => f && typeof f.de === "string").map((f) => ({ de: f.de, ate: str(f.ate) || f.de, ...(Array.isArray(f.horas) && f.horas.length ? { horas: f.horas } : {}) }));
+const timeZone = timeZoneFor(profile);
+const step = Number(item.intervalo) || 30;
+const notice = Number(item.antecedencia) >= 0 ? Number(item.antecedencia) : 2;
+const range = Number(item.diasMarcacao) || 14;
+
+// The channels the profile can serve, in the owner's order.
+const channels = bookingChannels(item.canais, profile?.contactos || {});
+const NAMES = Object.fromEntries(BOOKING_CHANNELS.map((c) => [c.id, c.nome]));
+const VIA = { whatsapp: "por WhatsApp", sms: "por SMS", email: "por email" };
+const request = !providerMode && requestable.length > 0 && (channels.length > 0 || cmsOn);
+const primary = channels[0] || null;
+const others = channels.slice(1);
+const minMinutes = requestable.length ? Math.min(...requestable.map((x) => x.minutes)) : 30;
+
+const f = (name) => `${id}-${name}`;
+const config = JSON.stringify({
+  h: hours, f: fechos, tz: timeZone, step, notice, days: range, min: minMinutes,
+  neg: str(profile?.identidade?.nome).trim(), c: channels.map((c) => c.id),
+  to: Object.fromEntries(channels.map((c) => [c.id, c.to])), names: NAMES,
+});
+// Plain links for visitors without JavaScript (and a generic message).
+const plainHref = (c) => (c.id === "whatsapp" ? `https://wa.me/${c.to}?text=${encodeURIComponent("Olá! Gostaria de pedir uma marcação.")}` : c.id === "sms" ? `sms:${c.to}` : `mailto:${c.to}?subject=${encodeURIComponent("Pedido de marcação")}`);
+
+// Preview: the steps drawn from the build's date for the first service, the first open day chosen.
+const previewDays = cmsOn && request ? bookingDays({ hours, fechos, duration: requestable[0].minutes, step, notice, days: range, timeZone }, Date.now()) : [];
+const previewDay = previewDays.find((d) => d.slots.length) || null;
+const periods = !hasHours(hours);
+
+// A form only when there is a request to send; else a plain list.
+const Wrap = request ? "form" : "div";
+const Group = request ? "fieldset" : "div";
+
+// The script once per page, on the live site only.
+const locals = Astro.locals as Record<string, unknown>;
+const withScript = !cmsOn && request && !locals.teiaBookingScript;
+if (withScript) locals.teiaBookingScript = true;
+---
+
+<section class="section xs xs-booking-req" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+  <div class="container xs-bk">
+    <Head item={item} id={id} at={at} file={file} />
+    {cmsOn && (
+      <p class="xs-form-tools xs-bk-tools">
+        {!providerMode && (
+          <span class="btn btn-outline xs-bk-tool" {...cmsSetting(file, at("linkMarcacoes"), "marcacoes")}>
+            <SettingValue file={file} path={at("linkMarcacoes")} value={sectionLink} />Usar uma agenda online (opcional)
+          </span>
+        )}
+        {!ownHours && <span class="xs-help xs-bk-tool" {...cmsProfile("horarios.0")}>{periods ? "Sem horário em «O meu negócio»: o cliente escolhe manhã ou tarde." : "As horas vêm do horário de «O meu negócio»."}</span>}
+        {!channels.length && <span class="xs-help xs-form-warning">Para receber pedidos, indique o telemóvel, o WhatsApp ou o email em «O meu negócio».</span>}
+      </p>
+    )}
+    <Wrap class:list={["xs-bk-form", { "xs-form is-request": request }]} id={f("form")} novalidate={request || undefined} data-teia-bk={request && !cmsOn ? config : undefined} data-teia-bk-id={request && !cmsOn ? id : undefined} aria-labelledby={request ? `${id}-titulo` : undefined}>
+      <Group class="xs-bk-step">
+        {request && <legend class="xs-bk-legend">Serviço</legend>}
+        <ul class="xs-bk-services" {...cmsList(file, at("servicosMarcacao"))}>
+          {services.map(({ s, i, duration, online, link }) => {
+            const base = `servicosMarcacao.${i}`;
+            const photo = str(s.imagem).trim();
+            const body = (
+              <>
+                {photo ? (
+                  <img class="xs-bk-photo" src={photo} alt={s.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`${base}.imagem`), at(`${base}.alt`), s)} />
+                ) : cmsOn ? (
+                  <img class="xs-bk-photo is-empty" src={EMPTY_IMAGE} alt="" {...cmsImg(file, at(`${base}.imagem`), at(`${base}.alt`))} {...cmsOptional("Fotografia (opcional)")} />
+                ) : null}
+                <span class="xs-bk-info">
+                  <span class="xs-bk-name" {...cms(file, at(`${base}.nome`))}>{s.nome}</span>
+                  <span class="xs-bk-meta">
+                    <span class="xs-bk-duration">{duration}</span>                    {filled(s.preco) ? <span class="xs-bk-price" {...cms(file, at(`${base}.preco`))}>{s.preco}</span> : <span class="xs-bk-price is-ask" {...cms(file, at("rotuloSobConsulta"))}>{item.rotuloSobConsulta}</span>}
+                  </span>
+                  <Opt as="span" class="xs-bk-text" file={file} path={at(`${base}.texto`)} value={s.texto} placeholder="Uma descrição curta (opcional)" />
+                </span>
+              </>
+            );
+            if (online || (cmsOn && link)) {
+              return (
+                <li class="xs-bk-service" {...cmsItem(i)}>
+                  <div class="xs-card xs-bk-card is-online" {...cmsSetting(file, at(`${base}.linkMarcacoes`), "marcacoes")}>
+                    <SettingValue file={file} path={at(`${base}.linkMarcacoes`)} value={link} />
+                    {body}
+                    {online && (
+                      <a class="btn btn-outline xs-bk-online" href={online.href} target="_blank" rel="noopener noreferrer">
+                        <span {...cms(file, at("rotuloBotao"))}>{item.rotuloBotao}</span><span class="xs-sr"> {s.nome} (abre {online.provider.name} noutro separador)</span>
+                      </a>
+                    )}
+                  </div>
+                </li>
+              );
+            }
+            if (!request) {
+              return (
+                <li class="xs-bk-service" {...cmsItem(i)}>
+                  <div class="xs-card xs-bk-card">{body}</div>
+                </li>
+              );
+            }
+            return (
+              <li class="xs-bk-service" {...cmsItem(i)}>
+                <input class="xs-bk-radio" type="radio" id={f(`servico-${i}`)} name={f("servico")} value={String(i)} checked={requestable.length === 1 || (cmsOn && requestable[0].i === i)} data-teia-bk-service data-nome={str(s.nome).trim()} data-dur={String(services[i].minutes)} data-dur-label={duration} aria-describedby={f("servico-erro")} />
+                <label class="xs-card xs-bk-card" for={f(`servico-${i}`)}>{body}</label>
+              </li>
+            );
+          })}
+        </ul>
+        {request && <p class="xs-error" id={f("servico-erro")} hidden></p>}
+      </Group>
+
+      {request && (
+        <div class="xs-bk-more" data-teia-bk-more hidden={!cmsOn}>
+          <fieldset class="xs-bk-step">
+            <legend class="xs-bk-legend">Dia</legend>
+            <div class="xs-bk-days" data-teia-bk-days>
+              {previewDays.map((d, i) => (
+                <span class="xs-bk-cell">
+                  <input class="xs-bk-radio" type="radio" id={f(`dia-${i}`)} name={f("dia")} value={d.date} disabled={!d.slots.length} checked={previewDay === d} />
+                  <label class:list={["xs-bk-chip", { "is-off": !d.slots.length }]} for={f(`dia-${i}`)}>
+                    <span aria-hidden="true">{WEEKDAYS_SHORT[d.wd]}</span><strong aria-hidden="true">{d.d}</strong><span aria-hidden="true">{MONTHS_SHORT[d.m - 1]}</span>
+                    <span class="xs-sr">{dayLabel(d)}{!d.slots.length ? (d.closed ? ", fechado" : ", sem horas livres") : ""}</span>
+                  </label>
+                </span>
+              ))}
+            </div>
+            <p class="xs-error" id={f("dia-erro")} hidden></p>
+          </fieldset>
+          <fieldset class="xs-bk-step">
+            <legend class="xs-bk-legend" data-teia-bk-when>{periods ? "Período" : "Hora"}</legend>
+            <p class="xs-help xs-bk-hint" data-teia-bk-hint aria-live="polite">{previewDay ? `Horas possíveis para ${dayLabel(previewDay)}.` : "Escolha primeiro o serviço e o dia."}</p>
+            <div class="xs-bk-slots" data-teia-bk-slots>
+              {previewDay && previewDay.slots.map((t, i) => (
+                <span class="xs-bk-cell">
+                  <input class="xs-bk-radio" type="radio" id={f(`hora-${i}`)} name={f("hora")} value={t} />
+                  <label class="xs-bk-chip" for={f(`hora-${i}`)}>{t}</label>
+                </span>
+              ))}
+            </div>
+            <p class="xs-error" id={f("hora-erro")} hidden></p>
+          </fieldset>
+          <div class="xs-fields xs-bk-fields">
+            <div class="xs-field is-half">
+              <label for={f("nome")}>Nome<span class="xs-req" aria-hidden="true"> *</span></label>
+              <input id={f("nome")} name={f("nome")} type="text" autocomplete="name" required aria-describedby={f("nome-erro")} />
+              <p class="xs-error" id={f("nome-erro")} hidden></p>
+            </div>
+            <div class="xs-field is-full">
+              <label for={f("notas")}>Observações (opcional)</label>
+              <textarea id={f("notas")} name={f("notas")} rows="3"></textarea>
+            </div>
+          </div>
+          <div class="xs-bk-confirm">
+            <p class="xs-bk-confirm-main"><strong>O pedido fica sujeito a confirmação.</strong> A marcação só fica feita quando lhe respondermos.</p>
+            <Opt class="xs-form-note" file={file} path={at("nota")} value={item.nota} placeholder="Uma nota, por exemplo sobre cancelamentos (opcional)" />
+          </div>
+          <div class="xs-bk-actions">
+            <button class="btn btn-primary xs-bk-send" type="submit" value={primary ? primary.id : ""}>
+              <span {...cms(file, at("rotuloEnviar"))}>{item.rotuloEnviar}</span>{primary && <span class="xs-bk-via"> {VIA[primary.id]}</span>}
+            </button>
+            {others.length > 0 && (
+              <p class="xs-bk-alt">
+                Ou envie{" "}
+                {others.map((c, k) => (
+                  <>
+                    {k > 0 && " ou "}
+                    <button class="xs-bk-alt-btn" type="submit" value={c.id}>{VIA[c.id]}</button>
+                  </>
+                ))}.
+              </p>
+            )}
+          </div>
+          <p class="xs-bk-status" role="status" data-teia-bk-status></p>
+        </div>
+      )}
+      {request && !cmsOn && channels.length > 0 && (
+        <noscript>
+          <p class="xs-bk-nojs">
+            Para pedir uma marcação, fale connosco{" "}
+            {channels.map((c, k) => (
+              <>
+                {k > 0 && (k === channels.length - 1 ? " ou " : ", ")}
+                <a href={plainHref(c)}>{VIA[c.id]}</a>
+              </>
+            ))}. O pedido fica sujeito a confirmação.
+          </p>
+        </noscript>
+      )}
+    </Wrap>
+    {providerMode && (
+      <div class="xs-bk-provider">
+        <Embed kind="marcacoes" value={sectionLink} file={file} path={at("linkMarcacoes")} title={item.titulo} buttonLabel={item.rotuloBotao} buttonPath={at("rotuloBotao")} uid={id} />
+        <Opt class="xs-form-note" file={file} path={at("nota")} value={item.nota} placeholder="Uma nota, por exemplo sobre cancelamentos (opcional)" />
+      </div>
+    )}
+  </div>
+</section>
+{withScript && <script is:inline set:html={bookingScript()} />}

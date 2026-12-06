@@ -1,0 +1,95 @@
+---
+/**
+ * G4 (Dec 2026): a gallery photo that opens large. Wrap the <img>:
+ *
+ *   <LightboxLink href={f.src}><img … /></LightboxLink>
+ *
+ * Live builds: a link to the photo itself (without JavaScript it opens the file, full size)
+ * marked data-lb, and, once per page, LIGHTBOX_SCRIPT (src/scripts/galeria-lightbox.js), which
+ * opens it in a dialog with the other photos of its section. Preview builds: just the photo,
+ * so a click on it stays the visual editor's (the photo dialog) and nothing is wrapped
+ * around the tagged <img>.
+ *
+ * Props: href (the photo), caption? (the dialog's text when it is not the photo's alt, e.g.
+ * a project's title and the alt), class?.
+ */
+import { cmsOn } from "../../data/cms.js";
+import LIGHTBOX_SCRIPT from "../../scripts/galeria-lightbox.js?raw";
+
+const { href, caption, class: cls } = Astro.props;
+const live = !cmsOn && typeof href === "string" && href.trim() !== "";
+const locals = Astro.locals as Record<string, unknown>;
+const withScript = live && !locals.teiaLightboxScript;
+if (withScript) locals.teiaLightboxScript = true;
+---
+
+{live
+  ? <a class:list={["k-lb", cls]} href={href} data-lb data-lb-caption={typeof caption === "string" && caption.trim() ? caption : undefined}><slot /></a>
+  : <slot />}
+{withScript && <script is:inline set:html={LIGHTBOX_SCRIPT.replace(/^(\s*\/\*[\s\S]*?\*\/)+\s*/, "")} />}
+
+<style is:global>
+  /* The link around a gallery photo: the photo's own box, so every layout's sizing holds. */
+  .k-lb { display: block; height: 100%; color: inherit; cursor: zoom-in; border-radius: inherit; }
+  .k-lb:focus-visible { outline: 3px solid var(--teal); outline-offset: -3px; }
+
+  /* The dialog (made by the script on the first click). Dark around the photo in every design
+     and scheme, so the photo reads best; the controls are white on that dark. */
+  .teia-lb {
+    position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+    background: rgba(12, 12, 14, .97); color: #fff; overscroll-behavior: contain;
+    display: none; grid-template-rows: minmax(0, 1fr) auto; font-family: var(--font-body, system-ui, sans-serif);
+  }
+  .teia-lb[open] { display: grid; }
+  .teia-lb::backdrop { background: rgba(12, 12, 14, .6); }
+  .teia-lb-stage {
+    position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-height: 0;
+    padding: clamp(56px, 7vw, 72px) clamp(12px, 8vw, 96px) 8px; touch-action: pan-y pinch-zoom;
+  }
+  .teia-lb-img {
+    grid-area: 1 / 1; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain;
+    border-radius: 4px; box-shadow: 0 20px 60px -20px rgba(0, 0, 0, .7); user-select: none; -webkit-user-drag: none;
+  }
+  .teia-lb.is-in .teia-lb-img { animation: teia-lb-in .28s var(--ease-out, ease-out); }
+  @keyframes teia-lb-in { from { opacity: 0; transform: scale(.985); } }
+  .teia-lb-spin {
+    grid-area: 1 / 1; width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .25); border-top-color: #fff;
+    opacity: 0; pointer-events: none; animation: teia-lb-spin .8s linear infinite;
+  }
+  .teia-lb.is-loading .teia-lb-spin { opacity: 1; transition: opacity .2s .25s; }
+  .teia-lb.is-loading .teia-lb-img { opacity: .35; }
+  @keyframes teia-lb-spin { to { transform: rotate(1turn); } }
+  .teia-lb-bar {
+    display: flex; gap: 16px; align-items: baseline; justify-content: space-between;
+    width: 100%; max-width: 1100px; margin: 0 auto; padding: 10px clamp(16px, 8vw, 96px) max(18px, env(safe-area-inset-bottom));
+  }
+  .teia-lb-cap { margin: 0; font-size: 15px; line-height: 1.45; color: #f2f2f2; max-width: 70ch; }
+  .teia-lb-count { margin: 0 0 0 auto; flex: none; font-size: 14px; color: #d0d0d0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .teia-lb-btn {
+    position: absolute; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; margin: 0;
+    border: 1px solid rgba(255, 255, 255, .28); border-radius: 50%; background: rgba(20, 20, 22, .55); color: #fff; cursor: pointer;
+    transition: background-color .15s ease, transform .15s ease;
+  }
+  .teia-lb-btn:hover { background: rgba(255, 255, 255, .16); }
+  .teia-lb-btn:active { transform: scale(.94); }
+  .teia-lb-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .teia-lb-btn[hidden] { display: none; }
+  .teia-lb-close { top: max(10px, env(safe-area-inset-top)); right: 10px; }
+  .teia-lb-prev, .teia-lb-next { top: calc(50% - 24px - 24px); }
+  .teia-lb-prev { left: clamp(6px, 2vw, 24px); }
+  .teia-lb-next { right: clamp(6px, 2vw, 24px); }
+  @media (max-width: 600px) {
+    /* Phones: the photo uses the width; previous and next sit at the bottom corners. */
+    .teia-lb-stage { padding: 60px 8px 8px; }
+    .teia-lb-bar { padding-inline: 68px; flex-direction: column; align-items: center; gap: 4px; text-align: center; min-height: 72px; justify-content: center; }
+    .teia-lb-count { margin: 0; }
+    .teia-lb-prev, .teia-lb-next { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
+    .teia-lb-prev { left: 10px; }
+    .teia-lb-next { right: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .teia-lb.is-in .teia-lb-img { animation: none; }
+    .teia-lb-spin { animation-duration: 2s; }
+    .teia-lb-btn { transition: none; }
+  }
+</style>

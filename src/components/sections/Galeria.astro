@@ -11,6 +11,7 @@
  * Fields: antetitulo?, titulo, intro?, fotos[] { src, alt }.
  */
 import SectionHead from "./SectionHead.astro";
+import LightboxLink from "./LightboxLink.astro";
 import { cmsImg, cmsItem, cmsList } from "../../data/cms.js";
 
 const { item, id, layout, file, at, extra, first } = Astro.props;
@@ -27,7 +28,9 @@ const label = typeof item.titulo === "string" ? item.titulo : "";
     <ul class="k-galeria-list" {...cmsList(file, at("fotos"))}>
       {fotos.map((f, i) => (
         <li class="k-galeria-item" {...cmsItem(i)}>
-          <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`), f)} />
+          <LightboxLink href={f.src}>
+            <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`), f)} />
+          </LightboxLink>
         </li>
       ))}
     </ul>

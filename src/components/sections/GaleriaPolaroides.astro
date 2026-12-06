@@ -10,6 +10,7 @@
  * which already read the alt.
  */
 import SectionHead from "./SectionHead.astro";
+import LightboxLink from "./LightboxLink.astro";
 import { cmsImg, cmsItem, cmsList } from "../../data/cms.js";
 import "../../styles/layouts/fornada-formas.css";
 
@@ -25,7 +26,9 @@ const caption = (alt) => String(alt || "").trim().replace(/\.$/, "");
       {fotos.map((f, i) => (
         <li class="k-polaroide" {...cmsItem(i)}>
           <figure>
-            <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`), f)} />
+            <LightboxLink href={f.src}>
+              <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`), f)} />
+            </LightboxLink>
             {caption(f.alt) && <figcaption aria-hidden="true">{caption(f.alt)}</figcaption>}
           </figure>
         </li>

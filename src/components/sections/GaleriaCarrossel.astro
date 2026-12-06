@@ -1,0 +1,89 @@
+---
+/**
+ * Galeria (kind "galeria"), layout "carrossel" (G4, Dec 2026): a carousel inside the page's
+ * width. Three photos in view (two on a tablet, one and a bit on a phone), each with its
+ * number and description, and round previous and next buttons beside the title that move it
+ * a page at a time (greyed at either end).
+ *
+ * Without JavaScript it is a sideways strip with snap points (swipe, trackpad, keyboard: the
+ * strip takes focus) and each photo opens full size. SLIDES_SCRIPT shows the buttons; each
+ * photo opens in the lightbox (LightboxLink). The strip and buttons are styled in
+ * styles/layouts/galeria-strip.css, shared with "apresentacao".
+ *
+ * Fields: antetitulo?, titulo, intro?, fotos[] { src, alt }.
+ */
+import SectionHead from "./SectionHead.astro";
+import LightboxLink from "./LightboxLink.astro";
+import { cmsImg, cmsItem, cmsList } from "../../data/cms.js";
+import SLIDES_SCRIPT from "../../scripts/galeria-slides.js?raw";
+import "../../styles/layouts/galeria-strip.css";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const fotos = Array.isArray(item.fotos) ? item.fotos : [];
+const label = typeof item.titulo === "string" ? item.titulo : "";
+const total = String(fotos.length).padStart(2, "0");
+const locals = Astro.locals as Record<string, unknown>;
+const withScript = fotos.length > 0 && !locals.teiaSlidesScript;
+if (withScript) locals.teiaSlidesScript = true;
+---
+
+<section class:list={["section", "k-galeria", `k-galeria--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} data-lb-group {...extra}>
+  <div class="container k-gs k-gs--strip" data-gs="strip">
+    <div class="k-gc-head">
+      <SectionHead item={item} id={id} at={at} file={file} />
+      <div class="k-gs-controls" hidden>
+        <button type="button" class="k-gs-btn k-gs-prev" aria-label="Fotografia anterior"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+        <button type="button" class="k-gs-btn k-gs-next" aria-label="Fotografia seguinte"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+      </div>
+    </div>
+    <div class="k-gs-track" tabindex="0" role="region" aria-label={label || undefined}>
+      <ul class="k-gs-list" {...cmsList(file, at("fotos"))}>
+        {fotos.map((f, i) => (
+          <li class="k-gs-card" {...cmsItem(i)}>
+            <figure>
+              <div class="k-gs-frame">
+                <LightboxLink href={f.src}>
+                  <img src={f.src} alt={f.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`), f)} />
+                </LightboxLink>
+              </div>
+              <figcaption aria-hidden="true">
+                <span class="k-gc-num">{String(i + 1).padStart(2, "0")}<span class="k-gc-total"> / {total}</span></span>
+                {f.alt && <span class="k-gc-cap">{f.alt}</span>}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+{withScript && <script is:inline set:html={SLIDES_SCRIPT.replace(/^(\s*\/\*[\s\S]*?\*\/)+\s*/, "")} />}
+
+<style is:global>
+  .k-gc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: clamp(28px, 4vw, 48px); }
+  .k-gc-head .section-head { margin-bottom: 0; }
+  .k-gc-head .k-head { flex: 1 1 auto; min-width: 0; }
+  .k-gs--strip .k-gs-controls { margin: 0; flex: none; }
+  .k-gs--strip .k-gs-controls.is-single { display: none; }
+  .k-gs--strip .k-gs-list { gap: clamp(12px, 1.6vw, 20px); }
+  .k-gs--strip .k-gs-card { flex: 0 0 calc((100% - 2 * clamp(12px, 1.6vw, 20px)) / 3); min-width: 0; scroll-snap-stop: normal; }
+  .k-gs--strip .k-gs-track { border-radius: 0; padding-bottom: 6px; }
+  .k-gs--strip .k-gs-frame img { aspect-ratio: 4 / 3; height: auto; transition: transform .6s var(--ease-out); }
+  .k-gs--strip .k-gs-card:hover .k-gs-frame img { transform: scale(1.03); }
+  .k-gs--strip figcaption { display: flex; gap: 10px; align-items: baseline; padding-top: 10px; color: var(--body); font-size: calc(14px * var(--fs-body, 1)); line-height: 1.45; }
+  .k-gc-num { flex: none; font-family: var(--font-head); font-weight: 600; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+  .k-gc-total { display: none; }
+  .k-gc-cap { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  @media (max-width: 900px) {
+    .k-gs--strip .k-gs-card { flex-basis: calc((100% - clamp(12px, 1.6vw, 20px)) / 2); }
+  }
+  @media (max-width: 560px) {
+    .k-gs--strip .k-gs-card { flex-basis: 82%; }
+    .k-gc-head { align-items: flex-start; flex-direction: column; }
+    .k-gs--strip .k-gs-controls { margin: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .k-gs--strip .k-gs-frame img, .k-gs--strip .k-gs-card:hover .k-gs-frame img { transition: none; transform: none; }
+  }
+</style>

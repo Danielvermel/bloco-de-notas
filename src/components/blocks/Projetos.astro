@@ -1,10 +1,12 @@
 ---
 /**
  * Projetos (block "projects"): work done, each with title, place, service, date, a short
- * text and its photos (the first one large).
+ * text and its photos (the first one large). On the live site each project's photos open in
+ * the lightbox (G4, sections/LightboxLink.astro), captioned with the project's title.
  */
 import Head from "./Head.astro";
 import Opt from "./Opt.astro";
+import LightboxLink from "../sections/LightboxLink.astro";
 import { cms, cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
 
 const { item, id, extra, at, file } = Astro.props;
@@ -17,7 +19,7 @@ const filled = (v) => typeof v === "string" && v.trim() !== "";
     <Head item={item} id={id} at={at} file={file} />
     <ul class="xs-projects-list" {...cmsList(file, at("projetos"))}>
       {projetos.map((p, i) => (
-        <li class="xs-project" {...cmsItem(i)}>
+        <li class="xs-project" data-lb-group {...cmsItem(i)}>
           <h3 {...cms(file, at(`projetos.${i}.titulo`))}>{p.titulo}</h3>
           {(filled(p.local) || filled(p.servico) || filled(p.data) || cmsOn) && (
             <p class="xs-project-meta">
@@ -30,7 +32,7 @@ const filled = (v) => typeof v === "string" && v.trim() !== "";
           <div class="xs-project-photos" {...cmsList(file, at(`projetos.${i}.fotos`))}>
             {(Array.isArray(p.fotos) ? p.fotos : []).map((foto, j) => (
               <figure {...cmsItem(j)}>
-                <img src={foto.src} alt={foto.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`projetos.${i}.fotos.${j}.src`), at(`projetos.${i}.fotos.${j}.alt`), foto)} />
+                <LightboxLink href={foto.src} caption={[p.titulo, foto.alt].filter((t) => filled(t)).join(" · ")}><img src={foto.src} alt={foto.alt || ""} loading="lazy" decoding="async" {...cmsImg(file, at(`projetos.${i}.fotos.${j}.src`), at(`projetos.${i}.fotos.${j}.alt`), foto)} /></LightboxLink>
               </figure>
             ))}
           </div>

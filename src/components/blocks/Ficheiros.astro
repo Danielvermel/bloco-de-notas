@@ -1,0 +1,92 @@
+---
+/**
+ * Ficheiros para descarregar (G5; rules in src/data/ficheiros.js, SITE-CONTRACT 6k): files
+ * the client uploaded in the CMS (public/ficheiros/), each with a glyph for its type, its
+ * title, a short description, "PDF · 1,2 MB" and a "Descarregar" link. PDFs and photos open
+ * in a new tab (the browser shows them); Word, Excel and ZIP files download. The size is
+ * read from the file at build time; a file the build cannot find is left out of a live page
+ * (a preview shows it without a size: an upload is written at Publish). An item without a file is left out of the live page; a preview build shows it
+ * with "Carregue o ficheiro". Fields: titulo, intro?, rotuloDescarregar,
+ * ficheiros[] { titulo, descricao?, ficheiro? }.
+ */
+import { statSync } from "node:fs";
+import path from "node:path";
+import Head from "./Head.astro";
+import Opt from "./Opt.astro";
+import SettingValue from "./SettingValue.astro";
+import { cms, cmsItem, cmsList, cmsOn, cmsSetting } from "../../data/cms.js";
+import { downloadPathProblem, downloadTypeOf, formatSize, opensInTab } from "../../data/ficheiros.js";
+
+const { item, id, extra, at, file } = Astro.props;
+const ficheiros = Array.isArray(item.ficheiros) ? item.ficheiros : [];
+const label = typeof item.rotuloDescarregar === "string" && item.rotuloDescarregar.trim() ? item.rotuloDescarregar.trim() : "Descarregar";
+
+const sizeOf = (url) => {
+  try {
+    const s = statSync(path.join(process.cwd(), "public", decodeURIComponent(url)));
+    return s.isFile() ? s.size : 0;
+  } catch {
+    return 0;
+  }
+};
+const rows = ficheiros.map((f, i) => {
+  const url = f && typeof f.ficheiro === "string" ? f.ficheiro.trim() : "";
+  const problem = downloadPathProblem(url);
+  if (url && problem) console.warn(`[seccoes] ${file}#${at(`ficheiros.${i}.ficheiro`)}: not a file in /ficheiros (${problem}), left out`);
+  const ok = Boolean(url) && !problem;
+  const type = ok ? downloadTypeOf(url) : null;
+  const size = ok ? sizeOf(url) : 0;
+  // A live build leaves out a file that is not in public/ (a broken link); a preview build
+  // keeps it, since a file uploaded in the CMS is only written at Publish.
+  const missing = ok && !size && !cmsOn;
+  if (missing) console.warn(`[seccoes] ${file}#${at(`ficheiros.${i}.ficheiro`)}: ${url} is not in public/, left out`);
+  return { f: f || {}, i, url: ok && !missing ? url : "", type, size, tab: ok && opensInTab(url) };
+});
+const shown = rows.filter((r) => r.url || cmsOn);
+const ICONS = {
+  pdf: '<path d="M6 2.5h8.5L19 7v14.5H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 2.5V7.5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><text x="12.5" y="17.5" text-anchor="middle" font-size="5.6" font-weight="700" font-family="system-ui, sans-serif" fill="currentColor">PDF</text>',
+  doc: '<path d="M6 2.5h8.5L19 7v14.5H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 2.5V7.5h5M9 12h7M9 15h7M9 18h4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  sheet: '<path d="M6 2.5h8.5L19 7v14.5H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 2.5V7.5h5M8.5 11h8v7.5h-8zM8.5 14.7h8M12.5 11v7.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+  zip: '<path d="M6 2.5h8.5L19 7v14.5H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 3v2h2v2h-2v2h2v2h-2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="10.2" y="12.5" width="3.6" height="4.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/>',
+  image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="9.5" r="1.8" fill="currentColor"/><path d="M4 17l5-4.5 3.5 3 3-2.5L20 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+  empty: '<path d="M6 2.5h8.5L19 7v14.5H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5 2" stroke-linejoin="round"/><path d="M12.5 10v7M9.5 13l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+const icon = (key) => `<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">${ICONS[key] || ICONS.doc}</svg>`;
+const DOWNLOAD = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+---
+
+{(shown.length > 0 || cmsOn) && (
+  <section class="section xs xs-files" id={id} aria-labelledby={`${id}-titulo`} {...extra}>
+    <div class="container">
+      <Head item={item} id={id} at={at} file={file} />
+      <ul class="xs-files-list" {...cmsList(file, at("ficheiros"))}>
+        {rows.map((r) => {
+          if (!r.url && !cmsOn) return null;
+          const meta = r.type ? [r.type.nome, formatSize(r.size)].filter(Boolean).join(" · ") : "Carregue o ficheiro";
+          return (
+            <li class:list={["xs-file", { "is-empty": !r.url }]} {...cmsItem(r.i)}>
+              <span class:list={["xs-file-icon", r.type ? `is-${r.type.icon}` : "is-empty"]} set:html={icon(r.type ? r.type.icon : "empty")} />
+              <div class="xs-file-text">
+                <h3 class="xs-file-title" {...cms(file, at(`ficheiros.${r.i}.titulo`))}>{r.f.titulo}</h3>
+                <Opt class="xs-file-desc" file={file} path={at(`ficheiros.${r.i}.descricao`)} value={r.f.descricao} placeholder="Uma descrição curta (opcional)" />
+                <span class="xs-file-meta" {...cmsSetting(file, at(`ficheiros.${r.i}.ficheiro`), "ficheiro")}>
+                  <span class="xs-file-meta-text">{meta}</span>
+                  <SettingValue file={file} path={at(`ficheiros.${r.i}.ficheiro`)} value={r.url} />
+                </span>
+              </div>
+              {r.url ? (
+                <a class="xs-file-link btn btn-outline" href={r.url} {...(r.tab ? { target: "_blank", rel: "noopener" } : { download: "" })}>
+                  <Fragment set:html={DOWNLOAD} />
+                  <span>{label}</span>
+                  <span class="xs-sr">{` ${r.f.titulo}${r.type ? ` (${r.type.nome}${r.size ? `, ${formatSize(r.size)}` : ""})` : ""}${r.tab ? ", abre noutro separador" : ""}`}</span>
+                </a>
+              ) : (
+                <span class="xs-file-link btn btn-outline is-disabled" aria-hidden="true"><Fragment set:html={DOWNLOAD} /><span>{label}</span></span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+)}

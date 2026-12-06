@@ -1,0 +1,101 @@
+---
+/**
+ * One event of an Eventos section (blocks/Eventos.astro, src/data/events.js): the date
+ * badge, the name, when, where, the price or "Entrada livre", the short text, an optional
+ * photo and, for an event still to come, the ticket or registration link and "Adicionar ao
+ * calendário" (Google Calendar, or an .ics file built in the page: nothing is sent).
+ *
+ * Props: ev (the event), i (its place in the file's list, for the editor's keys), file, at,
+ * uid (unique on the page), past (drawn as over: no actions), end (epoch ms when it is over,
+ * on live upcoming events, for the page's script), rotuloLink and the calendar options
+ * (cal: { timeZone, url, location, uid, now }), year (the build's year, left out of dates).
+ */
+import Opt from "./Opt.astro";
+import { cms, cmsImg, cmsItem, cmsOn, cmsOptional, EMPTY_IMAGE } from "../../data/cms.js";
+import { safeUrl } from "../../data/blocks.js";
+import { MONTHS_SHORT, eventDateLabel, eventDatetime, eventIcs, eventTimeLabel, googleCalendarHref, icsHref, parseDay } from "../../data/events.js";
+
+const { ev = {}, i, file, at, uid, past = false, end, rotuloLink, cal = {}, year, flag = "" } = Astro.props;
+const str = (v) => (typeof v === "string" ? v.trim() : "");
+const base = `eventos.${i}`;
+const first = parseDay(ev.inicio);
+const dateLabel = eventDateLabel(ev, year);
+const timeLabel = eventTimeLabel(ev);
+const photo = str(ev.imagem);
+const free = ev.entradaLivre === true;
+const link = safeUrl(ev.linkEvento);
+const external = /^https?:/i.test(link);
+const slug = str(ev.nome).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "evento";
+const ics = !past && first ? icsHref(eventIcs(ev, { ...cal, uid: `${cal.uid || "evento"}-${i}-${str(ev.inicio)}` })) : "";
+const google = !past && first ? googleCalendarHref(ev, cal) : "";
+const actions = !past && (link || ics || (cmsOn && first));
+---
+
+<li class:list={["xs-ev", { "is-past": past }]} {...cmsItem(i)} data-teia-ev-end={end !== undefined ? String(end) : undefined}>
+  <article class="xs-card xs-ev-card" aria-labelledby={`${uid}-nome`}>
+    {photo ? (
+      <img class="xs-ev-photo" src={photo} alt={ev.alt || ""} width="640" height="360" loading="lazy" decoding="async" {...cmsImg(file, at(`${base}.imagem`), at(`${base}.alt`), ev)} />
+    ) : cmsOn ? (
+      <img class="xs-ev-photo is-empty" src={EMPTY_IMAGE} alt="" width="640" height="360" {...cmsImg(file, at(`${base}.imagem`), at(`${base}.alt`))} {...cmsOptional("Fotografia (opcional)")} />
+    ) : null}
+    <div class="xs-ev-body">
+      <div class="xs-ev-top">
+        {first && (
+          <span class="xs-ev-badge" aria-hidden="true"><strong>{first.d}</strong><span>{MONTHS_SHORT[first.m - 1]}</span></span>
+        )}
+        <h3 class="xs-ev-name" id={`${uid}-nome`} {...cms(file, at(`${base}.nome`))}>{ev.nome}</h3>
+      </div>
+      {flag && <p class="xs-ev-flag">{flag}</p>}
+      <dl class="xs-ev-facts">
+        <div class="xs-ev-fact">
+          <dt class="xs-sr">Quando</dt>
+          <dd>
+            <svg class="xs-ev-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2Zm12 8H5v9h14v-9ZM5 6v2h14V6H5Z"/></svg>
+            {first ? (
+              <span><time datetime={eventDatetime(ev)}>{dateLabel}</time>{timeLabel && <span class="xs-ev-time">, {timeLabel}</span>}</span>
+            ) : (
+              <span class="xs-ev-nodate">Sem data: escolha o dia no formulário da secção.</span>
+            )}
+          </dd>
+        </div>
+        {(str(ev.local) || cmsOn) && (
+          <div class="xs-ev-fact">
+            <dt class="xs-sr">Onde</dt>
+            <dd>
+              <svg class="xs-ev-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Zm0 4.5A2.5 2.5 0 1 0 12 11.5 2.5 2.5 0 0 0 12 6.5Z"/></svg>
+              <Opt as="span" class="xs-ev-place" file={file} path={at(`${base}.local`)} value={ev.local} placeholder="Onde é (opcional)" />
+            </dd>
+          </div>
+        )}
+        {(free || str(ev.preco) || cmsOn) && (
+          <div class="xs-ev-fact">
+            <dt class="xs-sr">Preço</dt>
+            <dd>
+              <svg class="xs-ev-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6V6Zm2 1v.8a5 5 0 0 1 0 8.4v.8h14v-.8a5 5 0 0 1 0-8.4V7H5Z"/></svg>
+              {free ? <span class="xs-ev-price is-free">Entrada livre</span> : <Opt as="span" class="xs-ev-price" file={file} path={at(`${base}.preco`)} value={ev.preco} placeholder="Preço (opcional)" />}
+            </dd>
+          </div>
+        )}
+      </dl>
+      <Opt class="xs-ev-text" file={file} path={at(`${base}.texto`)} value={ev.texto} placeholder="Uma descrição curta (opcional)" />
+      {actions && (
+        <div class="xs-ev-actions">
+          {link && (
+            <a class="btn btn-primary xs-ev-link" href={link} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+              <span {...cms(file, at("rotuloLink"))}>{rotuloLink}</span><span class="xs-sr">: {str(ev.nome)}{external ? " (abre noutro separador)" : ""}</span>
+            </a>
+          )}
+          {first && (
+            <details class="xs-ev-cal">
+              <summary class="btn btn-outline xs-ev-cal-btn">Adicionar ao calendário<span class="xs-sr">: {str(ev.nome)}</span></summary>
+              <ul class="xs-ev-cal-menu">
+                <li><a href={google || "#"} target="_blank" rel="noopener noreferrer">Google Calendar<span class="xs-sr"> (abre noutro separador)</span></a></li>
+                <li><a href={ics || "#"} download={`${slug}.ics`} type="text/calendar" data-teia-ics>Apple, Outlook e outros<span class="xs-ev-cal-ext"> (ficheiro .ics)</span></a></li>
+              </ul>
+            </details>
+          )}
+        </div>
+      )}
+    </div>
+  </article>
+</li>

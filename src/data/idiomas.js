@@ -116,9 +116,11 @@ export const stripLangPath = (path, langs = LANGUAGE_CODES) => {
 // settings. Strings that look like an address (/…, #…, https:, mailto:, tel:, an email) or
 // have no letter at all ("45 €", "18") are left out too.
 const NON_TEXT = new Set([
-  META_KEY, "id", "tipo", "layout", "estilo", "endereco", "escondida", "noindex", "oculta", "destino", "pagina", "seccao", "artigo",
+  META_KEY, "id", "tipo", "layout", "estilo", "endereco", "escondida", "noindex", "oculta", "animacao", "mostrar", "fundo", "destino", "pagina", "seccao", "artigo",
   "url", "href", "src", "imagem", "capa", "foto", "logo", "icone", "icon", "cor", "cores", "esquema", "variante",
   "formulario", "campo", "largura", "email", "telefone", "whatsapp", "placeId", "fonte", "nota", "de", "ate", "versao", "template",
+  // F9 promotional pop-up (avisos.json popup): its settings
+  "gatilho", "frequencia", "onde",
 ]);
 const NON_TEXT_PREFIX = /^(imagem|link|cor|icone)/;
 // An anchor ("#contactos") is an address; a Markdown heading ("## Privacidade") is words.

@@ -21,6 +21,12 @@ import Footer from "./Footer.astro";
 import Section from "./Section.astro";
 import { cmsOn, sourceFileOf } from "../../data/cms.js";
 import { PAGE_PATH, pageProblems, pageSections } from "../../data/page.js";
+import { withBlocks } from "../../data/blocos-site.js";
+import { animacoesCss, animacoesScript, pageAnimates } from "../../data/animacoes.js";
+import { fundoScript, fundoSchemes, fundosCss, mostrarCss, ownMostrar, pageHasFundo } from "../../data/fundos.js";
+import { videoOk } from "../../data/fundos-site.js";
+import { schemesCss } from "../../data/looks.js";
+import aparencia from "../../content/aparencia.json";
 import "../../styles/base.css";
 import "../../styles/page.css";
 import "../../styles/sections.css";
@@ -71,9 +77,21 @@ import "../../styles/layouts/header-cesto.css";
 import "../../styles/layouts/header-terminal.css";
 import "../../styles/layouts/header-senha.css";
 
-const { design, file, seccoes = [], menuFrom = seccoes, home = true, required = home, fileOf } = Astro.props;
+const { design, file, seccoes: own = [], menuFrom = own, home = true, required = home, fileOf } = Astro.props;
+// Blocos reutilizáveis (src/data/blocos.js): linked items drawn from their block files.
+const seccoes = withBlocks(own, `${file ?? "page"}#${PAGE_PATH}`);
 const sections = pageSections(seccoes, { preview: cmsOn });
-const menu = menuFrom === seccoes ? sections : pageSections(menuFrom);
+const menu = menuFrom === own ? sections : pageSections(withBlocks(menuFrom));
+// Scroll animations (src/data/animacoes.js): drawn only where a section animates, and in
+// preview builds (the CMS switches them on the page), so other pages build as before.
+const animate = cmsOn || pageAnimates(sections.map((s) => s.item), aparencia);
+// "Mostrar em" and the sections' own backgrounds (src/data/fundos.js): their rules only on a
+// page that uses them, and on every page of a preview build (the CMS sets them on the page).
+const drawnItems = sections.map((s) => s.item);
+const mostrarOn = cmsOn || drawnItems.some((item) => ownMostrar(item) !== "");
+const fundoOptions = { videoOk, design: design?.id };
+const fundoOn = cmsOn || pageHasFundo(drawnItems, fundoOptions);
+const hasVideo = drawnItems.some((item) => item?.fundo?.tipo === "video");
 // Like a broken button destination: a warning in the build log, once per page, never a
 // failed build. A section with a problem the page cannot draw is left out.
 const locals = Astro.locals as Record<string, unknown>;
@@ -81,11 +99,25 @@ if (file && !locals.teiaPageChecked) {
   locals.teiaPageChecked = true;
   for (const p of pageProblems(seccoes, `${file}#${PAGE_PATH}`, { required })) console.warn(`[seccoes] ${p}`);
 }
+// The animations' rules and script go once per page: a preview build draws the page once
+// per design.
+const animationAssets = animate && !locals.teiaAnimDrawn;
+if (animationAssets) locals.teiaAnimDrawn = true;
+const optionAssets = (mostrarOn || fundoOn) && !locals.teiaFundoDrawn;
+if (optionAssets) locals.teiaFundoDrawn = true;
+const optionCss = optionAssets
+  ? (mostrarOn ? mostrarCss({ preview: cmsOn }) : "") + (fundoOn ? fundosCss() : "") + (cmsOn ? "" : schemesCss(fundoSchemes(drawnItems, fundoOptions)))
+  : "";
+const videoScript = optionAssets && (cmsOn || hasVideo);
 ---
 
 <Header design={design} sections={menu} home={home} />
 <main id="conteudo" {...(cmsOn && file ? { "data-cms-sections": `${sourceFileOf(file)}#${PAGE_PATH}` } : {})}>
-  {sections.map((s, i) => <Section item={s.item} kind={s.kind} design={design} file={fileOf ? fileOf(s.id) : file} first={i === 0} sections={sections} required={required} />)}
+  {animationAssets && <style is:inline set:html={animacoesCss()} />}
+  {animationAssets && <script is:inline set:html={animacoesScript({ preview: cmsOn })} />}
+  {optionCss && <style is:inline set:html={optionCss} />}
+  {videoScript && <script is:inline set:html={fundoScript()} />}
+  {sections.map((s, i) => <Section item={s.item} kind={s.kind} design={design} file={fileOf ? fileOf(s.id) : file} first={i === 0} sections={sections} required={required} animate={animate} />)}
   <slot />
 </main>
 <Footer design={design} />

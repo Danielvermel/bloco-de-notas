@@ -5,7 +5,9 @@
  *
  * What the client chooses lives in src/content/aparencia.json, beside `cores` and `texto`:
  *
- *   "forma":   { "cantos": "", "botoes": "", "densidade": "" }
+ *   "forma":   { "cantos": "", "botoes": "", "densidade": "", "animacao": "" }
+ *              (`animacao`: the sections' default scroll animation, ./animacoes.js; its
+ *              options set no CSS here, the animation rules key on data-forma-animacao)
  *   "seccoes": { "<section id>": { "esquema": "", "variante": "" } }
  *   "look":    ""                       (the look last applied; informational)
  *
@@ -25,7 +27,7 @@ import { FONTS } from "./appearance.config.js";
 const isPreview = () => process.env.CMS_PREVIEW === "1";
 const HEX = /^#[0-9a-f]{6}$/i;
 const COLOR_KEYS = ["principal", "titulos", "destaque", "fundo", "texto"];
-const FORMA_GROUPS = ["cantos", "botoes", "densidade"];
+const FORMA_GROUPS = ["cantos", "botoes", "densidade", "animacao"];
 
 const str = (v) => (typeof v === "string" ? v : "");
 const cfg = (config) => ({
@@ -90,6 +92,15 @@ const block = (selector, option) => {
   const vars = declarations(option?.vars);
   return `${vars ? `${selector}{${vars}}` : ""}${option?.css ? String(option.css).replaceAll("&", selector) : ""}`;
 };
+
+/**
+ * The rules of some colour schemes, for sections of the page model whose own background is a
+ * scheme (src/data/fundos.js): a live build emits a scheme in looksCss only when a designed
+ * section (SECCOES) chose it, so DesignPage adds the ones its sections use. Preview builds
+ * already have every scheme.
+ */
+export const schemesCss = (ids, { config = C } = {}) =>
+  [...new Set(ids)].map((id) => (config.ESQUEMAS[id] ? block(`[data-esquema="${id}"]`, config.ESQUEMAS[id]) : "")).join("");
 
 export function looksCss(aparencia = {}, { preview = isPreview(), config = C } = {}) {
   let out = "";

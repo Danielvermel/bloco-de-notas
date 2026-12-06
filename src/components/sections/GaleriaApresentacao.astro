@@ -1,0 +1,100 @@
+---
+/**
+ * Galeria (kind "galeria"), layout "apresentacao" (G4, Dec 2026): a slideshow. One large
+ * photo at a time (16:9, 4:3 on a phone) with its description under it, and under that the
+ * controls: previous, a dot per photo ("3 / 12" on a phone), next.
+ *
+ * Without JavaScript the photos are a sideways strip, one to a screen, with snap points:
+ * swipe, trackpad and keyboard move it (the strip takes focus), and each photo opens full
+ * size. SLIDES_SCRIPT (src/scripts/galeria-slides.js) shows the controls; with
+ * `automatico: true`, on the live site only, the photos move by themselves every 5 seconds
+ * (paused while pointed at or focused, with a pause button; never with reduced motion).
+ * Each photo opens in the lightbox (LightboxLink). One photo alone has no controls.
+ *
+ * Fields: antetitulo?, titulo, intro?, fotos[] { src, alt }, automatico?.
+ */
+import SectionHead from "./SectionHead.astro";
+import LightboxLink from "./LightboxLink.astro";
+import { cmsImg, cmsItem, cmsList, cmsOn } from "../../data/cms.js";
+import SLIDES_SCRIPT from "../../scripts/galeria-slides.js?raw";
+import "../../styles/layouts/galeria-strip.css";
+
+const { item, id, layout, file, at, extra, first } = Astro.props;
+const fotos = Array.isArray(item.fotos) ? item.fotos : [];
+const label = typeof item.titulo === "string" ? item.titulo : "";
+const auto = !cmsOn && item.automatico === true && fotos.length > 1;
+const locals = Astro.locals as Record<string, unknown>;
+const withScript = fotos.length > 0 && !locals.teiaSlidesScript;
+if (withScript) locals.teiaSlidesScript = true;
+// Portuguese here; SLIDES_SCRIPT puts the words in the page's language (<html lang>).
+const W = { prev: "Fotografia anterior", next: "Fotografia seguinte", pause: "Parar", region: "apresentação" };
+---
+
+<section class:list={["section", "k-galeria", `k-galeria--${layout}`, { "k-first": first }]} id={id} aria-labelledby={`${id}-titulo`} data-lb-group {...extra}>
+  <div class="container">
+    <SectionHead item={item} id={id} at={at} file={file} align="split" />
+    <div class="k-gs k-gs--slides" data-gs="slides" data-gs-auto={auto ? "" : undefined}>
+      <div class="k-gs-track" tabindex="0" role="region" aria-label={label || undefined} aria-roledescription={W.region}>
+        <ul class="k-gs-list" {...cmsList(file, at("fotos"))}>
+          {fotos.map((f, i) => (
+            <li class="k-gs-slide" {...cmsItem(i)}>
+              <figure>
+                <div class="k-gs-frame">
+                  <LightboxLink href={f.src}>
+                    <img src={f.src} alt={f.alt || ""} loading={i === 0 ? "eager" : "lazy"} decoding="async" {...cmsImg(file, at(`fotos.${i}.src`), at(`fotos.${i}.alt`), f)} />
+                  </LightboxLink>
+                </div>
+                <figcaption aria-hidden="true">{f.alt || ""}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="k-gs-controls" hidden>
+        <button type="button" class="k-gs-btn k-gs-prev" aria-label={W.prev}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+        <div class="k-gs-dots"></div>
+        <p class="k-gs-count" aria-hidden="true"></p>
+        <button type="button" class="k-gs-btn k-gs-next" aria-label={W.next}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+        {auto && (
+          <button type="button" class="k-gs-btn k-gs-pause" aria-label={W.pause} hidden>
+            <svg class="k-gs-i-pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
+            <svg class="k-gs-i-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor" /></svg>
+          </button>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+{withScript && <script is:inline set:html={SLIDES_SCRIPT.replace(/^(\s*\/\*[\s\S]*?\*\/)+\s*/, "")} />}
+
+<style is:global>
+  /* apresentacao: one photo to a screen */
+  .k-gs--slides .k-gs-slide { flex: 0 0 100%; min-width: 0; }
+  .k-gs--slides .k-gs-frame img { aspect-ratio: 16 / 9; height: auto; }
+  .k-gs--slides figcaption {
+    min-height: calc(1.5em + 12px); padding: 12px 2px 0; color: var(--body); font-size: calc(15px * var(--fs-body, 1)); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .k-gs--slides .k-gs-controls { margin-top: 6px; }
+  .k-gs-dots { display: flex; flex-wrap: wrap; justify-content: center; max-width: min(100%, 640px); }
+  .k-gs-dot {
+    position: relative; width: 40px; height: 40px; padding: 0; margin: 0; border: 0; background: none; color: inherit; cursor: pointer;
+  }
+  .k-gs-dot::before {
+    content: ""; position: absolute; inset: 0; margin: auto; width: 10px; height: 10px; border-radius: 50%;
+    background: currentColor; opacity: .28; transition: opacity .2s ease, width .25s var(--ease-out);
+  }
+  .k-gs-dot[aria-current="true"]::before { width: 22px; border-radius: 5px; opacity: 1; }
+  .k-gs-dot:hover::before { opacity: .6; }
+  .k-gs-dot:focus-visible { outline: 3px solid var(--teal); outline-offset: -6px; border-radius: 12px; }
+  .k-gs-count { display: none; min-width: 64px; margin: 0; text-align: center; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 760px) {
+    .k-gs--slides .k-gs-frame img { aspect-ratio: 4 / 3; }
+    .k-gs-dots { display: none; }
+    .k-gs-count { display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .k-gs-dot::before { transition: none; }
+  }
+</style>

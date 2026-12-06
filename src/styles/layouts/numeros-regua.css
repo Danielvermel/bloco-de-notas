@@ -31,7 +31,7 @@
 }
 .k-numeros--regua .k-numeros-value {
   color: var(--k-rg-on); font-weight: 800; white-space: nowrap; line-height: .95; letter-spacing: -.02em;
-  font-size: min(calc(clamp(44px, 4.8vw, 70px) * var(--fs-head, 1)), calc(100cqi / (var(--chars, 4) * .62)));
+  font-size: min(calc(clamp(44px, 4.8vw, 70px) * var(--fs-head, 1)), calc(100cqi / (var(--chars, 4) * .62 * var(--k-num-w, 1))));
 }
 .k-numeros--regua .k-numeros-suffix { font-size: .55em; vertical-align: .55em; }
 .k-numeros--regua .k-numeros-label { max-width: 26ch; color: var(--k-rg-on); font-weight: 600; font-size: calc(15px * var(--fs-body, 1)); line-height: 1.35; }

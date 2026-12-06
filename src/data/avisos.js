@@ -14,10 +14,36 @@
  *                "de": "", "ate": "", "estilo": "info" } }
  * Dates are YYYY-MM-DD on the business's clock (Lisbon, London for UK businesses); an
  * empty "de" means from now, an empty "ate" means until it is turned off.
+ *
+ * The promotional pop-up (capability avisos v2) adds optional keys to "popup", each with a
+ * default that keeps the first pop-up's behaviour:
+ *   "imagem": "/img/x.webp", "alt": "…"            a photo of the site (none: "")
+ *   "botao": { "texto", "url": "", "destino": { "tipo": "pagina", "pagina": "/x" } }
+ *            a destination as buttons use (src/data/destinations.js); wins over "url"
+ *   "layout": "centro" | "imagem-esquerda" | "folha"   card in the middle, photo on the
+ *            left, or a sheet from the bottom on a phone (a corner card on a computer)
+ *   "gatilho": "carregar" | "segundos" | "scroll" | "saida", "segundos": 5, "scroll": 50
+ *            when it opens: on load, after N seconds, after scrolling N % of the page, or
+ *            when the mouse leaves the window (computers; phones: after half the page)
+ *   "frequencia": "visita" | "dias", "dias": 7
+ *            once per visit (sessionStorage) or once every N days (localStorage); no cookies
+ *   "onde": "todas" | "inicio" | "escolhidas", "paginas": ["/servicos"]   which pages
  */
 
 export const AVISOS_FILE = "src/content/avisos.json";
 export const AVISO_STYLES = ["info", "aviso", "festivo"];
+/** Promotional pop-up (v2): layouts, triggers, frequencies, pages, and the number limits. */
+export const POPUP_LAYOUTS = ["centro", "imagem-esquerda", "folha"];
+export const POPUP_TRIGGERS = ["carregar", "segundos", "scroll", "saida"];
+export const POPUP_FREQUENCIES = ["visita", "dias"];
+export const POPUP_WHERE = ["todas", "inicio", "escolhidas"];
+export const POPUP_DESTINATION_TYPES = ["pagina", "pagina-seccao", "telefone", "whatsapp", "email", "externo"];
+export const POPUP_NUMBERS = {
+  segundos: { min: 1, max: 120, def: 5 },
+  scroll: { min: 10, max: 100, def: 50 },
+  dias: { min: 1, max: 365, def: 7 },
+  paginas: 50,
+};
 /** A closure marked `aviso` shows its notice from this many days before it starts. */
 export const CLOSURE_NOTICE_DAYS = 14;
 
@@ -42,6 +68,44 @@ const link = (l) => {
   return texto && url ? { texto, url } : null;
 };
 
+/** A photo of the site ("/img/x.webp"); anything else (another host, a script) is "". */
+export const safeImage = (src) => {
+  const u = clean(src);
+  return /^\/(?!\/)[\p{L}\p{N}_.~\-()/% ]{1,300}\.(webp|avif|jpe?g|png|gif|svg)$/iu.test(u) && !u.includes("..") && !u.includes("//") ? u : "";
+};
+
+/** A site path for page matching: "/servicos/" or "/servicos.html" -> "/servicos". */
+export const pagePath = (p) => String(p || "/").split(/[?#]/)[0].replace(/\.html$/, "").replace(/\/index$/, "").replace(/\/+$/, "") || "/";
+
+const DEST_KEYS = { pagina: ["pagina"], "pagina-seccao": ["pagina", "seccao"], externo: ["url"], telefone: [], whatsapp: [], email: [] };
+/** A pop-up button's destination with only its type's keys, or null when not one it may use. */
+export const popupDestination = (d) => {
+  if (!d || typeof d !== "object" || !POPUP_DESTINATION_TYPES.includes(d.tipo)) return null;
+  const out = { tipo: d.tipo };
+  for (const k of DEST_KEYS[d.tipo]) {
+    const v = clean(d[k]);
+    if (!v) return null;
+    out[k] = v;
+  }
+  if (out.tipo === "externo" && !/^(https:\/\/|mailto:|tel:)/.test(out.url)) return null;
+  if (out.pagina && !/^\/(?!\/)/.test(out.pagina)) return null;
+  return out;
+};
+
+const popupButton = (b) => {
+  const texto = clean(b?.texto);
+  const destino = popupDestination(b?.destino);
+  if (texto && destino) return { texto, url: "", destino };
+  return link(b);
+};
+
+const oneOf = (list, v) => (list.includes(v) ? v : list[0]);
+const num = (key, v) => {
+  const { min, max, def } = POPUP_NUMBERS[key];
+  const n = Number(v);
+  return Number.isFinite(n) && n >= min && n <= max ? Math.round(n) : def;
+};
+
 /** One notice with every key filled in and nothing unsafe. `kind`: "barra" or "popup". */
 export const normalizeAviso = (a, kind = "barra") => {
   const out = {
@@ -53,7 +117,18 @@ export const normalizeAviso = (a, kind = "barra") => {
   };
   if (kind === "popup") {
     out.titulo = clean(a?.titulo);
-    out.botao = link(a?.botao);
+    out.botao = popupButton(a?.botao);
+    out.imagem = safeImage(a?.imagem);
+    out.alt = out.imagem ? clean(a?.alt) : "";
+    out.layout = oneOf(POPUP_LAYOUTS, a?.layout);
+    out.gatilho = oneOf(POPUP_TRIGGERS, a?.gatilho);
+    out.segundos = num("segundos", a?.segundos);
+    out.scroll = num("scroll", a?.scroll);
+    out.frequencia = oneOf(POPUP_FREQUENCIES, a?.frequencia);
+    out.dias = num("dias", a?.dias);
+    out.onde = oneOf(POPUP_WHERE, a?.onde);
+    out.paginas = (Array.isArray(a?.paginas) ? a.paginas : [])
+      .map(clean).filter((p) => /^\/(?!\/)/.test(p)).map(pagePath).slice(0, POPUP_NUMBERS.paginas);
   } else {
     out.link = link(a?.link);
   }
@@ -116,15 +191,33 @@ export const barCandidates = (avisos, negocio, today) => {
   return out;
 };
 
-/** The pop-up when it is on, has something to say and is not over by `today`; else null. */
-export const popupOf = (avisos, today) => {
-  const p = normalizeAviso(avisos?.popup, "popup");
-  return p.ativo && (p.titulo || p.texto) && (!p.ate || p.ate >= today) ? p : null;
+/** Whether a pop-up is set to show on the page at `path` (a Portuguese path: "/", "/servicos"). */
+export const popupOnPage = (p, path) => {
+  const here = pagePath(path);
+  if (p.onde === "inicio") return here === "/";
+  if (p.onde === "escolhidas") return p.paginas.includes(here);
+  return true;
 };
 
-/** The sessionStorage key that remembers a pop-up was shown: a new text shows again. */
+/**
+ * The pop-up when it is on, has something to say and is not over by `today`; else null.
+ * With `path` (the page being built), also null when the pop-up is not for that page.
+ */
+export const popupOf = (avisos, today, path) => {
+  const p = normalizeAviso(avisos?.popup, "popup");
+  if (!(p.ativo && (p.titulo || p.texto) && (!p.ate || p.ate >= today))) return null;
+  return path === undefined || popupOnPage(p, path) ? p : null;
+};
+
+/**
+ * The storage key that remembers a pop-up was shown (sessionStorage for once per visit,
+ * localStorage with the time for once every N days): a new text or photo shows again.
+ * A pop-up without a photo or destination keeps the key it had before those existed.
+ */
 export const popupKey = (p) => {
-  const s = JSON.stringify([p.titulo, p.texto, p.botao, p.de, p.ate]);
+  const parts = [p.titulo, p.texto, p.botao && !p.botao.destino ? { texto: p.botao.texto, url: p.botao.url } : p.botao, p.de, p.ate];
+  if (p.imagem) parts.push(p.imagem);
+  const s = JSON.stringify(parts);
   let h = 5381;
   for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
   return `teia-aviso-${h.toString(36)}`;
