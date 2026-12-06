@@ -20,6 +20,7 @@ import { negocio, services, site } from "./site.js";
 import { legalPagesFor } from "./legal.js";
 import home from "../content/pages/home.json";
 import { sectionIds } from "./page.js";
+import { withBlocks } from "./blocos-site.js";
 import { PAGES_BUILT } from "./site-pages.js";
 import { hrefIn, langOf, sourcePath } from "./idiomas-site.js";
 
@@ -27,7 +28,7 @@ const posts = Object.keys(import.meta.glob("../content/blog/*.md")).map((f) => f
 
 // The sections (ids) each kind of page has, as the components render them. The home
 // page's are its section list's ids (home.json `seccoes`, src/data/page.js).
-const HOME_SECTIONS = sectionIds(home.seccoes);
+const HOME_SECTIONS = sectionIds(withBlocks(home.seccoes));
 const SERVICE_SECTIONS = ["faq", "contactos", "escolas"];
 
 export const PAGES = new Map([
@@ -38,7 +39,7 @@ export const PAGES = new Map([
   ...services.map((s) => [`/servicos/${s.slug}`, SERVICE_SECTIONS]),
   ...posts.map((slug) => [`/blog/${slug}`, []]),
   // The client's own pages (src/data/site-pages.js, SITE-CONTRACT 6e), with their sections.
-  ...PAGES_BUILT.map((p) => [p.path, sectionIds(p.data.seccoes)]),
+  ...PAGES_BUILT.map((p) => [p.path, sectionIds(withBlocks(p.data.seccoes))]),
 ]);
 
 // The telefone, whatsapp and email destinations, and the number a button may show: from

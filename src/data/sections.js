@@ -97,6 +97,35 @@ const SITE_BLOCKS = {
   marcacoes: { label: "Marcações online", description: "A agenda online do centro (Calendly, Cal.com, Google), para os pais marcarem uma visita ou uma reunião.", defaults: {} },
   avaliacoes: { description: "Avaliações de pais no Google ou no Facebook, com a nota sobre como as verifica.", defaults: {} },
   "redes-sociais": { description: "Ligações para as páginas do centro no Instagram e no Facebook.", defaults: {} },
+  // Eventos (src/data/events.js): open days, workshops, holiday camps; past ones leave by themselves.
+  eventos: {
+    description: "Dias abertos, workshops, ateliês de férias e reuniões de pais, com dia, hora e local. Os que já passaram saem da lista sozinhos.",
+    defaults: {
+      titulo: "Próximos eventos",
+      eventos: [
+        { nome: "Dia aberto", inicio: "2027-06-12", horaInicio: "10:00", fim: "", horaFim: "13:00", local: "No centro", preco: "", entradaLivre: true, texto: "Venha conhecer o espaço e a equipa, com os seus filhos.", imagem: "", alt: "", linkEvento: "" },
+        { nome: "Ateliê de férias", inicio: "2027-07-03", horaInicio: "", fim: "", horaFim: "", local: "", preco: "", entradaLivre: false, texto: "", imagem: "", alt: "", linkEvento: "" },
+      ],
+      rotuloLink: "Inscrições",
+    },
+  },
+  // Ficheiros para descarregar (src/data/ficheiros.js): files uploaded in the CMS.
+  ficheiros: {
+    description: "Fichas de inscrição, tabelas de valores, calendários e regulamentos em PDF, Word, Excel, ZIP ou imagem.",
+    defaults: { titulo: "Documentos", ficheiros: [{ titulo: "Ficha de inscrição", descricao: "", ficheiro: "" }] },
+  },
+  // Marcações (src/data/booking.js): a visit or a session, asked by WhatsApp, SMS or email.
+  "pedido-marcacao": {
+    description: "Visitas, reuniões e sessões com duração e valor, o horário do centro e um pedido de marcação por WhatsApp, SMS ou email.",
+    defaults: {
+      titulo: "Marque uma visita",
+      intro: "Escolha o que precisa, o dia e a hora que prefere. Respondemos com a confirmação.",
+      servicosMarcacao: [
+        { nome: "Visita ao centro", duracao: "30", preco: "", texto: "Conheça o espaço e a equipa, sem compromisso.", imagem: "", alt: "", linkMarcacoes: "" },
+        { nome: "Reunião com os pais", duracao: "45", preco: "", texto: "", imagem: "", alt: "", linkMarcacoes: "" },
+      ],
+    },
+  },
 };
 
 /** The trade blocks this site offers, with this site's labels and starting texts. */

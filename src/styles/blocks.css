@@ -211,3 +211,142 @@
   @media print { .xs-embed-facade .btn { display: none; } }
 
   @media (max-width: 760px) { .xs-form-grid, .xs-fields { grid-template-columns: 1fr; } .xs-fields > .is-half { grid-column: 1 / -1; } .xs-ba-frame { grid-template-columns: 1fr; } }
+
+  /* Marcações (pedido-marcacao): services as choices, then day and time chips. Mobile first;
+     the form is a size container, so the steps fit whatever width the section is given (a
+     narrow column, a phone, a wide page). The radio buttons stay real and focusable; their
+     label is what shows, with the site's focus ring. */
+  .xs-bk-form { display: grid; gap: 20px; container-type: inline-size; }
+  .xs-bk-form:not(.xs-form) { gap: 16px; }
+  .xs-bk-step { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 10px; }
+  .xs-bk-legend { padding: 0; margin: 0 0 10px; font-family: var(--font-head); font-weight: 700; color: var(--ink); font-size: calc(18px * var(--fs-head, 1)); }
+  .xs-bk-services { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+  .xs-bk-service { position: relative; display: flex; min-width: 0; }
+  .xs-bk-card { flex: 1; min-width: 0; flex-direction: row; align-items: flex-start; gap: 14px; padding: 16px; box-sizing: border-box; overflow-wrap: anywhere; }
+  .xs-bk-card.is-online { flex-wrap: wrap; }
+  label.xs-bk-card { cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
+  .xs-bk-photo { width: 64px; height: 64px; flex: none; object-fit: cover; border-radius: calc(var(--radius-img, 12px) / 2); background: var(--mint); }
+  .xs-bk-info { display: grid; gap: 4px; min-width: 0; flex: 1; }
+  .xs-bk-name { font-weight: 700; color: var(--ink); }
+  .xs-bk-meta { display: flex; flex-wrap: wrap; gap: 0 6px; color: var(--body); font-size: calc(15px * var(--fs-body, 1)); }
+  .xs-bk-price { color: var(--teal); font-weight: 700; }
+  .xs-bk-price::before { content: "· "; color: var(--body); font-weight: 400; font-style: normal; }
+  .xs-bk-price.is-ask { color: var(--body); font-weight: 400; font-style: italic; }
+  .xs-bk-text { color: var(--body); font-size: calc(15px * var(--fs-body, 1)); }
+  .xs-bk-online { flex-basis: 100%; justify-content: center; white-space: normal; }
+  .xs-bk-cell { position: relative; display: grid; min-width: 0; }
+  .xs-bk-radio { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; pointer-events: none; }
+  .xs-bk-radio:checked + .xs-bk-card { border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal), var(--shadow-card); }
+  .xs-bk-radio:checked + .xs-bk-card .xs-bk-name::before { content: "✓ "; color: var(--teal); }
+  .xs-bk-radio:focus-visible + label { outline: 3px solid var(--teal); outline-offset: 3px; }
+  .xs-bk-days, .xs-bk-slots { display: grid; gap: 8px; }
+  /* Days: one row that scrolls sideways, seven and a half days in view when there is room (the half says there are more). */
+  .xs-bk-days { grid-auto-flow: column; grid-auto-columns: minmax(64px, 1fr); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding: 4px 4px 10px; margin: -4px -4px 0; }
+  .xs-bk-slots { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+  .xs-bk-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 44px; padding: 8px 6px; box-sizing: border-box; border: 1px solid var(--hairline); border-radius: 12px; background: var(--card); color: var(--ink); text-align: center; cursor: pointer; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .xs-bk-days .xs-bk-chip { min-height: 72px; }
+  .xs-bk-days .xs-bk-cell { scroll-snap-align: start; }
+  .xs-bk-chip span { font-size: calc(13px * var(--fs-body, 1)); color: var(--body); text-transform: capitalize; }
+  .xs-bk-chip strong { font-family: var(--font-head); font-size: calc(20px * var(--fs-head, 1)); }
+  .xs-bk-chip:hover { border-color: var(--teal); }
+  .xs-bk-radio:checked + .xs-bk-chip { background: var(--teal); border-color: var(--teal); color: var(--on-teal, #fff); }
+  .xs-bk-radio:checked + .xs-bk-chip span { color: inherit; }
+  .xs-bk-chip.is-off, .xs-bk-radio:disabled + .xs-bk-chip { opacity: .45; cursor: not-allowed; background: transparent; border-style: dashed; }
+  .xs-bk-chip.is-off strong { text-decoration: line-through; }
+  .xs-bk-hint { min-height: 1.4em; }
+  .xs-bk-fields { margin: 0; }
+  .xs-bk-confirm { display: grid; gap: 6px; padding: 12px 14px; border-left: 4px solid var(--teal); background: var(--mint); border-radius: 8px; color: var(--ink); }
+  .xs-bk-confirm p { margin: 0; }
+  .xs-bk-actions { display: grid; gap: 10px; justify-items: start; }
+  .xs-bk-send { display: inline-block; max-width: 100%; white-space: normal; text-align: center; }
+  .xs-bk-alt { margin: 0; color: var(--body); }
+  .xs-bk-alt-btn { font: inherit; color: var(--teal); background: none; border: 0; padding: 10px 2px; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .xs-bk-status { margin: 0; color: var(--ink); font-weight: 600; }
+  .xs-bk-status:empty { display: none; }
+  .xs-bk-nojs { margin: 0; color: var(--body); }
+  .xs-bk-nojs a { color: var(--teal); }
+  .xs-bk-tools { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .xs-bk-provider { display: grid; gap: 14px; margin-top: 20px; }
+  .xs-bk-more { display: grid; gap: 22px; min-width: 0; }
+  .xs-bk-more[hidden] { display: none; }
+  @container (min-width: 560px) {
+    .xs-bk-days { grid-auto-columns: calc((100% - 7 * 8px) / 7.5); }
+    .xs-bk-actions { grid-auto-flow: column; justify-content: start; align-items: center; gap: 18px; }
+  }
+  @container (max-width: 340px) { .xs-bk-photo { width: 48px; height: 48px; } .xs-bk-card { padding: 12px; gap: 10px; } }
+  @media (prefers-reduced-motion: reduce) { label.xs-bk-card { transition: none; } }
+
+  /* Eventos: one card per event in a grid that fits any width; each card is a size container,
+     so a lone event on a wide page puts its photo beside the text. The calendar choices open
+     in the flow under their button (never off screen). Past events (the collapsed list, or
+     moved there by the page's script) lose their buttons and photo. */
+  .xs-ev-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+  .xs-ev { display: flex; min-width: 0; container-type: inline-size; }
+  .xs-ev-card { flex: 1; min-width: 0; padding: 0; gap: 0; overflow: hidden; overflow-wrap: anywhere; }
+  .xs-ev-photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--mint); }
+  .xs-ev-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+  .xs-ev-top { display: flex; align-items: center; gap: 14px; }
+  .xs-ev-badge { flex: none; display: grid; justify-items: center; align-content: center; min-width: 56px; min-height: 56px; padding: 6px 8px; box-sizing: border-box; border-radius: 12px; background: var(--teal); color: var(--on-teal, #fff); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .xs-ev-badge strong { font-family: var(--font-head); font-size: calc(24px * var(--fs-head, 1)); }
+  .xs-ev-badge span { font-size: calc(13px * var(--fs-body, 1)); text-transform: uppercase; letter-spacing: .04em; }
+  .xs-ev-name { margin: 0; min-width: 0; color: var(--ink); font-size: calc(20px * var(--fs-head, 1)); }
+  .xs-ev-flag { margin: 0; align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: var(--mint); color: var(--ink); font-weight: 700; font-size: calc(14px * var(--fs-body, 1)); }
+  .xs-ev-facts { margin: 0; display: grid; gap: 6px; }
+  .xs-ev-fact dd { margin: 0; display: flex; align-items: flex-start; gap: 8px; color: var(--body); }
+  .xs-ev-icon { flex: none; width: 18px; height: 18px; margin-top: .2em; color: var(--teal); }
+  .xs-ev-time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .xs-ev-price { color: var(--ink); font-weight: 700; }
+  .xs-ev-price.is-free { color: var(--teal); }
+  .xs-ev-nodate { color: var(--ink); font-style: italic; }
+  .xs-ev-text { margin: 0; color: var(--body); }
+  .xs-ev-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-top: auto; padding-top: 4px; }
+  .xs-ev-link, .xs-ev-cal-btn { max-width: 100%; white-space: normal; text-align: center; }
+  .xs-ev-cal { min-width: 0; max-width: 100%; }
+  .xs-ev-cal-btn { list-style: none; cursor: pointer; }
+  .xs-ev-cal-btn::-webkit-details-marker { display: none; }
+  .xs-ev-cal-btn::after { content: ""; display: inline-block; flex: none; width: .45em; height: .45em; margin-left: .6em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-.15em) rotate(45deg); }
+  .xs-ev-cal[open] > .xs-ev-cal-btn::after { transform: translateY(.1em) rotate(-135deg); }
+  .xs-ev-cal-menu { list-style: none; margin: 8px 0 0; padding: 4px; display: grid; gap: 2px; background: var(--card); border: 1px solid var(--hairline); border-radius: 12px; }
+  .xs-ev-cal-menu a { display: flex; flex-wrap: wrap; align-items: center; min-height: 44px; padding: 6px 12px; box-sizing: border-box; border-radius: 8px; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .xs-ev-cal-menu a:hover { background: var(--mint); }
+  .xs-ev-cal-ext { margin-left: .25em; font-weight: 400; }
+  .xs-ev.is-past .xs-ev-actions, .xs-ev-list.is-past .xs-ev-photo { display: none; }
+  .xs-ev.is-past .xs-ev-badge { background: transparent; color: var(--ink); border: 1px solid var(--hairline); }
+  .xs-ev-list.is-past .xs-ev-card { box-shadow: none; }
+  .xs-ev-empty { margin: 0; padding: 20px; max-width: 720px; box-sizing: border-box; border: 1px dashed var(--hairline); border-radius: var(--radius-card); color: var(--body); }
+  .xs-ev-list[hidden], .xs-ev-empty[hidden], .xs-ev-past[hidden], .xs-ev[hidden] { display: none; }
+  .xs-ev-past { margin-top: 28px; }
+  .xs-ev-past-sum { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none; color: var(--ink); font-family: var(--font-head); font-weight: 700; font-size: calc(18px * var(--fs-head, 1)); }
+  .xs-ev-past-sum::-webkit-details-marker { display: none; }
+  .xs-ev-past-sum::before { content: ""; flex: none; width: .5em; height: .5em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); }
+  .xs-ev-past[open] > .xs-ev-past-sum::before { transform: translateY(-.15em) rotate(45deg); }
+  .xs-ev-past > .xs-ev-list { margin-top: 14px; }
+  .xs-ev-tools { margin: 0 0 14px; }
+  .xs-ev-empty-edit { display: grid; gap: 6px; margin-top: 24px; }
+  .xs-ev-past-edit { margin-top: 12px; }
+  @container (min-width: 600px) {
+    .xs-ev-card { flex-direction: row; }
+    .xs-ev-photo { flex: none; width: 40%; aspect-ratio: auto; min-height: 220px; align-self: stretch; }
+    .xs-ev-body { padding: 24px 28px; }
+  }
+  @container (max-width: 300px) { .xs-ev-body { padding: 16px; } .xs-ev-top { gap: 10px; } .xs-ev-badge { min-width: 48px; min-height: 48px; } }
+  @media print { .xs-ev-actions { display: none; } }
+  /* Ficheiros para descarregar (G5): one row per file, the glyph, the words and the link.
+     The list is a size container, so a row stacks its link under the words when narrow. */
+  .xs-files-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; container-type: inline-size; }
+  .xs-file { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 16px; align-items: center; padding: 16px; background: var(--card); color: var(--card-ink, var(--ink)); border: 1px solid var(--hairline); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+  .xs-file.is-empty { border-style: dashed; box-shadow: none; }
+  .xs-file-icon { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--card-mint, var(--mint)); color: var(--teal); flex: none; }
+  .xs-file-icon svg { width: 28px; height: 28px; }
+  .xs-file-text { min-width: 0; display: grid; gap: 2px; }
+  .xs-file-title { margin: 0; font-size: calc(clamp(16px, 1.4vw, 19px) * var(--fs-head, 1)); color: var(--card-ink, var(--ink)); overflow-wrap: anywhere; }
+  .xs-file-desc { margin: 0; color: var(--card-body, var(--body)); }
+  .xs-file-meta { color: var(--card-body, var(--body)); font-size: .9em; font-variant-numeric: tabular-nums; }
+  .xs-file.is-empty .xs-file-meta { font-style: italic; }
+  .xs-file-link { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; white-space: normal; text-align: center; }
+  .xs-file-link svg { flex: none; }
+  .xs-file-link.is-disabled { opacity: .5; pointer-events: none; }
+  @container (min-width: 520px) {
+    .xs-file { grid-template-columns: auto minmax(0, 1fr) auto; padding: 16px 20px; }
+    .xs-file-link { grid-column: auto; justify-self: end; }
+  }

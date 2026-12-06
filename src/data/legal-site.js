@@ -8,6 +8,7 @@
  *   videos    an article embeds a YouTube or Vimeo video
  *   embeds    a section of an F7 kind (maps, videos, bookings, social posts after a click)
  *   popup     the notices' pop-up is set up (it remembers, in sessionStorage, that it was closed)
+ *   popupDias that pop-up shows once every N days (it remembers when, in localStorage)
  * Fonts are self-hosted by the kit (src/data/appearance.js), so they never count.
  */
 import negocio from "../content/negocio.json";
@@ -44,6 +45,7 @@ export const USAGE = {
   videos: Object.values(posts).some((text) => links(text).some((u) => VIDEO.test(u))),
   embeds: EMBED_KINDS.some((k) => kinds.has(k)),
   popup: Boolean(popup && popup.ativo === true && (String(popup.texto || "").trim() || String(popup.titulo || "").trim())),
+  popupDias: Boolean(popup && popup.ativo === true && popup.frequencia === "dias"),
 };
 
 export { negocio as NEGOCIO };

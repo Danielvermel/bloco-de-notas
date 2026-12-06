@@ -8,7 +8,7 @@
  *     { "tipo": "contactos", "id": "contactos", … }
  *   ]
  *
- * Each item is { tipo, id, layout?, oculta?, ...the fields of its kind }:
+ * Each item is { tipo, id, layout?, oculta?, animacao?, mostrar?, fundo?, ...the fields of its kind }:
  *   tipo    the section kind (KINDS below): hero, numeros, servicos, porque-nos, galeria,
  *           testemunhos, blog, perguntas, contactos, the trade blocks (blocks.js) and the
  *           library kinds (texto, texto-imagem, cta, citacao, pontos);
@@ -17,6 +17,10 @@
  *   layout  optional: one of the kind's layouts. Empty or absent, the design's choice
  *           (src/designs/<id>.js `layouts`), else the kind's first layout;
  *   oculta  optional: true hides the section on the live site (kept in the file).
+ *   animacao optional: its scroll animation, "" = the site's default, "nenhuma" or an id
+ *           of animacoes.js ANIMACOES (the CMS's Estrutura panel writes it).
+ *   mostrar  optional: "" (everywhere), "computador" or "telemovel" (./fundos.js)
+ *   fundo    optional: its own background, { tipo: "cor" | "foto" | "video", … } (./fundos.js)
  *
  * Keys. Every text, photo and list of a section is tagged under the section's id, not its
  * place in the list: `seccoes.@<id>.<field>`, e.g.
@@ -35,6 +39,8 @@
  */
 import { BLOCK_OF_KIND, BLOCK_SECTION_TYPES, PLACEHOLDER_PHOTO, formProblems, list, shapeProblems } from "./blocks.js";
 import { LIBRARY_DEFAULTS, TRADE_KINDS } from "./sections.js";
+import { animationProblem } from "./animacoes.js";
+import { fundoProblems, mostrarProblem } from "./fundos.js";
 import { KIT_LAYOUTS } from "../designs/kit/index.js";
 
 export const PAGE_PATH = "seccoes";
@@ -133,7 +139,7 @@ const CORE = [
       { id: "mosaico", nome: { pt: "Mosaico", en: "Mosaic" }, thumb: svg(bx(8, 8, 52, 56) + bx(64, 8, 48, 26) + bx(64, 38, 22, 26) + bx(90, 38, 22, 26)) },
       { id: "faixa", nome: { pt: "Faixa que desliza", en: "Scrolling strip" }, thumb: svg(ln(10, 10, 40, dark) + rep(4, (i) => bx(10 + i * 34, 22, 30, 40))) },
     ],
-    shape: { antetitulo: "text?", titulo: "text", intro: "text?", fotos: list({ src: "image", alt: "alt" }, 1, 16) },
+    shape: { antetitulo: "text?", titulo: "text", intro: "text?", fotos: list({ src: "image", alt: "alt" }, 1, 16), automatico: "bool?" },
     defaults: { antetitulo: "", titulo: "O nosso trabalho", intro: "", fotos: [{ src: PLACEHOLDER_PHOTO, alt: "Descreva a fotografia" }, { src: PLACEHOLDER_PHOTO, alt: "Descreva a fotografia" }, { src: PLACEHOLDER_PHOTO, alt: "Descreva a fotografia" }] },
   },
   {
@@ -225,7 +231,7 @@ const SITE_CORE = {
   galeria: {
     // `legenda`: the short caption the photo viewer shows (some designs print it);
     // `grande`: a wide photo.
-    shape: { antetitulo: "text?", titulo: "text", intro: "text?", fotos: list({ src: "image", alt: "alt", legenda: "text?", grande: "bool?" }, 1, 16) },
+    shape: { antetitulo: "text?", titulo: "text", intro: "text?", fotos: list({ src: "image", alt: "alt", legenda: "text?", grande: "bool?" }, 1, 16), automatico: "bool?" },
     defaults: {
       antetitulo: "", titulo: "O nosso espaço", intro: "",
       fotos: [
@@ -338,7 +344,7 @@ export const layoutOf = (item, designLayouts = {}) => {
 export const sectionPath = (id, rest = "") => `${PAGE_PATH}.@${id}${rest ? `.${rest}` : ""}`;
 
 // ---- Checks ----------------------------------------------------------------------------------
-const COMMON = ["tipo", "id", "layout", "oculta"];
+const COMMON = ["tipo", "id", "layout", "oculta", "animacao", "mostrar", "fundo"];
 
 /** Problems with one section, as short English lines (build log, tests). [] when fine. */
 export const sectionProblems = (item, where = "section") => {
@@ -350,6 +356,11 @@ export const sectionProblems = (item, where = "section") => {
   if (typeof item.id !== "string" || !ID_PATTERN.test(item.id)) problems.push(`${where}.id: required, lower-case letters, digits and hyphens, starting with a letter`);
   if (item.layout !== undefined && item.layout !== "" && !kind.layouts.some((l) => l.id === item.layout)) problems.push(`${where}.layout: "${item.layout}" is not a layout of ${kind.tipo} (${kind.layouts.map((l) => l.id).join(", ")})`);
   if (item.oculta !== undefined && typeof item.oculta !== "boolean") problems.push(`${where}.oculta: must be true or false`);
+  const animation = animationProblem(item, where);
+  if (animation) problems.push(animation);
+  const mostrar = mostrarProblem(item, where);
+  if (mostrar) problems.push(mostrar);
+  problems.push(...fundoProblems(item, where));
   // F6: a form's own rules (field names unique and allowed, options for a choice).
   if (item.tipo === "formulario") problems.push(...formProblems(item, where));
   return problems;

@@ -77,5 +77,6 @@ export const cmsProfile = (path) => (cmsOn ? { "data-cms-profile": path } : {});
 // social link). The element carries data-cms-setting="<file>#<path>" and the panel's kind;
 // the value itself sits in a hidden tagged span inside it (blocks/SettingValue.astro), so
 // the draft accepts the key like any text. Live builds carry nothing.
-export const SETTING_KINDS = ["mapa", "video", "marcacoes", "nota", "fonte", "place-id", "social"];
+// G5 (Ficheiros para descarregar): "ficheiro", a file uploaded in the panel (src/data/ficheiros.js).
+export const SETTING_KINDS = ["mapa", "video", "marcacoes", "nota", "fonte", "place-id", "social", "ficheiro"];
 export const cmsSetting = (file, path, kind) => (cmsOn ? { "data-cms-setting": `${sourceFileOf(file)}#${path}`, "data-cms-setting-kind": kind } : {});

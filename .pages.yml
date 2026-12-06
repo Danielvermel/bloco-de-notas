@@ -71,6 +71,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: antetitulo
                 label: Texto acima do título (opcional)
                 type: string
@@ -162,6 +181,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: titulo
                 label: Título (opcional)
                 type: string
@@ -207,6 +245,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: antetitulo
                 label: Texto acima do título (opcional)
                 type: string
@@ -239,6 +296,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: antetitulo
                 label: Texto acima do título (opcional)
                 type: string
@@ -299,6 +375,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: antetitulo
                 label: Texto acima do título (opcional)
                 type: string
@@ -333,6 +428,10 @@ content:
                   - name: grande
                     label: Fotografia larga (ocupa duas colunas)
                     type: boolean
+              - name: automatico
+                label: Passar as fotografias sozinhas
+                type: boolean
+                description: Só na disposição «Apresentação». Para quando o visitante aponta ou usa o teclado, e nunca se mexe para quem pediu menos movimento.
           - name: testemunhos
             label: Testemunhos
             fields:
@@ -352,6 +451,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: antetitulo
                 label: Texto acima do título (opcional)
                 type: string
@@ -401,6 +519,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: antetitulo
                 label: Texto acima do título (opcional)
                 type: string
@@ -430,6 +567,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: antetitulo
                 label: Texto acima do título (opcional)
                 type: string
@@ -479,6 +635,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: antetitulo
                 label: Texto acima do título (opcional)
                 type: string
@@ -508,6 +683,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: titulo
                 label: Título
                 type: string
@@ -593,6 +787,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: titulo
                 label: Título
                 type: string
@@ -655,6 +868,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: titulo
                 label: Título
                 type: string
@@ -713,6 +945,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: titulo
                 label: Título
                 type: string
@@ -762,6 +1013,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: titulo
                 label: Título
                 type: string
@@ -855,6 +1125,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: titulo
                 label: Título
                 type: string
@@ -920,6 +1209,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: titulo
                 label: Título
                 type: string
@@ -963,6 +1271,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: titulo
                 label: Título
                 type: string
@@ -990,6 +1317,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: titulo
                 label: Título
                 type: string
@@ -1044,6 +1390,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: texto
                 label: Frase
                 type: text
@@ -1070,6 +1435,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: titulo
                 label: Título
                 type: string
@@ -1105,6 +1489,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - name: titulo
                 label: Título
                 type: string
@@ -1213,6 +1616,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - { name: titulo, label: Título, type: string, required: true }
               - { name: intro, label: Introdução (opcional), type: text }
               - { name: linkMapa, label: Link do mapa (opcional), description: "Cole o link do Google Maps (Partilhar › Copiar link, ou Incorporar um mapa) ou do OpenStreetMap. Vazio, mostra a morada de «O meu negócio» no Google Maps. O mapa só carrega quando o visitante clica.", type: string }
@@ -1236,6 +1658,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - { name: titulo, label: Título, type: string, required: true }
               - { name: intro, label: Introdução (opcional), type: text }
               - { name: linkVideo, label: Link do vídeo, description: "Cole o link do vídeo no YouTube ou no Vimeo. O vídeo só carrega quando o visitante clica.", type: string }
@@ -1261,11 +1702,169 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - { name: titulo, label: Título, type: string, required: true }
               - { name: intro, label: Introdução (opcional), type: text }
               - { name: linkMarcacoes, label: Link da página de marcações, description: "Cole o link da sua página de marcações: Calendly, Cal.com, Google Calendar (agendamentos), Fresha, Treatwell, Booksy, SimplyBook.me, TheFork ou Doctoralia. No Fresha, as marcações feitas pelo link do próprio negócio não pagam comissão.", type: string }
               - { name: rotuloBotao, label: Texto do botão, description: "Para os serviços que abrem noutra página (Fresha, Treatwell, Booksy, TheFork, Doctoralia).", type: string, required: true }
               - { name: observacoes, label: Observações (opcional), description: Por exemplo sobre cancelamentos ou sinal., type: text }
+          - name: pedido-marcacao
+            label: Marcações
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: intro, label: Introdução (opcional), type: text }
+              - name: servicosMarcacao
+                label: Serviços
+                description: Os serviços que se podem marcar, cada um com a duração (as horas livres dependem dela) e o preço.
+                type: object
+                list: { min: 1, max: 24, collapsible: { collapsed: true, summary: "{nome}" } }
+                fields:
+                  - { name: nome, label: Nome do serviço, type: string, required: true }
+                  - { name: duracao, label: Duração, type: select, required: true, options: { values: [{ value: '15', label: 15 min }, { value: '20', label: 20 min }, { value: '30', label: 30 min }, { value: '45', label: 45 min }, { value: '60', label: 1 h }, { value: '75', label: 1 h 15 min }, { value: '90', label: 1 h 30 min }, { value: '120', label: 2 h }, { value: '150', label: 2 h 30 min }, { value: '180', label: 3 h }, { value: '240', label: 4 h }] } }
+                  - { name: preco, label: Preço (opcional), description: "Por exemplo «25 €» ou «desde 40 €». Vazio, mostra «Sob consulta».", type: string }
+                  - { name: texto, label: Descrição curta (opcional), type: text }
+                  - { name: imagem, label: Fotografia (opcional), type: image }
+                  - { name: alt, label: Descrição da fotografia, type: alt }
+                  - { name: linkMarcacoes, label: Marcação online deste serviço (opcional), description: "O link deste serviço no Calendly, Cal.com, Google Calendar, Fresha, Treatwell, Booksy, SimplyBook.me, TheFork ou Doctoralia. O serviço mostra um botão para lá em vez do pedido por mensagem.", type: string }
+              - name: horasMarcacao
+                label: Horário das marcações (opcional)
+                description: "Vazio, usa o horário de «O meu negócio». Os dias de fecho e feriados de «O meu negócio» ficam sempre indisponíveis."
+                type: object
+                list: { min: 0, max: 21, collapsible: { collapsed: true, summary: "{dia} {abre}–{fecha}" } }
+                fields:
+                  - { name: dia, label: Dia, type: select, required: true, options: { values: [{ value: seg, label: Segunda }, { value: ter, label: Terça }, { value: qua, label: Quarta }, { value: qui, label: Quinta }, { value: sex, label: Sexta }, { value: sab, label: Sábado }, { value: dom, label: Domingo }] } }
+                  - { name: abre, label: Das, description: "Por exemplo «09:00».", type: string, required: true, pattern: { regex: '^([01][0-9]|2[0-3]):[0-5][0-9]$', message: "Escreva a hora assim: 09:00." } }
+                  - { name: fecha, label: Até às, description: "Por exemplo «13:00». A última marcação acaba a esta hora.", type: string, required: true, pattern: { regex: '^([01][0-9]|2[0-3]):[0-5][0-9]$', message: "Escreva a hora assim: 18:00." } }
+              - { name: intervalo, label: Horas de, type: select, required: true, description: "De quanto em quanto tempo começam as marcações.", options: { values: [{ value: '15', label: 15 em 15 minutos }, { value: '30', label: 30 em 30 minutos }, { value: '60', label: Hora a hora }] } }
+              - { name: antecedencia, label: Antecedência mínima, type: select, required: true, options: { values: [{ value: '0', label: Nenhuma }, { value: '1', label: 1 hora }, { value: '2', label: 2 horas }, { value: '4', label: 4 horas }, { value: '12', label: 12 horas }, { value: '24', label: 1 dia }, { value: '48', label: 2 dias }] } }
+              - { name: diasMarcacao, label: Dias para escolher, type: select, required: true, description: "Quantos dias à frente o cliente pode escolher, a contar de hoje.", options: { values: [{ value: '7', label: 1 semana }, { value: '14', label: 2 semanas }, { value: '21', label: 3 semanas }, { value: '30', label: 1 mês }, { value: '60', label: 2 meses }] } }
+              - name: canais
+                label: Como recebe os pedidos
+                description: "Por ordem de preferência. O primeiro é o botão principal; os outros aparecem como alternativa. Os números e o email vêm de «O meu negócio» (o SMS só para telemóveis)."
+                type: object
+                list: { min: 1, max: 3, collapsible: { collapsed: false, summary: "{canal}" } }
+                fields:
+                  - { name: canal, label: Canal, type: select, required: true, options: { values: [{ value: whatsapp, label: WhatsApp }, { value: sms, label: SMS }, { value: email, label: Email }] } }
+              - { name: linkMarcacoes, label: Agenda online para todos os serviços (opcional), description: "Se já usa Calendly, Cal.com, Google Calendar, Fresha, Treatwell, Booksy, SimplyBook.me, TheFork ou Doctoralia, cole aqui o link: a secção mostra a sua agenda em vez do pedido por mensagem.", type: string }
+              - { name: rotuloSobConsulta, label: Texto para serviços sem preço, type: string, required: true }
+              - { name: rotuloEnviar, label: Texto do botão de pedido, type: string, required: true }
+              - { name: rotuloBotao, label: Texto do botão da agenda online, type: string, required: true }
+              - { name: nota, label: Nota (opcional), description: "Por exemplo sobre cancelamentos ou sinal. O aviso «O pedido fica sujeito a confirmação» aparece sempre.", type: text }
+          - name: eventos
+            label: Eventos
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: intro, label: Introdução (opcional), type: text }
+              - name: eventos
+                label: Eventos
+                description: "Por qualquer ordem: o site mostra primeiro o mais próximo. Os que já passaram saem do site sozinhos (apague-os quando quiser). As horas são as de Portugal."
+                type: object
+                list: { min: 0, max: 48, collapsible: { collapsed: true, summary: "{inicio} {nome}" } }
+                fields:
+                  - { name: nome, label: Nome do evento, type: string, required: true }
+                  - { name: inicio, label: Dia, type: date, required: true }
+                  - { name: horaInicio, label: Hora de início (opcional), description: "Por exemplo «21:00». Vazio, é um evento de dia inteiro.", type: string, pattern: { regex: '^(|([01][0-9]|2[0-3]):[0-5][0-9])$', message: "Escreva a hora assim: 21:00." } }
+                  - { name: fim, label: Último dia (opcional), description: "Só para eventos de vários dias, por exemplo uma feira de sexta a domingo.", type: date, default: "" }
+                  - { name: horaFim, label: Hora de fim (opcional), description: "Por exemplo «23:30». Se for antes da hora de início, o evento acaba no dia seguinte.", type: string, pattern: { regex: '^(|([01][0-9]|2[0-3]):[0-5][0-9])$', message: "Escreva a hora assim: 23:30." } }
+                  - { name: local, label: Local (opcional), description: "Por exemplo «Auditório Municipal, Rua Direita 12, Viseu». Vazio, o calendário e o Google usam a morada de «O meu negócio».", type: string }
+                  - { name: preco, label: Preço (opcional), description: "Por exemplo «10 €» ou «8 € (sócios 5 €)».", type: string }
+                  - { name: entradaLivre, label: Entrada livre, description: "Ligado, mostra «Entrada livre» em vez do preço.", type: boolean }
+                  - { name: texto, label: Descrição curta (opcional), type: text }
+                  - { name: imagem, label: Fotografia (opcional), type: image }
+                  - { name: alt, label: Descrição da fotografia, type: alt }
+                  - { name: linkEvento, label: Link para bilhetes ou inscrições (opcional), description: "A página onde se compram os bilhetes ou se faz a inscrição: BOL, Ticketline, Eventbrite, um formulário seu ou um email (mailto:). O site não vende bilhetes.", type: string, pattern: { regex: '^(|https?://.+|mailto:.+|tel:.+)$', message: "Escreva um endereço começado por https://." } }
+              - { name: rotuloLink, label: Texto do botão de bilhetes e inscrições, type: string, required: true }
+              - { name: semEventos, label: Texto quando não há eventos, description: Aparece quando não houver eventos por vir., type: text, required: true }
+              - { name: mostrarPassados, label: Mostrar eventos passados, description: "Ligado, os eventos que já passaram ficam numa lista fechada por baixo, que o visitante pode abrir.", type: boolean }
+              - { name: rotuloPassados, label: Título da lista de eventos passados, type: string, required: true }
           - name: avaliacoes
             label: Avaliações
             fields:
@@ -1285,6 +1884,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - { name: titulo, label: Título, type: string, required: true }
               - { name: intro, label: Introdução (opcional), type: text }
               - name: avaliacoes
@@ -1321,6 +1939,25 @@ content:
                 label: Esconder esta secção
                 type: boolean
                 description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
               - { name: titulo, label: Título, type: string, required: true }
               - { name: intro, label: Introdução (opcional), type: text }
               - name: redes
@@ -1331,6 +1968,104 @@ content:
                 fields:
                   - { name: url, label: Link da página, description: "Por exemplo https://www.instagram.com/o-seu-negocio.", type: string }
 
+          - name: ficheiros
+            label: Ficheiros para descarregar
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: intro, label: Introdução (opcional), type: text }
+              - { name: rotuloDescarregar, label: Texto do botão, description: "Por exemplo «Descarregar» ou «Ver a ementa».", type: string, required: true }
+              - name: ficheiros
+                label: Ficheiros
+                description: "PDF, Word, Excel, ZIP ou imagem, até 10 MB cada. Carregue cada ficheiro no editor visual: clique no tipo e tamanho do ficheiro, por baixo do título."
+                type: object
+                list: { min: 1, max: 30, collapsible: { collapsed: true, summary: "{titulo}" } }
+                fields:
+                  - { name: titulo, label: Título, description: "Por exemplo «Ementa de verão».", type: string, required: true }
+                  - { name: descricao, label: Descrição curta (opcional), type: text }
+                  - { name: ficheiro, label: Ficheiro, description: "O endereço do ficheiro carregado, por exemplo «/ficheiros/ementa.pdf». Vazio, o ficheiro não aparece no site.", type: string, pattern: { regex: '^(|/ficheiros/[a-z0-9]+(-[a-z0-9]+)*\.(pdf|docx|xlsx|zip|jpg|jpeg|png|webp))$', message: "Carregue o ficheiro no editor visual." } }
+          - name: bloco
+            label: Bloco reutilizável (ligado)
+            fields:
+              - name: id
+                label: Nome da secção para links
+                type: string
+                required: true
+                description: Único na página. Os botões e o menu apontam para ele. Só letras minúsculas, números e hífenes, a começar por uma letra.
+                pattern:
+                  regex: ^[a-z][a-z0-9-]*$
+                  message: Use só letras minúsculas, números e hífenes, a começar por uma letra, por exemplo «precos».
+              - name: layout
+                label: Disposição
+                type: string
+                hidden: true
+              - name: oculta
+                label: Esconder esta secção
+                type: boolean
+                description: Fica guardada, mas não aparece no site.
+              - name: animacao
+                label: Animação
+                type: string
+                hidden: true
+              - name: mostrar
+                label: Mostrar em
+                type: string
+                hidden: true
+              - name: fundo
+                label: Fundo da secção
+                type: object
+                hidden: true
+                fields:
+                  - { name: tipo, label: Tipo, type: string }
+                  - { name: cor, label: Cor, type: string }
+                  - { name: imagem, label: Fotografia, type: image }
+                  - { name: imagemFoco, label: Ponto de foco, type: string }
+                  - { name: escurecer, label: Escurecer, type: number }
+                  - { name: video, label: Vídeo, type: string }
+              - name: ref
+                label: Bloco
+                type: string
+                hidden: true
+      # The section library (SITE-CONTRACT 6c): sections the client adds between the
+      # designed ones. One block per kind of src/data/sections.js and blocks.js; `depois`
+      # lists the page's designed sections (ANCHORS). Keep the key in home.json even when
+      # empty: "seccoesExtra": []. Remove the blocks of kinds this site does not offer.
+      # The trade blocks' fields must match their `shape` in blocks.js (the CMS's
+      # blocks-selftest checks this file against it).
   - name: servicos
     label: Serviços
     description: Cada serviço tem um cartão no Início e uma página própria. O nome do ficheiro é o endereço da página (/servicos/nome-do-ficheiro).
@@ -1711,6 +2446,7 @@ content:
           - { name: cantos, label: Cantos, type: string }
           - { name: botoes, label: Botões, type: string }
           - { name: densidade, label: Espaço entre secções, type: string }
+          - { name: animacao, label: Animação das secções, type: string }
       - name: seccoes
         label: Secções
         type: object

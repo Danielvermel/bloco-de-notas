@@ -60,6 +60,13 @@ export const FORMA = {
       arejada: { vars: { "--pad-y": "clamp(80px,10vw,140px)" } },
     },
   },
+  // The sections' default scroll animation (Estilo, "Animação"). The options set nothing
+  // here: ./animacoes.js draws them from <html data-forma-animacao>, and a section may
+  // choose its own in the CMS's Estrutura panel. Keep the ids those of ANIMACOES.
+  animacao: {
+    original: "nenhuma",
+    options: { nenhuma: {}, aparecer: {}, subir: {}, deslizar: {}, ampliar: {} },
+  },
 };
 
 // The page's own colours, kept under other names so a dark section can give its white

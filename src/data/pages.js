@@ -31,6 +31,8 @@ export const RESERVED_ADDRESSES = [
   "index", "home", "inicio", "blog", "404", "500", "rss", "rss-xml", "sitemap", "sitemap-xml", "robots", "robots-txt",
   "img", "_img", "fonts", "_astro", "favicon", "api", "admin", "cms", "stress", "servicos", "artigos", "pagina", "paginas",
   "privacidade", "cookies", "termos", "resolucao-de-litigios", "en", "es", "fr",
+  // G5 and G6: the downloads folder (public/ficheiros) and the links page (/links).
+  "ficheiros", "links",
 ];
 
 /** "Sobre nós!" -> "sobre-nos" (empty when nothing usable is left). */

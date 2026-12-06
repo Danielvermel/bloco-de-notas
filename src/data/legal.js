@@ -160,6 +160,8 @@ export const normalizeUsage = (u) => ({
   videos: u?.videos === true,
   embeds: u?.embeds === true,
   popup: u?.popup === true,
+  // F9 promotional pop-up set to show once every N days (remembered in localStorage).
+  ...(u?.popup === true && u?.popupDias === true ? { popupDias: true } : {}),
 });
 
 // ----------------------------------------------------------------------------- the texts
@@ -248,7 +250,8 @@ const cookies = (negocio, usage, legal) => {
     out.push("Não usamos cookies de publicidade, de estatística nem de redes sociais. Por isso, não lhe pedimos autorização nem mostramos um aviso de cookies.");
   }
   const stored = [];
-  if (usage.popup) stored.push("- Quando fecha uma janela de aviso, o navegador guarda essa indicação (sessionStorage) até fechar o separador, para não a voltar a mostrar.");
+  if (usage.popup && usage.popupDias) stored.push("- Quando vê uma janela de aviso, o navegador guarda essa indicação e a data (localStorage), sem cookies, durante os dias definidos, para não a voltar a mostrar. Pode apagá-la limpando os dados do site no navegador.");
+  else if (usage.popup) stored.push("- Quando fecha uma janela de aviso, o navegador guarda essa indicação (sessionStorage) até fechar o separador, para não a voltar a mostrar.");
   if (consent.length) stored.push("- A sua escolha sobre cookies fica guardada no navegador (localStorage), sem cookies, para não lhe voltarmos a perguntar. Pode mudá-la a qualquer momento em «Preferências de cookies», no fundo de cada página.");
   stored.push("- Os tipos de letra estão guardados no próprio site: não são pedidos a serviços externos, como o Google Fonts.");
   out.push("## O que o site guarda ou pede a outros serviços");

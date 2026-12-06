@@ -21,6 +21,7 @@ import negocio from "../content/negocio.json";
 import home from "../content/pages/home.json";
 import textos from "../content/textos.json";
 import { hoursRows, telHref, whatsappHref } from "./negocio.js";
+import { withBlocks } from "./blocos-site.js";
 
 /** Site-wide interface texts (menu, buttons, footer, form labels...), src/content/textos.json. */
 export { textos };
@@ -135,7 +136,7 @@ export const homeSeo = { ...home.seo, share: await shareImageOf(home.seo.image) 
  * pages and files take from them (the menu, the service pages' testimonial and contact
  * section, llms.txt, the FAQ's JSON-LD).
  */
-const seccoes = Array.isArray(home.seccoes) ? home.seccoes : [];
+const seccoes = withBlocks(Array.isArray(home.seccoes) ? home.seccoes : []);
 export const homeSections = seccoes.filter((s) => s && typeof s.id === "string" && s.oculta !== true);
 /** The first shown section of a kind, or undefined. */
 export const homeSection = (tipo) => homeSections.find((s) => s.tipo === tipo);

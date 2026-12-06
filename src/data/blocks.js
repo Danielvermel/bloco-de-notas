@@ -10,7 +10,7 @@
  *                                               validateSection() and by the CMS's selftest
  *                                               against site-kit/pages.yml
  *
- * Pure: no content imports (only the embed rules, ./embeds.js, also plain), so the CMS's
+ * Pure: no content imports (only the embed rules, ./embeds.js, the booking rules, ./booking.js, the event rules, ./events.js, and the download rules, ./ficheiros.js, all plain), so the CMS's
  * tests read it as is. Field names at the top of a kind
  * never reuse an older kind's name with another meaning (the CMS finds a section's field
  * by name across the kinds), which is why the optional introduction is `intro`, not `texto`.
@@ -23,12 +23,16 @@
 //                                                                sibling photo is set
 //   "url?"     empty, or an https:, http:, mailto: or tel: link
 //   "bool?"    true or false
+//   "date"     a day, YYYY-MM-DD (.pages.yml type: date)  "date?" a day, may be empty
 //   "select:a|b"   one of the values
 //   "buttons"  a button group (SITE-CONTRACT 7)
 //   list(shape, min, max)   a list of objects of that shape
 export const list = (shape, min = 1, max = 12) => ({ list: shape, min, max });
 
 import { embedProblem, PLACE_ID, REVIEW_RATINGS, REVIEW_SOURCES, socialOf } from "./embeds.js";
+import { eventProblems } from "./events.js";
+import { BOOKING_CHANNELS, BOOKING_DAYS, BOOKING_DURATIONS, BOOKING_NOTICE, BOOKING_RANGE, BOOKING_STEPS, hoursProblems } from "./booking.js";
+import { downloadPathProblem } from "./ficheiros.js";
 
 // ---- Formulários (Wix-class F6) ----------------------------------------------------------
 // The fields a "formulario" section can ask for. `campo` is the kind of field, `nome` the
@@ -521,6 +525,95 @@ export const BLOCK_SECTION_TYPES = [
     },
     defaults: { titulo: "Marque online", intro: "Escolha o dia e a hora que lhe dão mais jeito.", linkMarcacoes: "", rotuloBotao: "Marcar online", observacoes: "" },
   },
+  // Marcações (src/data/booking.js; SITE-CONTRACT 6f, "Marcações"): services with duration
+  // and price, the hours (the section's own, else the profile's), and a request the visitor
+  // sends by WhatsApp, SMS or email, or a provider's booking page. No booking engine.
+  {
+    tipo: "pedido-marcacao",
+    block: "booking",
+    en: "Booking requests",
+    label: "Marcações",
+    description: "Serviços com duração e preço, o seu horário e um pedido de marcação por WhatsApp, SMS ou email, ou pela sua agenda online.",
+    thumb: svg(head + repeat(3, (i) => card(10 + i * 34, 18, 30, 20) + line(14 + i * 34, 23, 18, "#1f4e47") + line(14 + i * 34, 30, 12)) + repeat(6, (i) => box(10 + i * 17, 44, 14, 9, i === 2 ? "#1f4e47" : "#cfe6e0")) + box(10, 57, 34, 9, "#2b8a7a")),
+    shape: {
+      titulo: "text", intro: "text?",
+      servicosMarcacao: list({
+        nome: "text", duracao: `select:${BOOKING_DURATIONS.join("|")}`, preco: "text?", texto: "text?",
+        imagem: "image?", alt: "alt?", linkMarcacoes: "text?",
+      }, 1, 24),
+      horasMarcacao: list({ dia: `select:${BOOKING_DAYS.join("|")}`, abre: "text", fecha: "text" }, 0, 21),
+      intervalo: `select:${BOOKING_STEPS.join("|")}`,
+      antecedencia: `select:${BOOKING_NOTICE.join("|")}`,
+      diasMarcacao: `select:${BOOKING_RANGE.join("|")}`,
+      canais: list({ canal: `select:${BOOKING_CHANNELS.map((c) => c.id).join("|")}` }, 1, 3),
+      linkMarcacoes: "text?",
+      rotuloSobConsulta: "text", rotuloEnviar: "text", rotuloBotao: "text", nota: "text?",
+    },
+    check: (item, where) => {
+      const problems = hoursProblems(item && item.horasMarcacao, `${where}.horasMarcacao`);
+      const code = embedProblem("marcacoes", item && item.linkMarcacoes, { optional: true });
+      if (code) problems.push(`${where}.linkMarcacoes: ${code}`);
+      (Array.isArray(item?.servicosMarcacao) ? item.servicosMarcacao : []).forEach((s, i) => {
+        const c = embedProblem("marcacoes", s && s.linkMarcacoes, { optional: true });
+        if (c) problems.push(`${where}.servicosMarcacao.${i}.linkMarcacoes: ${c}`);
+      });
+      const canais = (Array.isArray(item?.canais) ? item.canais : []).map((c) => c && c.canal);
+      if (new Set(canais).size !== canais.length) problems.push(`${where}.canais: each channel once`);
+      return problems;
+    },
+    defaults: {
+      titulo: "Peça a sua marcação",
+      intro: "Escolha o serviço, o dia e a hora que prefere. Respondemos com a confirmação.",
+      servicosMarcacao: [
+        { nome: "Nome do serviço", duracao: "30", preco: "20 €", texto: "Descreva o serviço numa frase.", imagem: "", alt: "", linkMarcacoes: "" },
+        { nome: "Outro serviço", duracao: "60", preco: "", texto: "", imagem: "", alt: "", linkMarcacoes: "" },
+      ],
+      horasMarcacao: [],
+      intervalo: "30",
+      antecedencia: "2",
+      diasMarcacao: "14",
+      canais: [{ canal: "whatsapp" }, { canal: "email" }],
+      linkMarcacoes: "",
+      rotuloSobConsulta: "Sob consulta",
+      rotuloEnviar: "Pedir marcação",
+      rotuloBotao: "Marcar online",
+      nota: "",
+    },
+  },
+  // Eventos (src/data/events.js; SITE-CONTRACT 6f, "Eventos"): dated events, upcoming first;
+  // past ones leave the list by themselves. "Adicionar ao calendário" and Event JSON-LD.
+  // No ticket sales: an optional link to the business's own ticket or registration page.
+  // The example dates are fixed (the site creator's catalogue is generated from these);
+  // once they pass, the preview shows the examples marked "Já passou".
+  {
+    tipo: "eventos",
+    en: "Events",
+    label: "Eventos",
+    description: "Os seus próximos eventos, com dia, hora, local e preço. Os que já passaram saem da lista sozinhos.",
+    thumb: svg(head + repeat(2, (i) => card(10 + i * 52, 18, 48, 44) + box(14 + i * 52, 22, 12, 14, "#2b8a7a") + line(30 + i * 52, 24, 24, "#1f4e47") + line(30 + i * 52, 31, 18) + line(14 + i * 52, 42, 38) + box(14 + i * 52, 50, 22, 7, "#1f4e47"))),
+    shape: {
+      titulo: "text", intro: "text?",
+      eventos: list({
+        nome: "text", inicio: "date", horaInicio: "text?", fim: "date?", horaFim: "text?",
+        local: "text?", preco: "text?", entradaLivre: "bool?", texto: "text?",
+        imagem: "image?", alt: "alt?", linkEvento: "url?",
+      }, 0, 48),
+      rotuloLink: "text", semEventos: "text", mostrarPassados: "bool?", rotuloPassados: "text",
+    },
+    check: (item, where) => (Array.isArray(item?.eventos) ? item.eventos : []).flatMap((ev, i) => eventProblems(ev, `${where}.eventos.${i}`)),
+    defaults: {
+      titulo: "Próximos eventos",
+      intro: "",
+      eventos: [
+        { nome: "Nome do evento", inicio: "2027-06-12", horaInicio: "21:00", fim: "", horaFim: "23:00", local: "Onde é o evento", preco: "10 €", entradaLivre: false, texto: "Descreva o evento numa ou duas frases.", imagem: "", alt: "", linkEvento: "" },
+        { nome: "Outro evento", inicio: "2027-07-03", horaInicio: "", fim: "", horaFim: "", local: "", preco: "", entradaLivre: true, texto: "", imagem: "", alt: "", linkEvento: "" },
+      ],
+      rotuloLink: "Bilhetes e inscrições",
+      semEventos: "De momento não há eventos marcados. Volte em breve!",
+      mostrarPassados: false,
+      rotuloPassados: "Eventos passados",
+    },
+  },
   {
     tipo: "avaliacoes",
     block: "reviews",
@@ -565,6 +658,33 @@ export const BLOCK_SECTION_TYPES = [
       .map((r, i) => (r && typeof r.url === "string" && r.url.trim() && !socialOf(r.url) ? `${where}.redes.${i}.url: not a social network profile` : ""))
       .filter(Boolean),
     defaults: { titulo: "Siga-nos", intro: "", redes: [{ url: "" }] },
+  },
+  // Ficheiros para descarregar (gap check G5; rules in ./ficheiros.js, SITE-CONTRACT 6k): files
+  // the client uploads in the CMS (public/ficheiros/), each with its title, a short
+  // description, its type and size, and a "Descarregar" link. An item without a file is
+  // left out of the live page.
+  {
+    tipo: "ficheiros",
+    en: "Downloads",
+    label: "Ficheiros para descarregar",
+    description: "Ementas, tabelas de preços, brochuras ou formulários em PDF, Word, Excel, ZIP ou imagem, com o tipo e o tamanho.",
+    thumb: svg(head + repeat(3, (i) => card(10, 18 + i * 16, 100, 13) + box(14, 20.5 + i * 16, 7, 8, "#1f4e47") + line(26, 22.5 + i * 16, 44) + box(86, 21 + i * 16, 20, 7, "#2b8a7a"))),
+    shape: {
+      titulo: "text", intro: "text?", rotuloDescarregar: "text",
+      ficheiros: list({ titulo: "text", descricao: "text?", ficheiro: "text?" }, 1, 30),
+    },
+    check: (item, where) => (Array.isArray(item?.ficheiros) ? item.ficheiros : [])
+      .map((f, i) => {
+        const code = downloadPathProblem(f && f.ficheiro);
+        return code ? `${where}.ficheiros.${i}.ficheiro: not a file in /ficheiros (${code})` : "";
+      })
+      .filter(Boolean),
+    defaults: {
+      titulo: "Documentos",
+      intro: "",
+      rotuloDescarregar: "Descarregar",
+      ficheiros: [{ titulo: "Nome do documento", descricao: "", ficheiro: "" }],
+    },
   },
 ];
 
@@ -680,6 +800,7 @@ const checkValue = (spec, value, where, siblings, problems) => {
     return;
   }
   if (!optional && empty) problems.push(`${where}: must not be empty`);
+  if (kind === "date" && !empty && !/^\d{4}-\d{2}-\d{2}$/.test(value.trim())) problems.push(`${where}: must be a day (YYYY-MM-DD)`);
   if (kind === "image" && !empty && !safeSrc(value)) problems.push(`${where}: not a photo path`);
   if (kind === "url" && !empty && !safeUrl(value)) problems.push(`${where}: only https:, http:, mailto: or tel: links`);
 };

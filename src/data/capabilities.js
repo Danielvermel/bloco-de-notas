@@ -23,6 +23,14 @@
  *   idiomas    F19: other languages (src/data/idiomas.js): idiomas.json, the folder of
  *              translated copies, the languages a site may add and those turned on
  *              (`site.idiomas`, passed in by CmsCapabilities.astro)
+ *   blocos     reusable blocks (src/data/blocos.js): saved sections in src/content/blocos/,
+ *              copied into a page or linked (the `bloco` kind) so one edit shows everywhere
+ *   modelos    the client's own page templates (src/data/modelos.js): saved by the CMS in
+ *              src/content/modelos/, never read by the site (no page, no sitemap entry)
+ *   ficheiros  G5: the "Ficheiros para descarregar" section kind (src/data/ficheiros.js): the
+ *              folder, the types and the size cap the CMS's upload enforces
+ *   links      G6: the "Página de links" at /links (src/data/links.js), site.json `links`,
+ *              edited on the CMS's own screen, with its limits and destinations
  */
 import { ADDRESS_MAX, PAGES_DIR, RESERVED_ADDRESSES, TITLE_MAX } from "./pages.js";
 import { FORM_FIELD_TYPES, FORM_LIMITS, FORM_PRESETS, FORM_RESERVED_NAMES } from "./blocks.js";
@@ -31,6 +39,10 @@ import { MAX_RULES, REDIRECTS_FILE } from "./redirects.js";
 import { legalCapability } from "./legal.js";
 import { EMBED_KINDS, PROVIDERS, WHATSAPP_KEY } from "./embeds.js";
 import { idiomasCapability } from "./idiomas.js";
+import { BLOCOS_DIR, BLOCK_KIND, MAX_BLOCKS } from "./blocos.js";
+import { modelosCapability } from "./modelos.js";
+import { DOWNLOAD_DIR, DOWNLOAD_EXTENSIONS, DOWNLOAD_MAX_BYTES, DOWNLOAD_URL } from "./ficheiros.js";
+import { LINKS_DESTINATIONS, LINKS_KEY, LINKS_LIMITS, LINKS_PATH } from "./links.js";
 
 // `site.legalUsage`: what the build uses (src/data/legal-site.js USAGE, passed in by
 // CmsCapabilities.astro, so this file stays plain JS the CMS's tests can import).
@@ -48,8 +60,10 @@ export const capabilities = (site = {}) => ({
     },
     redirects: { version: 1, file: REDIRECTS_FILE, max: MAX_RULES },
     noindex: { version: 1 },
-    // F9: announcement bar, pop-up, closure notices (src/content/avisos.json, Avisos.astro)
-    avisos: { version: 1 },
+    // F9: announcement bar, pop-up, closure notices (src/content/avisos.json, Avisos.astro);
+    // version 2: the promotional pop-up (photo, button destination, layouts, when it opens,
+    // how often, which pages: src/data/avisos.js)
+    avisos: { version: 2 },
     // F2: navegacao and rodape in src/content/site.json (src/data/menu.js, SITE-CONTRACT 7b)
     menu: { version: 1 },
     // F4: the photo library (Fotografias); the focal point and site icon markers are
@@ -70,5 +84,13 @@ export const capabilities = (site = {}) => ({
     },
     // F19 Idiomas: English, Spanish, French; translated copies under src/content/i18n/<lang>/
     idiomas: idiomasCapability(site.idiomas),
+    // Blocos reutilizáveis: src/content/blocos/<ref>.json, linked with the `bloco` kind
+    blocos: { version: 1, folder: BLOCOS_DIR, kind: BLOCK_KIND, max: MAX_BLOCKS },
+    // Modelos de página: the client's own templates for "Nova página" (src/content/modelos/)
+    modelos: modelosCapability(),
+    // G5 Ficheiros para descarregar: uploads to public/ficheiros (src/data/ficheiros.js)
+    ficheiros: { version: 1, kind: "ficheiros", folder: DOWNLOAD_DIR, url: DOWNLOAD_URL, extensions: DOWNLOAD_EXTENSIONS, maxBytes: DOWNLOAD_MAX_BYTES },
+    // G6 Página de links: /links from site.json `links` (src/data/links.js, src/pages/[ligacoes].astro)
+    links: { version: 1, file: "src/content/site.json", key: LINKS_KEY, path: LINKS_PATH, limits: LINKS_LIMITS, destinations: LINKS_DESTINATIONS },
   },
 });
