@@ -21,7 +21,8 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "@template/Header.astro";
 import Footer from "@template/Footer.astro";
-import { site } from "../data/site.js";
+import { shareImageOf, site } from "../data/site.js";
+import ShareImage from "../components/ShareImage.astro";
 import { cmsOn } from "../data/cms.js";
 import { breadcrumbList, graph, webPage, website } from "../data/schema.js";
 import { legalPagesFor, longDate, pageText, renderLegal, showDraftNotice } from "../data/legal.js";
@@ -64,6 +65,8 @@ const html = renderLegal(own || pageText(page.id, NEGOCIO, USAGE, LEGAL));
 // The unreviewed notice shows only in the CMS preview, never to visitors.
 const draft = cmsOn && showDraftNotice(LEGAL);
 const updated = pt || !longDate(LEGAL.atualizado) ? longDate(LEGAL.atualizado) : dateIn(lang, new Date(`${String(LEGAL.atualizado).trim()}T00:00:00Z`));
+// The share image (G10): the site's chosen one, else the automatic card with the heading.
+const share = await shareImageOf("", { title: heading });
 const homeUrl = pt ? `${site.url}/` : `${site.url}/${lang}`;
 const eyebrow = pt ? EYEBROWS[page.id] || "Informação legal" : words.legalInfo;
 
@@ -87,9 +90,10 @@ const jsonLd = graph(
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={`${heading} — Bloco de Notas`} />
     <meta property="og:url" content={url} />
-    <meta property="og:image" content={site.url + site.ogImage} />
+    <ShareImage share={share} />
     <meta property="og:locale" content={language.locale} />
     <meta name="twitter:card" content="summary_large_image" />
+    <ShareImage share={share} part="twitter" />
   </Fragment>
   <Header prefix="/" homeHref="/" mobileCta />
   <main id="conteudo" class="legal">

@@ -59,6 +59,7 @@ const jsonLd = graph(
     <meta property="og:image" content={site.url + (latest?.data.image ?? site.ogImage)} />
     <meta property="og:locale" content="pt_PT" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={site.url + (latest?.data.image ?? site.ogImage)} />
   </Fragment>
   <Header prefix="/" homeHref="/" mobileCta />
   <main id="conteudo" class="blog">

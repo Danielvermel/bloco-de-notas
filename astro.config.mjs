@@ -8,6 +8,7 @@ import { KIT_TEMPLATE_IDS, recipeOf, templateFolder, templateOf, unknownTemplate
 import { KIT_FILES } from "./src/designs/kit/index.js";
 import { contactModule, layoutFor, layoutsModule } from "./src/designs/layouts.js";
 import { teiaRedirects } from "./src/redirects.js";
+import { teiaShareCards } from "./src/share-cards.js";
 
 // The site's template (src/templates/registry.js): aparencia.json `template`, read once
 // per build. `@template` points at its folder, so only its components are built; a CMS
@@ -135,8 +136,9 @@ export default defineConfig({
   },
   // The client's redirects (src/content/redirecionamentos.json, SITE-CONTRACT 6e) as
   // dist/_redirects and a fallback page at each old address (src/redirects.js). No rules,
-  // nothing written.
-  integrations: [teiaRedirects()],
+  // nothing written. And the automatic share images of pages without one of their own
+  // (src/share-cards.js, Teialoom 2.33 G10), drawn at build into dist/_partilha/.
+  integrations: [teiaRedirects(), teiaShareCards()],
   site: "https://blocodenotas.com.pt",
   build: {
     // Emit dist/privacidade.html, not dist/privacidade/index.html. Cloudflare's

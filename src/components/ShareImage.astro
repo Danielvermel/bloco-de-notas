@@ -1,0 +1,27 @@
+---
+/**
+ * The share image's tags (Teialoom 2.33 G10, SITE-CONTRACT 2b), from src/data/site.js
+ * shareImageOf: { src, w?, h?, alt, type? }. `part="og"`: og:image with its type, size and
+ * description; `part="twitter"`: twitter:image and its description. A path is made absolute
+ * with the site's address; an https address is kept.
+ */
+import { site } from "../data/site.js";
+
+const { share, part = "og" } = Astro.props;
+const url = /^https?:\/\//.test(share.src) ? share.src : site.url + share.src;
+---
+
+{part === "og" ? (
+  <>
+    <meta property="og:image" content={url} />
+    {share.type && <meta property="og:image:type" content={share.type} />}
+    {share.w && <meta property="og:image:width" content={String(share.w)} />}
+    {share.h && <meta property="og:image:height" content={String(share.h)} />}
+    {share.alt && <meta property="og:image:alt" content={share.alt} />}
+  </>
+) : (
+  <>
+    <meta name="twitter:image" content={url} />
+    {share.alt && <meta name="twitter:image:alt" content={share.alt} />}
+  </>
+)}

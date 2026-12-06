@@ -19,6 +19,8 @@ import { LINKS_PATH, linksPageBuilt, linksToDraw, normalizeLinks } from "../data
 import { resolveDestination } from "../data/destinations.js";
 import { socialLinks } from "../data/negocio.js";
 import { initials } from "../data/blocks.js";
+import { shareImageOf } from "../data/site.js";
+import ShareImage from "../components/ShareImage.astro";
 
 export function getStaticPaths() {
   return linksPageBuilt(site?.links, { preview: cmsOn }) ? [{ params: { ligacoes: LINKS_PATH.slice(1) } }] : [];
@@ -33,6 +35,8 @@ const photo = value.foto || logo;
 const social = value.redes ? socialLinks(negocio) : [];
 const base = Astro.site ? Astro.site.href.replace(/\/$/, "") : "";
 const host = base.replace(/^https?:\/\//, "");
+// The share image (G10): the site's chosen one, else the automatic card.
+const share = await shareImageOf("", { title: value.titulo && value.titulo !== name ? value.titulo : "" });
 const description = value.frase || String(negocio?.identidade?.descricao || "").trim() || heading;
 const ICONS = {
   instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3"/>',
@@ -52,6 +56,11 @@ const icon = (key) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="cur
   robots={value.noindex || !value.ativo ? "noindex, follow" : undefined}
   whatsapp={false}
 >
+  <Fragment slot="head">
+    <ShareImage share={share} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <ShareImage share={share} part="twitter" />
+  </Fragment>
   <main id="conteudo" class="k-links" data-cms-links={cmsOn ? "" : undefined}>
     {cmsOn && !value.ativo && (
       <p class="k-links-note" role="note">Página de links desligada: ligue-a no CMS para aparecer no site.</p>

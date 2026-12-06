@@ -22,6 +22,9 @@ import home from "../content/pages/home.json";
 import textos from "../content/textos.json";
 import { hoursRows, telHref, whatsappHref } from "./negocio.js";
 import { withBlocks } from "./blocos-site.js";
+import aparencia from "../content/aparencia.json";
+import { cardTitleOf } from "./share-card.js";
+import { shareCardFor } from "../share-cards.js";
 
 /** Site-wide interface texts (menu, buttons, footer, form labels...), src/content/textos.json. */
 export { textos };
@@ -115,19 +118,35 @@ export const site = {
 };
 
 /**
- * The image a share on WhatsApp, Facebook or LinkedIn shows (og:image and
- * twitter:image): the page's own share image, chosen in the CMS's SEO panel
- * (Teialoom CMS 1.10.0), or the site's default when none is set. The size of a
- * chosen image is read from the file, so og:image:width/height stay true; the
+ * The image a share on WhatsApp, Facebook or LinkedIn shows (og:image and twitter:image,
+ * Teialoom 2.33 G10, SITE-CONTRACT 2b), in this order:
+ *   1. the page's own share image, chosen in the CMS's SEO panel (with its description);
+ *   2. the site's chosen share image (home.json seo.image), so a site that picked one keeps it;
+ *   3. the automatic 1200 × 630 card the build draws in the site's colours, with the page's
+ *      title (`title`, without " · Bloco de Notas") and the logo (src/share-cards.js);
+ *   4. site.ogImage, when no card is drawn (`astro dev`, a machine without fonts).
+ * The size of a chosen image is read from the file, so og:image:width/height stay true; the
  * default keeps the 1200 x 630 the pages have always declared for it.
+ * Returns { src, w?, h?, alt, type? } (type "image/png" for a card).
  */
-export async function shareImageOf(src) {
-  if (!src) return { src: site.ogImage, w: 1200, h: 630 };
-  return { src, ...(await publicSize(src)) };
+export async function shareImageOf(src, { title = "", alt = "" } = {}) {
+  const sized = async (s) => (/^https?:\/\//.test(s) ? {} : await publicSize(s).catch(() => ({})));
+  if (src) return { src, ...(await sized(src)), alt: String(alt || "").trim() };
+  const chosen = String(home.seo?.image || "").trim();
+  if (chosen) return { src: chosen, ...(await sized(chosen)), alt: String(home.seo?.imageAlt || "").trim() };
+  const card = await shareCardFor({
+    title: cardTitleOf(cardTitleOf(title, site.name), site.shortName),
+    siteName: site.name,
+    site: site.url,
+    aparencia,
+    logo: typeof negocio.marca?.logo === "string" && negocio.marca.logo ? negocio.marca.logo : "/img/logo.png",
+  });
+  if (card) return { src: card.url, w: card.width, h: card.height, alt: card.alt, type: "image/png" };
+  return { src: site.ogImage, w: 1200, h: 630, alt: "" };
 }
 
 /** The homepage's Google title and description and its share card (home.json `seo`). */
-export const homeSeo = { ...home.seo, share: await shareImageOf(home.seo.image) };
+export const homeSeo = { ...home.seo, share: await shareImageOf(home.seo.image, { title: home.seo.title, alt: home.seo.imageAlt }) };
 
 /**
  * The home page's sections (home.json `seccoes`, the page model: SITE-CONTRACT 6d) that the
@@ -207,7 +226,7 @@ export const serviceOf = async (s) => ({
   page: {
     title: s.seoTitle,
     description: s.description,
-    share: await shareImageOf(s.shareImage),
+    share: await shareImageOf(s.shareImage, { title: s.seoTitle }),
     h1: s.h1,
     lede: s.lede,
     image: { ...s.image, ...(await publicSize(s.image.src)) },

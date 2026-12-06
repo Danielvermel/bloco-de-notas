@@ -1,6 +1,7 @@
 ---
 import { cmsList, cmsItem, cms, cmsImg, cmsOn, cmsProfile, HOME, serviceFile } from "../../data/cms.js";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import ShareImage from "../../components/ShareImage.astro";
 import Contact from "@template/Contact.astro";
 import Header from "@template/Header.astro";
 import Footer from "@template/Footer.astro";
@@ -78,15 +79,14 @@ const jsonLd = graph(
     <meta property="og:title" content={page.h1} />
     <meta property="og:description" content={page.description} />
     <meta property="og:url" content={url} />
-    {/* The service's share image (shareImage, the CMS's SEO panel), else site.ogImage. */}
-    <meta property="og:image" content={site.url + page.share.src} />
-    <meta property="og:image:width" content={String(page.share.w)} />
-    <meta property="og:image:height" content={String(page.share.h)} />
+    {/* The service's share image (shareImage, the CMS's SEO panel), else the site's chosen
+        one, else the automatic card (src/data/site.js shareImageOf). */}
+    <ShareImage share={page.share} />
     <meta property="og:locale" content={language.locale} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={page.h1} />
     <meta name="twitter:description" content={page.description} />
-    <meta name="twitter:image" content={site.url + page.share.src} />
+    <ShareImage share={page.share} part="twitter" />
   </Fragment>
   <Header prefix="/" homeHref="/" mobileCta />
   <main id="conteudo" class="service">

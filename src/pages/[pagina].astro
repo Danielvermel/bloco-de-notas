@@ -10,6 +10,7 @@
  * - `escondida`: not built live; a preview build draws it with a note at the top.
  * - `noindex` ("Esconder do Google"): robots noindex, and left out of the sitemap.
  * - The title in Google is seo.title, else "<titulo> · <business name>".
+ * - The share image is seo.image (with seo.imageAlt), else the automatic card (G10).
  *
  * F19 (Idiomas): src/pages/[lang]/[pagina].astro draws a page that has a translation at
  * /<lang>/<endereco> too, with the copy's words (src/data/idiomas-site.js localize); its
@@ -22,7 +23,8 @@ import { cmsOn } from "../data/cms.js";
 import { pageSections } from "../data/page.js";
 import { withBlocks } from "../data/blocos-site.js";
 import { PAGES_BUILT } from "../data/site-pages.js";
-import { site } from "../data/site.js";
+import { shareImageOf, site } from "../data/site.js";
+import ShareImage from "../components/ShareImage.astro";
 import { graph, webPage, website } from "../data/schema.js";
 import { langOf, localize } from "../data/idiomas-site.js";
 import { languageOf, localizedPath } from "../data/idiomas.js";
@@ -41,8 +43,9 @@ const title = String(seo.title || "").trim() || (site.name ? `${data.titulo} · 
 const shown = pageSections(withBlocks(data.seccoes));
 const hero = shown.find((s) => s.item.tipo === "hero");
 const description = String(seo.description || "").trim() || String(hero?.item.texto || "").trim();
-const image = String(seo.image || "").trim() || site.ogImage;
-const imageUrl = /^https:\/\//.test(image) ? image : site.url + image;
+// The share image (G10): seo.image with seo.imageAlt, else the site's chosen one, else the
+// automatic card with the page's title (src/data/site.js shareImageOf).
+const share = await shareImageOf(String(seo.image || "").trim(), { title, alt: seo.imageAlt });
 const questions = shown.filter((s) => s.item.tipo === "perguntas").flatMap((s) => (Array.isArray(s.item.itens) ? s.item.itens : []));
 const jsonLd = graph(
   website,
@@ -76,9 +79,10 @@ const preload = typeof hero?.item.imagem === "string" && hero.item.imagem.starts
     <meta property="og:title" content={title} />
     {description && <meta property="og:description" content={description} />}
     <meta property="og:url" content={url} />
-    <meta property="og:image" content={imageUrl} />
+    <ShareImage share={share} />
     <meta property="og:locale" content={language.locale} />
     <meta name="twitter:card" content="summary_large_image" />
+    <ShareImage share={share} part="twitter" />
     {preload && <link rel="preload" href={preload} as="image" fetchpriority="high" />}
   </Fragment>
   {cmsOn && page.hidden && (
