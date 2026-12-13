@@ -135,15 +135,8 @@ const texto2 = item.texto2 || (cmsOn && typeof item.texto2 === "string");
    */
   @media (max-width: 640px) {
     .hero .container {
-      grid-template-rows: minmax(0, 1fr) auto;
       row-gap: 0;
       padding-block-start: 16px;
-    }
-    .hero .container::before {
-      content: "";
-      grid-row: 1 / 3;
-      grid-column: 1;
-      min-height: calc(100svh - var(--header-h) - 16px);
     }
     .hero-copy {
       display: contents;
@@ -151,18 +144,13 @@ const texto2 = item.texto2 || (cmsOn && typeof item.texto2 === "string");
     .hero-media {
       grid-row: 1;
       grid-column: 1;
-      contain: size;
-      align-self: center;
-      height: calc(100% - 28px);
-      max-height: calc(min(360px, 100vw - 2 * var(--pad-x)) * 1.75);
+      justify-self: center;
+      width: min(100%, 340px);
       margin-block-end: 28px;
     }
-    .hero-photo,
     .hero-photo img {
-      height: 100%;
-    }
-    .hero-photo img {
-      aspect-ratio: auto;
+      aspect-ratio: 4/5;
+      max-height: 56svh;
     }
     .hero h1 {
       grid-row: 2;
